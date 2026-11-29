@@ -52,7 +52,8 @@ Render memakai Chromium headless dengan WebGL lewat Mesa llvmpipe (`scripts/laun
 | `blender/` | `rumah.py`, `props.py`, `veg.py` (kit aset), `envprep.py` (sederhanakan aset Tripo dan potong lembar aset), `dec.py` (sederhanakan karakter), `rigtransfer.py` |
 | `denah/` | Denah Kampung GajeLu, keterangan 21 lokasi, denah rumah Satria, dan generatornya |
 | `audio/vo_full.m4a` | Voice over episode 1 (81 detik) + `vo_words.json` (timestamp per kata) |
-| `docs/` | Analisa 34 video referensi, storyboard, gaya, dan contoh tes video |
+| `docs/` | Analisa 34 video referensi, storyboard, gaya, dan contoh tes video. **`docs/ANALISA_KAMERA.md`: cara bercerita dengan kamera dari 34 video "Referensi Detektif" + aturan kamera GajeLu (baca sebelum merancang shot)** |
+| `tools/` | Alat analisa referensi: `camanalyze.py` (gerak kamera 60 fps per frame + potongan), `filmstrip.py` (1 frame/detik + panah gerak + kata), `aggregate.py`, `hooks.py` |
 | `skills/` | Skill three.js, Blender, hyperframes, video dan YouTube yang dipakai proyek ini |
 
 ## 3. Tokoh
