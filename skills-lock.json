@@ -1,0 +1,33 @@
+{
+  "version": 2,
+  "skills": {
+    "account": {
+      "source": "sonilo-ai/skills",
+      "commit": "64c79d0f227a2f016a655292da8cc8382735396e",
+      "sourceType": "github",
+      "skillPath": "account/SKILL.md",
+      "computedHash": "26bff4c6836453a85b488a00a9f52f5cf161eb214e1b61fad6d82669a49e518c"
+    },
+    "setup-api-key": {
+      "source": "sonilo-ai/skills",
+      "commit": "64c79d0f227a2f016a655292da8cc8382735396e",
+      "sourceType": "github",
+      "skillPath": "setup-api-key/SKILL.md",
+      "computedHash": "a941d058d36d09431d72e7c23b84dfdfd40e6d9093035239417a3809268dfbd1"
+    },
+    "task-recovery": {
+      "source": "sonilo-ai/skills",
+      "commit": "64c79d0f227a2f016a655292da8cc8382735396e",
+      "sourceType": "github",
+      "skillPath": "task-recovery/SKILL.md",
+      "computedHash": "42533cdd7244bdb63e5dab1cd93e67b6fe7de49aa610ab3e334a64be19a54203"
+    },
+    "video-to-sfx": {
+      "source": "sonilo-ai/skills",
+      "commit": "64c79d0f227a2f016a655292da8cc8382735396e",
+      "sourceType": "github",
+      "skillPath": "video-to-sfx/SKILL.md",
+      "computedHash": "7be8e299d20ab3d333dcf1631d98738e22b920af106d6cf6a7697e969b290288"
+    }
+  }
+}
