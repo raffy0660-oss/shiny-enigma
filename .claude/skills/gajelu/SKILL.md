@@ -109,6 +109,8 @@ Shot: 0–1 Reyhan teriak (mulut ikut VO) · 1–1,75 kaki Adit ke standar · 1,
 ## 6. Jebakan yang sudah ketemu
 - **Mulut tidak bergerak** (keluhan Irav di sampel5, hook Reyhan): `drawFace` dulu memaksa mulut 'shout' minimal 85% terbuka, jadi env suara tidak terlihat. Sekarang minimal 10% ('shout') / 25% (lainnya), dan `talk(t)` = volume x getaran suku kata (~6/detik). Selalu cek bukaan mulut per frame (crop wajah) sebelum render.
 - Irav: jangan kebanyakan transisi/potongan; utamakan pergerakan kamera.
+- Irav: kurangi transisi whip yang pakai suara "woosh" (tidak nyaman).
+- Irav: **kalau tokoh bicara, kepalanya ikut bergerak sedikit** (angguk per suku kata, miring per frasa, sedikit menoleh) — pakai `speakHead(C, t, amt, seed)` di `_main5.js`, jangan kepala diam kaku. Mulut + kepala + tangan bergerak bersama saat bicara.
 
 - Server `http.server` sering mati setelah sesi berganti. Jalankan lagi `scripts/serve.sh`.
 - Jangan `pkill -f` dengan pola yang ikut cocok dengan perintah sendiri, karena shell-nya ikut terbunuh. Pakai `pgrep` lalu `kill <pid>`.

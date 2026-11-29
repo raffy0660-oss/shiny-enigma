@@ -84,6 +84,18 @@ function pointAt(C, P, tgt) { const sh = wpos(C, P + 'Upperarm'); arm(C, P, sh.c
 function armsCrossed(C) { arm(C, 'L_', at(C, 'Spine02', 0.17, -0.09, -0.1), 0.3, 0.5, -0.2); arm(C, 'R_', at(C, 'Spine02', 0.2, 0.09, -0.07), 0.3, -0.5, -0.2); }
 function clap(C, t, rate = 13) { const g = 0.015 + 0.07 * Math.abs(Math.sin(t * rate)); for (const P of ['L_', 'R_']) arm(C, P, at(C, 'Spine02', 0.24, S_(P) * g, 0.02), 0.1, S_(P) * 0.5, -0.3); }
 function rubHands(C, t) { const c = Math.sin(t * 9) * 0.03; for (const P of ['L_', 'R_']) arm(C, P, at(C, 'Spine01', 0.2, S_(P) * 0.025 + c * S_(P) * 0.4, 0.04 + c * S_(P)), 0.1, S_(P) * 0.5, -0.3); }
+// ---- talking head: small nods / tilts / turns driven by the voice (Irav: "kalau ngomong kepalanya gerak dikit, jangan diam") ----
+function rotWorld(bone, axis, ang) { if (Math.abs(ang) < 1e-5) return; bone.updateWorldMatrix(true, false);
+  const qb = bone.getWorldQuaternion(new THREE.Quaternion()), qp = bone.parent.getWorldQuaternion(new THREE.Quaternion());
+  bone.quaternion.copy(qp.invert().multiply(new THREE.Quaternion().setFromAxisAngle(axis, ang).multiply(qb))); bone.updateWorldMatrix(false, true); }
+function speakHead(C, t, amt = 1, seed = 0) {
+  const e = Math.min(1, env(t) * 1.3), syl = Math.abs(Math.sin(Math.PI * 6.2 * t)), { f, l } = basis(C);
+  const nod = amt * (0.07 * e * syl + 0.025 * e * Math.sin(t * 2.3 + seed));                   // beat nods on the syllables
+  const tilt = amt * (0.06 * e * Math.sin(t * 1.7 + seed * 2) + 0.02 * Math.sin(t * 0.9 + seed)); // side tilt on phrases
+  const turn = amt * (0.05 * e * Math.sin(t * 1.3 + seed * 3));
+  rotWorld(B(C, 'Head'), l, nod); rotWorld(B(C, 'Head'), f, tilt); rotWorld(B(C, 'Head'), V3(0, 1, 0), turn);
+  rotWorld(B(C, 'Spine02'), l, nod * 0.3);                                                       // a bit of chest with it
+}
 const talk = (t, k = 1.25) => Math.min(1, env(t) * k) * (0.35 + 0.65 * Math.abs(Math.sin(Math.PI * 6.2 * t)));   // loudness x syllable chatter (~6 syllables/s) so the mouth visibly opens and closes
 function blobUnder(C, base = 0.006, k = 0.55) { C.root.updateMatrixWorld(true); const a = wpos(C, 'L_Foot'), b = wpos(C, 'R_Foot'), h = Math.max(0, (a.y + b.y) / 2 - base - 0.08);
   C.blob.position.set((a.x + b.x) / 2, base, (a.z + b.z) / 2 + 0.02); const s = k * (1 - Math.min(0.6, h * 2.5)); C.blob.scale.set(s * 1.1, s * 0.75, 1); C.blob.material.opacity = 1 - Math.min(0.7, h * 3); }
@@ -152,6 +164,7 @@ function performA(t) {
   if (t < 1.0) Object.assign(rfc, { screen: 'shout', mouth: 'shout', open: talk(t, 1.6) });
   if (t > T_HI - 0.05 && t < 2.5) Object.assign(rfc, { screen: 'shout', mouth: 'shout', open: 0.1 + talk(t, 1.3) });
   if (t >= 2.5) Object.assign(rfc, { screen: 'happy', mouth: 'grin' });
+  if (t < 1.05 || (t > T_HI - 0.05 && t < 2.6)) speakHead(rey, t, 1.3, 0.5);
   rey.setFace(rfc);
   // ---------- warga: Wowo, Wati, Ucup watch, then HIHUU ----------
   for (const [C, P, dt, k, ph] of [[wowo, POS.wowo, -0.03, 1.2, 0], [wati, POS.wati, 0.05, 0.85, 1], [ucup, POS.ucup, 0.0, 1.35, 2]]) {
@@ -169,6 +182,7 @@ function performA(t) {
   wowo.setFace(hi ? { mouth: 'shout', open: 0.25 + talk(t), happyEyes: true, brows: 'up' } : { mouth: 'cheeky', happyEyes: t > 0.8, brows: 'up' });
   wati.setFace(hi ? { mouth: 'shout', open: 0.2 + talk(t), brows: 'angry' } : { mouth: 'frown', look: [-0.4, 0], brows: 'angry' });   // emak galak: ikut teriak sambil melotot
   ucup.setFace({ expr: t < 1.0 ? 'kaget' : !hi ? 'bingung' : t < 2.5 ? 'ketawa' : 'senang', open: hi ? 0.15 + talk(t) : 0.4, look: [-0.5, 0] });   // Ucup sheet expressions
+  if (hi && t < 2.6) for (const [C, sd] of [[wowo, 1.1], [wati, 2.3], [ucup, 3.7]]) speakHead(C, t, 1.2, sd);
   for (const C of [rey, wowo, wati, ucup]) blobUnder(C);
 }
 function performB(t) {
@@ -184,6 +198,7 @@ function performB(t) {
     const road = V3(0.8, 1.0, -15.5), restR = at(sat, 'Hip', 0.05 + 0.03 * beat, -0.2, 0.0);
     if (pnt > 0.01) { const sh = wpos(sat, 'R_Upperarm'); arm(sat, 'R_', restR.lerp(sh.clone().add(road.clone().sub(sh).setLength(sat.armL * 0.95)), pnt), 0, -0.3, -0.5); }   // right hand points at the road ("siapa yang...")
     else arm(sat, 'R_', restR, -0.1, -0.5, 0); }
+  speakHead(sat, t, 1.0, 0.9);
   sat.setFace({ mouth: 'smile', open: Math.min(0.95, talk(t, 1.2)), look: [0.1, 0.05], brows: t > 4.0 && t < 4.6 ? 'up' : undefined, blink: Math.abs(t - 3.45) < 0.05 ? 1 : 0 });
   // ---------- Pak RT: calm, stands by his matic, slow head turn to camera (the secret founder) ----------
   stand(pakrt, POS.pakrt, yawTo(POS.pakrt, V3(0.9, 0, -8.8)) - 0.7, t, { idle: 0.5 });
