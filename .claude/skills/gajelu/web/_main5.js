@@ -88,13 +88,21 @@ function rubHands(C, t) { const c = Math.sin(t * 9) * 0.03; for (const P of ['L_
 function rotWorld(bone, axis, ang) { if (Math.abs(ang) < 1e-5) return; bone.updateWorldMatrix(true, false);
   const qb = bone.getWorldQuaternion(new THREE.Quaternion()), qp = bone.parent.getWorldQuaternion(new THREE.Quaternion());
   bone.quaternion.copy(qp.invert().multiply(new THREE.Quaternion().setFromAxisAngle(axis, ang).multiply(qb))); bone.updateWorldMatrix(false, true); }
-function speakHead(C, t, amt = 1, seed = 0) {
-  const e = Math.min(1, env(t) * 1.3), syl = Math.abs(Math.sin(Math.PI * 6.2 * t)), { f, l } = basis(C);
-  const nod = amt * (0.07 * e * syl + 0.025 * e * Math.sin(t * 2.3 + seed));                   // beat nods on the syllables
-  const tilt = amt * (0.06 * e * Math.sin(t * 1.7 + seed * 2) + 0.02 * Math.sin(t * 0.9 + seed)); // side tilt on phrases
-  const turn = amt * (0.05 * e * Math.sin(t * 1.3 + seed * 3));
-  rotWorld(B(C, 'Head'), l, nod); rotWorld(B(C, 'Head'), f, tilt); rotWorld(B(C, 'Head'), V3(0, 1, 0), turn);
-  rotWorld(B(C, 'Spine02'), l, nod * 0.3);                                                       // a bit of chest with it
+// word onsets: transcript words (audio/vo_words.json) + loudness rises the transcript missed (shouts like HIHUU)
+const VW = await (await fetch('audio/vo_words.json')).json();
+const ONSETS = (() => { const o = VW.map((w) => w[0]); const e = VO.env, F = VO.fps;
+  for (let k = 2; k < e.length; k++) if (e[k] > 0.25 && e[k] - e[k - 2] > 0.18 && !o.some((x) => Math.abs(x - k / F) < 0.16)) o.push(k / F);
+  return o.sort((a, b) => a - b); })();
+const hsh = (x) => { const v = Math.sin(x * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+function speakHead(C, t, amt = 1, seed = 0) {     // 1 word = 1 micro head move (nod / tilt / turn, different every word)
+  const { f, l } = basis(C); let nod = 0, tilt = 0, turn = 0;
+  for (let k = 0; k < ONSETS.length; k++) { const u = t - ONSETS[k]; if (u < 0) break; if (u > 0.6) continue;
+    const p = Math.sin(Math.min(1, u / 0.07) * Math.PI / 2) * Math.exp(-u / 0.2), r1 = hsh(k + seed * 7.3), r2 = hsh(k * 3.1 + seed), r3 = hsh(k * 5.7 + seed * 2.1);
+    nod += p * (0.03 + 0.06 * r1); tilt += p * (r2 - 0.5) * 0.12; turn += p * (r3 - 0.5) * 0.1; }
+  const e = Math.min(1, env(t) * 1.3);
+  tilt += amt * 0.015 * Math.sin(t * 0.9 + seed); turn += 0.01 * e * Math.sin(t * 1.3 + seed);   // slow living drift
+  rotWorld(B(C, 'Head'), l, amt * nod); rotWorld(B(C, 'Head'), f, amt * tilt); rotWorld(B(C, 'Head'), V3(0, 1, 0), amt * turn);
+  rotWorld(B(C, 'Spine02'), l, amt * nod * 0.25);
 }
 const talk = (t, k = 1.25) => Math.min(1, env(t) * k) * (0.35 + 0.65 * Math.abs(Math.sin(Math.PI * 6.2 * t)));   // loudness x syllable chatter (~6 syllables/s) so the mouth visibly opens and closes
 function blobUnder(C, base = 0.006, k = 0.55) { C.root.updateMatrixWorld(true); const a = wpos(C, 'L_Foot'), b = wpos(C, 'R_Foot'), h = Math.max(0, (a.y + b.y) / 2 - base - 0.08);
