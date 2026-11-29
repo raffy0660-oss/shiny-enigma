@@ -240,7 +240,7 @@ function drawExprFace(F, cfg, f) {
     g.save(); g.translate(cx, by + dy); g.rotate(ang); g.fillStyle = '#2a1a14'; g.fillRect(-bw / 2, -bt / 2, bw, bt); g.restore();
   });
   // mouth
-  const [mx, my] = P(cfg.mouth[0], cfg.mouth[1]), o = f.open ?? 0.6, M = ex.m === 'flat' && f.open > 0.15 ? 'talk' : (f.expr === 'neutral' && cfg.defMouth === 'derp') ? 'derp' : ex.m, R = '#e0707a', DR = '#4a1414', funny = cfg.funny;
+  const [mx, my] = P(cfg.mouth[0], cfg.mouth[1]), o = f.open ?? 0.6, M = (f.talk && !['open', 'grin', 'yawn'].includes(ex.m)) ? 'talk' : ex.m === 'flat' && f.open > 0.15 ? 'talk' : (f.expr === 'neutral' && cfg.defMouth === 'derp') ? 'derp' : ex.m, R = '#e0707a', DR = '#4a1414', funny = cfg.funny;
   g.fillStyle = D;
   const openMouth = (w, h, tooth) => { g.fillStyle = DR; g.beginPath(); g.moveTo(mx - w / 2, my - h * 0.35); g.lineTo(mx + w / 2, my - h * 0.35); g.lineTo(mx + w * 0.38, my + h * 0.55); g.lineTo(mx - w * 0.38, my + h * 0.55); g.closePath(); g.fill();
     g.fillStyle = R; g.fillRect(mx - w * 0.25, my + h * 0.1, w * 0.5, h * 0.42); g.fillStyle = '#f7f3ea'; if (tooth) g.fillRect(mx - w * 0.3, my - h * 0.35, w * 0.16, h * 0.32); else g.fillRect(mx - w / 2, my - h * 0.35, w, h * 0.16);

@@ -3,6 +3,9 @@
 const { applyCamera, cameraAt } = await import('./camtrack.js');
 const SkeletonUtils = await import('three/addons/utils/SkeletonUtils.js');
 const END = 81.3;
+const { loadMotions } = await import('./jrig.js');
+const MO = await loadMotions();                                   // 92 clips from the Mawar files, same skeleton as everyone
+const mo = (C, name, t, w = 1) => { if (w > 0.001 && MO.clips[name]) clipPose(C, MO, name, t, { weight: w }); };
 const ease3 = (x) => x * x * (3 - 2 * x), expoOut = (x) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
 const P3 = (a) => V3(a[0], a[1], a[2]);
 
@@ -89,15 +92,17 @@ stool.castShadow = stool.receiveShadow = true; scene.add(stool);
 
 // ---------- crowd clones for "sekitar 20 orang" ----------
 const CLONES = [];
-{ const bases = [rey, wowo, wati, ucup, sat, rey, wowo, wati, ucup, sat, wowo, rey, wati, ucup];
+const SIL = new THREE.MeshBasicMaterial({ color: '#16131c' });
+{ const bases = [rey, wowo, wati, ucup, sat, rey, wowo, wati, ucup, sat, wowo, rey];
   bases.forEach((C0, i) => { const root = SkeletonUtils.clone(C0.root); const bones = {}; root.traverse((o) => { if (o.isBone) bones[o.name] = o; });
     const rest = {}; for (const [n, b] of Object.entries(C0.rest)) rest[n] = b.clone();
     const blob = C0.blob.clone(); blob.material = C0.blob.material.clone();
     const C = { name: C0.name + '_c' + i, root, bones, rest, armL: C0.armL, footY: C0.footY, hipY: C0.hipY, blob, base: C0 };
+    root.traverse((o) => { if (o.isMesh) { if (o.material && o.material.polygonOffset) o.visible = false; else { o.material = SIL; o.castShadow = true; } } });   // silhouette: black, no painted face
     root.scale.multiplyScalar(0.92 + 0.14 * hsh(i * 7.1)); scene.add(root); scene.add(blob); CLONES.push(C); }); }
 // crowd marks at location C: start far up the road / from Gang Melati, end in an arc behind Pak RT
 const CROWD = CLONES.concat([rey, wowo, wati, ucup]).map((C, i) => {
-  const n = 18, a = (i / (n - 1)) * Math.PI * 0.9 - 0.05, r = 2.4 + 1.1 * (i % 3);
+  const main = !C.base, n = 16, a = (i / (n - 1)) * Math.PI * 0.9 - 0.05, r = main ? 2.2 : 3.4 + 0.9 * (i % 3);
   const end = V3(1.2 + Math.cos(a + Math.PI / 2) * r * 0.9, 0, 2.6 + Math.sin(a + Math.PI / 2) * r * 0.55 + (i % 2) * 0.4);
   const fromGang = i % 4 === 1, start = fromGang ? V3((i % 8 < 4 ? -9 : 10) + hsh(i) * 2, 0, 5.6 + hsh(i * 3) * 1.2) : V3(-1.6 + hsh(i * 5) * 3.6, 0, 20 + hsh(i * 9) * 8);
   return { C, start, end, delay: hsh(i * 2.3) * 0.9, seed: hsh(i * 4.1) * 6 };
@@ -177,7 +182,7 @@ function performCrowdA(t) {
     stand(C, Pp, (far ? yawTo(Pp, roadLook) : yawTo(Pp, bikeW)) + 0.25, t, { tc: E.hi + dt, k, idle: ph });
     look(C, (far ? roadLook : bikeW).clone().sub(Pp).setY(0).normalize().multiplyScalar(0.25), 1);
   }
-  if (laugh > 0.001) for (const [C, ph] of [[rey, 0.2], [wowo, 0], [wati, 0.5], [ucup, 0.3]]) clipPose(C, SRC, 'laugh_01', 1.2 + ph + (t - E.hi - 0.45) * 1.1, { weight: laugh });
+  if (laugh > 0.001) for (const [C, ph, nm] of [[rey, 0.2, 'laugh_02'], [wowo, 0, 'laugh_01'], [wati, 0.5, 'laugh_02'], [ucup, 0.3, 'laugh_01']]) mo(C, nm, 0.4 + ph + (t - E.hi - 0.45) * 1.0, laugh);
   const hiOn = t > E.hi - 0.04 && t < E.hi + 1.2, adW = wpos(adit, 'L_Foot');
   if (!(t > E.hi - 0.3 && laugh > 0.5)) handsOnHips(wati);
   if (t > E.hi + 0.1 && t < E.hi + 2.2) arm(wati, 'R_', at(wati, 'R_Upperarm', 0.18, -0.05, 0.3 + 0.04 * Math.sin(t * 26)), 0, -0.6, -0.2);
@@ -209,7 +214,7 @@ function performSatria(t) {
     const p = satWalkPos(t), pn = satWalkPos(t + 0.05), mv = pn.distanceTo(p) / 0.05, walking = cl(mv / 0.6);
     const yaw = mv > 0.05 ? Math.atan2(pn.x - p.x, pn.z - p.z) : yawTo(p, cam.position) * 0.6 + Math.atan2(1, 0) * 0.4;
     sat.root.position.copy(p); sat.root.rotation.set(0, yaw, 0); sat.root.updateMatrixWorld(true);
-    clipPose(sat, SRC, 'walk', t * 1.05, { weight: walking });
+    mo(sat, 'walk', t * 1.0, walking);
     if (walking < 1) clipPose(sat, SRC, 'look_around', 2 + t * 0.4, { weight: (1 - walking) * 0.5 });
     sat.root.updateMatrixWorld(true);
     const camDir = cam.position.clone().sub(wpos(sat, 'NeckTwist01')).setY(0).normalize();
@@ -218,7 +223,7 @@ function performSatria(t) {
     if (walking < 0.6) arm(sat, 'L_', at(sat, 'Spine02', 0.27 + 0.04 * beat, 0.16, -0.12 + 0.07 * beat), 0.0, 0.6, -0.3);   // explaining gestures once he slows down
     if (t > 8.0) { const pole = GM.pole.clone().add(V3(0, 1.1, 0)), sh = wpos(sat, 'R_Upperarm'); arm(sat, 'R_', sh.clone().add(pole.sub(sh).setLength(sat.armL * 0.9)), 0, -0.3, -0.5); }  // "...cukup aneh" thumbs at Budi behind the pole
     speakHead(sat, t, 1.0, 0.9);
-    sat.setFace({ mouth: 'smile', open: Math.min(0.95, talk(t, 1.2)), look: [0.1, 0.05], brows: t > 7.0 && t < 9 ? 'up' : undefined, blink: Math.abs(t - 5.4) < 0.05 ? 1 : 0 });
+    sat.setFace({ expr: t < 6.1 ? 'neutral' : t < 7.9 ? 'happy' : 'sly', talk: true, open: Math.min(0.95, talk(t, 1.2)), look: [0.1, 0.05], blink: Math.abs(t - 5.4) < 0.05 ? 1 : 0 });
     blobUnder(sat); return;
   }
   if (t >= 24.6 && t < END) {        // at the bengkel
@@ -229,9 +234,11 @@ function performSatria(t) {
     if (arrive < 1) clipPose(sat, SRC, 'walk', t * 1.05, { weight: 1 - arrive });
     stand(sat, p, yawTo(p, look2), t, { idle: 0.3, tc: t > 72 ? 74.3 : null, k: 0.9 });
     const sp = speaking('sat', t);
-    if (sp) { const beat = talk(t); arm(sat, 'L_', at(sat, 'Spine02', 0.28 + 0.05 * beat, 0.18, -0.08 + 0.08 * beat), 0, 0.6, -0.3); arm(sat, 'R_', at(sat, 'Spine02', 0.26 + 0.04 * beat, -0.2, -0.1 + 0.06 * beat), 0, -0.6, -0.3); speakHead(sat, t, 1.1, 0.9); }
+    if (sp && t > 29.3 && t < 31) { mo(sat, 'complain_01', (t - 29.3) * 1.0, 0.85); speakHead(sat, t, 1.1, 0.9); }                              // "kerja apaan cuma teriak-teriak?"
+    else if (sp) { const beat = talk(t); arm(sat, 'L_', at(sat, 'Spine02', 0.28 + 0.05 * beat, 0.18, -0.08 + 0.08 * beat), 0, 0.6, -0.3); arm(sat, 'R_', at(sat, 'Spine02', 0.26 + 0.04 * beat, -0.2, -0.1 + 0.06 * beat), 0, -0.6, -0.3); speakHead(sat, t, 1.1, 0.9); }
     else if (t > 33.4 && t < 72) armsCrossed(sat);
-    sat.setFace(sp ? { mouth: 'smile', open: Math.min(0.95, talk(t, 1.25)), brows: t > 29 && t < 31 ? 'up' : undefined } : t > 48.7 && t < 72 ? { mouth: 'o', open: 0.2, wide: 1 } : { mouth: 'smile' });
+    const sx = t < 26.9 ? 'confused' : t < 29.3 ? 'bored' : t < 31.2 ? 'annoyed' : t < 33.4 ? 'bored' : t < 46.9 ? 'neutral' : t < 52.6 ? 'shocked' : t < 67.3 ? 'surprised' : t < 68.2 ? 'shocked' : t < 74.2 ? 'surprised' : 'laughing';
+    sat.setFace({ expr: sx, talk: sp, open: sp ? Math.min(0.95, talk(t, 1.25)) : 0.5 });
     blobUnder(sat); return;
   }
   hide(sat);
@@ -263,14 +270,15 @@ function performBudi(t) {
     if (t < 38.4) rubHands(budi, t);
     else if (t < 40.2) { const k = ss(38.4, 38.6, t); for (const P of ['L_', 'R_']) arm(budi, P, at(budi, 'Head', 0.18, S_(P) * 0.07 * k, -0.08), 0.1, S_(P) * 0.5, -0.3); }   // cupped hands, shouting
     else if (t > 43.2 && t < 45.2) pointAt(budi, 'R_', toW2(V3(SEAT2.x - 0.1, 0.16, 0.2)));          // "standar motornya belum dinaikin"
-    else if (frozen || panic > 0.1) { for (const P of ['L_', 'R_']) arm(budi, P, at(budi, 'Spine01', 0.12, S_(P) * 0.12, 0.05), 0.1, S_(P) * 0.5, -0.3); }
+    else if (frozen) mo(budi, 'frightened', 0.55, 0.85);                                                             // frozen stiff
+    else if (panic > 0.1) mo(budi, 'scared_01', (t - 58.9) * 1.1, 0.9 * panic);
+    if (t > 77.9) mo(budi, 'depressed', 0.6 + (t - 77.9) * 0.6, ss(77.9, 78.4, t));                                  // "...mengerjai pendirinya sendiri"
   } else if (t > 21.7 && t < 24.6) look(budi, V3(-0.6, 0, -0.8).multiplyScalar(0.3 * Math.sin(t * 2.5)), 1);   // eyes on the traffic
   const sp = speaking('budi', t);
   if (sp) speakHead(budi, t, 1.2, 2.2);
-  const f = { open: sp ? 0.15 + talk(t, 1.4) : 0.3 + 0.2 * Math.abs(Math.sin(t * 3)) };
-  if (t > 50.8 && t < 58.9) Object.assign(f, { open: 0.05, sweat: cl((t - 51) * 0.5), blink: Math.abs(t - 52.0) < 0.05 ? 1 : 0 });
-  if (t > 58.9 && t < 68) Object.assign(f, { sweat: 1, blush: 0.6, open: sp ? f.open : 0.5 });
-  if (t > 75) Object.assign(f, { sweat: 1, open: 0.1 });
+  const bx = t < 21.7 ? 'neutral' : t < 24.7 ? 'sly' : t < 27.1 ? 'cool' : t < 29.3 ? 'smug' : t < 31.3 ? 'bored' : t < 33.6 ? 'cool' : t < 38.5 ? 'excited' : t < 40.2 ? 'happy' : t < 43.2 ? 'sly' : t < 46.9 ? 'smug' : t < 48.2 ? 'confused' : t < 58.9 ? 'shocked' : t < 60.6 ? 'crying' : t < 62.0 ? 'sad' : t < 67.3 ? 'embarrassed' : t < 68.5 ? 'shocked' : t < 77.9 ? 'surprised' : 'crying';
+  const f = { expr: bx, talk: sp, open: sp ? 0.15 + talk(t, 1.4) : 0.5 };
+  if (t > 50.8 && t < 58.9) Object.assign(f, { sweat: 1, blink: Math.abs(t - 52.0) < 0.05 ? 1 : 0 });
   budi.setFace(f); blobUnder(budi);
 }
 // Pak RT: rides in calmly (36-40.3), stops, turns his head, looks down at the stand, the cold stare; off the bike and towering over Budi; the whistle
@@ -337,10 +345,11 @@ function performCrowdC(t) {
     const p = M.start.clone().lerp(M.end, ease3(u)), nxt = M.start.clone().lerp(M.end, ease3(cl(u + 0.02)));
     const yaw = run ? Math.atan2(nxt.x - p.x, nxt.z - p.z) : yawTo(p, V3(1.0, 0, -4));
     resetPose(C);
-    if (run) { C.root.position.copy(p); C.root.rotation.set(0, yaw, 0); C.root.updateMatrixWorld(true); clipPose(C, SRC, 'run', t * 1.3 + M.seed, { weight: 1 }); }
+    if (run) { C.root.position.copy(p); C.root.rotation.set(0, yaw, 0); C.root.updateMatrixWorld(true); mo(C, 'run', t * 1.2 + M.seed); }
     else stand(C, p, yaw, t, { tc: 74.3 + M.delay * 0.15, k: 1.0 + 0.3 * hsh(M.seed), idle: M.seed });
     if (!run && t > 72.4 && t < 74.2) { for (const P of ['L_', 'R_']) arm(C, P, at(C, 'Head', 0.16, S_(P) * 0.07, -0.08), 0.1, S_(P) * 0.5, -0.3); }   // cupped hands: BANG, JAGANG BANG!
-    if (t > 74.9) clipPose(C, SRC, 'laugh_01', 1.2 + M.seed + (t - 74.9), { weight: ss(74.9, 75.3, t) * 0.7 });
+    if (!run && t > 74.1 && t < 76.2) mo(C, 'cheer', (t - 74.1) * 1.1 + M.seed * 0.1, ss(74.1, 74.35, t) * (1 - ss(75.9, 76.2, t)));
+    if (t > 75.9) mo(C, 'laugh_02', 0.5 + M.seed + (t - 75.9), ss(75.9, 76.3, t) * 0.8);
     C.root.updateMatrixWorld(true);
     if (C.setFace) { const shouting = speaking('warga', t);
       if (C === rey) C.setFace(shouting ? { screen: 'shout', mouth: 'shout', open: 0.1 + talk(t, 1.3) } : { screen: 'happy', mouth: 'grin' });
