@@ -74,6 +74,17 @@ function stand(C, P, yaw, t, { tc = null, k = 1, idle = 0, sway = 0 } = {}) {
   legsPlant(C, [P.clone().addScaledVector(s, 0.12).add(V3(0, C.footY + Math.max(0, u - 0.02), 0)), P.clone().addScaledVector(s, -0.12).add(V3(0, C.footY + Math.max(0, u - 0.02), 0))]);
   return u;
 }
+// ---- hand interaction helpers: basis (forward f, character-left l), point relative to a bone, arm IK with an elbow pole offset ----
+function basis(C) { const f = C.root.getWorldDirection(V3()); f.y = 0; f.normalize(); return { f, l: V3().crossVectors(V3(0, 1, 0), f).normalize() }; }
+function at(C, bone, df, dl, du) { const { f, l } = basis(C); return wpos(C, bone).addScaledVector(f, df).addScaledVector(l, dl).add(V3(0, du, 0)); }
+function arm(C, P, target, pf, pl, pu) { const { f, l } = basis(C), sh = wpos(C, P + 'Upperarm'); ik(B(C, P + 'Upperarm'), B(C, P + 'Forearm'), B(C, P + 'Hand'), target, sh.clone().addScaledVector(f, pf).addScaledVector(l, pl).add(V3(0, pu, 0))); }
+const S_ = (P) => (P === 'L_' ? 1 : -1);
+function handsOnHips(C) { const hw = wpos(C, 'L_Thigh').distanceTo(wpos(C, 'R_Thigh')) / 2 + 0.08; for (const P of ['L_', 'R_']) arm(C, P, at(C, 'Hip', 0.0, S_(P) * hw, 0.06), -0.15, S_(P) * 0.6, 0); }
+function pointAt(C, P, tgt) { const sh = wpos(C, P + 'Upperarm'); arm(C, P, sh.clone().add(tgt.clone().sub(sh).setLength(C.armL * 0.97)), 0, S_(P) * 0.2, -0.5); }
+function armsCrossed(C) { arm(C, 'L_', at(C, 'Spine02', 0.17, -0.09, -0.1), 0.3, 0.5, -0.2); arm(C, 'R_', at(C, 'Spine02', 0.2, 0.09, -0.07), 0.3, -0.5, -0.2); }
+function clap(C, t, rate = 13) { const g = 0.015 + 0.07 * Math.abs(Math.sin(t * rate)); for (const P of ['L_', 'R_']) arm(C, P, at(C, 'Spine02', 0.24, S_(P) * g, 0.02), 0.1, S_(P) * 0.5, -0.3); }
+function rubHands(C, t) { const c = Math.sin(t * 9) * 0.03; for (const P of ['L_', 'R_']) arm(C, P, at(C, 'Spine01', 0.2, S_(P) * 0.025 + c * S_(P) * 0.4, 0.04 + c * S_(P)), 0.1, S_(P) * 0.5, -0.3); }
+const talk = (t, k = 1.25) => Math.min(1, env(t) * k);
 function blobUnder(C, base = 0.006, k = 0.55) { C.root.updateMatrixWorld(true); const a = wpos(C, 'L_Foot'), b = wpos(C, 'R_Foot'), h = Math.max(0, (a.y + b.y) / 2 - base - 0.08);
   C.blob.position.set((a.x + b.x) / 2, base, (a.z + b.z) / 2 + 0.02); const s = k * (1 - Math.min(0.6, h * 2.5)); C.blob.scale.set(s * 1.1, s * 0.75, 1); C.blob.material.opacity = 1 - Math.min(0.7, h * 3); }
 
@@ -86,7 +97,7 @@ function bikeZ(t) {                   // world z of the bike along the lane (mov
   const d = t - 2.35; return STOP_Z + 0.06 + 6.0 * d * d;
 }
 const POS = { rey: V3(1.91, 0, -14.28), wowo: V3(2.83, 0, -15.47), wati: V3(2.35, 0, -16.6), ucup: V3(1.95, 0, -13.6),
-  sat: V3(3.13, 0, -10.81), pakrt: V3(3.25, 0, -12.75), budi: V3(6.97, 0, -13.21) };
+  sat: V3(3.13, 0, -10.81), pakrt: V3(3.25, 0, -12.75), budi: V3(5.41, 0, -14.79) };
 const yawTo = (from, to) => Math.atan2(to.x - from.x, to.z - from.z);
 
 function perform(t) {
@@ -124,6 +135,9 @@ function performA(t) {
   if (t > 1.0 && t < T_HI) Object.assign(a, { look: [0.3, 1], mouth: t > 1.5 ? 'flat' : 'o', open: t > 1.5 ? 0 : 0.35, brows: t > 1.6 ? 'sad' : undefined });
   if (t >= T_HI) Object.assign(a, { wide: 1, blush: ss(T_HI, T_HI + 0.25, t), mouth: 'embarrassed', brows: 'sad', look: [-0.6, 0], sweat: cl((t - T_HI) * 2) });
   if (Math.abs(t - 0.55) < 0.05) a.blink = 1;
+  { const palm = ss(T_HI + 0.12, T_HI + 0.3, t) * (1 - ss(2.3, 2.45, t));      // malu: left hand over the face
+    if (palm > 0.01) { const hd = wpos(adit, 'Head'), fw = rw(V3(-1, 0, 0)); const tgt = hd.clone().addScaledVector(fw, 0.13).add(V3(0, -0.03, 0)), cur = reachOnBar('L_', GRIP_L);
+      ik(B(adit, 'L_Upperarm'), B(adit, 'L_Forearm'), B(adit, 'L_Hand'), cur.lerp(tgt, palm), wpos(adit, 'L_Upperarm').add(rw(V3(0.1, -0.4, 0.45)))); } }
   adit.setFace(a);
   { const bw = W(V3(0, 0, 0)); adit.blob.position.set(bw.x, 0.006, bw.z); adit.blob.scale.set(0.75, 1.8, 1); }
 
@@ -146,9 +160,15 @@ function performA(t) {
   }
   if (t > T_HI + 0.45) for (const [C, ph] of [[rey, 0.2], [wowo, 0], [wati, 0.5], [ucup, 0.3]]) clipPose(C, SRC, 'laugh_01', 1.2 + ph + (t - T_HI - 0.45) * 1.1, { weight: ss(T_HI + 0.45, T_HI + 0.75, t) });
   const hi = t > T_HI - 0.04;
-  wowo.setFace(hi ? { mouth: 'grin', happyEyes: true, brows: 'up' } : { mouth: 'cheeky', happyEyes: t > 0.8, brows: 'up' });
-  wati.setFace(hi ? { mouth: 'shout', open: 0.75 + 0.2 * Math.sin(t * 30), brows: 'angry' } : { mouth: 'frown', look: [-0.4, 0], brows: 'angry' });   // emak galak: ikut teriak sambil melotot
-  ucup.setFace({ expr: t < 1.0 ? 'kaget' : !hi ? 'bingung' : t < 2.5 ? 'ketawa' : 'senang', open: hi ? 0.6 + 0.4 * Math.abs(Math.sin(t * 22)) : 0.4, look: [-0.5, 0] });   // Ucup sheet expressions
+  const adW = wpos(adit, 'L_Foot');
+  if (t < T_HI - 0.3) handsOnHips(wati);                                                     // emak galak: kacak pinggang
+  if (t > T_HI + 0.1) { arm(wati, 'R_', at(wati, 'R_Upperarm', 0.18, -0.05, 0.3 + 0.04 * Math.sin(t * 26)), 0, -0.6, -0.2); }   // shaking fist
+  if (t > T_HI + 0.1) { pointAt(wowo, 'R_', adW); arm(wowo, 'L_', at(wowo, 'Spine01', 0.22, 0.02, 0.0), 0.1, 0.6, -0.3); }        // point at Adit + hold the belly
+  if (t > T_HI + 0.15) clap(ucup, t);                                                        // Ucup claps
+  if (t > T_HI + 0.25) pointAt(rey, 'R_', adW);                                              // Reyhan points at the foot (arm down while shouting, per Irav)
+  wowo.setFace(hi ? { mouth: 'shout', open: 0.25 + talk(t), happyEyes: true, brows: 'up' } : { mouth: 'cheeky', happyEyes: t > 0.8, brows: 'up' });
+  wati.setFace(hi ? { mouth: 'shout', open: 0.2 + talk(t), brows: 'angry' } : { mouth: 'frown', look: [-0.4, 0], brows: 'angry' });   // emak galak: ikut teriak sambil melotot
+  ucup.setFace({ expr: t < 1.0 ? 'kaget' : !hi ? 'bingung' : t < 2.5 ? 'ketawa' : 'senang', open: hi ? 0.15 + talk(t) : 0.4, look: [-0.5, 0] });   // Ucup sheet expressions
   for (const C of [rey, wowo, wati, ucup]) blobUnder(C);
 }
 function performB(t) {
@@ -156,20 +176,26 @@ function performB(t) {
   camera(t);
   resetPose(sat); sat.root.position.copy(POS.sat); sat.root.rotation.set(0, yawTo(POS.sat, cam.position) + 0.12, 0); sat.root.updateMatrixWorld(true);
   clipPose(sat, SRC, 'look_around', 2.0 + (t - T_S4) * 0.5, { weight: 0.55 });
-  clipPose(sat, SRC, 'greet_03', 2.6 + (t - 3.6) * 0.9, { weight: 0.7 * ss(3.6, 3.95, t) * (1 - ss(4.5, 4.85, t)) });
   sat.root.updateMatrixWorld(true);
   const camDir = cam.position.clone().sub(wpos(sat, 'NeckTwist01')).setY(0).normalize();
   look(sat, camDir.multiplyScalar(0.3).add(V3(0, -env(t) * 0.06, 0)), 1);
-  sat.setFace({ mouth: 'smile', open: Math.min(0.95, env(t) * 1.15), look: [0.1, 0.05], brows: t > 4.0 && t < 4.6 ? 'up' : undefined, blink: Math.abs(t - 3.45) < 0.05 ? 1 : 0 });
+  { const beat = talk(t), pnt = ss(3.5, 3.7, t) * (1 - ss(4.0, 4.2, t));
+    arm(sat, 'L_', at(sat, 'Spine02', 0.27 + 0.04 * beat, 0.16, -0.12 + 0.07 * beat), 0.0, 0.6, -0.3);                         // open palm (left), bobbing on the words
+    const road = V3(0.8, 1.0, -15.5), restR = at(sat, 'Hip', 0.05 + 0.03 * beat, -0.2, 0.0);
+    if (pnt > 0.01) { const sh = wpos(sat, 'R_Upperarm'); arm(sat, 'R_', restR.lerp(sh.clone().add(road.clone().sub(sh).setLength(sat.armL * 0.95)), pnt), 0, -0.3, -0.5); }   // right hand points at the road ("siapa yang...")
+    else arm(sat, 'R_', restR, -0.1, -0.5, 0); }
+  sat.setFace({ mouth: 'smile', open: Math.min(0.95, talk(t, 1.2)), look: [0.1, 0.05], brows: t > 4.0 && t < 4.6 ? 'up' : undefined, blink: Math.abs(t - 3.45) < 0.05 ? 1 : 0 });
   // ---------- Pak RT: calm, stands by his matic, slow head turn to camera (the secret founder) ----------
   stand(pakrt, POS.pakrt, yawTo(POS.pakrt, V3(0.9, 0, -8.8)) - 0.7, t, { idle: 0.5 });
   look(pakrt, V3(0.9, 0, -8.8).sub(POS.pakrt).normalize().multiplyScalar(0.3 * ss(3.6, 4.4, t)), 1);
+  armsCrossed(pakrt);
   pakrt.setFace({ mouth: 'flat', look: [-0.6 * ss(3.6, 4.4, t), 0], brows: 'angry', blink: Math.abs(t - 3.3) < 0.05 ? 1 : 0 });
   // ---------- Budi peeks from behind the pos ronda, cheeky: getting ready for the next victim ----------
   const peek = ss(3.3, 3.8, t);
-  resetPose(budi); budi.root.position.copy(POS.budi).add(V3(-0.05 * peek, 0, 0.35 * peek)); budi.root.rotation.set(0, yawTo(POS.budi, V3(0.9, 0, -8.8)), 0); budi.root.updateMatrixWorld(true);
+  resetPose(budi); budi.root.position.copy(POS.budi).add(V3(-0.3 * peek, 0, 0.15 * peek)); budi.root.rotation.set(0, yawTo(POS.budi, V3(0.9, 0, -8.8)), 0); budi.root.updateMatrixWorld(true);
   clipPose(budi, SRC, 'look_around', 4.0 + (t - T_S4) * 0.8, { weight: 1 });
   lean(budi, 0.12, -0.35 * peek);
+  rubHands(budi, t);
   budi.setFace({ open: 0.3 + 0.3 * Math.abs(Math.sin(t * 3)), blink: Math.abs(t - 4.1) < 0.05 ? 1 : 0 });   // plenger (default derp face)
   for (const C of [sat, pakrt, budi]) blobUnder(C);
 }

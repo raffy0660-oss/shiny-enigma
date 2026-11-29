@@ -104,7 +104,7 @@ node scripts/render.js sampel5.html out/frames 0 5 24 1080 1920      # ±10 s/fr
 ffmpeg -ss 0 -t 5 -i audio/vo_full.m4a -af "afade=t=out:st=4.55:d=0.45" vo5.wav
 ffmpeg -framerate 24 -i out/frames/f_%05d.jpg -i vo5.wav -c:v libx264 -crf 18 -pix_fmt yuv420p -r 30 -c:a aac -shortest sampel5.mp4
 ```
-Shot: 0–1 Reyhan teriak (mulut ikut VO) · 1–1,75 kaki Adit ke standar · 1,75–2,95 HIHUU (Reyhan, Wowo, Wati, Ucup lompat; Adit blush) · 2,95–5 Satria narasi depan pos ronda, Pak RT diam di belakang, Budi mengintip. Caption digambar di halaman (`captions=0` untuk mematikan). Debug kamera: `?cam=x,y,z,tx,ty,tz,fov&raw=1`.
+Shot: 0–1 Reyhan teriak (mulut ikut VO) · 1–1,75 kaki Adit ke standar · 1,75–2,95 HIHUU (Reyhan, Wowo, Wati, Ucup lompat; Adit blush) · 2,95–5 Satria narasi depan pos ronda, Pak RT diam di belakang, Budi mengintip. Caption digambar di halaman (`captions=0` untuk mematikan). **Mulut** semua yang bicara/teriak mengikuti energi VO (`talk(t)` dari `vo_env.json`). **Tangan** lewat IK (`arm`, `at`, `pointAt`, `handsOnHips`, `armsCrossed`, `clap`, `rubHands` di `_main5.js`): Wati kacak pinggang lalu acung kepalan, Wowo menunjuk Adit + pegang perut, Ucup tepuk tangan, Reyhan menunjuk kaki Adit (saat teriak tangan tetap di samping badan), Adit tutup muka malu, Satria tangan terbuka + menunjuk jalan pakai tangan kanan (sisi jalan), Pak RT melipat tangan, Budi menggosok tangan. Tangan yang menunjuk harus dari sisi yang sama dengan targetnya, jangan menyilang badan. Debug kamera: `?cam=x,y,z,tx,ty,tz,fov&raw=1`.
 
 ## 6. Jebakan yang sudah ketemu
 
