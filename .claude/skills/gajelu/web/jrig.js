@@ -449,9 +449,20 @@ export async function loadCharFromDonor(name, donorName, { rotY = 0, scale = 1.7
   });
   const pos = geo.attributes.position, N = pos.count, si = new Uint16Array(N * 4), sw = new Float32Array(N * 4);
   const headY = P('Head').y, S = segs.length;
-  const A = new Float32Array(S * 3), D = new Float32Array(S * 3), L2 = new Float32Array(S), IDX = segs.map((s) => s.i), ISHEAD = segs.map((s) => s.n === 'Head');
+  const A = new Float32Array(S * 3), D = new Float32Array(S * 3), L2 = new Float32Array(S), IDX = segs.map((s) => s.i), ISHEAD = segs.map((s) => s.n === 'Head'), ISARM = segs.map((s) => /arm|Hand|Finger|Thumb|Index|Middle|Ring|Pinky/.test(s.n));
   segs.forEach((s, q) => { A.set([s.a.x, s.a.y, s.a.z], q * 3); const dx = s.b.x - s.a.x, dy = s.b.y - s.a.y, dz = s.b.z - s.a.z; D.set([dx, dy, dz], q * 3); L2[q] = dx * dx + dy * dy + dz * dz || 1e-9; });
-  const P3 = pos.array;
+  const P3 = pos.array; globalThis.__WD = globalThis.__WD || {};
+  const HEAD_I = byName.Head ?? -1, NECK_I = byName.NeckTwist01 ?? -1, HP = P('Head'), HH = dbb.max.y - dbb.min.y, HEAD_R = HH * 0.24, NECK_BAND = HH * 0.03;
+  // the model's real neck: the narrowest horizontal slice just around the donor's Head joint (big voxel chins / ears hang below that joint)
+  let neckY = headY, faceHW = 0, faceHZ = 0; { const NS = 40, lo = headY - 0.14 * HH, hi = headY + 0.03 * HH, wd = new Float32Array(NS);
+    for (let k = 0; k < N; k++) { const y = P3[k * 3 + 1]; if (y < lo || y >= hi) continue; const dx = Math.abs(P3[k * 3] - HP.x), dz = Math.abs(P3[k * 3 + 2] - HP.z);
+      if (dx > HEAD_R || dz > HEAD_R) continue; const b = Math.min(NS - 1, Math.floor((y - lo) / (hi - lo) * NS)); wd[b] = Math.max(wd[b], Math.max(dx, dz * 0.8)); }
+    let bi = -1; for (let b = 1; b < NS - 1; b++) if (wd[b] > 0 && (bi < 0 || wd[b] < wd[bi] - 1e-4)) bi = b;
+    if (bi >= 0) neckY = Math.min(headY, lo + (bi + 0.5) / NS * (hi - lo));
+    // face width (ears included) measured at face level; the head lock only works inside it, shoulder tops beside the chin keep body weights
+    for (let k = 0; k < N; k++) { const y = P3[k * 3 + 1]; if (y < headY + 0.03 * HH || y > headY + 0.09 * HH) continue; const dx = Math.abs(P3[k * 3] - HP.x), dz = Math.abs(P3[k * 3 + 2] - HP.z);
+      if (dx < HEAD_R && dz < HEAD_R) { faceHW = Math.max(faceHW, dx); faceHZ = Math.max(faceHZ, dz); } } globalThis.__NECK = globalThis.__NECK || {}; globalThis.__NECK[name] = { headY, neckY, HH, HEAD_R, faceHW, faceHZ, HP: HP.toArray() }; }
+  const DBG = {}; globalThis.__WD[name] = DBG;
   for (let k = 0; k < N; k++) {
     const x = P3[k * 3], y = P3[k * 3 + 1], z = P3[k * 3 + 2];
     let d0 = 1e9, d1 = 1e9, d2 = 1e9, i0 = 0, i1 = 0, i2 = 0;
@@ -459,12 +470,28 @@ export async function loadCharFromDonor(name, donorName, { rotY = 0, scale = 1.7
       const ax = x - A[q * 3], ay = y - A[q * 3 + 1], az = z - A[q * 3 + 2];
       let t = (ax * D[q * 3] + ay * D[q * 3 + 1] + az * D[q * 3 + 2]) / L2[q]; t = t < 0 ? 0 : t > 1 ? 1 : t;
       const ex = ax - D[q * 3] * t, ey = ay - D[q * 3 + 1] * t, ez = az - D[q * 3 + 2] * t;
-      let d = Math.sqrt(ex * ex + ey * ey + ez * ez); if (y > headY + 0.01 && !ISHEAD[q]) d += 0.2;
+      let d = Math.sqrt(ex * ex + ey * ey + ez * ez); if (y > headY + 0.01 && !ISHEAD[q] && Math.abs(x - HP.x) < faceHW * 1.02 && Math.abs(z - HP.z) < faceHZ * 1.05) d += 0.2;
       if (d < d0) { d2 = d1; i2 = i1; d1 = d0; i1 = i0; d0 = d; i0 = q; } else if (d < d1) { d2 = d1; i2 = i1; d1 = d; i1 = q; } else if (d < d2) { d2 = d; i2 = q; }
     }
     const w0 = 1 / Math.pow(d0 + 0.004, 4), w1 = 1 / Math.pow(d1 + 0.004, 4), w2 = 1 / Math.pow(d2 + 0.004, 4), tw = w0 + w1 + w2;
     si[k * 4] = IDX[i0]; si[k * 4 + 1] = IDX[i1]; si[k * 4 + 2] = IDX[i2]; sw[k * 4] = w0 / tw; sw[k * 4 + 1] = w1 / tw; sw[k * 4 + 2] = w2 / tw;
+    // rigid head (29 Nov, Irav: "kepalanya meleyot"): everything above the neck base and inside the head's footprint follows the Head bone only,
+    // with a short blend to the neck just below; big hair near the shoulders no longer gets dragged by the clavicle / upper-arm bones
+    if (DBG && y > neckY - 0.1 && Math.abs(x - HP.x) > 0.12) { const key = segs[i0].n + '|' + (y > headY ? 'aboveJ' : y > neckY ? 'neckzone' : 'below') + '|' + (Math.abs(x - HP.x) > HEAD_R ? 'out' : 'in'); DBG[key] = (DBG[key] || 0) + 1; }
+    if (HEAD_I >= 0 && !globalThis.NOLOCK && (y > headY + 0.004 || (!ISARM[i0] && !ISARM[i1]))) { const hx = x - HP.x, hz = z - HP.z, inFoot = (Math.abs(hx) < faceHW * 1.02 && Math.abs(hz) < faceHZ * 1.05) || (y > headY + 0.03 * HH && !(ISARM[i0] && Math.abs(hx) > HEAD_R));
+      const k1 = (y - (neckY - NECK_BAND)) / NECK_BAND;                 // 0 at the bottom of the band, 1 at the neck base
+      if (inFoot && k1 >= 1) { si[k * 4] = HEAD_I; si[k * 4 + 1] = 0; si[k * 4 + 2] = 0; sw[k * 4] = 1; sw[k * 4 + 1] = 0; sw[k * 4 + 2] = 0; }
+      else if (inFoot && k1 > 0 && NECK_I >= 0) { si[k * 4] = HEAD_I; si[k * 4 + 1] = NECK_I; si[k * 4 + 2] = 0; sw[k * 4] = k1; sw[k * 4 + 1] = 1 - k1; sw[k * 4 + 2] = 0; } }
   }
+  // mesh islands (ears, hair tufts, hat parts) that mostly follow the head become fully rigid with it, so no lobe is left hanging on a shoulder
+  if (HEAD_I >= 0 && !globalThis.NOLOCK) { const par = new Int32Array(N); for (let k = 0; k < N; k++) par[k] = k;
+    const fnd = (k) => { while (par[k] !== k) { par[k] = par[par[k]]; k = par[k]; } return k; }, uni = (a, b) => { a = fnd(a); b = fnd(b); if (a !== b) par[a] = b; };
+    const ix = geo.index ? geo.index.array : null, T = ix ? ix.length : N;
+    for (let k = 0; k < T; k += 3) { const a = ix ? ix[k] : k, b = ix ? ix[k + 1] : k + 1, c = ix ? ix[k + 2] : k + 2; uni(a, b); uni(b, c); }
+    const qk = new Map(); for (let k = 0; k < N; k++) { const key = Math.round(P3[k * 3] * 2000) + ',' + Math.round(P3[k * 3 + 1] * 2000) + ',' + Math.round(P3[k * 3 + 2] * 2000); const o = qk.get(key); if (o === undefined) qk.set(key, k); else uni(k, o); }
+    const tot = new Map(), hd = new Map(); for (let k = 0; k < N; k++) { const r = fnd(k); tot.set(r, (tot.get(r) || 0) + 1); if (si[k * 4] === HEAD_I && sw[k * 4] > 0.5) hd.set(r, (hd.get(r) || 0) + 1); }
+    let nIs = 0; for (let k = 0; k < N; k++) { const r = fnd(k), n = tot.get(r); if (n < N * 0.25 && (hd.get(r) || 0) > n * 0.5) { si[k * 4] = HEAD_I; si[k * 4 + 1] = 0; si[k * 4 + 2] = 0; si[k * 4 + 3] = 0; sw[k * 4] = 1; sw[k * 4 + 1] = 0; sw[k * 4 + 2] = 0; sw[k * 4 + 3] = 0; nIs++; } }
+    globalThis.__ISL = globalThis.__ISL || {}; globalThis.__ISL[name] = { islands: tot.size, rigid: nIs, N }; }
   geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
   const mesh = new THREE.SkinnedMesh(geo, tm.material); mesh.castShadow = mesh.receiveShadow = true;
   // swap the donor's visible mesh for the new one, keep its bone hierarchy

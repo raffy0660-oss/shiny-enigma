@@ -90,22 +90,26 @@ const whistle = new THREE.Group();
 const stool = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.14, 0.42, 16), new THREE.MeshStandardMaterial({ color: '#d8423a', roughness: 0.6 }));
 stool.castShadow = stool.receiveShadow = true; scene.add(stool);
 
-// ---------- crowd clones for "sekitar 20 orang" ----------
+// ---------- the crowd: ONE joined black mass behind the main cast (Irav's reference: silhouettes shoulder to shoulder, overlapping, fading out at the feet) ----------
 const CLONES = [];
-const SIL = new THREE.MeshBasicMaterial({ color: '#16131c' });
-{ const bases = [rey, wowo, wati, ucup, sat, rey, wowo, wati, ucup, sat, wowo, rey];
+const SIL = new THREE.MeshBasicMaterial({ color: '#0b0a0e', fog: false, transparent: true, depthWrite: true });
+SIL.onBeforeCompile = (sh) => {                                       // fade to transparent toward the ground: legs dissolve like the reference
+  sh.vertexShader = 'varying float vWY;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vWY = (modelMatrix * vec4(transformed, 1.0)).y;');
+  sh.fragmentShader = 'varying float vWY;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n  gl_FragColor.a *= mix(0.12, 1.0, smoothstep(0.02, 0.85, vWY));'); };
+{ const bases = Array.from({ length: 24 }, (_, i) => [wati, rey, wowo, budi, sat][(i * 3) % 5]);
   bases.forEach((C0, i) => { const root = SkeletonUtils.clone(C0.root); const bones = {}; root.traverse((o) => { if (o.isBone) bones[o.name] = o; });
     const rest = {}; for (const [n, b] of Object.entries(C0.rest)) rest[n] = b.clone();
-    const blob = C0.blob.clone(); blob.material = C0.blob.material.clone();
-    const C = { name: C0.name + '_c' + i, root, bones, rest, armL: C0.armL, footY: C0.footY, hipY: C0.hipY, blob, base: C0 };
-    root.traverse((o) => { if (o.isMesh) { if (o.material && o.material.polygonOffset) o.visible = false; else { o.material = SIL; o.castShadow = true; } } });   // silhouette: black, no painted face
-    root.scale.multiplyScalar(0.92 + 0.14 * hsh(i * 7.1)); scene.add(root); scene.add(blob); CLONES.push(C); }); }
-// crowd marks at location C: start far up the road / from Gang Melati, end in an arc behind Pak RT
+    const C = { name: C0.name + '_c' + i, root, bones, rest, armL: C0.armL, footY: C0.footY, hipY: C0.hipY, base: C0 };
+    root.traverse((o) => { if (o.isMesh) { if (o.material && o.material.polygonOffset) o.visible = false; else { o.material = SIL; o.castShadow = false; o.renderOrder = 1; } } });   // silhouette: black, no painted face
+    root.scale.multiplyScalar(0.94 + 0.16 * hsh(i * 7.1)); scene.add(root); CLONES.push(C); }); }
+// formation: 3 tight rows (8 per row, 0.34 m apart = overlapping shoulders) right behind the main 4, rows staggered; the whole pack runs in together
+const PACK_END = V3(-0.55, 0, 4.25), PACK_START = V3(-0.2, 0, 23.5), PACK_X = V3(1, 0, 0.32).normalize(), PACK_Z = V3(-0.32, 0, 1).normalize();
 const CROWD = CLONES.concat([rey, wowo, wati, ucup]).map((C, i) => {
-  const main = !C.base, n = 16, a = (i / (n - 1)) * Math.PI * 0.9 - 0.05, r = main ? 2.2 : 3.4 + 0.9 * (i % 3);
-  const end = V3(1.2 + Math.cos(a + Math.PI / 2) * r * 0.9, 0, 2.6 + Math.sin(a + Math.PI / 2) * r * 0.55 + (i % 2) * 0.4);
-  const fromGang = i % 4 === 1, start = fromGang ? V3((i % 8 < 4 ? -9 : 10) + hsh(i) * 2, 0, 5.6 + hsh(i * 3) * 1.2) : V3(-1.6 + hsh(i * 5) * 3.6, 0, 20 + hsh(i * 9) * 8);
-  return { C, start, end, delay: hsh(i * 2.3) * 0.9, seed: hsh(i * 4.1) * 6 };
+  if (!C.base) { const j = i - CLONES.length, a = 0.25 + (j / 3.5) * 2.35;      // main 4: arc r 2.2 in front of the pack
+    const end = V3(1.2 + Math.cos(a + Math.PI / 2) * 1.98, 0, 2.6 + Math.sin(a + Math.PI / 2) * 1.21);
+    return { C, start: V3(-1.2 + j * 0.8, 0, 20.5 + hsh(i * 9) * 1.5), end, delay: 0.1 + hsh(i * 2.3) * 0.25, seed: hsh(i * 4.1) * 6 }; }
+  const row = i % 3, k = Math.floor(i / 3), off = PACK_X.clone().multiplyScalar((k - 3.5 + (row % 2) * 0.5) * 0.34 + (hsh(i * 1.3) - 0.5) * 0.08).addScaledVector(PACK_Z, row * 0.42 + (hsh(i * 3.7) - 0.5) * 0.1);
+  return { C, start: PACK_START.clone().add(off), end: PACK_END.clone().add(off), delay: 0.2 + hsh(i * 2.3) * 0.3, seed: hsh(i * 4.1) * 6 };
 });
 
 // ---------- locations ----------
@@ -247,8 +251,10 @@ function performSatria(t) {
 function performBudi(t) {
   if (t >= 7.6 && t < 9.0) {
     hide(budi, true); resetPose(budi);
-    const peek = ss(7.8, 8.4, t), base = GM.pole.clone().add(V3(0.45, 0, 0.35));
-    budi.root.position.copy(base).add(V3(-0.25 * peek, 0, -0.05 * peek)); budi.root.rotation.set(0, yawTo(base, V3(-4.2, 0, -18.6)), 0); budi.root.updateMatrixWorld(true);
+    // real pole (Tripo): centre (-2.70, -16.50), 0.2 m square. Budi hides BEHIND it (away from Satria) and leans sideways so only his head clears its edge
+    const peek = ss(7.8, 8.4, t), POLE = V3(-2.7, 0, -16.5), away = POLE.clone().sub(GM.stop).setY(0).normalize(), lat = V3(away.z, 0, -away.x).multiplyScalar(-1);
+    const base = POLE.clone().addScaledVector(away, 0.62);
+    budi.root.position.copy(base).addScaledVector(lat, 0.1 * peek); budi.root.rotation.set(0, yawTo(base, GM.stop), 0); budi.root.updateMatrixWorld(true);
     clipPose(budi, SRC, 'look_around', 4.0 + t * 0.6, { weight: 1 });
     lean(budi, 0.12, 0.35 * peek); rubHands(budi, t);
     budi.setFace({ open: 0.3 + 0.3 * Math.abs(Math.sin(t * 3)) }); blobUnder(budi); stool.visible = false; return;
@@ -310,12 +316,18 @@ function performPakRT(t) {
     const off = toW2(V3(bx + SEAT2.x, 0, 0.55)), w = ss(RT_OFF, 56.0, t), p = off.clone().lerp(LC.rtStand, w);
     const yaw = t < 68.4 ? yawTo(p, LC.budi) : yawTo(p, V3(p.x - 0.4, 0, p.z - 3));                  // finale: turns to the camera/crowd
     pakrt.root.position.copy(p); pakrt.root.rotation.set(0, yaw, 0); pakrt.root.updateMatrixWorld(true);
-    if (w < 1) clipPose(pakrt, SRC, 'walk', t * 0.9, { weight: 1 - w });
     stand(pakrt, p, yaw, t, { idle: 0.2, sway: 0.12 * ss(56, 56.6, t) * (1 - ss(58.6, 59, t)) });
+    // manual walk (no emote clips for Pak RT, Irav): IK steps + bob + arm swing while he walks from the bike to Budi
+    const wk = (t > RT_OFF && w < 1) ? Math.min(1, (t - RT_OFF) / 0.25, (1 - w) / 0.08) : 0;
+    if (wk > 0.01) { const f = pakrt.root.getWorldDirection(V3()), ph = (t - RT_OFF) * Math.PI * 2 * 1.5;
+      pakrt.root.position.y += wk * 0.018 * Math.abs(Math.cos(ph)); pakrt.root.updateMatrixWorld(true);
+      const feet = ['L_', 'R_'].map((P, i) => { const th = wpos(pakrt, P + 'Thigh'), s2 = Math.sin(ph + i * Math.PI), lift = Math.max(0, Math.cos(ph + i * Math.PI)) * 0.07;
+        return V3(th.x, p.y + pakrt.footY + lift * wk, th.z).addScaledVector(f, 0.15 * s2 * wk); });
+      legsPlant(pakrt, feet); armsDown(pakrt, 0.12 * Math.sin(ph) * wk, 0.14); }
     // hands: arms crossed while he talks down to Budi; right hand to the chest pocket (61.8-63.4), whistle up (65.8-66.8), blows (67.3-68.0), finale fist up
     const pocket = ss(61.9, 62.6, t) * (1 - ss(63.6, 64.2, t)), show = ss(64.0, 64.6, t) * (1 - ss(65.8, 66.4, t)), blow = ss(65.9, 66.7, t) * (1 - ss(68.2, 68.8, t));
-    if (t < 61.8) armsCrossed(pakrt);
-    else armsDown(pakrt, 0, 0.12);
+    if (t < 61.8 && wk < 0.5) armsCrossed(pakrt);
+    else if (wk < 0.5) armsDown(pakrt, 0, 0.12);
     const hand = pocket > 0.01 ? at(pakrt, 'Spine02', 0.16, -0.1, 0.02) : show > 0.01 ? at(pakrt, 'Spine02', 0.32, -0.12, 0.06) : blow > 0.01 ? at(pakrt, 'Head', 0.12, -0.02, -0.07) : null;
     if (hand) arm(pakrt, 'R_', hand, 0, -0.6, -0.3);
     if (t > 68.8 && t < 77.9) arm(pakrt, 'R_', at(pakrt, 'R_Upperarm', 0.1, -0.12, 0.45), 0, -0.6, 0);  // ketua komunitas: fist up
@@ -372,7 +384,7 @@ const fn = (t0, t1, f, extra = {}) => SHOTS.push({ t0, t1, f, ...extra });
 const headOf = (C, dy = 0.1) => wpos(C, 'Head').add(V3(0, dy, 0));
 // camera at `dist` from the head toward `from` (a world point), lens punch fov0 -> fov1 at `at` (+12 % dolly)
 const face = (t0, t1, C, from, dist, fov0, fov1, at, dur = 0.5, dy = 0.04, aim = 0) => SHOTS.push({ t0, t1, f: (t) => { const h = headOf(C), k = ease3(cl((t - at) / dur));
-  const d = P3(from).sub(h).setY(0).normalize(); return { pos: h.clone().addScaledVector(d, dist * (1 - 0.12 * k)).add(V3(0, dy, 0)), tgt: h.clone().add(V3(0, aim, 0)), fov: fov0 + (fov1 - fov0) * k }; } });
+  const d = P3(from).sub(h).setY(0).normalize(); return { pos: h.clone().addScaledVector(d, dist * 1.55 * (1 - 0.12 * k)).add(V3(0, dy, 0)), tgt: h.clone().add(V3(0, aim, 0)), fov: fov0 + (fov1 - fov0) * k }; } });
 const near = (A, k, fov) => ({ pos: A.pos.clone().lerp(A.tgt, k), tgt: A.tgt.clone(), fov });         // same angle, closer
 // --- hook ---
 { const A = C_([0.05, 1.2, -16.3], [1.92, 1.18, -14.28], 44); hp(0, 1.0, A, near(A, 0.38, 38), 0.3, 0.5); }
@@ -386,7 +398,7 @@ fn(2.3, 2.62, povAdit, { shake: [2.3, 0.012] }); fn(2.62, 2.95, frontAdit(E1));
 fn(2.95, 4.7, (t) => { const p = satWalkPos(t); return { pos: V3(-6.9, 1.45, -18.3), tgt: p.clone().add(V3(0, 1.1, 0)), fov: 46 }; });
 fn(4.7, 6.08, (t) => { const p = satWalkPos(t), k = ease3(cl((t - 5.1) / 0.6)); return { pos: V3(p.x + 2.3 - 0.9 * k, 1.25, p.z - 0.3), tgt: V3(p.x, 1.12, p.z), fov: 44 - 4 * k }; });
 kf(6.1, 6.78, C_([-6.2, 6.4, -22.5], [-3, 0.6, -12], 52), C_([-5.6, 7.6, -23.4], [-3, 0.6, -12], 52));
-{ const A = C_([-2.6, 1.4, -18.7], [-4.3, 1.12, -16.2], 44), Bc = C_([-3.9, 1.25, -18.4], [-2.45, 1.0, -16.05], 36); hp(6.8, 9.0, A, Bc, 8.05, 0.6); }
+{ const A = C_([-6.4, 1.4, -15.45], [-4.4, 1.15, -16.2], 44), Bc = C_([-5.8, 1.3, -15.4], [-2.45, 1.0, -16.2], 30); hp(6.8, 9.0, A, Bc, 8.0, 0.7); }   // down Gang Mawar: Satria in front, then the lens finds Budi peeking behind the pole
 fn(9.0, 10.88, (t) => { const zb = -30 + 7.2 * (t - 9.0); return { pos: V3(-1.1, 0.4, -19.6), tgt: V3(0.8, 0.6, zb), fov: 50 }; });
 { const A = C_([0.2, 1.25, -16.4], [1.92, 1.2, -14.28], 44); hp(10.9, 12.5, A, near(A, 0.42, 36), 11.6, 0.6); }
 // --- flashback (black & white) ---
@@ -426,9 +438,9 @@ face(61.8, 64.48, pakrt, [3.2, 0, 0.3], 2.5, 44, 34, 63.0, 0.6, 0.0, -0.35);
 fn(64.5, 65.78, (t) => { const w = whistle.position.clone(), d = V3(3.2, 0, 0.0).sub(headOf(pakrt)).setY(0).normalize(); return { pos: w.clone().addScaledVector(d, 0.62 - 0.05 * (t - 64.5)).add(V3(0, 0.12, 0)), tgt: w, fov: 30 }; });
 SHOTS.push({ t0: 65.8, t1: 68.0, shake: [67.4, 0.03], f: (t) => { const h = headOf(pakrt), d = V3(3.2, 0, 0.8).sub(h).setY(0).normalize(), k = ease3(cl((t - 67.25) / 0.25)); return { pos: h.clone().addScaledVector(d, 2.3 * (1 - 0.1 * k)), tgt: h, fov: 42 - 12 * k }; } });
 kf(68.0, 70.18, C_([0.5, 0.4, 4.5], [0.5, 1.0, 20.0], 46), C_([0.5, 0.42, 4.8], [0.5, 1.0, 20.0], 44));
-fn(70.2, 72.58, (t) => ({ pos: V3(0.6, 1.3, 8.6 - 1.6 * (t - 70.2)), tgt: V3(0.8, 1.0, 14 - 2.4 * (t - 70.2)), fov: 50 }));
+kf(70.2, 72.58, C_([2.95, 1.55, -0.2], [0.0, 0.9, 8.5], 46), C_([2.85, 1.5, 0.15], [-0.2, 0.95, 7.0], 42));   // over Budi's shoulder: the black mass charges in
 kf(72.6, 74.3, C_([3.0, 1.5, -1.3], [1.2, 1.1, 2.6], 46), C_([2.9, 1.48, -1.0], [1.2, 1.1, 2.6], 44));
-fo(74.3, 75.18, C_([2.9, 1.48, -1.0], [1.2, 1.1, 2.6], 44), C_([3.6, 2.6, -4.4], [1.2, 1.0, 2.4], 54));
+fo(74.3, 75.18, C_([2.9, 1.48, -1.0], [1.2, 1.1, 2.6], 44), C_([2.3, 3.0, -2.2], [1.0, 1.0, 2.6], 54));
 kf(75.2, 77.98, C_([0.9, 0.45, -0.6], [1.75, 1.35, 0.95], 48), C_([1.3, 0.45, -0.75], [1.75, 1.35, 0.95], 46));
 face(78.0, 79.6, budi, [1.4, 0, 0.2], 1.7, 38, 30, 78.8);
 kf(79.6, END, C_([1.4, 1.3, -0.8], [1.5, 1.0, 2.0], 44), C_([-1.2, 2.8, -6.5], [1.5, 1.0, 2.0], 54));
@@ -504,18 +516,34 @@ function caption(t) {
 }
 
 // ================= FRAME =================
+const CULL = makeCuller(STATIC_ROOTS, cam, WORLD.sun); window.CULL_ON = Q.get('nocull') !== '1'; window.CULL = CULL;
 window.frame = (t) => {
   performAdit(t); performPakRT(t);
   if (t < 20.6) performCrowdA(t); else if (t < 68.4) for (const C of [rey, wowo, wati, ucup]) hide(C);
   performCrowdC(t); performBudi(t);
   camera(t);
   performSatria(t); smoke(t);
+  if (window.CULL_ON) CULL.update(); else CULL.restore();
   if (Q.get('raw') === '1') renderer.render(scene, cam); else composer.render();
   og.drawImage(renderer.domElement, 0, 0); caption(t);
   return out.toDataURL('image/jpeg', 0.92);
 };
 window.frameCam = (v) => { cam.position.set(v[0], v[1], v[2]); cam.lookAt(v[3], v[4], v[5]); cam.fov = v[6] || 45; cam.updateProjectionMatrix(); WORLD.focus(v[3], v[5], 14);
   composer.render(); og.clearRect(0, 0, W, H); og.drawImage(renderer.domElement, 0, 0); return out.toDataURL('image/jpeg', 0.85); };
+// shot diagnostics (no render): occlusion grid + how big the nearest head is on screen
+window.diag = (ts) => { const rc = new THREE.Raycaster(), res = [], CH = { sat, budi, pakrt, adit, rey, wowo, wati, ucup };
+  for (const t of ts) {
+    performAdit(t); performPakRT(t); if (t < 20.6) performCrowdA(t); else if (t < 68.4) for (const C of [rey, wowo, wati, ucup]) hide(C);
+    performCrowdC(t); performBudi(t); performSatria(t); camera(t); cam.updateMatrixWorld(true); scene.updateMatrixWorld(true);
+    const c = shotAt(t).f(t), td = cam.position.distanceTo(c.tgt), occ = []; let n = 0, bad = 0;
+    for (let iy = -2; iy <= 2; iy++) for (let ix = -2; ix <= 2; ix++) { n++;
+      rc.setFromCamera(new THREE.Vector2(ix * 0.3, iy * 0.25), cam); rc.far = td * 0.75; rc.near = 0.05;
+      const hits = rc.intersectObjects(scene.children, true).filter((h) => h.object.visible && h.object.isMesh && !h.object.isSprite && h.object.material && !h.object.material.transparent);
+      if (hits.length) { bad++; let o = hits[0].object, nm = o.name; while (o.parent && !nm) { o = o.parent; nm = o.name; } occ.push(nm + '@' + hits[0].distance.toFixed(2)); } }
+    let best = null; for (const [k, C] of Object.entries(CH)) { if (!C.root.visible) continue; const h = wpos(C, 'Head'); const dd = h.distanceTo(c.tgt); if (!best || dd < best.dd) best = { k, h, dd }; }
+    let hw = null; if (best && best.dd < 0.6) { const d = cam.position.distanceTo(best.h), hf = Math.atan(Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * W / H); hw = +(0.42 / (2 * d * Math.tan(hf))).toFixed(2); }
+    res.push({ t, cam: cam.position.toArray().map((v) => +v.toFixed(2)), td: +td.toFixed(2), fov: +cam.fov.toFixed(0), subj: best && best.dd < 0.6 ? best.k : '-', headW: hw, occ: bad + '/' + n, what: [...new Set(occ.map((x) => x.split('@')[0]))].slice(0, 4).join(',') }); }
+  return res; };
 window.frame(+(Q.get('t') || 0)); document.body.appendChild(out); renderer.domElement.style.display = 'none';
 window.DONE = true;
 </script></body></html>
