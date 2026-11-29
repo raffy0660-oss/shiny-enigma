@@ -8,7 +8,7 @@ const out=document.createElement('canvas'); out.width=S*names.length; out.height
 const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setSize(S,H);
 for (let i=0;i<names.length;i++){ const n=names[i]; const donor=['budi','wati','pakrt','ucup'].includes(n);
   const C=await loadChar(n, donor?{donor:'satria',srcRotY:(Q.get('rot')?+Q.get('rot'):-Math.PI/2),scale:1}:{scale:1,rotY:n==='reyhan'?-Math.PI/2:0});
-  if (Q.get('face')==='0' && C.face) C.root.traverse(o=>{ if(o.material&&o.material.map&&o.material.map.isCanvasTexture) o.visible=false; });
+  if (Q.get('face')==='0' && C.face) C.root.traverse(o=>{ if(o.material&&o.material.polygonOffset) o.visible=false; });
   const s=new THREE.Scene(); s.background=new THREE.Color('#9aa'); s.add(new THREE.HemisphereLight('#fff','#888',2.5)); const d=new THREE.DirectionalLight('#fff',1.2); d.position.set(0,1,3); s.add(d); s.add(C.root);
   const cam=new THREE.OrthographicCamera(x0,x1,y1,y0,0.01,10); cam.position.set(0,0,3); r.render(s,cam); g.drawImage(r.domElement,i*S,0);
   g.save(); g.translate(i*S,0); g.font='bold 13px sans-serif';

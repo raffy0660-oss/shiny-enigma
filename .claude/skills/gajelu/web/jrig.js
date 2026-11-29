@@ -30,11 +30,11 @@ export const FACES = {
   adit:   { x0: -0.095, x1: 0.085, y0: 0.625, y1: 0.735, eyes: [[0.36, 0.3], [0.69, 0.3]], eyeW: 0.2, eyeH: 0.36, mouth: [0.53, 0.76], skin: '#e9a172', glasses: true, probeY: 0.645 },
   satria: { x0: -0.09, x1: 0.085, y0: 0.615, y1: 0.715, eyes: [[0.25, 0.36], [0.77, 0.36]], eyeW: 0.26, eyeH: 0.34, mouth: [0.53, 0.88], skin: '#eda07a', lids: 0.4, browsAlways: true, probeY: 0.645 },
   reyhan: { x0: -0.075, x1: 0.075, y0: 0.632, y1: 0.712, eyes: null, noEyes: true, eyeW: 0.2, eyeH: 0.3, mouth: [0.5, 0.66], skin: '#eaa576', probeY: 0.655, screen: { x0: -0.085, x1: 0.075, y0: 0.762, y1: 0.842 } },
-  budi:   { x0: -0.075, x1: 0.077, y0: 0.577, y1: 0.657, eyes: [[0.3, 0.27], [0.7, 0.27]], eyeW: 0.22, eyeH: 0.36, mouth: [0.55, 0.62], skin: '#e9a172', funny: true, probeY: 0.6 },
+  budi:   { x0: -0.075, x1: 0.067, y0: 0.578, y1: 0.654, eyes: [[0.29, 0.36], [0.71, 0.36]], eyeW: 0.3, eyeH: 0.5, pupilK: 0.3, derp: [[0.3, 0.05], [-0.2, -0.3]], mouth: [0.52, 0.8], skin: '#e9a172', funny: true, probeY: 0.632, cover: [0.3, 0.42, 0.77, 0.76], skinProbe: [-0.045, 0.6], defMouth: 'derp', defBlush: 0.45, blushAt: [[0.1, 0.66], [0.9, 0.66]] },   // 29 Nov: muka plenger (ref Irav): mata kotak besar, pupil juling, mangap 1 gigi + ngiler; mulut Tripo ditutup
   // measured 2026-11-29 with facegrid.html (donor-rigged, srcRotY -PI/2): Wati has modelled glasses -> pupils on the lenses; Pak RT's moustache hides the mouth (mouth peeks below it); Ucup's bangs cover the brow
-  wati:   { x0: -0.09, x1: 0.09, y0: 0.645, y1: 0.79, eyes: [[0.22, 0.43], [0.77, 0.43]], eyeW: 0.3, eyeH: 0.36, mouth: [0.5, 0.84], skin: '#eaa576', glasses: true, browsAlways: false, probeY: 0.685 },
+  wati:   { x0: -0.09, x1: 0.09, y0: 0.645, y1: 0.79, eyes: [[0.22, 0.43], [0.77, 0.43]], eyeW: 0.3, eyeH: 0.36, mouth: [0.5, 0.71], skin: '#eaa576', glasses: true, probeY: 0.685, defBrows: 'angry', defMouth: 'frown', browW: 1.4 },   // emak galak: angry brows + frown by default
   pakrt:  { x0: -0.09, x1: 0.075, y0: 0.6, y1: 0.725, eyes: [[0.26, 0.28], [0.74, 0.28]], eyeW: 0.19, eyeH: 0.3, mouth: [0.5, 0.9], skin: '#eda07a', browsAlways: true, probeY: 0.69 },
-  ucup:   { x0: -0.1, x1: 0.1, y0: 0.515, y1: 0.59, eyes: [[0.32, 0.47], [0.68, 0.47]], eyeW: 0.15, eyeH: 0.32, mouth: [0.5, 0.8], skin: '#f0b08c', probeY: 0.54 },
+  ucup:   { x0: -0.1, x1: 0.1, y0: 0.51, y1: 0.59, eyes: [[0.33, 0.33], [0.67, 0.33]], eyeW: 0.14, eyeH: 0.24, mouth: [0.5, 0.78], skin: '#f0b08c', probeY: 0.535 },   // eyes just under the bangs (visible a bit), mouth near the chin
   wowo:   { x0: -0.09, x1: 0.08, y0: 0.625, y1: 0.742, eyes: [[0.3, 0.17], [0.72, 0.17]], eyeW: 0.2, eyeH: 0.2, mouth: [0.5, 0.84], skin: '#eda07a', funny: true, probeY: 0.645 },
 };
 
@@ -46,9 +46,12 @@ function faceCanvas(cfg) {
 }
 // f: { open 0..1, mouth: 'smile'|'grin'|'shout'|'o'|'flat'|'embarrassed'|'cheeky', look:[x,y], blink, blush, brows:'up'|'angry'|'sad', sweat }
 function drawFace(F, cfg, f) {
+  f = { ...(cfg.defBrows ? { brows: cfg.defBrows } : {}), ...(cfg.defMouth ? { mouth: cfg.defMouth } : {}), ...(cfg.defBlush ? { blush: cfg.defBlush } : {}), ...f };
   const { g, W, H } = F; g.clearRect(0, 0, W, H); g.lineJoin = 'miter';
+  if (cfg.cover && cfg.coverColor && !cfg.noCover) { const [u0, v0, u1, v1] = cfg.cover; g.fillStyle = cfg.coverColor; g.fillRect(u0 * W, v0 * H, (u1 - u0) * W, (v1 - v0) * H); }   // hide a modelled mouth
   const P = (u, v) => [u * W, v * H], px = W / 62;
-  if (f.blush) { g.fillStyle = `rgba(230,70,70,${0.35 + 0.4 * f.blush})`; for (const [u] of cfg.eyes || [[0.25], [0.75]]) { const [x, y] = P(u, (cfg.eyes ? cfg.eyes[0][1] : 0.3) + 0.36); g.fillRect(x - 9 * px, y - 3 * px, 18 * px, 7 * px); } }
+  if (f.blush && cfg.blushAt) { g.fillStyle = `rgba(230,80,80,${0.25 + 0.4 * f.blush})`; for (const [u, v] of cfg.blushAt) { const [x, y] = P(u, v); g.fillRect(x - 5 * px, y - 2.5 * px, 10 * px, 5 * px); } }
+  else if (f.blush) { g.fillStyle = `rgba(230,70,70,${0.35 + 0.4 * f.blush})`; for (const [u] of cfg.eyes || [[0.25], [0.75]]) { const [x, y] = P(u, (cfg.eyes ? cfg.eyes[0][1] : 0.3) + 0.36); g.fillRect(x - 9 * px, y - 3 * px, 18 * px, 7 * px); } }
   // eyes: white blocky rectangles + square pupils (voxel style), heavy lids for Satria, squint for Wowo
   if (cfg.eyes) for (const [u, v] of cfg.eyes) {
     const [cx, cy] = P(u, v), ew = cfg.eyeW * W, eh = cfg.eyeH * H * (f.wide ? 1.25 : 1);
@@ -59,7 +62,8 @@ function drawFace(F, cfg, f) {
       continue;
     }
     if (!cfg.glasses) { g.fillStyle = '#f6f4ef'; g.fillRect(cx - ew / 2, cy - eh / 2, ew, eh); }
-    const pw = ew * 0.42, lx = (f.look?.[0] || 0) * ew * 0.25, ly = (f.look?.[1] || 0) * eh * 0.25;
+    const ei = cfg.eyes.findIndex((e) => e[0] === u), dz = cfg.derp ? cfg.derp[ei] : [0, 0];
+    const pw = ew * (cfg.pupilK || 0.42), lx = ((f.look?.[0] || 0) * 0.25 + dz[0]) * ew, ly = ((f.look?.[1] || 0) * 0.25 + dz[1]) * eh;
     g.fillStyle = '#16100e'; g.fillRect(cx - pw / 2 + lx, cy - pw / 2 + ly, pw, pw * (cfg.glasses ? 1.1 : 1));
     g.fillStyle = '#fff'; g.fillRect(cx - pw / 2 + lx + pw * 0.12, cy - pw / 2 + ly + pw * 0.12, pw * 0.25, pw * 0.25);
     if (cfg.lids && !f.wide) { g.fillStyle = cfg.skin; g.fillRect(cx - ew / 2 - 2, cy - eh / 2 - 2, ew + 4, eh * cfg.lids + 2); g.fillStyle = '#1b1210'; g.fillRect(cx - ew / 2 - px, cy - eh / 2 + eh * cfg.lids - px, ew + 2 * px, 2.4 * px); }
@@ -69,7 +73,7 @@ function drawFace(F, cfg, f) {
     g.fillStyle = '#2a1a14';
     for (const [u, v] of cfg.eyes) { const [cx, cy] = P(u, v), ew = cfg.eyeW * W, s = u < 0.5 ? -1 : 1; g.save(); g.translate(cx, cy - cfg.eyeH * H * 0.95);
       g.rotate(f.brows === 'angry' ? s * -0.35 : f.brows === 'sad' ? s * 0.35 : f.brows === 'up' ? s * 0.12 : 0); if (f.brows === 'up') g.translate(0, -2.5 * px);
-      g.fillRect(-ew * 0.6, -2.2 * px, ew * 1.2, 4.4 * px); g.restore(); }
+      const bw = cfg.browW || 1; g.fillRect(-ew * 0.6, -2.2 * px * bw, ew * 1.2, 4.4 * px * bw); g.restore(); }
   }
   // mouth (blocky shapes)
   const [mx, my] = P(cfg.mouth[0], cfg.mouth[1]), o = f.open || 0, shape = f.mouth || 'smile', k = 2.6 * px;
@@ -83,6 +87,14 @@ function drawFace(F, cfg, f) {
     g.strokeStyle = '#1b1210'; g.lineWidth = 1.6 * px; g.strokeRect(mx - mw / 2, my - mh / 2, mw, mh);
   } else if (shape === 'embarrassed') { g.fillRect(mx - 8 * px, my, 4 * px, k); g.fillRect(mx - 4 * px, my - k, 4 * px, k); g.fillRect(mx, my, 4 * px, k); g.fillRect(mx + 4 * px, my - k, 4 * px, k); }
   else if (shape === 'flat') g.fillRect(mx - 8 * px, my - k / 2, 16 * px, k);
+  else if (shape === 'derp') {     // plenger: open mouth, one buck tooth, tongue, drool
+    const mw = 18 * px, mh = 11 * px * (0.8 + 0.4 * o);
+    g.fillStyle = '#4a1414'; g.fillRect(mx - mw / 2, my - mh / 2, mw, mh); g.fillRect(mx - mw / 2 + 2 * px, my + mh / 2, mw - 4 * px, 2 * px);
+    g.fillStyle = '#e46a6a'; g.fillRect(mx - mw * 0.25, my + mh * 0.05, mw * 0.55, mh * 0.45);
+    g.fillStyle = '#f7f3ea'; g.fillRect(mx - mw * 0.32, my - mh / 2, 5 * px, 6 * px);
+    g.fillStyle = 'rgba(170,215,255,.95)'; g.fillRect(mx + mw * 0.3, my + mh / 2 - px, 3 * px, 5 * px); g.fillRect(mx + mw * 0.3 - px * 0.5, my + mh / 2 + 4 * px, 4 * px, 3 * px);   // drool at the corner
+  }
+  else if (shape === 'frown') { g.fillRect(mx - 10 * px, my, 4 * px, k); g.fillRect(mx - 6 * px, my - k, 12 * px, k); g.fillRect(mx + 6 * px, my, 4 * px, k); }   // pixel frown (galak)
   else if (shape === 'cheeky') { g.fillRect(mx - 9 * px, my - k, 14 * px, k); g.fillRect(mx + 5 * px, my - 2 * k, 4 * px, k); g.fillStyle = '#e46a6a'; g.fillRect(mx - 2 * px, my, 6 * px, 4 * px); }
   else { g.fillRect(mx - 10 * px, my - 2 * k, 4 * px, k); g.fillRect(mx - 6 * px, my - k, 12 * px, k); g.fillRect(mx + 6 * px, my - 2 * k, 4 * px, k); }   // pixel smile
   if (f.sweat) { g.fillStyle = 'rgba(150,200,255,.9)'; g.fillRect(W * 0.86, H * 0.12 + f.sweat * H * 0.2, 4 * px, 6 * px); }
@@ -121,10 +133,19 @@ export async function loadChar(name, { scale = 1.75, rotY = 0, donor = null, src
     const probe = (x, y) => {      // front surface z (model space, before rotY) at (x, y)
       const ray = new THREE.Raycaster(), inv = model.matrixWorld.clone().invert();
       ray.set(V(x, y, 1).applyAxisAngle(V(0, 1, 0), -rotY).applyMatrix4(model.matrixWorld), V(0, 0, -1).applyAxisAngle(V(0, 1, 0), -rotY).transformDirection(model.matrixWorld));
-      const h = ray.intersectObject(skinned, true)[0]; return h ? h.point.clone().applyMatrix4(inv).applyAxisAngle(V(0, 1, 0), rotY).z : 0.15;
+      const h = ray.intersectObject(skinned, true)[0]; if (h) return h.point.clone().applyMatrix4(inv).applyAxisAngle(V(0, 1, 0), rotY).z;
+      return surf(x, y).z;          // ray missed (donor-rigged meshes): use the bind-pose vertices instead
     };
+    // front-most bind-pose vertex near (x, y) in face space (model space, rotY undone): { z, uv }
+    function surf(x, y, r = 0.006) {
+      const M = model.matrixWorld.clone().invert().multiply(skinned.matrixWorld), p = skinned.geometry.attributes.position, uvA = skinned.geometry.attributes.uv, v = V();
+      let best = null, bz = -1e9;
+      for (let i = 0; i < p.count; i++) { v.set(p.getX(i), p.getY(i), p.getZ(i)).applyMatrix4(M).applyAxisAngle(V(0, 1, 0), rotY);
+        if (Math.abs(v.x - x) < r && Math.abs(v.y - y) < r && v.z > bz) { bz = v.z; best = i; } }
+      return best === null ? { z: 0.15, uv: null } : { z: bz, uv: uvA ? new THREE.Vector2(uvA.getX(best), uvA.getY(best)) : null };
+    }
     const cx = (cfg.x0 + cfg.x1) / 2, zFront = probe(cx, cfg.probeY ?? (cfg.y0 + cfg.y1) / 2);
-    C.faceZ = zFront;
+    C.faceZ = zFront; window._faceZ = { ...(window._faceZ || {}), [name]: zFront };
     const mk = (box, zoff, zAbs) => {
       const F = faceCanvas(box);
       const m = new THREE.Mesh(new THREE.PlaneGeometry(box.x1 - box.x0, box.y1 - box.y0), new THREE.MeshStandardMaterial({ map: F.t, transparent: true, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -3 }));
@@ -133,6 +154,15 @@ export async function loadChar(name, { scale = 1.75, rotY = 0, donor = null, src
       model.add(holder); holder.add(m); holder.updateMatrixWorld(true); bones.Head.attach(holder);
       return F;
     };
+    if (cfg.cover && cfg.skinProbe) {     // read the albedo under a cheek point so the patch matches the skin exactly
+      const ray = new THREE.Raycaster(), [sx, sy] = cfg.skinProbe;
+      ray.set(V(sx, sy, 1).applyAxisAngle(V(0, 1, 0), -rotY).applyMatrix4(model.matrixWorld), V(0, 0, -1).applyAxisAngle(V(0, 1, 0), -rotY).transformDirection(model.matrixWorld));
+      let h = ray.intersectObject(skinned || model, true)[0]; if (!h) { const q = surf(sx, sy); if (q.uv) h = { uv: q.uv, object: skinned }; }
+      const map = h && h.object.material && h.object.material.map;
+      if (h && h.uv && map && map.image) { const im = map.image, c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+        const u = h.uv.x, v = map.flipY ? 1 - h.uv.y : h.uv.y, d = g.getImageData(Math.floor(u * (im.width - 1)) - 2, Math.floor(v * (im.height - 1)) - 2, 5, 5).data; let r = 0, gg = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; }
+        cfg.coverColor = `rgb(${Math.round(r / 25)},${Math.round(gg / 25)},${Math.round(b / 25)})`; } else cfg.coverColor = cfg.skin;
+    }
     C.face = mk(cfg, 0.002);
     if (cfg.screen) { const sc = cfg.screen; C.screen = mk(sc, 0.004, probe((sc.x0 + sc.x1) / 2, (sc.y0 + sc.y1) / 2)); }
     if (cfg.glasses) { C.lens = mk(cfg, 0.003, probe(cfg.x0 + (cfg.x1 - cfg.x0) * cfg.eyes[0][0], cfg.y1 - (cfg.y1 - cfg.y0) * cfg.eyes[0][1])); }

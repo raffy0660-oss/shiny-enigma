@@ -147,7 +147,7 @@ function performA(t) {
   if (t > T_HI + 0.45) for (const [C, ph] of [[rey, 0.2], [wowo, 0], [wati, 0.5], [ucup, 0.3]]) clipPose(C, SRC, 'laugh_01', 1.2 + ph + (t - T_HI - 0.45) * 1.1, { weight: ss(T_HI + 0.45, T_HI + 0.75, t) });
   const hi = t > T_HI - 0.04;
   wowo.setFace(hi ? { mouth: 'grin', happyEyes: true, brows: 'up' } : { mouth: 'cheeky', happyEyes: t > 0.8, brows: 'up' });
-  wati.setFace(hi ? { mouth: 'shout', open: 0.9, brows: 'up', blush: 0.4 } : { mouth: 'smile', look: [-0.4, 0], brows: t > 1.2 ? 'up' : undefined });
+  wati.setFace(hi ? { mouth: 'shout', open: 0.75 + 0.2 * Math.sin(t * 30), brows: 'angry' } : { mouth: 'frown', look: [-0.4, 0], brows: 'angry' });   // emak galak: ikut teriak sambil melotot
   ucup.setFace(hi ? { mouth: 'shout', open: 1, wide: 1, blush: 0.8 } : { mouth: 'o', open: 0.25, look: [-0.5, 0.2], blush: 0.5 });
   for (const C of [rey, wowo, wati, ucup]) blobUnder(C);
 }
@@ -170,7 +170,7 @@ function performB(t) {
   resetPose(budi); budi.root.position.copy(POS.budi).add(V3(-0.05 * peek, 0, 0.35 * peek)); budi.root.rotation.set(0, yawTo(POS.budi, V3(0.9, 0, -8.8)), 0); budi.root.updateMatrixWorld(true);
   clipPose(budi, SRC, 'look_around', 4.0 + (t - T_S4) * 0.8, { weight: 1 });
   lean(budi, 0.12, -0.35 * peek);
-  budi.setFace({ mouth: t > 4.3 ? 'grin' : 'cheeky', look: [t > 3.8 && t < 4.4 ? 0.8 : -0.5, 0], brows: 'up' });
+  budi.setFace({ open: 0.3 + 0.3 * Math.abs(Math.sin(t * 3)), blink: Math.abs(t - 4.1) < 0.05 ? 1 : 0 });   // plenger (default derp face)
   for (const C of [sat, pakrt, budi]) blobUnder(C);
 }
 
