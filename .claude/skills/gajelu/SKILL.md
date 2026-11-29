@@ -110,8 +110,10 @@ ffmpeg -ss 0 -t 20.6 -i audio/vo_full.m4a -af "afade=t=out:st=20.2:d=0.4" vo20.w
 - Dua kejadian prank diparameterkan (`E1`, `E2`: waktu teriak, berhenti, cek standar, tendang, HIHUU, gas). Wheelie = grup `WH` berporos di kontak ban belakang. Asap = sprite yang posisinya dihitung murni dari waktu (aman untuk render paralel).
 - `vo_env_full.json` = energi VO 81 detik (yang lama hanya 9 detik).
 
-### Cahaya (revisi 29 Nov: "jangan terlalu terang", samakan Kacaurus/Inggris)
-Matahari `#ffd6aa` x3,3 (dulu `#ffb46e` x5), hemisphere `#c9c6ea/#a08066` x1,0, langit lebih biru & sinar matahari di langit diredam, kabut `#e2d2c4`, exposure 0,92, bloom 0,2/0,5/0,88, grading hangat 1,015/1/0,985, saturasi 1,36. Hasil ukur: kecerahan 128, kontras 140, 0% piksel mentok putih (dulu 7% silau).
+### Cahaya (revisi 29 Nov)
+Irav: "jangan terlalu terang" lalu "hawanya tetap oranye kayak Kacaurus". Jadi: **hangat oranye, tapi tidak silau**.
+Matahari `#ffbb7a` x3,5 (dulu x5 = silau), hemisphere lavender/hangat x0,95, langit sore oranye dengan cakram matahari diredam, awan `#ffd9b8`, kabut `#f0c79f`, exposure 0,92, bloom 0,2/0,5/0,88, grading hangat 1,06/1/0,9, saturasi 1,25.
+Hasil ukur: kecerahan 131, kontras 140, hangat +45, 0% piksel mentok putih. Cek ulang angka ini (`hooks.py`/skrip ukur di `tools/`) tiap kali cahaya diubah.
 
 ### Sampel 5 detik (`sampel5.html`)
 ```bash

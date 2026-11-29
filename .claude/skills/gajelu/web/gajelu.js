@@ -254,21 +254,21 @@ export function buildGajeLu(scene, renderer, opt = {}) {
       vertexShader: 'varying vec3 p; void main(){ p = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
       fragmentShader: `uniform vec3 sun; varying vec3 p;
         void main(){ float h = clamp(p.y, -0.1, 1.);
-          vec3 top = vec3(.36,.56,.88), mid = vec3(.84,.8,.76), low = vec3(.94,.86,.76);   // softer sore sky (29 Nov: less orange glare, Kacaurus/English refs)
+          vec3 top = vec3(.42,.52,.78), mid = vec3(.96,.74,.54), low = vec3(1.,.82,.62);   // warm orange sore sky (Irav: hawa oranye ala Kacaurus), sun disc kept soft   // softer sore sky (29 Nov: less orange glare, Kacaurus/English refs)
           vec3 c = mix(low, mid, smoothstep(0., .12, h)); c = mix(c, top, smoothstep(.12, .7, h));
           float s = max(dot(p, sun), 0.); c += vec3(1.,.8,.6) * (pow(s, 6.) * .22 + pow(s, 200.) * .8);
           gl_FragColor = vec4(c, 1.); }` });
     scene.add(new THREE.Mesh(g, m));
     // a few soft clouds catching the warm light
-    for (let i = 0; i < 9; i++) { const c = new THREE.Mesh(new THREE.SphereGeometry(rr(2, 4), 12, 8), new THREE.MeshBasicMaterial({ color: '#f4e6dc', fog: false, transparent: true, opacity: 0.55 }));
+    for (let i = 0; i < 9; i++) { const c = new THREE.Mesh(new THREE.SphereGeometry(rr(2, 4), 12, 8), new THREE.MeshBasicMaterial({ color: '#ffd9b8', fog: false, transparent: true, opacity: 0.55 }));
       c.scale.set(rr(2, 3.5), 0.45, 1); c.position.set(rr(-40, 40), rr(18, 30), rr(-70, -50)); scene.add(c); }
   }
-  const sun = new THREE.DirectionalLight('#ffd6aa', 3.3);   // was #ffb46e x5.0: too orange / too bright vs refs
+  const sun = new THREE.DirectionalLight('#ffbb7a', 3.5);   // was #ffb46e x5.0: too orange / too bright vs refs
   sun.position.copy(SUN_DIR).multiplyScalar(14); sun.target.position.set(0, 0, 0); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -5, near: 1, far: 40 }); sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.radius = 3; sun.shadow.blurSamples = 10;
   scene.add(sun, sun.target);
-  scene.add(new THREE.HemisphereLight('#c9c6ea', '#a08066', 1.0));       // lavender sky fill, warm ground bounce (Kacaurus-style soft ambient)
+  scene.add(new THREE.HemisphereLight('#c7b6e2', '#b07848', 0.95));       // lavender sky fill, warm ground bounce (Kacaurus-style soft ambient)
   const rim = new THREE.DirectionalLight('#a9b4ff', 0.7); rim.position.set(2.5, 4, -7); scene.add(rim);   // strong cool back rim: outlines heads, shoulders, arms
 const rim2 = new THREE.DirectionalLight('#ffd6b0', 0.3); rim2.position.set(-6, 2.5, -4); scene.add(rim2);
   // env map from the same sky for reflections / IBL

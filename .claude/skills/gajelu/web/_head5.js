@@ -24,7 +24,7 @@ renderer.setSize(W, H); renderer.setPixelRatio(1);
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.92;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(new THREE.Color('#e2d2c4'), 24, 100);       // warm afternoon haze
+scene.fog = new THREE.Fog(new THREE.Color('#f0c79f'), 22, 95);       // warm afternoon haze
 const cam = new THREE.PerspectiveCamera(40, W / H, 0.03, 150);
 const WORLD = buildGajeLu(scene, renderer); window.WORLD = WORLD; window.SWAPPED = await upgradeTripo(WORLD);
 // ================= POST: bloom + whip blur + grade/vignette/grain =================
@@ -51,8 +51,8 @@ const grade = new ShaderPass({
       float l = dot(c, vec3(.299,.587,.114));
       c = mix(c, c * vec3(.9,.9,1.12), smoothstep(.5, 0., l) * .5);        // lavender shadows
       c = mix(c, c * vec3(1.05,1.0,.92), smoothstep(.35, 1., l) * .4);     // creamy highlights
-      c *= vec3(1.015, 1.0, .985);                                            // warm golden-hour overall
-      c = mix(vec3(l), c, 1.36);                                           // livelier colour (reference saturation)
+      c *= vec3(1.06, 1.0, .9);                                            // warm golden-hour overall
+      c = mix(vec3(l), c, 1.25);                                           // livelier colour (reference saturation)
       c = vec3(.065, .055, .07) + c * (vec3(.95) - vec3(.065, .055, .07));  // lifted blacks, soft whites (still matte, a bit more punch)
       vec2 q = vUv - .5; q.x *= .75; c *= 1. - smoothstep(.38, .85, length(q)) * .42;   // vignette
       c += flash;
