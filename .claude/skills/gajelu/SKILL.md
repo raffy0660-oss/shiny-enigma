@@ -1,0 +1,116 @@
+---
+name: gajelu
+description: Proyek animasi "Kampung GajeLu" milik Irav. Berisi karakter 3D Tripo (voxel), Kampung GajeLu 3D sesuai denah, kit aset Blender dan Tripo, sistem wajah animasi, rig dan retarget gerakan, pencahayaan sore ala Kacaurus, render vertikal 1080x1920, voice over, dan storyboard "Bang Jagang Bang". Pakai skill ini setiap kali Irav meminta video, adegan, latar, karakter, atau aset Kampung GajeLu. Jawab dalam Bahasa Indonesia.
+---
+
+# Kampung GajeLu: panduan kerja
+
+Paket ini membawa seluruh proyek, jadi sesi baru bisa langsung lanjut tanpa membangun ulang.
+Penggunanya Irav (Indonesia). Selalu jawab dalam Bahasa Indonesia. Dia biasanya chat dari HP.
+
+## 0. Mulai di mesin baru
+
+```bash
+# kode + dokumen ada di repo ini (.claude/skills/gajelu). Model berat TIDAK di git:
+#   web/lo/*.glb (karakter) dan web/tripo_env/*.glb (lingkungan) -> ekstrak dari PROYEK_GAJELU_SKILL.zip (gajelu/web/lo, gajelu/web/tripo_env)
+#   Mentahnya (2 juta segitiga, belum disederhanakan) ada di Google Drive Irav: "PROYEK GAJELU.zip" (Asset Model + Asset Lingkungan).
+cp -r .claude/skills/gajelu ~/gajelu && cd ~/gajelu     # lalu taruh web/lo + web/tripo_env di sini
+bash scripts/setup.sh                 # three@0.186.0, pakai playwright bawaan kalau ada (cloud), ENV_list.json
+bash scripts/serve.sh 8770            # serve web/ (WAJIB sebelum render)
+node scripts/still.js latar.html /tmp/a.jpg "w=540&h=960&loc=A"   # tes: render latar A
+```
+
+Skill pendukung (three.js, Blender, hyperframes, gsap, dunia-3d, threejs-aaa-graphics-builder, video, YouTube) sudah terpasang di `.claude/skills/` repo ini.
+
+Render memakai Chromium headless dengan WebGL lewat Mesa llvmpipe (`scripts/launch.js`), jadi tetap jalan tanpa GPU, termasuk di HP (Termux + PRoot Ubuntu ARM64). Kecepatannya sekitar 1 s/frame di 540x960 dan 6–7 s/frame di 1080x1920.
+
+## 1. Gaya wajib (preferensi Irav)
+
+- **Lokasi:** perkampungan Indonesia. **Cahaya: sore hangat (golden hour)**, kecuali Irav minta malam.
+- **Grafik:** matte pastel ala Kacaurus. Hitam diangkat, putih lembut, bayangan lavender, sedikit kabut hangat, glow tipis, dan tidak terlalu tajam. Warna sedikit lebih hidup seperti video referensi berbahasa Inggris. Detail grading ada di `web/_post2.js`, dan angkanya di `docs/ANALISA_KACAURUS.md`.
+- **Karakter harus menyatu:** bayangan matahari asli, bayangan kontak di kaki, dan AO. Arahkan matahari supaya bayangan terlihat dari kamera (`SUN_DIR` di `web/gajelu.js`). Bayangan yang tertutup badan membuat karakter terlihat melayang.
+- **Format video:** 9:16, **1080x1920**. Caption boleh dipakai: Oswald kapital, bayangan lembut, label nama pembicara berwarna.
+- **Hindari:** film grain (terlihat bintik-bintik di HP), lingkungan terlalu kosong, dan tanaman terlalu banyak. Irav pernah bilang "terlalu asri", jadi seimbangkan antara rumah yang padat dan tanaman sebagai aksen.
+- Detail lain ada di `docs/style-defaults.md`.
+
+## 2. Isi paket
+
+| Folder | Isi |
+|---|---|
+| `web/lo/*.glb` | Karakter Tripo yang sudah disederhanakan (sekitar 135 ribu segitiga): adit, reyhan, satria, wowo, budi, wati, pakrt, ucup, plus motor_adit dan motor_rt |
+| `web/tripo_env/*.glb` | Aset lingkungan Tripo dari Irav: rumah_satria (dengan Warung Mak Wati), rumah_budi, rumah_pak_rt, rumah_kecil, rumah_tingkat_npc, pos_ronda, pohon_gede, pohon_kelapa, pohon_pisang, tiang_listrik. Hasil potongan lembar: asset_jalanan_XX, asset_random_XX, asset_rumput_XX, asset_semak_XX, umkm_indonesia_XX |
+| `web/assets/*.glb` | Kit buatan Blender (cadangan): rumah_kampung, pos_ronda, warung_mak_wati, patung_peluit, bengkel_standar, tiang_listrik, polisi_tidur, gerobak_bakso, rambu_zona, dan tanaman (pohon_mangga_1-3, pohon_pisang, pohon_kelapa_1-2, semak_*, pagar_tanaman, rumput, pot_bunga) |
+| `web/gajelu.js` | Kampung GajeLu 3D yang dibangun dari denah, dengan matahari, langit dan env map. `focus(x,z,r)` mengikuti bayangan per shot |
+| `web/gjtripo.js` | **Dipakai sekarang.** Menukar dunia ke aset Tripo: rumah (rumah_kecil / rumah_tingkat_npc untuk rumah umum; rumah_satria, rumah_budi, rumah_pak_rt untuk rumah bernama), pos_ronda, tiang listrik (pasangan tiang + kabel), pohon_gede/pisang/kelapa, asset_semak, gerobak bakso (umkm_04), rambu (jalanan_02), warung (umkm_09), plus dressing jalan (lapak UMKM, tabung gas, galon, motor parkir, cone, rumput). `DEFAULT_CLEAR` = lingkaran bebas pohon di titik kamera. Yang tidak punya versi Tripo tetap kit Blender: polisi tidur bertingkat, patung peluit, bengkel, rumah luar inti |
+| `web/gjassets.js` | Versi lama (kit Blender saja) |
+| `web/facegrid.html` | Render ortografis bergrid untuk mengukur kotak wajah (`?n=wati,pakrt&x0=&x1=&y0=&y1=`) |
+| `web/_head5.js` + `_main5.js` | **Sampel 5 detik** di dunia Tripo dengan 8 tokoh + 2 motor. Gabungkan dengan `scripts/build_sample.sh` → `web/sampel5.html` |
+| `web/jrig.js` | Pemuat karakter, **wajah lukis animasi** (`FACES`), pose aim/IK, retarget klip (`makeSource`/`clipPose`), rig untuk model tanpa tulang (`loadChar(name,{donor:'satria'})`), dan pemuat motor |
+| `web/latar.html` | Render 5 latar (`?loc=A..E`), sudah memakai `gjtripo.js` |
+| `web/_head2.js` + `_post2.js` + `_main3.js` | Adegan tes 9 detik "Bang Jagang Bang". Gabungkan dengan `scripts/build_scene.sh`, hasilnya `web/jagang9.html` |
+| `web/capover.html` | Lapisan caption PNG transparan (ditumpuk dengan ffmpeg) |
+| `blender/` | `rumah.py`, `props.py`, `veg.py` (kit aset), `envprep.py` (sederhanakan aset Tripo dan potong lembar aset), `dec.py` (sederhanakan karakter), `rigtransfer.py` |
+| `denah/` | Denah Kampung GajeLu, keterangan 21 lokasi, denah rumah Satria, dan generatornya |
+| `audio/vo_full.m4a` | Voice over episode 1 (81 detik) + `vo_words.json` (timestamp per kata) |
+| `docs/` | Analisa 34 video referensi, storyboard, gaya, dan contoh tes video |
+| `skills/` | Skill three.js, Blender, hyperframes, video dan YouTube yang dipakai proyek ini |
+
+## 3. Tokoh
+
+| Tokoh | File | Catatan |
+|---|---|---|
+| Satria (MC, narator) | satria.glb | Rig Tripo + **6 klip**: greet_03, laugh_01, look_around, run, sit, walk. Klip ini dipakai semua tokoh lewat `clipPose` |
+| Reyhan | reyhan.glb (`rotY:-PI/2`) | Kepala TV. Layar TV bisa berekspresi, mata dan mulut ada di bawah TV. Saat teriak, **tangan di samping badan** |
+| Adit | adit.glb | Berkacamata (mata digambar di lensa). Naik motor_adit |
+| Pak Wowo (ayah) | wowo.glb (scale 1.95) | Helm tabung gas, wajah kocak (happyEyes, gigi tonggos) |
+| Budi | budi.glb | Tanpa rig, jadi diberi tulang Satria: `loadChar('budi',{donor:'satria',srcRotY:-PI/2})` |
+| Bu Wati, Pak RT, Ucup | wati / pakrt / ucup | Tanpa rig dan menghadap +x. Pakai cara donor yang sama. Wati galak, Ucup imut, Pak RT berwibawa dan diam-diam pendiri Komunitas Hihuu |
+
+Wajah Wati, Pak RT, Ucup sudah diukur (29 Nov): Wati punya **kacamata model** (pupil digambar di lensa, `glasses:true`), kumis Pak RT menutupi mulut (mulut mengintip di bawahnya), poni Ucup menutupi alis (mata kecil tepat di bawah poni). Ketiganya memakai donor Satria dengan `srcRotY: -PI/2` (termasuk Ucup). Skala: Wati 1.68, Pak RT 1.8, Ucup 1.38. **Reyhan tanpa mata** (permintaan Irav): ekspresinya lewat layar TV + mulut saja.
+
+Wajah: model Tripo sengaja dibuat tanpa muka. `FACES` di `jrig.js` menentukan kotak wajah (x0..y1), posisi mata dan mulut, lalu `setFace({mouth, open, blink, look, brows, blush, ...})`. Jaga posisi mata dan mulut tetap wajar, karena Irav pernah mengoreksi mata dan mulut Satria yang terlalu tinggi. Untuk model baru, ukur wajah dengan render ortografis bergrid (`facegrid.html`). Gerak mulut mengikuti energi suara (`vo_env.json`, 24 fps).
+
+## 4. Dunia dan latar
+
+- Rumus denah ke 3D: `X(mx)=(mx-800)*0.035`, `Z(my)=(my-1300)*0.035` (meter). Jl. Jagang Raya membentang di sumbu z (x=0). Gang Mawar di z=-16.8, Gang Melati di z=5.6.
+- 5 latar episode 1 (`latar.html?loc=`):
+  - **A** Jl. Jagang Raya: polisi tidur bertingkat, pos ronda (prank dan ending)
+  - **B** Gang Mawar depan rumah Satria + Warung Mak Wati (narator)
+  - **C** Tiang listrik miring + Bengkel Spesialis Standar ("kantor" Budi)
+  - **D** Depan rumah Pak RT + patung peluit raksasa (konfrontasi)
+  - **E** Pemandangan udara kampung
+- **Sudah (29 Nov 2026):** bangunan & tanaman `gajelu.js` ditukar ke aset Tripo lewat `gjtripo.js`. Aset Tripo ±1 unit, **depan = +z** (cek `gallery.html?yaw=0`), dipusatkan lalu diskala ke meter (`PROP_H` = tinggi target). Rumah dipaskan ke petak (`w`, `d` dari `house()`), rumah umum dicerminkan acak supaya tidak kembar. Aset rusak/terpotong, jangan dipakai: umkm_indonesia_05, umkm_indonesia_06, asset_random_01, 05, 07, 08. Tulisan di model Tripo sering kabur, jadi timpa dengan papan teks kanvas kalau terlihat dekat.
+- rumah_tingkat_npc sudah membawa pohon voxel di halamannya; bisa menutupi tokoh, jadi cek framing.
+
+## 5. Alur render video
+
+```bash
+bash scripts/build_scene.sh
+node scripts/render.js jagang9.html out/frames 0 9 24 1080 1920
+node scripts/render.js capover.html out/cap 0 9 24 1080 1920        # caption (PNG transparan)
+ffmpeg -i audio/vo_full.m4a -ss 0 -t 9 vo.wav
+ffmpeg -framerate 24 -i out/frames/f_%05d.jpg -framerate 24 -i out/cap/f_%05d.png -i vo.wav \
+  -filter_complex "[0][1]overlay=format=auto,format=yuv420p[v]" -map "[v]" -map 2:a -c:v libx264 -crf 20 -r 30 -c:a aac -shortest out.mp4
+```
+
+Pembagian voice over episode 1: 0–3,0 detik teriakan Reyhan "Bang, jagang bang!… HIHUU!" (suara asli dari klip), mulai 2,94 detik narasi Satria "Entah siapa yang memulainya…". Pemetaan narasi lengkap ke latar ada di `docs/storyboard.txt` dan di bagian 4.
+
+### Sampel 5 detik (`sampel5.html`)
+```bash
+bash scripts/build_sample.sh
+node scripts/render.js sampel5.html out/frames 0 5 24 1080 1920      # ±10 s/frame di 4 core
+ffmpeg -ss 0 -t 5 -i audio/vo_full.m4a -af "afade=t=out:st=4.55:d=0.45" vo5.wav
+ffmpeg -framerate 24 -i out/frames/f_%05d.jpg -i vo5.wav -c:v libx264 -crf 18 -pix_fmt yuv420p -r 30 -c:a aac -shortest sampel5.mp4
+```
+Shot: 0–1 Reyhan teriak (mulut ikut VO) · 1–1,75 kaki Adit ke standar · 1,75–2,95 HIHUU (Reyhan, Wowo, Wati, Ucup lompat; Adit blush) · 2,95–5 Satria narasi depan pos ronda, Pak RT diam di belakang, Budi mengintip. Caption digambar di halaman (`captions=0` untuk mematikan). Debug kamera: `?cam=x,y,z,tx,ty,tz,fov&raw=1`.
+
+## 6. Jebakan yang sudah ketemu
+
+- Server `http.server` sering mati setelah sesi berganti. Jalankan lagi `scripts/serve.sh`.
+- Jangan `pkill -f` dengan pola yang ikut cocok dengan perintah sendiri, karena shell-nya ikut terbunuh. Pakai `pgrep` lalu `kill <pid>`.
+- GLB Tripo memakai **EXT_meshopt_compression** yang tidak bisa dibuka Blender versi ini. Buka dulu lewat three.js (`decode.html` + `decode.js`), lalu sederhanakan dengan `blender/dec.py` atau `envprep.py`.
+- Lembar aset Tripo menyusun baris gambar bertumpuk. Pisahkan dengan konektivitas mesh + pengelompokan kotak batas (`envprep.py ... split`).
+- Bayangan VSM gagal di llvmpipe, jadi pakai PCF. Rim light directional ikut menerangi tanah, jadi pakai rim fresnel di material karakter (`addRim`).
+- Halaman berat (5 karakter + kampung) butuh 1–3 menit untuk dimuat. Timeout skrip sudah 900 detik. Di cloud Claude Code (4 core) sampel5 dimuat ±25 detik.
+- Konektor Google Drive hanya bisa unduh file ≤10 MB. Zip Drive yang dibagikan lewat link bisa diunduh langsung: `curl -L "https://drive.usercontent.google.com/download?id=<ID>&export=download&confirm=t"`.
+- Lembar aset Tripo dan rumah: jangan pakai InstancedMesh untuk aset berat (tidak bisa di-cull); `gjtripo.js` memakai clone per objek supaya frustum culling jalan.

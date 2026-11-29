@@ -1,0 +1,263 @@
+// Characters (Tripo rigs, faceless) + painted faces + procedural posing (aim / two-bone IK) + motorbikes.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const loader = new GLTFLoader();
+// Tripo textures carry baked white specks; a light blur on load removes them without losing the colour blocks
+// Kacaurus-style cool rim on characters only (fresnel term in the shader, so the ground is not lit by it)
+export function addRim(mat, color = '#b6bfff', strength = 0.55, power = 2.6) {
+  if (!mat || mat.userData.rim) return; mat.userData.rim = true;
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.rimColor = { value: new THREE.Color(color) }; sh.uniforms.rimK = { value: strength }; sh.uniforms.rimP = { value: power };
+    sh.fragmentShader = 'uniform vec3 rimColor; uniform float rimK; uniform float rimP;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>',
+      '#include <emissivemap_fragment>\n float rimF = pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), rimP);\n totalEmissiveRadiance += rimColor * rimF * rimK;');
+  };
+  mat.needsUpdate = true;
+}
+function softenMap(mat, px = 1.1) {
+  const t = mat && mat.map; if (!t || !t.image || t.userData.soft) return;
+  const im = t.image, c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+  const g = c.getContext('2d'); g.filter = `blur(${px}px)`; g.drawImage(im, 0, 0);
+  const nt = new THREE.CanvasTexture(c); nt.flipY = t.flipY; nt.colorSpace = t.colorSpace; nt.wrapS = t.wrapS; nt.wrapT = t.wrapT; nt.anisotropy = 8; nt.userData.soft = true; nt.channel = t.channel;
+  mat.map = nt; mat.needsUpdate = true;
+}
+
+// ---------------- face styles (blocky / voxel cartoon, drawn on a canvas, per personality) ----------------
+// face box (model units, front view): x0..x1, y0..y1 ; features in normalised 0..1 face coords
+export const FACES = {
+  adit:   { x0: -0.095, x1: 0.085, y0: 0.625, y1: 0.735, eyes: [[0.36, 0.3], [0.69, 0.3]], eyeW: 0.2, eyeH: 0.36, mouth: [0.53, 0.76], skin: '#e9a172', glasses: true, probeY: 0.645 },
+  satria: { x0: -0.09, x1: 0.085, y0: 0.615, y1: 0.715, eyes: [[0.25, 0.36], [0.77, 0.36]], eyeW: 0.26, eyeH: 0.34, mouth: [0.53, 0.88], skin: '#eda07a', lids: 0.4, browsAlways: true, probeY: 0.645 },
+  reyhan: { x0: -0.075, x1: 0.075, y0: 0.632, y1: 0.712, eyes: null, noEyes: true, eyeW: 0.2, eyeH: 0.3, mouth: [0.5, 0.66], skin: '#eaa576', probeY: 0.655, screen: { x0: -0.085, x1: 0.075, y0: 0.762, y1: 0.842 } },
+  budi:   { x0: -0.075, x1: 0.077, y0: 0.577, y1: 0.657, eyes: [[0.3, 0.27], [0.7, 0.27]], eyeW: 0.22, eyeH: 0.36, mouth: [0.55, 0.62], skin: '#e9a172', funny: true, probeY: 0.6 },
+  // measured 2026-11-29 with facegrid.html (donor-rigged, srcRotY -PI/2): Wati has modelled glasses -> pupils on the lenses; Pak RT's moustache hides the mouth (mouth peeks below it); Ucup's bangs cover the brow
+  wati:   { x0: -0.09, x1: 0.09, y0: 0.645, y1: 0.79, eyes: [[0.22, 0.43], [0.77, 0.43]], eyeW: 0.3, eyeH: 0.36, mouth: [0.5, 0.84], skin: '#eaa576', glasses: true, browsAlways: false, probeY: 0.685 },
+  pakrt:  { x0: -0.09, x1: 0.075, y0: 0.6, y1: 0.725, eyes: [[0.26, 0.28], [0.74, 0.28]], eyeW: 0.19, eyeH: 0.3, mouth: [0.5, 0.9], skin: '#eda07a', browsAlways: true, probeY: 0.69 },
+  ucup:   { x0: -0.1, x1: 0.1, y0: 0.515, y1: 0.59, eyes: [[0.32, 0.47], [0.68, 0.47]], eyeW: 0.15, eyeH: 0.32, mouth: [0.5, 0.8], skin: '#f0b08c', probeY: 0.54 },
+  wowo:   { x0: -0.09, x1: 0.08, y0: 0.625, y1: 0.742, eyes: [[0.3, 0.17], [0.72, 0.17]], eyeW: 0.2, eyeH: 0.2, mouth: [0.5, 0.84], skin: '#eda07a', funny: true, probeY: 0.645 },
+};
+
+function faceCanvas(cfg) {
+  const W = 512, H = Math.round(512 * (cfg.y1 - cfg.y0) / (cfg.x1 - cfg.x0));
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return { c, g: c.getContext('2d'), t, W, H };
+}
+// f: { open 0..1, mouth: 'smile'|'grin'|'shout'|'o'|'flat'|'embarrassed'|'cheeky', look:[x,y], blink, blush, brows:'up'|'angry'|'sad', sweat }
+function drawFace(F, cfg, f) {
+  const { g, W, H } = F; g.clearRect(0, 0, W, H); g.lineJoin = 'miter';
+  const P = (u, v) => [u * W, v * H], px = W / 62;
+  if (f.blush) { g.fillStyle = `rgba(230,70,70,${0.35 + 0.4 * f.blush})`; for (const [u] of cfg.eyes || [[0.25], [0.75]]) { const [x, y] = P(u, (cfg.eyes ? cfg.eyes[0][1] : 0.3) + 0.36); g.fillRect(x - 9 * px, y - 3 * px, 18 * px, 7 * px); } }
+  // eyes: white blocky rectangles + square pupils (voxel style), heavy lids for Satria, squint for Wowo
+  if (cfg.eyes) for (const [u, v] of cfg.eyes) {
+    const [cx, cy] = P(u, v), ew = cfg.eyeW * W, eh = cfg.eyeH * H * (f.wide ? 1.25 : 1);
+    if (f.blink > 0.5 || f.happyEyes) {                               // closed / happy "^" eyes
+      g.fillStyle = '#1b1210'; const k = 3.2 * px;
+      if (f.happyEyes) { g.fillRect(cx - ew / 2, cy, ew / 2, k); g.fillRect(cx - k, cy - eh * 0.35, k * 2, k); g.fillRect(cx, cy, ew / 2, k); }
+      else g.fillRect(cx - ew / 2, cy - k / 2, ew, k);
+      continue;
+    }
+    if (!cfg.glasses) { g.fillStyle = '#f6f4ef'; g.fillRect(cx - ew / 2, cy - eh / 2, ew, eh); }
+    const pw = ew * 0.42, lx = (f.look?.[0] || 0) * ew * 0.25, ly = (f.look?.[1] || 0) * eh * 0.25;
+    g.fillStyle = '#16100e'; g.fillRect(cx - pw / 2 + lx, cy - pw / 2 + ly, pw, pw * (cfg.glasses ? 1.1 : 1));
+    g.fillStyle = '#fff'; g.fillRect(cx - pw / 2 + lx + pw * 0.12, cy - pw / 2 + ly + pw * 0.12, pw * 0.25, pw * 0.25);
+    if (cfg.lids && !f.wide) { g.fillStyle = cfg.skin; g.fillRect(cx - ew / 2 - 2, cy - eh / 2 - 2, ew + 4, eh * cfg.lids + 2); g.fillStyle = '#1b1210'; g.fillRect(cx - ew / 2 - px, cy - eh / 2 + eh * cfg.lids - px, ew + 2 * px, 2.4 * px); }
+  }
+  // brows
+  if (cfg.eyes && (f.brows || cfg.browsAlways)) {
+    g.fillStyle = '#2a1a14';
+    for (const [u, v] of cfg.eyes) { const [cx, cy] = P(u, v), ew = cfg.eyeW * W, s = u < 0.5 ? -1 : 1; g.save(); g.translate(cx, cy - cfg.eyeH * H * 0.95);
+      g.rotate(f.brows === 'angry' ? s * -0.35 : f.brows === 'sad' ? s * 0.35 : f.brows === 'up' ? s * 0.12 : 0); if (f.brows === 'up') g.translate(0, -2.5 * px);
+      g.fillRect(-ew * 0.6, -2.2 * px, ew * 1.2, 4.4 * px); g.restore(); }
+  }
+  // mouth (blocky shapes)
+  const [mx, my] = P(cfg.mouth[0], cfg.mouth[1]), o = f.open || 0, shape = f.mouth || 'smile', k = 2.6 * px;
+  g.fillStyle = '#1b1210';
+  if (shape !== 'none' && (o > 0.08 || shape === 'shout' || shape === 'grin')) {
+    const mw = (shape === 'o' ? 10 : shape === 'grin' ? 26 : 20) * px * (cfg.funny ? 1.25 : 1), mh = Math.max(4 * px, (shape === 'grin' ? 10 : 14) * px * Math.max(o, shape === 'shout' ? 0.85 : 0.5));
+    g.fillStyle = '#4a1414'; g.fillRect(mx - mw / 2, my - mh / 2, mw, mh);
+    g.fillStyle = '#e46a6a'; g.fillRect(mx - mw * 0.3, my + mh * 0.05, mw * 0.6, mh * 0.45);              // tongue
+    g.fillStyle = '#f7f3ea'; g.fillRect(mx - mw / 2, my - mh / 2, mw, mh * 0.24);                        // upper teeth
+    if (cfg.funny) { g.fillRect(mx - 3 * px, my - mh / 2, 6 * px, mh * 0.45); }                          // big buck teeth (Wowo)
+    g.strokeStyle = '#1b1210'; g.lineWidth = 1.6 * px; g.strokeRect(mx - mw / 2, my - mh / 2, mw, mh);
+  } else if (shape === 'embarrassed') { g.fillRect(mx - 8 * px, my, 4 * px, k); g.fillRect(mx - 4 * px, my - k, 4 * px, k); g.fillRect(mx, my, 4 * px, k); g.fillRect(mx + 4 * px, my - k, 4 * px, k); }
+  else if (shape === 'flat') g.fillRect(mx - 8 * px, my - k / 2, 16 * px, k);
+  else if (shape === 'cheeky') { g.fillRect(mx - 9 * px, my - k, 14 * px, k); g.fillRect(mx + 5 * px, my - 2 * k, 4 * px, k); g.fillStyle = '#e46a6a'; g.fillRect(mx - 2 * px, my, 6 * px, 4 * px); }
+  else { g.fillRect(mx - 10 * px, my - 2 * k, 4 * px, k); g.fillRect(mx - 6 * px, my - k, 12 * px, k); g.fillRect(mx + 6 * px, my - 2 * k, 4 * px, k); }   // pixel smile
+  if (f.sweat) { g.fillStyle = 'rgba(150,200,255,.9)'; g.fillRect(W * 0.86, H * 0.12 + f.sweat * H * 0.2, 4 * px, 6 * px); }
+  F.t.needsUpdate = true;
+}
+function drawScreen(S, f) {   // Reyhan's TV-head screen: pixel emoticon eyes
+  const { g, W, H } = S; g.fillStyle = '#1d1a1c'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#f2efe6'; const px = W / 60, b = (x, y, w = 1, h = 1) => g.fillRect(x * px, y * px, w * px, h * px);
+  const cy = H / px / 2 - 1;
+  if (f.screen === 'shout') { for (const [x0, s] of [[16, 1], [40, -1]]) for (let k = 0; k < 4; k++) { b(x0 + s * k, cy - 3 + k, 2, 2); b(x0 + s * k, cy + 3 - k, 2, 2); } }   // > <
+  else if (f.screen === 'happy') { for (const x0 of [14, 38]) { b(x0, cy, 2, 2); b(x0 + 2, cy - 2, 2, 2); b(x0 + 4, cy - 3, 2, 2); b(x0 + 6, cy - 2, 2, 2); b(x0 + 8, cy, 2, 2); } }
+  else { b(16, cy - 2, 4, 5); b(40, cy - 2, 4, 5); }
+  g.fillStyle = 'rgba(255,255,255,.05)'; for (let y = 0; y < H; y += 4) g.fillRect(0, y, W, 1);
+  S.t.needsUpdate = true;
+}
+
+// ---------------- character loader ----------------
+export async function loadChar(name, { scale = 1.75, rotY = 0, donor = null, srcRotY = 0 } = {}) {
+  const gl = donor ? { scene: await loadCharFromDonor(name, donor, { rotY: srcRotY }), animations: [] } : await loader.loadAsync(`lo/${name}.glb`);
+  const model = gl.scene; model.rotation.y = rotY;
+  const root = new THREE.Group(); root.name = name; root.add(model); root.scale.setScalar(scale);
+  let skinned = null; const bones = {};
+  model.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material) { softenMap(o.material, 0.8); addRim(o.material); o.material.metalness = 0; o.material.roughness = Math.max(0.6, o.material.roughness ?? 0.8); } }
+    if (o.isSkinnedMesh) skinned = o; if (o.isBone) bones[o.name] = o; });
+  root.updateMatrixWorld(true);
+  const rest = {}; for (const [n, b] of Object.entries(bones)) rest[n] = b.quaternion.clone();
+  const C = { name, root, model, bones, rest, skinned, clips: gl.animations };
+  { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(40,30,50,0.75)'); gr.addColorStop(0.55, 'rgba(40,30,50,0.35)'); gr.addColorStop(1, 'rgba(40,30,50,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    const blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, fog: false }));
+    blob.rotation.x = -Math.PI / 2; blob.renderOrder = 1; C.blob = blob; }
+  // face plane, ray-cast onto the face surface (model space), parented to the Head bone
+  const cfg = FACES[name];
+  if (cfg && bones.Head) {
+    root.updateMatrixWorld(true);
+    const probe = (x, y) => {      // front surface z (model space, before rotY) at (x, y)
+      const ray = new THREE.Raycaster(), inv = model.matrixWorld.clone().invert();
+      ray.set(V(x, y, 1).applyAxisAngle(V(0, 1, 0), -rotY).applyMatrix4(model.matrixWorld), V(0, 0, -1).applyAxisAngle(V(0, 1, 0), -rotY).transformDirection(model.matrixWorld));
+      const h = ray.intersectObject(skinned, true)[0]; return h ? h.point.clone().applyMatrix4(inv).applyAxisAngle(V(0, 1, 0), rotY).z : 0.15;
+    };
+    const cx = (cfg.x0 + cfg.x1) / 2, zFront = probe(cx, cfg.probeY ?? (cfg.y0 + cfg.y1) / 2);
+    C.faceZ = zFront;
+    const mk = (box, zoff, zAbs) => {
+      const F = faceCanvas(box);
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(box.x1 - box.x0, box.y1 - box.y0), new THREE.MeshStandardMaterial({ map: F.t, transparent: true, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -3 }));
+      // place in model space then reparent under the head bone keeping the world transform
+      const holder = new THREE.Object3D(); holder.position.set((box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2, (zAbs ?? zFront) + zoff); holder.position.applyAxisAngle(V(0, 1, 0), -rotY); holder.rotation.y = -rotY;
+      model.add(holder); holder.add(m); holder.updateMatrixWorld(true); bones.Head.attach(holder);
+      return F;
+    };
+    C.face = mk(cfg, 0.002);
+    if (cfg.screen) { const sc = cfg.screen; C.screen = mk(sc, 0.004, probe((sc.x0 + sc.x1) / 2, (sc.y0 + sc.y1) / 2)); }
+    if (cfg.glasses) { C.lens = mk(cfg, 0.003, probe(cfg.x0 + (cfg.x1 - cfg.x0) * cfg.eyes[0][0], cfg.y1 - (cfg.y1 - cfg.y0) * cfg.eyes[0][1])); }
+    C.setFace = (f) => { if (C.lens) { drawFace(C.face, { ...cfg, eyes: null }, f); drawFace(C.lens, cfg, { ...f, mouth: 'none' }); } else drawFace(C.face, cfg, f); if (C.screen) drawScreen(C.screen, f); };
+    C.setFace({});
+  }
+  return C;
+}
+
+// ---------------- posing helpers ----------------
+export function resetPose(C) { for (const [n, b] of Object.entries(C.bones)) b.quaternion.copy(C.rest[n]); if (C.restHip) C.bones.Hip.position.copy(C.restHip); }
+const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _a = V(), _b = V();
+// rotate `bone` so that the direction bone->child points at world target
+export function aim(bone, child, target, weight = 1) {
+  bone.updateWorldMatrix(true, true);
+  const bp = bone.getWorldPosition(_a), cp = child.getWorldPosition(_b);
+  const cur = cp.sub(bp).normalize(), want = target.clone().sub(bp).normalize();
+  _q.setFromUnitVectors(cur, want); if (weight < 1) _q.slerp(new THREE.Quaternion(), 1 - weight);
+  const bw = bone.getWorldQuaternion(new THREE.Quaternion()), pw = bone.parent.getWorldQuaternion(new THREE.Quaternion());
+  bone.quaternion.copy(pw.invert().multiply(_q.multiply(bw)));
+  bone.updateWorldMatrix(false, true);
+}
+// two-bone IK (upper -> lower -> end) to reach target, knee/elbow bends towards pole (world point)
+export function ik(upper, lower, end, target, pole) {
+  upper.updateWorldMatrix(true, true);
+  const A = upper.getWorldPosition(V()), B = lower.getWorldPosition(V()), Cc = end.getWorldPosition(V());
+  const l1 = A.distanceTo(B), l2 = B.distanceTo(Cc);
+  const T = target.clone(), d = Math.min(l1 + l2 - 1e-4, Math.max(1e-4, A.distanceTo(T)));
+  const dir = T.clone().sub(A).normalize();
+  const a = Math.acos(Math.min(1, Math.max(-1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d))));
+  const pv = pole.clone().sub(A); const perp = pv.sub(dir.clone().multiplyScalar(pv.dot(dir))).normalize();
+  const knee = A.clone().add(dir.clone().multiplyScalar(Math.cos(a) * l1)).add(perp.multiplyScalar(Math.sin(a) * l1));
+  aim(upper, lower, knee); aim(lower, end, A.clone().add(dir.multiplyScalar(d)));
+}
+export function wpos(C, name) { return C.bones[name].getWorldPosition(V()); }
+
+// ---------------- motorbike: align the long axis to +x (front = +x) ----------------
+export async function loadMotor(name, scale = 1.95) {
+  const g = (await loader.loadAsync(`lo/${name}.glb`)).scene;
+  const pts = []; g.updateMatrixWorld(true);
+  g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; softenMap(o.material, 1.4); const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i += 7) pts.push(V(p.getX(i), p.getY(i), p.getZ(i)).applyMatrix4(o.matrixWorld)); } });
+  let mx = 0, mz = 0; pts.forEach((p) => { mx += p.x; mz += p.z; }); mx /= pts.length; mz /= pts.length;
+  let sxx = 0, szz = 0, sxz = 0; pts.forEach((p) => { const x = p.x - mx, z = p.z - mz; sxx += x * x; szz += z * z; sxz += x * z; });
+  let ang = 0.5 * Math.atan2(2 * sxz, sxx - szz);                       // principal axis angle in xz
+  // front end = the end with the tallest points (mirrors / handlebar)
+  const ca = Math.cos(ang), sa = Math.sin(ang); let hiPos = 0, hiNeg = 0;
+  pts.forEach((p) => { const u = (p.x - mx) * ca + (p.z - mz) * sa; if (p.y > 0.6) { if (u > 0) hiPos++; else hiNeg++; } });
+  if (hiNeg > hiPos) ang += Math.PI;
+  const inner = new THREE.Group(); inner.add(g); g.position.set(-mx, 0, -mz);
+  const root = new THREE.Group(); root.add(inner); inner.rotation.y = ang; root.scale.setScalar(scale);
+  root.updateMatrixWorld(true);
+  return { root, angle: ang };
+}
+
+// ---------------- clip retargeting (Tripo skeletons share bone names; apply rotation deltas from rest) ----------------
+// src: { rest: {bone: Quaternion}, hip: Vector3 (rest local position of Hip) } of the skeleton the clip was made on
+export function makeSource(C) { return { rest: C.rest, hip: C.bones.Hip.position.clone(), clips: Object.fromEntries(C.clips.map((c) => [c.name, c])) }; }
+const _qa = new THREE.Quaternion(), _qd = new THREE.Quaternion();
+export function clipPose(C, src, name, t, { weight = 1, inPlace = true, loop = true, hipScale = 1 } = {}) {
+  const clip = src.clips[name]; if (!clip) return null;
+  const tt = loop ? ((t % clip.duration) + clip.duration) % clip.duration : Math.min(t, clip.duration - 1e-3);
+  let root = null;
+  for (const tr of clip.tracks) {
+    const dot = tr.name.lastIndexOf('.'), bn = tr.name.slice(0, dot), prop = tr.name.slice(dot + 1), b = C.bones[bn];
+    if (!b || !src.rest[bn]) continue;
+    const it = tr.userData_i || (tr.userData_i = tr.createInterpolant()); const v = it.evaluate(tt);
+    if (prop === 'quaternion') {
+      _qa.fromArray(v); _qd.copy(src.rest[bn]).invert().multiply(_qa);
+      const target = C.rest[bn].clone().multiply(_qd);
+      if (weight >= 1) b.quaternion.copy(target); else b.quaternion.slerp(target, weight);
+    } else if (prop === 'position' && bn === 'Hip') {
+      const d = new THREE.Vector3().fromArray(v).sub(src.hip).multiplyScalar(hipScale);
+      root = d.clone();
+      const restHip = C.restHip || (C.restHip = C.bones.Hip.position.clone());
+      const off = inPlace ? new THREE.Vector3(0, d.y, 0) : d;
+      b.position.copy(restHip).addScaledVector(off, weight);
+    }
+  }
+  return root;
+}
+
+// ---------------- rig an unrigged T-pose Tripo model with a donor's skeleton (nearest bone segment weights) ----------------
+const MAIN = ['Hip', 'Waist', 'Spine01', 'Spine02', 'NeckTwist01', 'Head', 'L_Clavicle', 'L_Upperarm', 'L_Forearm', 'L_Hand', 'R_Clavicle', 'R_Upperarm', 'R_Forearm', 'R_Hand',
+  'L_Thigh', 'L_Calf', 'L_Foot', 'R_Thigh', 'R_Calf', 'R_Foot'];
+const CHILD = { Hip: 'Waist', Waist: 'Spine01', Spine01: 'Spine02', Spine02: 'NeckTwist01', NeckTwist01: 'Head', L_Clavicle: 'L_Upperarm', L_Upperarm: 'L_Forearm', L_Forearm: 'L_Hand',
+  R_Clavicle: 'R_Upperarm', R_Upperarm: 'R_Forearm', R_Forearm: 'R_Hand', L_Thigh: 'L_Calf', L_Calf: 'L_Foot', R_Thigh: 'R_Calf', R_Calf: 'R_Foot' };
+export async function loadCharFromDonor(name, donorName, { rotY = 0, scale = 1.75 } = {}) {
+  const [tg, dg] = await Promise.all([loader.loadAsync(`lo/${name}.glb`), loader.loadAsync(`lo/${donorName}.glb`)]);
+  let tm = null; tg.scene.updateMatrixWorld(true); tg.scene.traverse((o) => { if (o.isMesh && !tm) tm = o; });
+  const geo = tm.geometry.clone(); geo.applyMatrix4(tm.matrixWorld); geo.rotateY(rotY);
+  geo.computeBoundingBox(); const bb = geo.boundingBox; geo.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2);
+  // donor skeleton copy
+  const donor = SkeletonUtils.clone(dg.scene); donor.updateMatrixWorld(true);
+  let dsk = null; donor.traverse((o) => { if (o.isSkinnedMesh) dsk = o; });
+  const dbb = new THREE.Box3().setFromObject(dsk); geo.scale(1, (dbb.max.y - dbb.min.y) / (bb.max.y - bb.min.y), 1);
+  const bones = dsk.skeleton.bones, byName = Object.fromEntries(bones.map((b, i) => [b.name, i]));
+  const P = (n) => bones[byName[n]].getWorldPosition(new THREE.Vector3());
+  const segs = MAIN.filter((n) => byName[n] !== undefined).map((n) => {
+    const a = P(n); let b = CHILD[n] ? P(CHILD[n]) : null;
+    if (!b) { // end bones: extend along the parent direction
+      if (n === 'Head') b = a.clone().add(new THREE.Vector3(0, 0.3, 0)); else if (/Hand/.test(n)) b = a.clone().add(a.clone().sub(P(n.replace('Hand', 'Forearm'))).setLength(0.08));
+      else if (/Foot/.test(n)) b = a.clone().add(new THREE.Vector3(0, -0.05, 0.08)); else b = a.clone().add(new THREE.Vector3(0, 0.05, 0)); }
+    return { i: byName[n], a, b, n };
+  });
+  const pos = geo.attributes.position, N = pos.count, si = new Uint16Array(N * 4), sw = new Float32Array(N * 4);
+  const headY = P('Head').y, S = segs.length;
+  const A = new Float32Array(S * 3), D = new Float32Array(S * 3), L2 = new Float32Array(S), IDX = segs.map((s) => s.i), ISHEAD = segs.map((s) => s.n === 'Head');
+  segs.forEach((s, q) => { A.set([s.a.x, s.a.y, s.a.z], q * 3); const dx = s.b.x - s.a.x, dy = s.b.y - s.a.y, dz = s.b.z - s.a.z; D.set([dx, dy, dz], q * 3); L2[q] = dx * dx + dy * dy + dz * dz || 1e-9; });
+  const P3 = pos.array;
+  for (let k = 0; k < N; k++) {
+    const x = P3[k * 3], y = P3[k * 3 + 1], z = P3[k * 3 + 2];
+    let d0 = 1e9, d1 = 1e9, d2 = 1e9, i0 = 0, i1 = 0, i2 = 0;
+    for (let q = 0; q < S; q++) {
+      const ax = x - A[q * 3], ay = y - A[q * 3 + 1], az = z - A[q * 3 + 2];
+      let t = (ax * D[q * 3] + ay * D[q * 3 + 1] + az * D[q * 3 + 2]) / L2[q]; t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const ex = ax - D[q * 3] * t, ey = ay - D[q * 3 + 1] * t, ez = az - D[q * 3 + 2] * t;
+      let d = Math.sqrt(ex * ex + ey * ey + ez * ez); if (y > headY + 0.01 && !ISHEAD[q]) d += 0.2;
+      if (d < d0) { d2 = d1; i2 = i1; d1 = d0; i1 = i0; d0 = d; i0 = q; } else if (d < d1) { d2 = d1; i2 = i1; d1 = d; i1 = q; } else if (d < d2) { d2 = d; i2 = q; }
+    }
+    const w0 = 1 / Math.pow(d0 + 0.004, 4), w1 = 1 / Math.pow(d1 + 0.004, 4), w2 = 1 / Math.pow(d2 + 0.004, 4), tw = w0 + w1 + w2;
+    si[k * 4] = IDX[i0]; si[k * 4 + 1] = IDX[i1]; si[k * 4 + 2] = IDX[i2]; sw[k * 4] = w0 / tw; sw[k * 4 + 1] = w1 / tw; sw[k * 4 + 2] = w2 / tw;
+  }
+  geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
+  const mesh = new THREE.SkinnedMesh(geo, tm.material); mesh.castShadow = mesh.receiveShadow = true;
+  // swap the donor's visible mesh for the new one, keep its bone hierarchy
+  dsk.parent.add(mesh); mesh.bind(dsk.skeleton, dsk.bindMatrix); dsk.visible = false; dsk.parent.remove(dsk);
+  return donor;   // a scene graph with bones + our skinned mesh
+}
