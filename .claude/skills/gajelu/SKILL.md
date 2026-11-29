@@ -107,7 +107,7 @@ ffmpeg -ss 0 -t 20.6 -i audio/vo_full.m4a -af "afade=t=out:st=20.2:d=0.4" vo20.w
 ```
 - Struktur: hook (flash-forward prank) 0–2,95 → Satria narasi di pos ronda (Budi mengintip) → menunjuk jalan, kamera ikut → ulangan prank yang dijelaskan narasi → HIHUU di 16,88 (jeda hening sebelumnya) → Adit **wheelie + asap knalpot** (ide Irav) → "satu kampung langsung tertawa".
 - Kamera: `web/cam20.js` (keyframe) lewat `web/camtrack.js`; 3 potongan bersih saat ganti pembicara, tanpa whip.
-- Dua kejadian prank diparameterkan (`E1`, `E2`: waktu teriak, berhenti, cek standar, tendang, HIHUU, gas). Wheelie = grup `WH` berporos di kontak ban belakang. Asap = sprite yang posisinya dihitung murni dari waktu (aman untuk render paralel).
+- Dua kejadian prank diparameterkan (`E1`, `E2`: waktu teriak, berhenti, cek standar, tendang, HIHUU, gas). Wheelie = grup `WH` berporos di kontak ban belakang. Asap = sprite yang posisinya dihitung murni dari waktu (aman untuk render paralel). Asap memudar kalau dekat kamera (`ss(0.8, 2.2, jarak)`) — tanpa itu, asap wheelie pertama melayang ke depan kamera Satria dan frame jadi gelap.
 - `vo_env_full.json` = energi VO 81 detik (yang lama hanya 9 detik).
 
 ### Cahaya (revisi 29 Nov)

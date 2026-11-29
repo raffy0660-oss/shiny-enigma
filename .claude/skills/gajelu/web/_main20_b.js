@@ -34,7 +34,7 @@ const smokeTex = (() => { const c = document.createElement('canvas'); c.width = 
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
 const PUFFS = [];
 for (const E of [E1, E2]) {
-  for (let k = 0; k < 34; k++) PUFFS.push({ E, te: E.go - 0.04 + k * 0.045, kind: 'exh', s: hsh(k * 1.7 + E.go) });              // exhaust stream while he guns it
+  for (let k = 0; k < 22; k++) PUFFS.push({ E, te: E.go - 0.04 + k * 0.045, kind: 'exh', s: hsh(k * 1.7 + E.go) });              // exhaust stream while he guns it (first ~1 s only)
   for (let k = 0; k < 10; k++) PUFFS.push({ E, te: E.go + k * 0.04, kind: 'tyre', s: hsh(k * 3.3 + E.go * 2) });                  // burnout cloud at the rear tyre
 }
 const SPR = PUFFS.map(() => { const m = new THREE.SpriteMaterial({ map: smokeTex, color: '#e4e1e6', transparent: true, depthWrite: false, opacity: 0 }); const s = new THREE.Sprite(m); s.visible = false; scene.add(s); return s; });
@@ -47,7 +47,8 @@ function smoke(t) {
     sp.position.copy(o).addScaledVector(vel, k).add(V3(0, 0.12 * age * age, 0));
     const size = (P.kind === 'exh' ? 0.14 : 0.3) + (P.kind === 'exh' ? 0.85 : 1.3) * (1 - Math.exp(-age * 1.3));
     sp.scale.setScalar(size); sp.material.rotation = P.s * 6 + age * 0.4 * (P.s - 0.5);
-    sp.material.opacity = (P.kind === 'exh' ? 0.5 : 0.42) * Math.min(1, age / 0.06) * Math.exp(-age * 1.05); sp.visible = true; });
+    const dc = sp.position.distanceTo(cam.position) - size * 0.5;                     // never let a puff sit on the lens
+    sp.material.opacity = (P.kind === 'exh' ? 0.5 : 0.42) * Math.min(1, age / 0.06) * Math.exp(-age * 1.05) * ss(0.8, 2.2, dc); sp.visible = sp.material.opacity > 0.005; });
 }
 
 // ---- characters ----
