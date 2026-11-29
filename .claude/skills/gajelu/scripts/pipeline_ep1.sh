@@ -26,7 +26,7 @@ if [ ! -s sfx/sfx.wav ]; then
 fi
 if [ -s sfx/sfx.wav ]; then
   ffmpeg -y -loglevel error -i out/ep1_silent.mp4 -i audio/vo_full.m4a -i sfx/sfx.wav -filter_complex \
-   "[1:a]aresample=48000,loudnorm=I=-16:TP=-1.5:LRA=9,asplit=2[vo][key];[2:a]aresample=48000,loudnorm=I=-19:TP=-2:LRA=12[sf];[sf][key]sidechaincompress=threshold=0.06:ratio=2.5:attack=15:release=350:makeup=1[sfd];[vo][sfd]amix=inputs=2:normalize=0,alimiter=limit=0.95[a]" \
+   "[1:a]aresample=48000,loudnorm=I=-16:TP=-1.5:LRA=9,asplit=2[vo][key];[2:a]aresample=48000,highpass=f=35,dynaudnorm=f=300:g=11:m=14:p=0.89:r=0.0,loudnorm=I=-18:TP=-2:LRA=7[sf];[sf][key]sidechaincompress=threshold=0.05:ratio=2:attack=20:release=400:makeup=1[sfd];[vo][sfd]amix=inputs=2:normalize=0,alimiter=limit=0.93[a]" \
    -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 192k -shortest out/ep1_final.mp4 && log "FINAL with SFX ready: out/ep1_final.mp4"
 else
   cp out/ep1_vo.mp4 out/ep1_final.mp4; log "FINAL (VO only, SFX failed): out/ep1_final.mp4"
