@@ -3,7 +3,7 @@
 <script type="module">
 // Pose sheet: characters driven by the Mawar motion library.  motionsheet.html?n=satria&m=cheer,clap,...&u=0.4
 import * as THREE from 'three'; import { loadChar, loadMotions, clipPose, resetPose } from './jrig.js';
-globalThis.NOLOCK = location.search.includes("nolock=1");
+globalThis.NOLOCK = location.search.includes("nolock=1"); globalThis.NOFIT = location.search.includes("nofit=1");
 const Q = new URLSearchParams(location.search), n = Q.get('n') || 'satria', ms = (Q.get('m') || 'idle,cheer,clap,frightened,fold_arms,laugh_02,depressed,angry_01,heart_pose,agree').split(','), u = +(Q.get('u') || 0.45);
 const donor = ['budi', 'wati', 'pakrt', 'ucup'].includes(n) ? { donor: 'satria', srcRotY: -Math.PI / 2 } : n === 'reyhan' ? { rotY: -Math.PI / 2 } : {};
 const C = await loadChar(n, { ...donor, scale: 1 }), M = await loadMotions();

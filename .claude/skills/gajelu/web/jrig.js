@@ -429,6 +429,67 @@ const MAIN = ['Hip', 'Waist', 'Spine01', 'Spine02', 'NeckTwist01', 'Head', 'L_Cl
   'L_Thigh', 'L_Calf', 'L_Foot', 'R_Thigh', 'R_Calf', 'R_Foot'];
 const CHILD = { Hip: 'Waist', Waist: 'Spine01', Spine01: 'Spine02', Spine02: 'NeckTwist01', NeckTwist01: 'Head', L_Clavicle: 'L_Upperarm', L_Upperarm: 'L_Forearm', L_Forearm: 'L_Hand',
   R_Clavicle: 'R_Upperarm', R_Upperarm: 'R_Forearm', R_Forearm: 'R_Hand', L_Thigh: 'L_Calf', L_Calf: 'L_Foot', R_Thigh: 'R_Calf', R_Calf: 'R_Foot' };
+function fitSkeletonToBody(geo, dsk, bones, byName, P) {
+  const BP = geo.attributes.position.array, NB = BP.length / 3;
+  // donor mesh in its bind pose (world)
+  const dg = dsk.geometry.attributes.position, AP = new Float32Array(dg.count * 3), v = new THREE.Vector3();
+  for (let k = 0; k < dg.count; k++) { v.fromBufferAttribute(dg, k).applyMatrix4(dsk.matrixWorld); AP[k * 3] = v.x; AP[k * 3 + 1] = v.y; AP[k * 3 + 2] = v.z; }
+  const H = Math.max(...[...Array(NB).keys()].filter((k) => k % 7 === 0).map((k) => BP[k * 3 + 1]));
+  const pct = (arr, q) => { if (!arr.length) return 0; const a = Float32Array.from(arr).sort(); return a[Math.min(a.length - 1, Math.floor(q * (a.length - 1)))]; };
+  const halfW = (PA, y0, y1, side) => { const xs = []; for (let k = 0; k < PA.length / 3; k++) { const y = PA[k * 3 + 1], x = PA[k * 3]; if (y >= y0 && y <= y1 && x * side > 0) xs.push(Math.abs(x)); } return pct(xs, 0.97); };
+  const has = (n) => byName[n] !== undefined, set = (n, w) => { const b = bones[byName[n]]; b.parent.updateMatrixWorld(true); b.position.copy(b.parent.worldToLocal(w.clone())); b.updateMatrixWorld(true); };
+  const out = { L: null, R: null, LF: null, RF: null };
+  const shA = P('L_Upperarm'), armY0 = shA.y;
+  // --- arms: torso = tall vertical extent, arm = thin horizontal slab (T-pose) ---
+  let torsoL = 0, torsoR = 0;
+  for (const side of [1, -1]) {
+    const pre = (P('L_Upperarm').x * side > 0) ? 'L_' : 'R_';
+    if (!has(pre + 'Upperarm') || !has(pre + 'Forearm') || !has(pre + 'Hand')) continue;
+    const xs = [], NBIN = 80; let maxX = 0;
+    const yTop = armY0 + 0.07 * H, yBot = 0.3 * H;
+    for (let k = 0; k < NB; k++) { const x = BP[k * 3] * side, y = BP[k * 3 + 1]; if (x > 0 && y > yBot && y < yTop) { xs.push(x); } }
+    maxX = pct(xs, 0.998); const lo = new Float32Array(NBIN).fill(1e9), hi = new Float32Array(NBIN).fill(-1e9);
+    for (let k = 0; k < NB; k++) { const x = BP[k * 3] * side, y = BP[k * 3 + 1]; if (x <= 0 || y < yBot || y > yTop || x > maxX) continue; const b = Math.min(NBIN - 1, Math.floor(x / maxX * NBIN)); lo[b] = Math.min(lo[b], y); hi[b] = Math.max(hi[b], y); }
+    const ext = (b) => hi[b] > lo[b] ? hi[b] - lo[b] : 0, torsoExt = Math.max(ext(1), ext(2), ext(3));
+    // shoulder = where the body under the arm stops reaching down toward the waist (works for puffy sleeves too)
+    const loT = yBot + 0.4 * (armY0 - yBot);
+    let sb = -1; for (let b = 4; b < NBIN; b++) if (hi[b] > lo[b] && lo[b] > loT) { sb = b; break; }
+    let sbE = -1; for (let b = 4; b < NBIN; b++) if (ext(b) > 0 && ext(b) < torsoExt * 0.45) { sbE = b; break; }
+    (globalThis.__FITD = globalThis.__FITD || []).push({ fwm: null, side, maxX: +maxX.toFixed(3), sbLo: sb, sbExt: sbE, prof: Array.from({ length: 20 }, (_, i) => { const b = i * 4; return [+lo[b].toFixed(2), +hi[b].toFixed(2)]; }) });
+    if (sb < 0) continue;
+    const shX = (sb / NBIN) * maxX, tipX = maxX;
+    const ys = [], zs = []; for (let k = 0; k < NB; k++) { const x = BP[k * 3] * side; if (x > shX + 0.2 * (tipX - shX) && x < shX + 0.8 * (tipX - shX) && BP[k * 3 + 1] > yBot && BP[k * 3 + 1] < yTop) { ys.push(BP[k * 3 + 1]); zs.push(BP[k * 3 + 2]); } }
+    const armY = pct(ys, 0.5), armZ = pct(zs, 0.5);
+    // donor proportions along its own arm
+    const aSh = P(pre + 'Upperarm'), aEl = P(pre + 'Forearm'), aWr = P(pre + 'Hand'); let aTip = 0; for (let k = 0; k < AP.length / 3; k++) aTip = Math.max(aTip, AP[k * 3] * side);
+    let fe = (aEl.x * side - aSh.x * side) / (aTip - aSh.x * side), fw = (aWr.x * side - aSh.x * side) / (aTip - aSh.x * side);
+    const X = (f) => side * (shX + f * (tipX - shX));
+    { const b0 = Math.floor(sb + 0.1 * (NBIN - sb)), b1 = Math.floor(sb + 0.4 * (NBIN - sb)), ex = []; for (let b = b0; b <= b1; b++) if (ext(b) > 0) ex.push(ext(b));
+      const armE = pct(ex, 0.5); let wb = -1; for (let b = Math.floor(sb + 0.35 * (NBIN - sb)); b < NBIN; b++) if (ext(b) > 0 && ext(b) < armE * 0.68) { wb = b; break; }
+      if (wb > 0) { const fwm = ((wb / NBIN) * maxX - shX) / (tipX - shX); if (fwm > 0.4 && fwm < 0.92) { fe = fe * (fwm / fw); fw = fwm; } } }
+    if (has(pre + 'Clavicle')) { const c = P(pre + 'Clavicle'); set(pre + 'Clavicle', new THREE.Vector3(c.x * (shX / Math.abs(aSh.x)) * 0.85, armY + (c.y - aSh.y), armZ)); }
+    set(pre + 'Upperarm', new THREE.Vector3(side * shX, armY, armZ)); set(pre + 'Forearm', new THREE.Vector3(X(fe), armY, armZ)); set(pre + 'Hand', new THREE.Vector3(X(fw), armY, armZ));
+    const rec = { wristX: X(fw), handI: byName[pre + 'Hand'], shX }; if (side > 0) out.R = rec; else out.L = rec;
+    if (side > 0) torsoR = shX; else torsoL = shX;
+    out.armLowY = armY - 0.06 * H;
+  }
+  // --- legs: hips from the pelvis width ratio, ankles from the soles ---
+  for (const pre of ['L_', 'R_']) {
+    if (!has(pre + 'Thigh') || !has(pre + 'Calf') || !has(pre + 'Foot')) continue;
+    const th = P(pre + 'Thigh'), kn = P(pre + 'Calf'), ft = P(pre + 'Foot'), side = Math.sign(th.x) || 1;
+    const wB = halfW(BP, th.y - 0.03 * H, th.y + 0.03 * H, side), wA = halfW(AP, th.y - 0.03 * H, th.y + 0.03 * H, side), r = Math.min(2.0, Math.max(1, wB / Math.max(1e-4, wA)));
+    const xs = [], zs = []; for (let k = 0; k < NB; k++) { if (BP[k * 3 + 1] < 0.035 * H && BP[k * 3] * side > 0) { xs.push(BP[k * 3]); zs.push(BP[k * 3 + 2]); } }
+    const fx = xs.length ? pct(xs, 0.5) : ft.x, fz = zs.length ? pct(zs, 0.5) - (ft.z - pct([...Array(AP.length / 3).keys()].filter((k) => AP[k * 3 + 1] < 0.035 * H && AP[k * 3] * side > 0).map((k) => AP[k * 3 + 2]), 0.5)) : ft.z;
+    const T = new THREE.Vector3(th.x * r, th.y, th.z), F = new THREE.Vector3(fx, ft.y, fz), u = (th.y - kn.y) / Math.max(1e-4, th.y - ft.y);
+    set(pre + 'Thigh', T); set(pre + 'Calf', new THREE.Vector3(T.x + (F.x - T.x) * u, kn.y, T.z + (F.z - T.z) * u)); set(pre + 'Foot', F);
+    const rec = { ankleY: ft.y + 0.01 * H, footI: byName[pre + 'Foot'] }; if (pre === 'L_') out[side > 0 ? 'RF' : 'LF'] = rec; else out[side > 0 ? 'RF' : 'LF'] = rec;
+  }
+  const tL = torsoL || 0.15 * H, tR = torsoR || 0.15 * H;
+  out.torsoX = (x) => (x > 0 ? tR : tL);
+  if (out.armLowY === undefined) out.armLowY = armY0 - 0.06 * H;
+  globalThis.__FIT = globalThis.__FIT || {}; globalThis.__FIT[dsk.name || 'b'] = { tL, tR, armLowY: out.armLowY, H };
+  return out;
+}
 export async function loadCharFromDonor(name, donorName, { rotY = 0, scale = 1.75 } = {}) {
   const [tg, dg] = await Promise.all([loader.loadAsync(`lo/${name}.glb`), loader.loadAsync(`lo/${donorName}.glb`)]);
   let tm = null; tg.scene.updateMatrixWorld(true); tg.scene.traverse((o) => { if (o.isMesh && !tm) tm = o; });
@@ -440,6 +501,10 @@ export async function loadCharFromDonor(name, donorName, { rotY = 0, scale = 1.7
   const dbb = new THREE.Box3().setFromObject(dsk); geo.scale(1, (dbb.max.y - dbb.min.y) / (bb.max.y - bb.min.y), 1);
   const bones = dsk.skeleton.bones, byName = Object.fromEntries(bones.map((b, i) => [b.name, i]));
   const P = (n) => bones[byName[n]].getWorldPosition(new THREE.Vector3());
+  // ---- fit the donor skeleton to THIS body (Irav 29 Nov: keep each character's own proportions) ----
+  // joints move to B's anatomy measured on its T-pose mesh (shoulder/elbow/wrist from the arm, hips from the pelvis width, ankles from the soles);
+  // bone ORIENTATIONS stay the donor's, so rest-delta retargeting (clipPose) is unchanged; bind inverses are recomputed for the fitted rest.
+  const FIT = globalThis.NOFIT ? null : fitSkeletonToBody(geo, dsk, bones, byName, P);
   const segs = MAIN.filter((n) => byName[n] !== undefined).map((n) => {
     const a = P(n); let b = CHILD[n] ? P(CHILD[n]) : null;
     if (!b) { // end bones: extend along the parent direction
@@ -449,7 +514,7 @@ export async function loadCharFromDonor(name, donorName, { rotY = 0, scale = 1.7
   });
   const pos = geo.attributes.position, N = pos.count, si = new Uint16Array(N * 4), sw = new Float32Array(N * 4);
   const headY = P('Head').y, S = segs.length;
-  const A = new Float32Array(S * 3), D = new Float32Array(S * 3), L2 = new Float32Array(S), IDX = segs.map((s) => s.i), ISHEAD = segs.map((s) => s.n === 'Head'), ISARM = segs.map((s) => /arm|Hand|Finger|Thumb|Index|Middle|Ring|Pinky/.test(s.n));
+  const A = new Float32Array(S * 3), D = new Float32Array(S * 3), L2 = new Float32Array(S), IDX = segs.map((s) => s.i), ISHEAD = segs.map((s) => s.n === 'Head'), ISARM = segs.map((s) => /arm|Hand|Finger|Thumb|Index|Middle|Ring|Pinky/.test(s.n)); const ISCLAV = segs.map((s) => /Clavicle/.test(s.n));
   segs.forEach((s, q) => { A.set([s.a.x, s.a.y, s.a.z], q * 3); const dx = s.b.x - s.a.x, dy = s.b.y - s.a.y, dz = s.b.z - s.a.z; D.set([dx, dy, dz], q * 3); L2[q] = dx * dx + dy * dy + dz * dz || 1e-9; });
   const P3 = pos.array; globalThis.__WD = globalThis.__WD || {};
   const HEAD_I = byName.Head ?? -1, NECK_I = byName.NeckTwist01 ?? -1, HP = P('Head'), HH = dbb.max.y - dbb.min.y, HEAD_R = HH * 0.24, NECK_BAND = HH * 0.03;
@@ -470,11 +535,17 @@ export async function loadCharFromDonor(name, donorName, { rotY = 0, scale = 1.7
       const ax = x - A[q * 3], ay = y - A[q * 3 + 1], az = z - A[q * 3 + 2];
       let t = (ax * D[q * 3] + ay * D[q * 3 + 1] + az * D[q * 3 + 2]) / L2[q]; t = t < 0 ? 0 : t > 1 ? 1 : t;
       const ex = ax - D[q * 3] * t, ey = ay - D[q * 3 + 1] * t, ez = az - D[q * 3 + 2] * t;
-      let d = Math.sqrt(ex * ex + ey * ey + ez * ez); if (y > headY + 0.01 && !ISHEAD[q] && Math.abs(x - HP.x) < faceHW * 1.02 && Math.abs(z - HP.z) < faceHZ * 1.05) d += 0.2;
+      let d = Math.sqrt(ex * ex + ey * ey + ez * ez);
+      if (FIT) { const ax = Math.abs(x); if (ISARM[q] && ISCLAV[q] === false && ax < FIT.torsoX(x) * 0.9) d += 1; else if (!ISARM[q] && !ISCLAV[q] && !ISHEAD[q] && ax > FIT.torsoX(x) * 1.08 && y > FIT.armLowY) d += 1; }
+      if (y > headY + 0.01 && !ISHEAD[q] && Math.abs(x - HP.x) < faceHW * 1.02 && Math.abs(z - HP.z) < faceHZ * 1.05) d += 0.2;
       if (d < d0) { d2 = d1; i2 = i1; d1 = d0; i1 = i0; d0 = d; i0 = q; } else if (d < d1) { d2 = d1; i2 = i1; d1 = d; i1 = q; } else if (d < d2) { d2 = d; i2 = q; }
     }
     const w0 = 1 / Math.pow(d0 + 0.004, 4), w1 = 1 / Math.pow(d1 + 0.004, 4), w2 = 1 / Math.pow(d2 + 0.004, 4), tw = w0 + w1 + w2;
     si[k * 4] = IDX[i0]; si[k * 4 + 1] = IDX[i1]; si[k * 4 + 2] = IDX[i2]; sw[k * 4] = w0 / tw; sw[k * 4 + 1] = w1 / tw; sw[k * 4 + 2] = w2 / tw;
+    if (FIT) { const sd = x > 0 ? FIT.R : FIT.L;                       // hands and feet are rigid blocks: no squash at the wrist/ankle
+      if (sd && Math.abs(x) > Math.abs(sd.wristX) + 0.004 && y > FIT.armLowY) { si[k * 4] = sd.handI; si[k * 4 + 1] = 0; si[k * 4 + 2] = 0; sw[k * 4] = 1; sw[k * 4 + 1] = 0; sw[k * 4 + 2] = 0; }
+      const fd = x > 0 ? FIT.RF : FIT.LF;
+      if (fd && y < fd.ankleY && Math.abs(x) < FIT.torsoX(x) * 1.2) { si[k * 4] = fd.footI; si[k * 4 + 1] = 0; si[k * 4 + 2] = 0; sw[k * 4] = 1; sw[k * 4 + 1] = 0; sw[k * 4 + 2] = 0; } }
     // rigid head (29 Nov, Irav: "kepalanya meleyot"): everything above the neck base and inside the head's footprint follows the Head bone only,
     // with a short blend to the neck just below; big hair near the shoulders no longer gets dragged by the clavicle / upper-arm bones
     if (DBG && y > neckY - 0.1 && Math.abs(x - HP.x) > 0.12) { const key = segs[i0].n + '|' + (y > headY ? 'aboveJ' : y > neckY ? 'neckzone' : 'below') + '|' + (Math.abs(x - HP.x) > HEAD_R ? 'out' : 'in'); DBG[key] = (DBG[key] || 0) + 1; }
@@ -495,6 +566,7 @@ export async function loadCharFromDonor(name, donorName, { rotY = 0, scale = 1.7
   geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
   const mesh = new THREE.SkinnedMesh(geo, tm.material); mesh.castShadow = mesh.receiveShadow = true;
   // swap the donor's visible mesh for the new one, keep its bone hierarchy
+  if (FIT) { donor.updateMatrixWorld(true); dsk.skeleton.calculateInverses(); }
   dsk.parent.add(mesh); mesh.bind(dsk.skeleton, dsk.bindMatrix); dsk.visible = false; dsk.parent.remove(dsk);
   return donor;   // a scene graph with bones + our skinned mesh
 }

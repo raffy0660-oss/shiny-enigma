@@ -396,10 +396,10 @@ const frontAdit = (E) => (t) => { const zb = bikeZ(t, E); return { pos: V3(0.1, 
 fn(2.3, 2.62, povAdit, { shake: [2.3, 0.012] }); fn(2.62, 2.95, frontAdit(E1));
 // --- Satria walks through Gang Mawar ---
 fn(2.95, 4.7, (t) => { const p = satWalkPos(t); return { pos: V3(-6.9, 1.45, -18.3), tgt: p.clone().add(V3(0, 1.1, 0)), fov: 46 }; });
-fn(4.7, 6.08, (t) => { const p = satWalkPos(t), k = ease3(cl((t - 5.1) / 0.6)); return { pos: V3(p.x + 2.3 - 0.9 * k, 1.25, p.z - 0.3), tgt: V3(p.x, 1.12, p.z), fov: 44 - 4 * k }; });
+fn(4.7, 6.08, (t) => { const p = satWalkPos(t), k = ease3(cl((t - 5.1) / 0.6)); return { pos: V3(p.x + 3.4 - 1.0 * k, 1.28, p.z - 0.35), tgt: V3(p.x, 1.12, p.z), fov: 44 - 4 * k }; });
 kf(6.1, 6.78, C_([-6.2, 6.4, -22.5], [-3, 0.6, -12], 52), C_([-5.6, 7.6, -23.4], [-3, 0.6, -12], 52));
-{ const A = C_([-6.4, 1.4, -15.45], [-4.4, 1.15, -16.2], 44), Bc = C_([-5.8, 1.3, -15.4], [-2.45, 1.0, -16.2], 30); hp(6.8, 9.0, A, Bc, 8.0, 0.7); }   // down Gang Mawar: Satria in front, then the lens finds Budi peeking behind the pole
-fn(9.0, 10.88, (t) => { const zb = -30 + 7.2 * (t - 9.0); return { pos: V3(-1.1, 0.4, -19.6), tgt: V3(0.8, 0.6, zb), fov: 50 }; });
+{ const A = C_([-6.4, 1.4, -15.45], [-4.4, 1.15, -16.2], 44), Bc = C_([-4.2, 1.25, -15.2], [-2.1, 1.0, -16.05], 40); hp(6.8, 9.0, A, Bc, 7.95, 0.9); }   // down Gang Mawar: Satria in front, then the lens finds Budi peeking behind the pole
+fn(9.0, 10.88, (t) => { const zb = -30 + 7.2 * (t - 9.0); return { pos: V3(-1.0, 0.9, -19.4), tgt: V3(0.8, 0.7, zb), fov: 50 }; });
 { const A = C_([0.2, 1.25, -16.4], [1.92, 1.2, -14.28], 44); hp(10.9, 12.5, A, near(A, 0.42, 36), 11.6, 0.6); }
 // --- flashback (black & white) ---
 { const A = C_([1.35, 1.4, -19.9], [1.85, 1.15, -14.4], 44); hp(12.5, 13.88, A, near(A, 0.35, 36), 13.05, 0.45); }
@@ -413,11 +413,11 @@ kf(20.6, 21.76, C_([-1.8, 2.1, -6.8], [2.2, 0.8, 1.0], 48), C_([-1.4, 2.0, -6.0]
 { const A = C_([0.4, 1.0, -0.9], [2.65, 0.78, 1.15], 44); hp(21.78, 24.62, A, near(A, 0.4, 38), 22.35, 0.7); }
 fn(24.65, 26.88, (t) => { const b = headOf(budi), s2 = headOf(sat), d = b.clone().sub(s2).setY(0).normalize(), side = V3(-d.z, 0, d.x), k = ease3(cl((t - 25.6) / 0.6));   // over Budi's shoulder onto Satria
   return { pos: b.clone().addScaledVector(d, 0.85).addScaledVector(side, 0.45).add(V3(0, 0.35, 0)), tgt: s2, fov: 42 - 8 * k }; });
-{ const A = C_([1.9, 1.05, 2.55], [2.65, 0.8, 1.15], 42); hp(26.9, 28.98, A, near(A, 0.3, 34), 27.75, 0.5); }
-{ const A = C_([2.75, 1.2, 1.5], [1.85, 1.12, 2.95], 42); hp(29.0, 31.18, A, near(A, 0.3, 34), 29.9, 0.5); }
+{ const A = C_([0.9, 1.2, 3.2], [2.65, 0.85, 1.15], 42); hp(26.9, 28.98, A, near(A, 0.2, 36), 27.75, 0.5); }
+{ const A = C_([0.6, 1.25, 1.0], [1.85, 1.12, 2.95], 42); hp(29.0, 31.18, A, near(A, 0.2, 36), 29.9, 0.5); }
 face(31.2, 33.58, budi, [1.0, 0, 0.0], 1.7, 40, 30, 32.05);
 // --- Pak RT ---
-kf(33.6, 35.08, C_([-1.5, 3.0, 6.0], [1.0, 0.5, -8.0], 50), C_([-1.2, 2.8, 5.4], [1.0, 0.5, -8.0], 49));
+kf(33.6, 35.08, C_([-0.6, 4.2, 5.0], [1.0, 0.5, -8.0], 50), C_([-0.4, 4.0, 4.5], [1.0, 0.5, -8.0], 49));
 kf(35.1, 36.3, C_([0.9, 1.2, 2.6], [2.65, 0.95, 1.15], 44), C_([1.1, 1.18, 2.4], [2.65, 0.95, 1.15], 42));
 fn(36.3, 38.52, (t) => { const z = rtBikeZ(t); return { pos: V3(-1.25, 1.15, z + 0.5), tgt: V3(0.8, 0.95, z), fov: 46 }; });
 face(38.55, 40.18, budi, [1.0, 0, 2.0], 1.7, 40, 30, 39.0, 0.4);
@@ -426,19 +426,19 @@ face(41.5, 43.28, pakrt, [2.6, 0, 1.6], 2.1, 40, 30, 42.3);
 face(43.3, 45.18, budi, [1.2, 0, 2.6], 2.1, 44, 40, 44.2, 0.8, 0.0, -0.15);
 face(45.2, 46.02, pakrt, [0.9, 0, 3.5], 2.2, 40, 36, 45.4, 0.6, 0.1);
 fn(46.02, 46.88, (t) => { const s3 = toW2(V3(-rtBikeZ(t) + SEAT2.x - 0.1, 0.16, 0.15)); return { pos: s3.clone().add(V3(0.6, 0.2, 0.28 - 0.06 * (t - 46.02))), tgt: s3, fov: 34 }; });   // insert: the stand is already UP
-face(46.9, 48.68, pakrt, [2.8, 0, 0.9], 2.2, 42, 22, 48.12, 0.22);   // snap zoom on the stare
-face(48.7, 50.78, pakrt, [2.2, 0, 2.0], 2.0, 26, 23, 48.7, 2.0);
+face(46.9, 48.68, pakrt, [-0.6, 0, 3.4], 2.2, 42, 30, 48.12, 0.22);   // snap zoom on the stare
+face(48.7, 50.78, pakrt, [2.2, 0, 2.0], 2.0, 34, 30, 48.7, 2.0);
 SHOTS.push({ t0: 50.8, t1: 52.58, shake: [51.6, 0.015], f: (t) => { const h = headOf(budi), A = { pos: h.clone().add(V3(-1.3, 0.04, 0.9)), tgt: h, fov: 34 }; return mixC(A, C_([0.0, 1.5, 3.6], [1.7, 0.9, 0.9], 50), expoOut(cl((t - 51.6) / 0.45))); } });   // frozen ... fast zoom-out: awkward silence
 face(52.6, 54.33, pakrt, [2.6, 0, 0.0], 2.2, 40, 34, 53.2, 1.0, -0.45);
 fn(54.35, 56.28, () => ({ pos: V3(3.7, 0.6, 0.0), tgt: headOf(pakrt, -0.05), fov: 44 }));
 fn(56.3, 58.88, (t) => { const b = headOf(budi), r = headOf(pakrt), d = b.clone().sub(r).setY(0).normalize(), side = V3(-d.z, 0, d.x), k = ease3(cl((t - 57.2) / 0.5));   // low, over Budi: Pak RT towers
   return { pos: b.clone().addScaledVector(d, 0.7).addScaledVector(side, -0.4).add(V3(0, -0.35, 0)), tgt: r, fov: 46 - 8 * k }; });
 face(58.9, 61.78, budi, [1.2, 0, 2.2], 1.7, 40, 30, 60.3, 0.4);
-face(61.8, 64.48, pakrt, [3.2, 0, 0.3], 2.5, 44, 34, 63.0, 0.6, 0.0, -0.35);
-fn(64.5, 65.78, (t) => { const w = whistle.position.clone(), d = V3(3.2, 0, 0.0).sub(headOf(pakrt)).setY(0).normalize(); return { pos: w.clone().addScaledVector(d, 0.62 - 0.05 * (t - 64.5)).add(V3(0, 0.12, 0)), tgt: w, fov: 30 }; });
+face(61.8, 64.48, pakrt, [3.4, 0, -0.9], 1.75, 44, 34, 63.0, 0.6, 0.0, -0.35);
+fn(64.5, 65.78, (t) => { const w = whistle.position.clone(), d = V3(3.4, 0, -0.9).sub(headOf(pakrt)).setY(0).normalize(); return { pos: w.clone().addScaledVector(d, 1.3 - 0.08 * (t - 64.5)).add(V3(0, 0.25, 0)), tgt: w, fov: 30 }; });
 SHOTS.push({ t0: 65.8, t1: 68.0, shake: [67.4, 0.03], f: (t) => { const h = headOf(pakrt), d = V3(3.2, 0, 0.8).sub(h).setY(0).normalize(), k = ease3(cl((t - 67.25) / 0.25)); return { pos: h.clone().addScaledVector(d, 2.3 * (1 - 0.1 * k)), tgt: h, fov: 42 - 12 * k }; } });
-kf(68.0, 70.18, C_([0.5, 0.4, 4.5], [0.5, 1.0, 20.0], 46), C_([0.5, 0.42, 4.8], [0.5, 1.0, 20.0], 44));
-kf(70.2, 72.58, C_([2.95, 1.55, -0.2], [0.0, 0.9, 8.5], 46), C_([2.85, 1.5, 0.15], [-0.2, 0.95, 7.0], 42));   // over Budi's shoulder: the black mass charges in
+kf(68.0, 70.18, C_([0.5, 0.75, 4.5], [0.5, 1.0, 20.0], 46), C_([0.5, 0.78, 4.8], [0.5, 1.0, 20.0], 44));
+kf(70.2, 72.58, C_([3.1, 1.95, -0.5], [0.0, 0.9, 8.5], 46), C_([3.0, 1.9, -0.2], [-0.2, 0.95, 7.0], 42));   // over Budi's shoulder: the black mass charges in
 kf(72.6, 74.3, C_([3.0, 1.5, -1.3], [1.2, 1.1, 2.6], 46), C_([2.9, 1.48, -1.0], [1.2, 1.1, 2.6], 44));
 fo(74.3, 75.18, C_([2.9, 1.48, -1.0], [1.2, 1.1, 2.6], 44), C_([2.3, 3.0, -2.2], [1.0, 1.0, 2.6], 54));
 kf(75.2, 77.98, C_([0.9, 0.45, -0.6], [1.75, 1.35, 0.95], 48), C_([1.3, 0.45, -0.75], [1.75, 1.35, 0.95], 46));
@@ -531,18 +531,27 @@ window.frame = (t) => {
 window.frameCam = (v) => { cam.position.set(v[0], v[1], v[2]); cam.lookAt(v[3], v[4], v[5]); cam.fov = v[6] || 45; cam.updateProjectionMatrix(); WORLD.focus(v[3], v[5], 14);
   composer.render(); og.clearRect(0, 0, W, H); og.drawImage(renderer.domElement, 0, 0); return out.toDataURL('image/jpeg', 0.85); };
 // shot diagnostics (no render): occlusion grid + how big the nearest head is on screen
+window.__CAM = cam; window.__THREE = THREE; window.__CH = { sat, budi, pakrt };
 window.diag = (ts) => { const rc = new THREE.Raycaster(), res = [], CH = { sat, budi, pakrt, adit, rey, wowo, wati, ucup };
+  const SEG = [['Head', null], ['NeckTwist01', 'Head'], ['Spine02', 'NeckTwist01'], ['Hip', 'Spine02'], ['L_Upperarm', 'L_Forearm'], ['R_Upperarm', 'R_Forearm'], ['L_Forearm', 'L_Hand'], ['R_Forearm', 'R_Hand'], ['L_Thigh', 'L_Calf'], ['R_Thigh', 'R_Calf']];
+  const statics = []; for (const r of STATIC_ROOTS) r.traverse((o) => { if (o.isMesh && !o.isSkinnedMesh) statics.push(o); });
+  const segD = (p, a, b) => { const ab = b.clone().sub(a), u = Math.max(0, Math.min(1, p.clone().sub(a).dot(ab) / Math.max(1e-6, ab.lengthSq()))); return p.distanceTo(a.clone().addScaledVector(ab, u)); };
   for (const t of ts) {
-    performAdit(t); performPakRT(t); if (t < 20.6) performCrowdA(t); else if (t < 68.4) for (const C of [rey, wowo, wati, ucup]) hide(C);
-    performCrowdC(t); performBudi(t); performSatria(t); camera(t); cam.updateMatrixWorld(true); scene.updateMatrixWorld(true);
+    window.frame(t);
     const c = shotAt(t).f(t), td = cam.position.distanceTo(c.tgt), occ = []; let n = 0, bad = 0;
-    for (let iy = -2; iy <= 2; iy++) for (let ix = -2; ix <= 2; ix++) { n++;
-      rc.setFromCamera(new THREE.Vector2(ix * 0.3, iy * 0.25), cam); rc.far = td * 0.75; rc.near = 0.05;
-      const hits = rc.intersectObjects(scene.children, true).filter((h) => h.object.visible && h.object.isMesh && !h.object.isSprite && h.object.material && !h.object.material.transparent);
-      if (hits.length) { bad++; let o = hits[0].object, nm = o.name; while (o.parent && !nm) { o = o.parent; nm = o.name; } occ.push(nm + '@' + hits[0].distance.toFixed(2)); } }
-    let best = null; for (const [k, C] of Object.entries(CH)) { if (!C.root.visible) continue; const h = wpos(C, 'Head'); const dd = h.distanceTo(c.tgt); if (!best || dd < best.dd) best = { k, h, dd }; }
+    for (let iy = -1; iy <= 1; iy++) for (let ix = -1; ix <= 1; ix++) { n++;
+      rc.setFromCamera(new THREE.Vector2(ix * 0.45, iy * 0.35), cam); rc.far = td * 0.7; rc.near = 0.03;
+      const hits = rc.intersectObjects(statics, false).filter((h) => h.object.visible && !(h.object.material && h.object.material.transparent));
+      if (hits.length) { bad++; let o = hits[0].object, nm = o.name; while (o.parent && !nm) { o = o.parent; nm = o.name; } occ.push(nm.slice(0, 18) + '@' + hits[0].distance.toFixed(1)); } }
+    // characters: camera inside a body, or a body crossing the central view between camera and target
+    const near = []; let best = null;
+    for (const [k, C] of Object.entries(CH)) { if (!C.root.visible) continue; const h = wpos(C, 'Head'); const dd = h.distanceTo(c.tgt); if (!best || dd < best.dd) best = { k, h, dd };
+      let dc = 1e9; for (const [a, b] of SEG) { if (!C.bones[a]) continue; const pa = wpos(C, a), pb = b && C.bones[b] ? wpos(C, b) : pa.clone().add(V3(0, 0.25, 0)); dc = Math.min(dc, segD(cam.position, pa, pb)); }
+      if (dc < 0.45) near.push(k + ':' + dc.toFixed(2));
+      const along = h.clone().sub(cam.position).dot(c.tgt.clone().sub(cam.position).normalize()), lat = segD(h, cam.position, c.tgt);
+      if (dd > 0.6 && along > 0.1 && along < td - 0.4 && lat < 0.3) near.push('block:' + k); }
     let hw = null; if (best && best.dd < 0.6) { const d = cam.position.distanceTo(best.h), hf = Math.atan(Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * W / H); hw = +(0.42 / (2 * d * Math.tan(hf))).toFixed(2); }
-    res.push({ t, cam: cam.position.toArray().map((v) => +v.toFixed(2)), td: +td.toFixed(2), fov: +cam.fov.toFixed(0), subj: best && best.dd < 0.6 ? best.k : '-', headW: hw, occ: bad + '/' + n, what: [...new Set(occ.map((x) => x.split('@')[0]))].slice(0, 4).join(',') }); }
+    res.push({ t, subj: best && best.dd < 0.6 ? best.k : '-', headW: hw, occ: bad + '/' + n, what: [...new Set(occ.map((x) => x.split('@')[0]))].slice(0, 3).join(','), chars: near.join(' ') }); }
   return res; };
 window.frame(+(Q.get('t') || 0)); document.body.appendChild(out); renderer.domElement.style.display = 'none';
 window.DONE = true;
