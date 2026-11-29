@@ -148,7 +148,7 @@ function performA(t) {
   const hi = t > T_HI - 0.04;
   wowo.setFace(hi ? { mouth: 'grin', happyEyes: true, brows: 'up' } : { mouth: 'cheeky', happyEyes: t > 0.8, brows: 'up' });
   wati.setFace(hi ? { mouth: 'shout', open: 0.75 + 0.2 * Math.sin(t * 30), brows: 'angry' } : { mouth: 'frown', look: [-0.4, 0], brows: 'angry' });   // emak galak: ikut teriak sambil melotot
-  ucup.setFace(hi ? { mouth: 'shout', open: 1, wide: 1, blush: 0.8 } : { mouth: 'o', open: 0.25, look: [-0.5, 0.2], blush: 0.5 });
+  ucup.setFace({ expr: t < 1.0 ? 'kaget' : !hi ? 'bingung' : t < 2.5 ? 'ketawa' : 'senang', open: hi ? 0.6 + 0.4 * Math.abs(Math.sin(t * 22)) : 0.4, look: [-0.5, 0] });   // Ucup sheet expressions
   for (const C of [rey, wowo, wati, ucup]) blobUnder(C);
 }
 function performB(t) {
