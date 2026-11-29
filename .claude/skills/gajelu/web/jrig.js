@@ -28,9 +28,9 @@ function softenMap(mat, px = 1.1) {
 // face box (model units, front view): x0..x1, y0..y1 ; features in normalised 0..1 face coords
 export const FACES = {
   adit:   { x0: -0.095, x1: 0.085, y0: 0.625, y1: 0.735, eyes: [[0.36, 0.3], [0.69, 0.3]], eyeW: 0.2, eyeH: 0.36, mouth: [0.53, 0.76], skin: '#e9a172', glasses: true, probeY: 0.645 },
-  satria: { x0: -0.09, x1: 0.085, y0: 0.615, y1: 0.715, eyes: [[0.25, 0.36], [0.77, 0.36]], eyeW: 0.26, eyeH: 0.34, mouth: [0.53, 0.88], skin: '#eda07a', lids: 0.4, browsAlways: true, probeY: 0.645 },
+  satria: { x0: -0.09, x1: 0.085, y0: 0.615, y1: 0.715, eyes: [[0.25, 0.36], [0.77, 0.36]], eyeW: 0.26, eyeH: 0.34, mouth: [0.53, 0.88], skin: '#eda07a', lids: 0.4, browsAlways: true, probeY: 0.645, exprStyle: true },
   reyhan: { x0: -0.075, x1: 0.075, y0: 0.632, y1: 0.712, eyes: null, noEyes: true, eyeW: 0.2, eyeH: 0.3, mouth: [0.5, 0.66], skin: '#eaa576', probeY: 0.655, screen: { x0: -0.085, x1: 0.075, y0: 0.762, y1: 0.842 } },
-  budi:   { x0: -0.075, x1: 0.067, y0: 0.578, y1: 0.654, eyes: [[0.29, 0.36], [0.71, 0.36]], eyeW: 0.3, eyeH: 0.5, pupilK: 0.3, derp: [[0.3, 0.05], [-0.2, -0.3]], mouth: [0.52, 0.8], skin: '#e9a172', funny: true, probeY: 0.632, cover: [0.3, 0.42, 0.77, 0.76], skinProbe: [-0.045, 0.6], defMouth: 'derp', defBlush: 0.45, blushAt: [[0.1, 0.66], [0.9, 0.66]] },   // 29 Nov: muka plenger (ref Irav): mata kotak besar, pupil juling, mangap 1 gigi + ngiler; mulut Tripo ditutup
+  budi:   { x0: -0.075, x1: 0.067, y0: 0.578, y1: 0.654, eyes: [[0.29, 0.36], [0.71, 0.36]], eyeW: 0.3, eyeH: 0.5, pupilK: 0.3, derp: [[0.3, 0.05], [-0.2, -0.3]], mouth: [0.52, 0.8], skin: '#e9a172', funny: true, probeY: 0.632, cover: [0.3, 0.42, 0.77, 0.76], skinProbe: [-0.045, 0.6], exprStyle: true, defMouth: 'derp', defBlush: 0.45, blushAt: [[0.1, 0.66], [0.9, 0.66]] },   // 29 Nov: muka plenger (ref Irav): mata kotak besar, pupil juling, mangap 1 gigi + ngiler; mulut Tripo ditutup
   // measured 2026-11-29 with facegrid.html (donor-rigged, srcRotY -PI/2): Wati has modelled glasses -> pupils on the lenses; Pak RT's moustache hides the mouth (mouth peeks below it); Ucup's bangs cover the brow
   wati:   { x0: -0.09, x1: 0.09, y0: 0.645, y1: 0.79, eyes: [[0.22, 0.43], [0.77, 0.43]], eyeW: 0.3, eyeH: 0.36, mouth: [0.5, 0.71], skin: '#eaa576', glasses: true, probeY: 0.685, defBrows: 'angry', defMouth: 'frown', browW: 1.4 },   // emak galak: angry brows + frown by default
   pakrt:  { x0: -0.09, x1: 0.075, y0: 0.6, y1: 0.725, eyes: [[0.26, 0.28], [0.74, 0.28]], eyeW: 0.19, eyeH: 0.3, mouth: [0.5, 0.9], skin: '#eda07a', browsAlways: true, probeY: 0.69 },
@@ -184,6 +184,90 @@ function drawChibiMouth(F, cfg, f) {
   else if (m === 'smirk') { g.fillRect(mx - 3 * px, my, 1.5 * px, 1.4 * px); g.fillRect(mx - 1.5 * px, my + px, 3 * px, 1.4 * px); g.fillRect(mx + 1.5 * px, my, 1.5 * px, 1.4 * px); }
   F.t.needsUpdate = true;
 }
+
+// ---------------- 20-expression set (Irav's sheets for Satria + Budi): setFace({ expr: 'smug', open }) ----------------
+// e: eye style per eye [L, R]; b: brow; m: mouth; x: extras. Eye: { t: 'lid'|'wide'|'arc'|'xL'|'xR'|'line'|'star', lid, tilt (inner side lower), low (lower lid), pd: [dx, dy] }
+const L_ = (lid, tilt = 0, pd = [0, 0], low = 0) => ({ t: 'lid', lid, tilt, pd, low });
+const EXPR = {
+  neutral: { e: [L_(0.4), L_(0.4)], b: 'flat', m: 'flat' },
+  cool: { e: [L_(0.5, 0, [0.6, 0]), L_(0.5, 0, [0.6, 0])], b: 'flat', m: 'smirk' },
+  smug: { e: [L_(0.55, -0.1, [0.2, 0], 0.25), L_(0.55, -0.1, [0.2, 0], 0.25)], b: 'tilt', m: 'smirk', x: ['blush'] },
+  bored: { e: [L_(0.62, 0, [0.4, 0.3]), L_(0.62, 0, [0.4, 0.3])], b: 'low', m: 'flat' },
+  annoyed: { e: [L_(0.42, 0.35), L_(0.42, 0.35)], b: 'in', m: 'frown', x: ['vein'] },
+  surprised: { e: [{ t: 'wide' }, { t: 'wide' }], b: 'up', m: 'o', x: ['!!'] },
+  shocked: { e: [{ t: 'wide', k: 1.2 }, { t: 'wide', k: 1.2 }], b: 'up', m: 'open', x: ['shock'] },
+  happy: { e: [{ t: 'arc' }, { t: 'arc' }], b: 'up', m: 'grin', x: ['lines'] },
+  laughing: { e: [{ t: 'xL' }, { t: 'xR' }], b: 'up', m: 'open', x: ['lines'] },
+  sly: { e: [L_(0.5, 0.25, [0.55, 0]), L_(0.5, 0.25, [0.55, 0])], b: 'tilt', m: 'smirk', x: ['spark'] },
+  serious: { e: [L_(0.45, 0.2), L_(0.45, 0.2)], b: 'in', m: 'flat' },
+  determined: { e: [L_(0.42, 0.4), L_(0.42, 0.4)], b: 'in2', m: 'flat', x: ['sweat'] },
+  thinking: { e: [L_(0.35, 0, [0.5, -0.6]), L_(0.35, 0, [0.5, -0.6])], b: 'oneup', m: 'flat' },
+  confused: { e: [{ t: 'wide' }, L_(0.5)], b: 'oneup', m: 'o', x: ['?'] },
+  embarrassed: { e: [L_(0.5, -0.2, [0.5, 0.4]), L_(0.5, -0.2, [0.5, 0.4])], b: 'sad', m: 'wavy', x: ['blush', 'sweat'] },
+  sad: { e: [L_(0.55, -0.35, [0, 0.4]), L_(0.55, -0.35, [0, 0.4])], b: 'sad', m: 'frown' },
+  crying: { e: [{ t: 'xL' }, { t: 'xR' }], b: 'sad', m: 'open', x: ['tears'] },
+  angry: { e: [L_(0.38, 0.55), L_(0.38, 0.55)], b: 'in2', m: 'open', x: ['vein'] },
+  tired: { e: [{ t: 'line' }, { t: 'line' }], b: 'sad', m: 'yawn', x: ['zzz'] },
+  excited: { e: [{ t: 'star' }, { t: 'star' }], b: 'up', m: 'grin', x: ['lines', 'spark'] },
+};
+function drawExprFace(F, cfg, f) {
+  const { g, W, H } = F, ex = EXPR[f.expr] || EXPR.neutral, px = W / 80, D = '#1b1210', WH = '#f6f4ef', P = (u, v) => [u * W, v * H];
+  g.clearRect(0, 0, W, H);
+  if (cfg.cover && cfg.coverColor) { const [u0, v0, u1, v1] = cfg.cover; g.fillStyle = cfg.coverColor; g.fillRect(u0 * W, v0 * H, (u1 - u0) * W, (v1 - v0) * H); }
+  const lk = f.look || [0, 0], blink = f.blink > 0.5;
+  cfg.eyes.forEach(([u, v], i) => {
+    const side = u < 0.5 ? -1 : 1, inner = -side, [cx, cy] = P(u, v), ew = cfg.eyeW * W, eh = cfg.eyeH * H, x0 = cx - ew / 2, x1 = cx + ew / 2, y0 = cy - eh / 2, y1 = cy + eh / 2;
+    const st = blink ? { t: 'line' } : ex.e[i]; g.fillStyle = D; g.strokeStyle = D; g.lineCap = 'square';
+    if (st.t === 'lid') {
+      const xin = inner > 0 ? x1 : x0, xout = inner > 0 ? x0 : x1, yOut = y0 + eh * Math.max(0, st.lid - st.tilt * 0.4), yIn = y0 + eh * Math.min(0.9, st.lid + st.tilt * 0.45), yb = y1 - eh * (st.low || 0);
+      g.save(); g.beginPath(); g.moveTo(xout, yOut); g.lineTo(xin, yIn); g.lineTo(xin, yb); g.lineTo(xout, yb); g.closePath(); g.fillStyle = WH; g.fill(); g.clip();
+      const pk = (cfg.pupilK || 0.42) * ew, dz = cfg.derp && f.expr === 'neutral' ? cfg.derp[i] : [0, 0];
+      const pxc = cx + ((st.pd[0] + lk[0]) * 0.3 * side * (st.pd[0] ? 1 : 0) + (st.pd[0] ? 0 : lk[0] * 0.25) + dz[0]) * ew, pyc = (yOut + yIn) / 2 + (yb - (yOut + yIn) / 2) * 0.55 + (st.pd[1] + lk[1]) * eh * 0.2 + dz[1] * eh;
+      g.fillStyle = D; g.fillRect(pxc - pk / 2, pyc - pk / 2, pk, pk); g.fillStyle = '#fff'; g.fillRect(pxc - pk / 2 + pk * 0.15, pyc - pk / 2 + pk * 0.15, pk * 0.28, pk * 0.28);
+      g.restore(); g.fillStyle = D; g.lineWidth = 2.6 * px; g.beginPath(); g.moveTo(xout - px, yOut); g.lineTo(xin + px * inner, yIn); g.stroke();
+      if (st.low) { g.lineWidth = 1.4 * px; g.beginPath(); g.moveTo(x0, yb); g.lineTo(x1, yb); g.stroke(); }
+    } else if (st.t === 'wide') {
+      const k = st.k || 1.1, w2 = ew * k, h2 = eh * k * 1.1; g.fillStyle = WH; g.fillRect(cx - w2 / 2, cy - h2 / 2, w2, h2); g.fillStyle = D; const pk = ew * 0.24; g.fillRect(cx - pk / 2 + lk[0] * ew * 0.2, cy - pk / 2, pk, pk);
+    } else if (st.t === 'arc') { g.lineWidth = 2.8 * px; g.beginPath(); g.moveTo(x0, cy + eh * 0.15); g.lineTo(cx - ew * 0.15, cy - eh * 0.2); g.lineTo(cx + ew * 0.15, cy - eh * 0.2); g.lineTo(x1, cy + eh * 0.15); g.stroke(); }
+    else if (st.t === 'xL' || st.t === 'xR') { const s2 = st.t === 'xL' ? 1 : -1; g.lineWidth = 2.8 * px; g.beginPath(); g.moveTo(cx - s2 * ew * 0.38, cy - eh * 0.32); g.lineTo(cx + s2 * ew * 0.3, cy); g.lineTo(cx - s2 * ew * 0.38, cy + eh * 0.32); g.stroke(); }
+    else if (st.t === 'line') { g.lineWidth = 2.6 * px; g.beginPath(); g.moveTo(x0, cy + eh * 0.05); g.quadraticCurveTo(cx, cy + eh * 0.2, x1, cy + eh * 0.05); g.stroke(); }
+    else if (st.t === 'star') { g.fillStyle = D; g.fillRect(x0, y0, ew, eh); g.fillStyle = '#ffe36b'; const r = Math.min(ew, eh) * 0.38; g.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, rr = k % 2 ? r * 0.32 : r; g.lineTo(cx + Math.sin(a) * rr, cy - Math.cos(a) * rr); } g.closePath(); g.fill(); }
+    // brow
+    const bw = ew * 1.15, bt = 3.6 * px * (cfg.browW || 1), by = y0 - eh * 0.28;
+    let ang = 0, dy = 0; const bs = ex.b;
+    if (bs === 'in') ang = 0.25 * inner; else if (bs === 'in2') ang = 0.45 * inner; else if (bs === 'sad') ang = -0.3 * inner; else if (bs === 'up') dy = -eh * 0.18; else if (bs === 'low') dy = eh * 0.08; else if (bs === 'tilt') ang = 0.12 * inner;
+    if (bs === 'oneup' && side > 0) { dy = -eh * 0.28; ang = -0.25 * inner; }
+    g.save(); g.translate(cx, by + dy); g.rotate(ang); g.fillStyle = '#2a1a14'; g.fillRect(-bw / 2, -bt / 2, bw, bt); g.restore();
+  });
+  // mouth
+  const [mx, my] = P(cfg.mouth[0], cfg.mouth[1]), o = f.open ?? 0.6, M = ex.m === 'flat' && f.open > 0.15 ? 'talk' : (f.expr === 'neutral' && cfg.defMouth === 'derp') ? 'derp' : ex.m, R = '#e0707a', DR = '#4a1414', funny = cfg.funny;
+  g.fillStyle = D;
+  const openMouth = (w, h, tooth) => { g.fillStyle = DR; g.beginPath(); g.moveTo(mx - w / 2, my - h * 0.35); g.lineTo(mx + w / 2, my - h * 0.35); g.lineTo(mx + w * 0.38, my + h * 0.55); g.lineTo(mx - w * 0.38, my + h * 0.55); g.closePath(); g.fill();
+    g.fillStyle = R; g.fillRect(mx - w * 0.25, my + h * 0.1, w * 0.5, h * 0.42); g.fillStyle = '#f7f3ea'; if (tooth) g.fillRect(mx - w * 0.3, my - h * 0.35, w * 0.16, h * 0.32); else g.fillRect(mx - w / 2, my - h * 0.35, w, h * 0.16);
+    if (funny) { g.fillStyle = 'rgba(170,215,255,.95)'; g.fillRect(mx + w * 0.28, my + h * 0.45, 2.6 * px, 4.5 * px); } };
+  if (M === 'flat') g.fillRect(mx - 5 * px, my - px, 10 * px, 2 * px);
+  else if (M === 'talk') openMouth(13 * px, (5 + 9 * o) * px, funny);
+  else if (M === 'smirk') { g.fillRect(mx - 5 * px, my, 8 * px, 2 * px); g.fillRect(mx + 3 * px, my - 2 * px, 3 * px, 2 * px); }
+  else if (M === 'o') { g.fillStyle = DR; g.fillRect(mx - 2.6 * px, my - 2.4 * px, 5.2 * px, 5.6 * px); }
+  else if (M === 'open') openMouth(18 * px, (12 + 5 * o) * px, funny);
+  else if (M === 'derp') openMouth(12 * px, 8 * px, true);
+  else if (M === 'grin') openMouth(19 * px, (9 + 4 * o) * px, funny);
+  else if (M === 'frown') { g.fillRect(mx - 5 * px, my + px, 3 * px, 2 * px); g.fillRect(mx - 2.5 * px, my - 0.5 * px, 5 * px, 2 * px); g.fillRect(mx + 2 * px, my + px, 3 * px, 2 * px); }
+  else if (M === 'wavy') { for (let k = 0; k < 5; k++) g.fillRect(mx - 6 * px + k * 2.6 * px, my + (k % 2 ? -px : 0), 2.6 * px, 1.8 * px); }
+  else if (M === 'yawn') { g.fillStyle = DR; g.beginPath(); g.ellipse(mx, my + px, 4.5 * px, 6 * px, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = R; g.fillRect(mx - 2.5 * px, my + 2 * px, 5 * px, 3 * px); }
+  // extras
+  const xs = (ex.x || []).concat(f.blush > 0.4 ? ['blush'] : [], f.sweat ? ['sweat'] : []);
+  const [lu, lv] = cfg.eyes[0], [ru] = cfg.eyes[1];
+  if (xs.includes('blush')) { g.fillStyle = 'rgba(232,90,100,.55)'; for (const u of [lu, ru]) g.fillRect(u * W - 6 * px, (lv + cfg.eyeH * 0.85) * H, 12 * px, 4 * px); }
+  if (xs.includes('tears')) { g.fillStyle = 'rgba(120,190,250,.95)'; for (const u of [lu, ru]) g.fillRect(u * W - 2.5 * px, (lv + cfg.eyeH * 0.3) * H, 5 * px, H * 0.5); }
+  if (xs.includes('sweat')) { g.fillStyle = 'rgba(140,200,255,.95)'; g.fillRect(W * 0.9, H * 0.12, 3.5 * px, 6 * px); }
+  if (xs.includes('vein')) { g.fillStyle = '#d8323a'; const x = W * 0.86, y = H * 0.1; for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { g.fillRect(x + a * 3 * px - 1.5 * px, y + b * px - 2.5 * px, 3 * px, 5 * px); g.fillRect(x + a * px - 2.5 * px, y + b * 3 * px - 1.5 * px, 5 * px, 3 * px); } }
+  if (xs.includes('!!')) { g.fillStyle = '#ffffff'; g.font = `900 ${14 * px}px M, sans-serif`; g.fillText('!!', W * 0.02, H * 0.65); }
+  if (xs.includes('?')) { g.fillStyle = '#2b2b33'; g.font = `900 ${14 * px}px M, sans-serif`; g.fillText('?', W * 0.88, H * 0.6); }
+  if (xs.includes('zzz')) { g.fillStyle = '#3b6fd8'; g.font = `900 ${9 * px}px M, sans-serif`; g.fillText('zZ', W * 0.8, H * 0.95); }
+  if (xs.includes('spark') || xs.includes('lines') || xs.includes('shock')) { g.fillStyle = xs.includes('shock') ? '#ffffff' : '#ffd23f'; for (const [x, y, a] of [[0.06, 0.15, -0.6], [0.94, 0.15, 0.6], [0.04, 0.35, -0.2]]) { g.save(); g.translate(W * x, H * y); g.rotate(a); g.fillRect(-1 * px, -4 * px, 2 * px, 8 * px); g.restore(); } }
+  F.t.needsUpdate = true;
+}
 function drawScreen(S, f) {   // Reyhan's TV-head screen: pixel emoticon eyes
   const { g, W, H } = S; g.fillStyle = '#1d1a1c'; g.fillRect(0, 0, W, H);
   g.fillStyle = '#f2efe6'; const px = W / 60, b = (x, y, w = 1, h = 1) => g.fillRect(x * px, y * px, w * px, h * px);
@@ -256,7 +340,7 @@ export async function loadChar(name, { scale = 1.75, rotY = 0, donor = null, src
       for (const [u] of cfg.eyes) for (const dx of [-0.012, 0, 0.012]) for (const dy of [-0.008, 0, 0.008]) z = Math.max(z, probe(cfg.x0 + (cfg.x1 - cfg.x0) * u + dx, ey + dy));
       C.lens = mk(cfg, 0.002, z); }
     else if (cfg.glasses) { C.lens = mk(cfg, 0.003, probe(cfg.x0 + (cfg.x1 - cfg.x0) * cfg.eyes[0][0], cfg.y1 - (cfg.y1 - cfg.y0) * cfg.eyes[0][1])); }
-    C.setFace = (f) => { if (cfg.chibi) { drawChibiEyes(C.face, cfg, f, 'face'); drawChibiMouth(C.face, cfg, f); if (C.lens) drawChibiEyes(C.lens, cfg, f, 'marks'); return; } if (C.lens) { drawFace(C.face, { ...cfg, eyes: null }, f); drawFace(C.lens, cfg, { ...f, mouth: 'none' }); } else drawFace(C.face, cfg, f); if (C.screen) drawScreen(C.screen, f); };
+    C.setFace = (f) => { if (f.expr && cfg.exprStyle) { drawExprFace(C.face, cfg, f); return; } if (cfg.chibi) { drawChibiEyes(C.face, cfg, f, 'face'); drawChibiMouth(C.face, cfg, f); if (C.lens) drawChibiEyes(C.lens, cfg, f, 'marks'); return; } if (C.lens) { drawFace(C.face, { ...cfg, eyes: null }, f); drawFace(C.lens, cfg, { ...f, mouth: 'none' }); } else drawFace(C.face, cfg, f); if (C.screen) drawScreen(C.screen, f); };
     C.setFace({});
   }
   return C;
