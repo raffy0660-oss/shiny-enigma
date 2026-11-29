@@ -127,7 +127,7 @@ export async function upgradeTripo(WORLD, opt = {}) {
     const X = WORLD.X, Z = WORLD.Z, P = [];
     const add = (n, x, z, ry = 0, k = 1) => { if (!WORLD.free || WORLD.free(x, z, 0.4, 0.4) || opt.force) P.push(prop(env, n, [x, 0, z], ry, k)); };
     // right verge (x>0) between Gang Mawar and the speed bumps: a little row of UMKM stalls
-    P.push(prop(env, 'umkm_indonesia_11', [3.55, 0, -19.2], -Math.PI / 2));
+    P.push(prop(env, 'umkm_indonesia_11', [3.7, 0, -22.6], -Math.PI / 2));
     P.push(prop(env, 'umkm_indonesia_01', [3.6, 0, -2.6], -Math.PI / 2));
     P.push(prop(env, 'umkm_indonesia_07', [3.25, 0, -4.6], -Math.PI / 2));
     P.push(prop(env, 'umkm_indonesia_10', [-3.3, 0, -1.6], Math.PI / 2));

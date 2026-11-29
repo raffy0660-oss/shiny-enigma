@@ -98,6 +98,21 @@ ffmpeg -framerate 24 -i out/frames/f_%05d.jpg -framerate 24 -i out/cap/f_%05d.pn
 
 Pembagian voice over episode 1: 0–3,0 detik teriakan Reyhan "Bang, jagang bang!… HIHUU!" (suara asli dari klip), mulai 2,94 detik narasi Satria "Entah siapa yang memulainya…". Pemetaan narasi lengkap ke latar ada di `docs/storyboard.txt` dan di bagian 4.
 
+### Animasi 20 detik "Bang Jagang Bang" adegan 1–3 (`bjb20.html`, 29 Nov)
+```bash
+bash scripts/build_20.sh                                   # _head5.js + _main20_a.js (cast/helper) + _main20_b.js (adegan)
+node web/_speedcheck.mjs                                   # (dari web/, NODE_PATH=../node_modules) cek kamera pelan
+node scripts/render.js bjb20.html out/f20 0 20.6 24 1080 1920
+ffmpeg -ss 0 -t 20.6 -i audio/vo_full.m4a -af "afade=t=out:st=20.2:d=0.4" vo20.wav
+```
+- Struktur: hook (flash-forward prank) 0–2,95 → Satria narasi di pos ronda (Budi mengintip) → menunjuk jalan, kamera ikut → ulangan prank yang dijelaskan narasi → HIHUU di 16,88 (jeda hening sebelumnya) → Adit **wheelie + asap knalpot** (ide Irav) → "satu kampung langsung tertawa".
+- Kamera: `web/cam20.js` (keyframe) lewat `web/camtrack.js`; 3 potongan bersih saat ganti pembicara, tanpa whip.
+- Dua kejadian prank diparameterkan (`E1`, `E2`: waktu teriak, berhenti, cek standar, tendang, HIHUU, gas). Wheelie = grup `WH` berporos di kontak ban belakang. Asap = sprite yang posisinya dihitung murni dari waktu (aman untuk render paralel).
+- `vo_env_full.json` = energi VO 81 detik (yang lama hanya 9 detik).
+
+### Cahaya (revisi 29 Nov: "jangan terlalu terang", samakan Kacaurus/Inggris)
+Matahari `#ffd6aa` x3,3 (dulu `#ffb46e` x5), hemisphere `#c9c6ea/#a08066` x1,0, langit lebih biru & sinar matahari di langit diredam, kabut `#e2d2c4`, exposure 0,92, bloom 0,2/0,5/0,88, grading hangat 1,015/1/0,985, saturasi 1,36. Hasil ukur: kecerahan 128, kontras 140, 0% piksel mentok putih (dulu 7% silau).
+
 ### Sampel 5 detik (`sampel5.html`)
 ```bash
 bash scripts/build_sample.sh

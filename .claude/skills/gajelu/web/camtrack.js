@@ -46,7 +46,9 @@ export function checkSpeed(keys, { fps = 24, maxTravel = 0.6, maxTurnDeg = 18, m
     const travel = c.pos.distanceTo(prev.pos) / dt;
     const d0 = prev.tgt.clone().sub(prev.pos).normalize(), d1 = c.tgt.clone().sub(c.pos).normalize();
     const turn = THREE.MathUtils.radToDeg(Math.acos(Math.min(1, d0.dot(d1)))) / dt;
-    const push = Math.abs(Math.log(prev.tgt.distanceTo(prev.pos) / c.tgt.distanceTo(c.pos)) + Math.log(Math.tan(THREE.MathUtils.degToRad(prev.fov / 2)) / Math.tan(THREE.MathUtils.degToRad(c.fov / 2)))) / dt * 100;
+    // push = dolly along the view direction relative to the subject distance + fov zoom (a pan is not a push)
+    const fwd = c.pos.clone().sub(prev.pos).dot(d0) / Math.max(0.3, prev.tgt.distanceTo(prev.pos));
+    const push = Math.abs(fwd + Math.log(Math.tan(THREE.MathUtils.degToRad(prev.fov / 2)) / Math.tan(THREE.MathUtils.degToRad(c.fov / 2)))) / dt * 100;
     if (travel > maxTravel || turn > maxTurnDeg || push > maxPushPct) out.push({ t: +t.toFixed(2), travel: +travel.toFixed(2), turn: +turn.toFixed(1), push: +push.toFixed(1) });
     prev = c;
   }
