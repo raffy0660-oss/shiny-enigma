@@ -89,7 +89,7 @@ function drawFace(F, cfg, f) {
   const [mx, my] = P(cfg.mouth[0], cfg.mouth[1]), o = f.open || 0, shape = f.mouth || 'smile', k = 2.6 * px;
   g.fillStyle = '#1b1210';
   if (shape !== 'none' && (o > 0.08 || shape === 'shout' || shape === 'grin')) {
-    const mw = (shape === 'o' ? 10 : shape === 'grin' ? 26 : 20) * px * (cfg.funny ? 1.25 : 1), mh = Math.max(4 * px, (shape === 'grin' ? 10 : 14) * px * Math.max(o, shape === 'shout' ? 0.85 : 0.5));
+    const mw = (shape === 'o' ? 10 : shape === 'grin' ? 26 : 20) * px * (cfg.funny ? 1.25 : 1), mh = Math.max(4 * px, (shape === 'grin' ? 10 : 14) * px * Math.max(o, shape === 'shout' ? 0.1 : 0.25));
     g.fillStyle = '#4a1414'; g.fillRect(mx - mw / 2, my - mh / 2, mw, mh);
     g.fillStyle = '#e46a6a'; g.fillRect(mx - mw * 0.3, my + mh * 0.05, mw * 0.6, mh * 0.45);              // tongue
     g.fillStyle = '#f7f3ea'; g.fillRect(mx - mw / 2, my - mh / 2, mw, mh * 0.24);                        // upper teeth

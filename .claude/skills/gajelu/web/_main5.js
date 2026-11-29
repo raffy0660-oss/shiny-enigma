@@ -84,7 +84,7 @@ function pointAt(C, P, tgt) { const sh = wpos(C, P + 'Upperarm'); arm(C, P, sh.c
 function armsCrossed(C) { arm(C, 'L_', at(C, 'Spine02', 0.17, -0.09, -0.1), 0.3, 0.5, -0.2); arm(C, 'R_', at(C, 'Spine02', 0.2, 0.09, -0.07), 0.3, -0.5, -0.2); }
 function clap(C, t, rate = 13) { const g = 0.015 + 0.07 * Math.abs(Math.sin(t * rate)); for (const P of ['L_', 'R_']) arm(C, P, at(C, 'Spine02', 0.24, S_(P) * g, 0.02), 0.1, S_(P) * 0.5, -0.3); }
 function rubHands(C, t) { const c = Math.sin(t * 9) * 0.03; for (const P of ['L_', 'R_']) arm(C, P, at(C, 'Spine01', 0.2, S_(P) * 0.025 + c * S_(P) * 0.4, 0.04 + c * S_(P)), 0.1, S_(P) * 0.5, -0.3); }
-const talk = (t, k = 1.25) => Math.min(1, env(t) * k);
+const talk = (t, k = 1.25) => Math.min(1, env(t) * k) * (0.35 + 0.65 * Math.abs(Math.sin(Math.PI * 6.2 * t)));   // loudness x syllable chatter (~6 syllables/s) so the mouth visibly opens and closes
 function blobUnder(C, base = 0.006, k = 0.55) { C.root.updateMatrixWorld(true); const a = wpos(C, 'L_Foot'), b = wpos(C, 'R_Foot'), h = Math.max(0, (a.y + b.y) / 2 - base - 0.08);
   C.blob.position.set((a.x + b.x) / 2, base, (a.z + b.z) / 2 + 0.02); const s = k * (1 - Math.min(0.6, h * 2.5)); C.blob.scale.set(s * 1.1, s * 0.75, 1); C.blob.material.opacity = 1 - Math.min(0.7, h * 3); }
 
@@ -149,8 +149,8 @@ function performA(t) {
   if (t <= T_HI - 0.3) armsDown(rey, -0.06 * shout, 0.14 + 0.06 * shout);
   look(rey, V3(-0.4, 0.05, -0.3).multiplyScalar(0.4), 1);
   const rfc = { screen: 'normal', mouth: 'cheeky' };
-  if (t < 1.0) Object.assign(rfc, { screen: 'shout', mouth: 'shout', open: Math.min(1, 0.2 + env(t) * 1.25) });
-  if (t > T_HI - 0.05 && t < 2.5) Object.assign(rfc, { screen: 'shout', mouth: 'shout', open: Math.min(1, 0.4 + env(t)) });
+  if (t < 1.0) Object.assign(rfc, { screen: 'shout', mouth: 'shout', open: talk(t, 1.6) });
+  if (t > T_HI - 0.05 && t < 2.5) Object.assign(rfc, { screen: 'shout', mouth: 'shout', open: 0.1 + talk(t, 1.3) });
   if (t >= 2.5) Object.assign(rfc, { screen: 'happy', mouth: 'grin' });
   rey.setFace(rfc);
   // ---------- warga: Wowo, Wati, Ucup watch, then HIHUU ----------
