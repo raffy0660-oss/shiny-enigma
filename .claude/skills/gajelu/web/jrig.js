@@ -34,7 +34,7 @@ export const FACES = {
   // measured 2026-11-29 with facegrid.html (donor-rigged, srcRotY -PI/2): Wati has modelled glasses -> pupils on the lenses; Pak RT's moustache hides the mouth (mouth peeks below it); Ucup's bangs cover the brow
   wati:   { x0: -0.09, x1: 0.09, y0: 0.645, y1: 0.79, eyes: [[0.22, 0.43], [0.77, 0.43]], eyeW: 0.3, eyeH: 0.36, mouth: [0.5, 0.71], skin: '#eaa576', glasses: true, probeY: 0.685, defBrows: 'angry', defMouth: 'frown', browW: 1.4 },   // emak galak: angry brows + frown by default
   pakrt:  { x0: -0.09, x1: 0.075, y0: 0.6, y1: 0.725, eyes: [[0.26, 0.28], [0.74, 0.28]], eyeW: 0.19, eyeH: 0.3, mouth: [0.5, 0.9], skin: '#eda07a', browsAlways: true, probeY: 0.69 },
-  ucup:   { x0: -0.1, x1: 0.1, y0: 0.51, y1: 0.59, eyes: [[0.33, 0.33], [0.67, 0.33]], eyeW: 0.14, eyeH: 0.24, mouth: [0.5, 0.78], skin: '#f0b08c', probeY: 0.535 },   // eyes just under the bangs (visible a bit), mouth near the chin
+  ucup:   { x0: -0.1, x1: 0.1, y0: 0.51, y1: 0.67, eyes: [[0.31, 0.26], [0.69, 0.26]], eyeW: 0.25, eyeH: 0.25, pupilK: 0.4, derp: [[0, 0.18], [0, 0.18]], mouth: [0.5, 0.885], skin: '#f0b08c', probeY: 0.535, eyesFront: true, glasses: true, hairProbe: [0.0, 0.625] },   // Irav: mata di ~0.63, agak besar, ketutupan poni (eyes drawn in front of the bangs, then hair strands painted over them)
   wowo:   { x0: -0.09, x1: 0.08, y0: 0.625, y1: 0.742, eyes: [[0.3, 0.17], [0.72, 0.17]], eyeW: 0.2, eyeH: 0.2, mouth: [0.5, 0.84], skin: '#eda07a', funny: true, probeY: 0.645 },
 };
 
@@ -61,12 +61,18 @@ function drawFace(F, cfg, f) {
       else g.fillRect(cx - ew / 2, cy - k / 2, ew, k);
       continue;
     }
-    if (!cfg.glasses) { g.fillStyle = '#f6f4ef'; g.fillRect(cx - ew / 2, cy - eh / 2, ew, eh); }
+    if (!cfg.glasses || cfg.eyesFront) { g.fillStyle = '#f6f4ef'; g.fillRect(cx - ew / 2, cy - eh / 2, ew, eh); }
     const ei = cfg.eyes.findIndex((e) => e[0] === u), dz = cfg.derp ? cfg.derp[ei] : [0, 0];
     const pw = ew * (cfg.pupilK || 0.42), lx = ((f.look?.[0] || 0) * 0.25 + dz[0]) * ew, ly = ((f.look?.[1] || 0) * 0.25 + dz[1]) * eh;
     g.fillStyle = '#16100e'; g.fillRect(cx - pw / 2 + lx, cy - pw / 2 + ly, pw, pw * (cfg.glasses ? 1.1 : 1));
     g.fillStyle = '#fff'; g.fillRect(cx - pw / 2 + lx + pw * 0.12, cy - pw / 2 + ly + pw * 0.12, pw * 0.25, pw * 0.25);
     if (cfg.lids && !f.wide) { g.fillStyle = cfg.skin; g.fillRect(cx - ew / 2 - 2, cy - eh / 2 - 2, ew + 4, eh * cfg.lids + 2); g.fillStyle = '#1b1210'; g.fillRect(cx - ew / 2 - px, cy - eh / 2 + eh * cfg.lids - px, ew + 2 * px, 2.4 * px); }
+  }
+  // bangs over the eyes: pixel hair strands (sampled hair colour) hanging across the top of each eye
+  if (cfg.eyes && cfg.bangsColor && !(f.blink > 0.5 || f.happyEyes)) {
+    g.fillStyle = cfg.bangsColor;
+    for (const [u, v] of cfg.eyes) { const [cx, cy] = P(u, v), ew = cfg.eyeW * W, eh = cfg.eyeH * H, top = cy - eh / 2 - 3 * px, n = 6, cw = (ew + 4 * px) / n;
+      for (let k = 0; k < n; k++) { const len = eh * (u > 0.5 ? [0.32, 0.12, 0.05, 0.1, 0.5, 0.62] : [0.62, 0.45, 0.1, 0.04, 0.14, 0.3])[k]; g.fillRect(cx - ew / 2 - 2 * px + k * cw, top, cw + 0.5, 3 * px + len); } }
   }
   // brows
   if (cfg.eyes && (f.brows || cfg.browsAlways)) {
@@ -154,18 +160,23 @@ export async function loadChar(name, { scale = 1.75, rotY = 0, donor = null, src
       model.add(holder); holder.add(m); holder.updateMatrixWorld(true); bones.Head.attach(holder);
       return F;
     };
-    if (cfg.cover && cfg.skinProbe) {     // read the albedo under a cheek point so the patch matches the skin exactly
-      const ray = new THREE.Raycaster(), [sx, sy] = cfg.skinProbe;
+    const sampleAt = (sx, sy, fallback) => {     // albedo of the model texture under a face-space point
+      const ray = new THREE.Raycaster();
       ray.set(V(sx, sy, 1).applyAxisAngle(V(0, 1, 0), -rotY).applyMatrix4(model.matrixWorld), V(0, 0, -1).applyAxisAngle(V(0, 1, 0), -rotY).transformDirection(model.matrixWorld));
       let h = ray.intersectObject(skinned || model, true)[0]; if (!h) { const q = surf(sx, sy); if (q.uv) h = { uv: q.uv, object: skinned }; }
       const map = h && h.object.material && h.object.material.map;
       if (h && h.uv && map && map.image) { const im = map.image, c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
         const u = h.uv.x, v = map.flipY ? 1 - h.uv.y : h.uv.y, d = g.getImageData(Math.floor(u * (im.width - 1)) - 2, Math.floor(v * (im.height - 1)) - 2, 5, 5).data; let r = 0, gg = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; }
-        cfg.coverColor = `rgb(${Math.round(r / 25)},${Math.round(gg / 25)},${Math.round(b / 25)})`; } else cfg.coverColor = cfg.skin;
-    }
+        return `rgb(${Math.round(r / 25)},${Math.round(gg / 25)},${Math.round(b / 25)})`; } return fallback;
+    };
+    if (cfg.cover && cfg.skinProbe) cfg.coverColor = sampleAt(...cfg.skinProbe, cfg.skin);
+    if (cfg.hairProbe) cfg.bangsColor = sampleAt(...cfg.hairProbe, '#4a2a28');
     C.face = mk(cfg, 0.002);
     if (cfg.screen) { const sc = cfg.screen; C.screen = mk(sc, 0.004, probe((sc.x0 + sc.x1) / 2, (sc.y0 + sc.y1) / 2)); }
-    if (cfg.glasses) { C.lens = mk(cfg, 0.003, probe(cfg.x0 + (cfg.x1 - cfg.x0) * cfg.eyes[0][0], cfg.y1 - (cfg.y1 - cfg.y0) * cfg.eyes[0][1])); }
+    if (cfg.eyesFront) { let z = -1e9; const ey = cfg.y1 - (cfg.y1 - cfg.y0) * cfg.eyes[0][1];
+      for (const [u] of cfg.eyes) for (const dx of [-0.012, 0, 0.012]) for (const dy of [-0.008, 0, 0.008]) z = Math.max(z, probe(cfg.x0 + (cfg.x1 - cfg.x0) * u + dx, ey + dy));
+      C.lens = mk(cfg, 0.002, z); }
+    else if (cfg.glasses) { C.lens = mk(cfg, 0.003, probe(cfg.x0 + (cfg.x1 - cfg.x0) * cfg.eyes[0][0], cfg.y1 - (cfg.y1 - cfg.y0) * cfg.eyes[0][1])); }
     C.setFace = (f) => { if (C.lens) { drawFace(C.face, { ...cfg, eyes: null }, f); drawFace(C.lens, cfg, { ...f, mouth: 'none' }); } else drawFace(C.face, cfg, f); if (C.screen) drawScreen(C.screen, f); };
     C.setFace({});
   }
