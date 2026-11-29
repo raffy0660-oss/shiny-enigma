@@ -34,7 +34,7 @@ export const FACES = {
   // measured 2026-11-29 with facegrid.html (donor-rigged, srcRotY -PI/2): Wati has modelled glasses -> pupils on the lenses; Pak RT's moustache hides the mouth (mouth peeks below it); Ucup's bangs cover the brow
   wati:   { x0: -0.09, x1: 0.09, y0: 0.645, y1: 0.79, eyes: [[0.22, 0.43], [0.77, 0.43]], eyeW: 0.3, eyeH: 0.36, mouth: [0.5, 0.71], skin: '#eaa576', glasses: true, probeY: 0.685, defBrows: 'angry', defMouth: 'frown', browW: 1.4 },   // emak galak: angry brows + frown by default
   pakrt:  { x0: -0.09, x1: 0.075, y0: 0.6, y1: 0.725, eyes: [[0.26, 0.28], [0.74, 0.28]], eyeW: 0.19, eyeH: 0.3, mouth: [0.5, 0.9], skin: '#eda07a', browsAlways: true, probeY: 0.69 },
-  ucup:   { x0: -0.1, x1: 0.1, y0: 0.505, y1: 0.6, eyes: [[0.3, 0.29], [0.7, 0.29]], eyeW: 0.2, eyeH: 0.3, mouth: [0.5, 0.81], skin: '#f0b08c', probeY: 0.535, chibi: true, skinProbe: [-0.06, 0.535] },   // Irav's Ucup sheet: eyes painted on the skin right under the fringe, the real 3D bangs cover their top; tiny mouth near the chin; marks on a front plane
+  ucup:   { x0: -0.1, x1: 0.1, y0: 0.505, y1: 0.6, eyes: [[0.3, 0.23], [0.7, 0.23]], eyeW: 0.2, eyeH: 0.3, mouth: [0.5, 0.81], skin: '#f0b08c', probeY: 0.535, chibi: true, skinProbe: [-0.06, 0.535] },   // Irav's Ucup sheet: eyes painted on the skin right under the fringe, the real 3D bangs cover their top; tiny mouth near the chin; marks on a front plane
   wowo:   { x0: -0.09, x1: 0.08, y0: 0.625, y1: 0.742, eyes: [[0.3, 0.17], [0.72, 0.17]], eyeW: 0.2, eyeH: 0.2, mouth: [0.5, 0.84], skin: '#eda07a', funny: true, probeY: 0.645 },
 };
 
