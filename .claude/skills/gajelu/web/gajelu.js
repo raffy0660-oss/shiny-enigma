@@ -18,11 +18,13 @@ export function buildGajeLu(scene, renderer, opt = {}) {
   // ---------- materials ----------
   const std = (o) => new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0, ...o });
   const M = {};
-  M.road = std({ map: T(canvas(1024, 512, (g, w, h) => { g.fillStyle = '#8a8378'; g.fillRect(0, 0, w, h); noise(g, w, h, 50000, 0.45, ['#5f5a52', '#99938a', '#6d675e']);
-      for (let i = 0; i < 6; i++) { g.fillStyle = `rgba(${R() > 0.5 ? '60,58,54' : '120,115,105'},.45)`; g.fillRect(R() * w, R() * h, rr(60, 200), rr(40, 120)); }
-      g.strokeStyle = 'rgba(40,36,30,.6)'; g.lineWidth = 1.5; for (let i = 0; i < 10; i++) { let x = R() * w, y = R() * h; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 8; k++) { x += rr(-25, 25); y += rr(-25, 25); g.lineTo(x, y); } g.stroke(); }
-      for (let x = 0; x < w; x += 256) { g.fillStyle = 'rgba(50,45,40,.5)'; g.fillRect(x, 0, 3, h); }        // concrete slab joints
-      blotch(g, w, h, 8, 30, 90, 'rgba(70,60,45,A)', 0.35); }), [5, 1]), roughness: 0.92 });
+  // asphalt: square tile = 4 m, soft low-contrast variation + a few thin cracks (29 Nov: the old 4 m tile was stretched over ~73 m and read as stripes)
+  M.road = std({ map: T(canvas(1024, 1024, (g, w, h) => { g.fillStyle = '#87817a'; g.fillRect(0, 0, w, h);
+      noise(g, w, h, 60000, 0.28, ['#6e6962', '#958f86', '#7b766f']);
+      for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${R() > 0.5 ? '60,57,52' : '160,154,145'},${rr(0.06, 0.14)})`; const r = rr(1, 2.5); g.fillRect(R() * w, R() * h, r, r); }   // fine aggregate, very faint
+      g.strokeStyle = 'rgba(52,48,42,.35)'; g.lineWidth = 1.2; for (let i = 0; i < 5; i++) { let x = R() * w, y = R() * h; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 7; k++) { x += rr(-22, 22); y += rr(-22, 22); g.lineTo(x, y); } g.stroke(); }
+      blotch(g, w, h, 6, 60, 160, 'rgba(90,82,70,A)', 0.12); }), [1, 1]), roughness: 0.9 });
+  M.road.map.anisotropy = 16;
   M.dirt = std({ map: T(canvas(512, 512, (g, w, h) => { g.fillStyle = '#86683f'; g.fillRect(0, 0, w, h); noise(g, w, h, 30000, 0.5, ['#5a4430', '#957656', '#6b7a3a']); blotch(g, w, h, 30, 10, 40, 'rgba(80,110,50,A)', 0.55); }), [12, 1.5]), roughness: 1 });
   M.grass = std({ color: '#7aa63a', roughness: 0.95 });
   M.gutter = std({ map: T(canvas(256, 64, (g, w, h) => { g.fillStyle = '#8a857c'; g.fillRect(0, 0, w, h); noise(g, w, h, 4000, 0.5, ['#5a564e', '#b0aa9e']); streaks(g, w, h, 12, 'rgba(60,70,40,A)', 0.5); }), [20, 1]) });
@@ -55,7 +57,8 @@ export function buildGajeLu(scene, renderer, opt = {}) {
   const occ = [], SWAP = [];   // SWAP: procedural stand-ins to replace with Blender GLB assets                                   // occupied footprints (for filler houses)
   const take = (x, z, w, d) => occ.push([x - w / 2, z - d / 2, x + w / 2, z + d / 2]); window._occ = occ;
   const free = (x, z, w, d) => !occ.some(([a, b, c, e]) => x + w / 2 > a && x - w / 2 < c && z + d / 2 > b && z - d / 2 < e);
-  const roadStrip = (x0, z0, x1, z1, w) => { shoulder(x0, z0, x1, z1, w + 2.6); const len = Math.hypot(x1 - x0, z1 - z0), m = new THREE.Mesh(new THREE.PlaneGeometry(w, len), M.road);
+  const tiled = (mat, w, len, tile) => { const m2 = mat.clone(); m2.map = mat.map.clone(); m2.map.repeat.set(w / tile, len / tile); m2.map.needsUpdate = true; return m2; };   // keep texel size constant on every strip
+  const roadStrip = (x0, z0, x1, z1, w) => { shoulder(x0, z0, x1, z1, w + 2.6); const len = Math.hypot(x1 - x0, z1 - z0), m = new THREE.Mesh(new THREE.PlaneGeometry(w, len), tiled(M.road, w, len, 4));
     m.rotation.set(-Math.PI / 2, 0, Math.atan2(x1 - x0, z1 - z0)); m.position.set((x0 + x1) / 2, 0.004, (z0 + z1) / 2); m.receiveShadow = true; env.add(m);
     const nx = (z1 - z0) / len, nz = -(x1 - x0) / len;                                 // gutters both sides
     for (const s of [-1, 1]) { const gm = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.05, len), M.gutter); gm.rotation.y = Math.atan2(x1 - x0, z1 - z0); gm.position.set((x0 + x1) / 2 + nx * s * (w / 2 + 0.12), -0.015, (z0 + z1) / 2 + nz * s * (w / 2 + 0.12)); gm.receiveShadow = true; env.add(gm); }
@@ -63,7 +66,7 @@ export function buildGajeLu(scene, renderer, opt = {}) {
   M.lawn = std({ map: T(canvas(512, 512, (g, w, h) => { g.fillStyle = '#6f9a3c'; g.fillRect(0, 0, w, h); blotch(g, w, h, 40, 30, 110, 'rgba(120,160,60,A)', 0.5); blotch(g, w, h, 30, 20, 80, 'rgba(70,110,35,A)', 0.5); blotch(g, w, h, 10, 20, 60, 'rgba(140,120,70,A)', 0.35); }), [30, 30]), roughness: 1 });
   plane(env, 160, 160, [0, -0.004, 0], M.lawn, [-Math.PI / 2, 0, 0]);
   const VEG = [];                                   // [asset, x, z, rotY, scale]  -> instanced GLB plants
-  const shoulder = (x0, z0, x1, z1, w) => { const len = Math.hypot(x1 - x0, z1 - z0), m = new THREE.Mesh(new THREE.PlaneGeometry(w, len), M.dirt); m.rotation.set(-Math.PI / 2, 0, Math.atan2(x1 - x0, z1 - z0)); m.position.set((x0 + x1) / 2, 0.0, (z0 + z1) / 2); m.receiveShadow = true; env.add(m); };
+  const shoulder = (x0, z0, x1, z1, w) => { const len = Math.hypot(x1 - x0, z1 - z0), m = new THREE.Mesh(new THREE.PlaneGeometry(w, len), tiled(M.dirt, w, len, 5)); m.rotation.set(-Math.PI / 2, 0, Math.atan2(x1 - x0, z1 - z0)); m.position.set((x0 + x1) / 2, 0.0, (z0 + z1) / 2); m.receiveShadow = true; env.add(m); };
   // roads
   roadStrip(0, Z(120), 0, Z(2240), 4.2);                       // Jl. Jagang Raya
   roadStrip(X(300), Z(820), X(1520), Z(820), 3.15);             // Gang Mawar

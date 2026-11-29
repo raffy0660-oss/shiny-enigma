@@ -171,20 +171,32 @@ const CAPS = [[0.13, 'BANG,'], [0.5, 'JAGANG'], [0.74, 'BANG!'], [1.05, ''], [1.
   [16.88, 'HIHUUU!'], [18.1, ''], [18.5, 'SATU KAMPUNG'], [19.68, 'LANGSUNG TERTAWA.'], [END, '']];
 const SPEAKER = [[0, 1.05, 'REYHAN', '#ffd23f'], [1.7, 2.6, 'WARGA', '#ff8fb1'], [2.9, 12.5, 'SATRIA', '#5fe0c8'], [12.5, 13.95, 'REYHAN', '#ffd23f'], [14.0, 16.8, 'SATRIA', '#5fe0c8'], [16.85, 18.2, 'WARGA', '#ff8fb1'], [18.3, 99, 'SATRIA', '#5fe0c8']];
 const out = document.createElement('canvas'); out.width = W; out.height = H; const og = out.getContext('2d');
+// watermark "GajeLu" ("Gaje" white + "Lu" orange, no space)
+function watermark() {
+  const fs = 30 * W / 720, x = 24 * W / 720, y = 50 * W / 720;
+  og.save(); og.font = `900 ${fs}px M`; og.textAlign = 'left'; og.textBaseline = 'alphabetic'; og.shadowColor = 'rgba(0,0,0,.45)'; og.shadowBlur = fs * 0.25; og.shadowOffsetY = fs * 0.05;
+  og.fillStyle = 'rgba(255,255,255,.92)'; og.fillText('Gaje', x, y); const wG = og.measureText('Gaje').width;
+  og.fillStyle = '#ffa630'; og.fillText('Lu', x + wG, y); og.restore();
+}
+function pill(cx, cy, text, fs, col) {
+  og.font = `700 ${fs}px O`; const tw = og.measureText(text).width, padX = fs * 0.55, h = fs * 1.45, w = tw + padX * 2, r = h / 2;
+  og.save(); og.shadowColor = 'rgba(0,0,0,.35)'; og.shadowBlur = fs * 0.3; og.shadowOffsetY = fs * 0.08;
+  og.fillStyle = col; og.beginPath(); og.roundRect(cx - w / 2, cy - h / 2, w, h, r); og.fill(); og.restore();
+  og.save(); og.font = `700 ${fs}px O`; og.fillStyle = '#141414'; og.textAlign = 'center'; og.textBaseline = 'middle'; og.fillText(text, cx, cy + fs * 0.04); og.restore();
+}
 function caption(t) {
-  og.save(); og.font = `700 ${18 * W / 720}px O`; og.fillStyle = 'rgba(255,255,255,.75)'; og.textAlign = 'left'; og.fillText('KAMPUNG GAJELU', 22 * W / 720, 40 * W / 720); og.restore();
+  watermark();
   if (Q.get('captions') === '0') return;
   let w = '', t0 = 0; for (const [tt, s] of CAPS) if (t >= tt) { w = s; t0 = tt; }
   if (!w) return;
   const big = w === 'HIHUUU!', sp = SPEAKER.find(([a, b]) => t >= a && t < b);
   const size = (big ? 108 : (w.length > 14 ? 44 : 52)) * (W / 720) * (1 + 0.1 * Math.max(0, 1 - (t - t0) / 0.1));
-  og.save(); og.translate(W / 2, H * (big ? 0.3 : 0.72));
+  const cy = H * (big ? 0.3 : 0.72);
+  og.save(); og.translate(W / 2, cy);
   og.font = `700 ${size}px O`; og.textAlign = 'center'; og.textBaseline = 'middle';
   og.shadowColor = 'rgba(0,0,0,.55)'; og.shadowBlur = size * 0.25; og.shadowOffsetY = size * 0.06;
-  og.fillStyle = big ? '#ffe14d' : (sp ? sp[3] : '#ffffff'); og.fillText(w, 0, 0);
-  if (sp) { og.shadowBlur = 0; const fs = (big ? 52 : size) * 0.36; og.font = `700 ${fs}px O`; const tw = og.measureText(sp[2]).width + fs, yy = big ? -size * 0.7 : -size * 0.95;
-    og.fillStyle = sp[3]; og.fillRect(-tw / 2, yy, tw, fs * 1.3); og.fillStyle = '#1b1b1b'; og.fillText(sp[2], 0, yy + fs * 0.68); }
-  og.restore();
+  og.fillStyle = big ? '#ffe14d' : (sp ? sp[3] : '#ffffff'); og.fillText(w, 0, 0); og.restore();
+  if (sp) { const fs = 24 * W / 720; pill(W / 2, cy - size * 0.62 - fs * 1.25, sp[2], fs, sp[3]); }   // name pill sits clearly above the line, with a gap
 }
 window.frame = (t) => {
   camera(t);
