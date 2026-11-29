@@ -16,6 +16,32 @@ function soften(mat, px = 0.9) {        // Tripo textures carry baked white spec
   const nt = new THREE.CanvasTexture(c); nt.flipY = t.flipY; nt.colorSpace = t.colorSpace; nt.wrapS = t.wrapS; nt.wrapT = t.wrapT; nt.anisotropy = 8; nt.channel = t.channel;
   mat.map = nt; mat.needsUpdate = true;
 }
+
+// ---- sharp signboards: Tripo's baked lettering is blurry / misspelled ("POS KONSA"), so each board found by signfit.html (signs.json)
+//      is covered with a 100 % opaque panel in the board colour and the text is re-drawn sharp (Irav 29 Nov)
+const SIGN_TEXT = {
+  warung_side: ['#f3c63c', '#b3261e', ['WARUNG', 'BU WATI']], warung_front: ['#f3c63c', '#b3261e', ['WARUNG', 'BU WATI']],
+  pos_banner: ['#efe8dc', '#4a2c1a', ['POS RONDA']],
+  pos_board_a: ['#f4efe4', '#2b2b2b', ['JADWAL RONDA', 'SENIN : BUDI', 'SELASA : REYHAN', 'RABU : ADIT']], pos_board_b: ['#f4efe4', '#2b2b2b', ['JADWAL RONDA', 'KAMIS : SATRIA', 'JUMAT : WOWO', 'SABTU : PAK RT']],
+  nasgor_a: ['#f2c53a', '#7a3a12', ['NASI GORENG']], nasgor_b: ['#f2c53a', '#7a3a12', ['NASI GORENG']],
+  esteh: ['#efe6cf', '#2f8a3e', ['ES TEH']], bakso_a: ['#f1ebe0', '#c0261c', ['BAKSO']], bakso_b: ['#f1ebe0', '#c0261c', ['BAKSO']],
+  busri: ['#f0e6d2', '#3a2a1a', ['WARUNG BU SRI']], menu_a: ['#f4efe4', '#2b2b2b', ['SEDIA :', '- ES TEH', '- KOPI', '- GORENGAN', '- MIE']], menu_b: ['#f4efe4', '#2b2b2b', ['SEDIA :', '- ES TEH', '- KOPI', '- GORENGAN', '- MIE']],
+  zona_a: ['#f3eee6', '#c0261c', ['ZONA', 'RAWAN', 'HIHUU']], zona_b: ['#f3eee6', '#c0261c', ['AWAS!', 'RAWAN', 'HIHUU']],
+};
+let SIGNS = [];
+function signMesh(sg) {
+  const [bg, fg, lines] = SIGN_TEXT[sg.key] || ['#eee', '#222', ['?']];
+  const Wc = 1024, Hc = Math.max(128, Math.round(1024 * sg.h / sg.w)), c = document.createElement('canvas'); c.width = Wc; c.height = Hc; const g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, Wc, Hc);
+  g.strokeStyle = fg; g.globalAlpha = 0.35; g.lineWidth = Math.min(Wc, Hc) * 0.035; g.strokeRect(g.lineWidth, g.lineWidth, Wc - 2 * g.lineWidth, Hc - 2 * g.lineWidth); g.globalAlpha = 1;
+  const n = lines.length, small = n > 2, lh = Hc * 0.86 / n; let fs = lh * (small ? 0.78 : 0.86);
+  g.font = `900 ${fs}px M, sans-serif`; const widest = Math.max(...lines.map((l) => g.measureText(l).width)); if (widest > Wc * 0.9) fs *= Wc * 0.9 / widest;
+  g.font = `900 ${fs}px M, sans-serif`; g.fillStyle = fg; g.textAlign = small && lines[0].startsWith('SEDIA') ? 'left' : 'center'; g.textBaseline = 'middle';
+  lines.forEach((l, i) => g.fillText(l, g.textAlign === 'left' ? Wc * 0.08 : Wc / 2, Hc * 0.07 + lh * (i + 0.5)));
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(sg.w * 1.1, sg.h * 1.12), new THREE.MeshStandardMaterial({ map: t, roughness: 0.85, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2 }));
+  m.position.set(...sg.center); m.rotation.set(sg.tiltX || 0, sg.yaw * Math.PI / 180 + (sg.tiltY || 0), 0, 'YXZ'); m.receiveShadow = true; return m;
+}
 // load once; returns a normalised source: centred in x/z, bottom at y=0, with its size in model units
 async function src(name, dir = 'tripo_env') {
   const key = dir + '/' + name; if (cache[key]) return cache[key];
@@ -24,6 +50,7 @@ async function src(name, dir = 'tripo_env') {
     sc.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach((m) => soften(m)); } });
     const b = new THREE.Box3().setFromObject(sc), size = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
     const wrap = new THREE.Group(); sc.position.set(-c.x, -b.min.y, -c.z); wrap.add(sc);
+    for (const sg of SIGNS) if (sg.asset === name && sg.center) sc.add(signMesh(sg));
     return { obj: wrap, size };
   })());
 }
@@ -48,6 +75,7 @@ const PROP_H = {
 export const prop = (parent, name, pos, ry = 0, scaleMul = 1) => put(parent, name, { pos, ry, h: (PROP_H[name] || (name.startsWith('asset_rumput') ? 0.38 : 1)) * scaleMul });
 
 export async function upgradeTripo(WORLD, opt = {}) {
+  try { SIGNS = await (await fetch('signs.json')).json(); await document.fonts.load('900 40px M'); } catch (e) { SIGNS = []; }
   const env = WORLD.env, stats = { tripo: 0, blender: 0 };
   const core = (x, z) => x > -32 && x < 36 && z > -48 && z < 40;           // the denah area; outer neighbourhood keeps the cheap Blender houses
   const bl = {}; const blender = async (n) => (bl[n] ??= (async () => { const sc = (await L.loadAsync(`assets/${n}.glb`)).scene; sc.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); return sc; })());
