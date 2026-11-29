@@ -43,6 +43,7 @@ Terukur penuh: 20 video (12 Kacaurus, 8 Inggris); video Kacaurus 9 menit dilewat
 - Transisinya banyak whip (6/menit). **Irav tidak suka whip + suara woosh** → untuk GajeLu, ganti whip dengan gerak kamera yang menyambung (masuk ke objek, menukik, mengikuti aksi, ganti cahaya) atau potongan bersih.
 
 ## Aturan kamera untuk Kampung GajeLu
+0. **Kamera pelan** (Irav, 29 Nov): jangan cepat-cepat. Patokan: push-in 3–8%/s, pan/orbit ≤ 0,1 lebar-frame/s, perpindahan antar-subjek minimal 1,5–2,5 s dengan ease-in-out (mulai pelan, tiba pelan). Gerak cepat hanya untuk satu momen punchline.
 1. Utamakan **pergerakan kamera**, bukan transisi. Maksimal sesekali potongan bersih; whip/woosh hanya kalau benar-benar perlu.
 2. Default: push-in pelan 4–10%/s di wajah yang bicara (gaya Kacaurus), kamera tidak pernah benar-benar beku.
 3. Pindah lokasi = kamera **menjelajah dunia**: naik ke udara kampung lalu menukik ke lokasi berikutnya (kampung sudah 3D lengkap), atau masuk lewat objek (jendela, layar TV Reyhan, lubang, pintu).
