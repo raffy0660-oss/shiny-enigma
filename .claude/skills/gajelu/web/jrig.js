@@ -309,6 +309,12 @@ export async function loadMotor(name, scale = 1.95) {
 
 // ---------------- clip retargeting (Tripo skeletons share bone names; apply rotation deltas from rest) ----------------
 // src: { rest: {bone: Quaternion}, hip: Vector3 (rest local position of Hip) } of the skeleton the clip was made on
+// motion library from a motion-only GLB (e.g. lo/mawar_motions.glb: 92 Tripo clips, same 78-joint skeleton as every GajeLu character)
+export async function loadMotions(url = 'motions/mawar_motions.glb') {
+  const g = await loader.loadAsync(url); const rest = {}; let hip = null;
+  g.scene.traverse((o) => { if (o.name) { rest[o.name] = o.quaternion.clone(); if (o.name === 'Hip') hip = o.position.clone(); } });
+  return { rest, hip, clips: Object.fromEntries(g.animations.map((c) => [c.name, c])), names: g.animations.map((c) => c.name) };
+}
 export function makeSource(C) { return { rest: C.rest, hip: C.bones.Hip.position.clone(), clips: Object.fromEntries(C.clips.map((c) => [c.name, c])) }; }
 const _qa = new THREE.Quaternion(), _qd = new THREE.Quaternion();
 export function clipPose(C, src, name, t, { weight = 1, inPlace = true, loop = true, hipScale = 1 } = {}) {

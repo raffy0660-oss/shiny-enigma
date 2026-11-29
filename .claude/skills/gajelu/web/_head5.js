@@ -43,9 +43,9 @@ const whip = new ShaderPass({
 const dof = new BokehPass(scene, cam, { focus: 3.0, aperture: 0.0, maxblur: 0.008 }); composer.addPass(dof);
 composer.addPass(whip);
 const grade = new ShaderPass({
-  uniforms: { tDiffuse: { value: null }, time: { value: 0 }, flash: { value: 0 } },
+  uniforms: { tDiffuse: { value: null }, time: { value: 0 }, flash: { value: 0 }, bw: { value: 0 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float time, flash; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float time, flash, bw; varying vec2 vUv;
     float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
     void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb;
       float l = dot(c, vec3(.299,.587,.114));
@@ -55,6 +55,8 @@ const grade = new ShaderPass({
       c = mix(vec3(l), c, 1.25);                                           // livelier colour (reference saturation)
       c = vec3(.065, .055, .07) + c * (vec3(.95) - vec3(.065, .055, .07));  // lifted blacks, soft whites (still matte, a bit more punch)
       vec2 q = vUv - .5; q.x *= .75; c *= 1. - smoothstep(.38, .85, length(q)) * .42;   // vignette
+      { float g = dot(c, vec3(.3,.59,.11)); vec3 m = vec3(g) * vec3(1.02, 1.0, .96); m = (m - .5) * 1.12 + .5;   // flashback: warm-neutral black & white, a touch more contrast
+        vec2 q2 = vUv - .5; q2.x *= .75; m *= 1. - smoothstep(.3, .8, length(q2)) * .35; c = mix(c, m, bw); }
       c += flash;
       gl_FragColor = vec4(c, 1.); }`,
 });

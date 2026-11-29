@@ -34,7 +34,7 @@ async function put(parent, name, { pos = [0, 0, 0], ry = 0, s = null, h = null, 
   o.scale.set(mirror ? -k : k, k, k); o.position.set(...pos); o.rotation.y = ry; parent.add(o); return o;
 }
 // camera spots of latar A-D + the 5 s sample: no Tripo tree / bush inside these circles [x, z, radius]
-const DEFAULT_CLEAR = [[-0.6, 0.5, 3], [-5.6, -22.6, 4.5], [0.8, 11.5, 3], [7.0, -18.8, 3.5], [1.5, -14, 6], [4.5, -12.5, 8]];
+const DEFAULT_CLEAR = [[-0.6, 0.5, 3], [-5.6, -22.6, 4.5], [0.8, 11.5, 3], [7.0, -18.8, 3.5], [1.5, -14, 6], [4.5, -12.5, 8], [-7.2, -17.6, 4.5], [-4.6, -17.4, 3.5], [-9.5, -15.8, 3], [-2.8, -18.6, 2.5], [2.0, 1.5, 5], [0.5, 6, 4]]   // + Gang Mawar walk + bengkel (episode 1);
 const hash = (x, z) => { const v = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return v - Math.floor(v); };
 
 // target heights (m) for street props, from the reference scale of the characters (~1.7 m)

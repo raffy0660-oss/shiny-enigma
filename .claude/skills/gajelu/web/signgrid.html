@@ -1,0 +1,28 @@
+<!doctype html><html><body style="margin:0;background:#999">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Orthographic views (yaw 0/90/180/270) of a GLB with a model-unit grid, to locate signboards / plates:  signgrid.html?f=tripo_env/rumah_satria.glb
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const Q = new URLSearchParams(location.search), f = Q.get('f'), S = 480;
+const sc = (await new GLTFLoader().loadAsync(f)).scene; sc.updateMatrixWorld(true);
+const bb = new THREE.Box3().setFromObject(sc), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
+const s = new THREE.Scene(); s.background = new THREE.Color('#aab'); s.add(new THREE.HemisphereLight('#fff', '#888', 2.6)); const d = new THREE.DirectionalLight('#fff', 1); d.position.set(1, 2, 3); s.add(d); s.add(sc);
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(S, S); r.outputColorSpace = THREE.SRGBColorSpace;
+const out = document.createElement('canvas'); out.width = S * 4; out.height = S + 30; const g = out.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, out.width, out.height);
+const half = Math.max(sz.x, sz.y, sz.z) * 0.55;
+['+z (yaw0)', '+x (yaw90)', '-z (yaw180)', '-x (yaw270)'].forEach((lab, i) => {
+  const a = i * Math.PI / 2, dir = new THREE.Vector3(Math.sin(a), 0, Math.cos(a));
+  const cam = new THREE.OrthographicCamera(-half, half, half, -half, 0.01, 100); cam.position.copy(c).addScaledVector(dir, 10); cam.lookAt(c); r.render(s, cam);
+  g.drawImage(r.domElement, i * S, 0);
+  // grid in model units: horizontal axis = the world axis to the right of this view, vertical = y
+  const right = new THREE.Vector3(Math.cos(a), 0, -Math.sin(a)), cr = c.dot(right);
+  g.save(); g.translate(i * S, 0); g.font = '11px sans-serif';
+  const step = half > 0.3 ? 0.05 : 0.02;
+  for (let v = Math.ceil((cr - half) / step) * step; v <= cr + half; v += step) { const px = (v - (cr - half)) / (2 * half) * S, m = Math.abs(Math.round(v / step) % 2) === 0;
+    g.strokeStyle = m ? 'rgba(255,0,0,.55)' : 'rgba(255,255,255,.2)'; g.beginPath(); g.moveTo(px, 0); g.lineTo(px, S); g.stroke(); if (m) { g.fillStyle = '#c00'; g.fillText(v.toFixed(2), px + 1, 10); } }
+  for (let v = Math.ceil((c.y - half) / step) * step; v <= c.y + half; v += step) { const py = (c.y + half - v) / (2 * half) * S, m = Math.abs(Math.round(v / step) % 2) === 0;
+    g.strokeStyle = m ? 'rgba(0,0,255,.55)' : 'rgba(255,255,255,.2)'; g.beginPath(); g.moveTo(0, py); g.lineTo(S, py); g.stroke(); if (m) { g.fillStyle = '#00c'; g.fillText(v.toFixed(2), 1, py - 1); } }
+  g.fillStyle = '#000'; g.font = 'bold 15px sans-serif'; g.fillText(lab + ' right=' + (i === 0 ? '+x' : i === 1 ? '-z' : i === 2 ? '-x' : '+z'), 6, S + 20); g.restore(); });
+window.INFO = { min: bb.min.toArray(), max: bb.max.toArray() };
+window.OUT = out.toDataURL('image/jpeg', 0.88); window.DONE = true;
+</script></body></html>

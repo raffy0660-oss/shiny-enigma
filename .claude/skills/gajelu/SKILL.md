@@ -73,6 +73,12 @@ Catatan teknis: raycast ke mesh hasil donor kadang meleset atau masuk ke rongga 
 
 Wajah: model Tripo sengaja dibuat tanpa muka. `FACES` di `jrig.js` menentukan kotak wajah (x0..y1), posisi mata dan mulut, lalu `setFace({mouth, open, blink, look, brows, blush, ...})`. Jaga posisi mata dan mulut tetap wajar, karena Irav pernah mengoreksi mata dan mulut Satria yang terlalu tinggi. Untuk model baru, ukur wajah dengan render ortografis bergrid (`facegrid.html`). Gerak mulut mengikuti energi suara (`vo_env.json`, 24 fps).
 
+### Pustaka gerakan (92 klip) — 29 Nov
+`web/motions/mawar_motions.glb` (13 MB) = semua animasi dari Drive "PROYEK GAJELU/Asset Model/MAWAR (GEBETAN SATRIA) 1-5.glb" (dibuat `tools/mergemotions.js`: hanya kerangka + rotasi + translasi Hip). Kerangka 78 tulang **sama persis** dengan semua tokoh GajeLu, jadi `const M = await loadMotions(); clipPose(C, M, 'cheer', t)` bisa dipakai untuk siapa saja. Cek pose: `motionsheet.html?n=budi&m=cheer,sob`.
+Klip: swim clap bow football_catch dance_01..06 cry swagger jump dribble hit_to_body_01/02 wait complain_01/02 sing_01..04 run cast_a_spell greet_01..04 make_a_call_01/02 front_kick_01/02 flee_01/02 basketball_shot box_01..03 scratch frightened turn scared_01/02 jump_rope_01/02 laugh_01/02 surf fire idle angry_01..03 fold_arms walk frustrated_01/02 football_pass hug agree depressed freaky run_upstairs lift_heavy dig climb afraid chop wave_goodbye_01/02 warm_up fall dive play_mobile_game crossover_dribble sob pitch_baseball defeat_02/03 sit hit_to_head standing_relax flip look_around slash jump_down cheer volleyball football_save press-up heart_pose.
+**Mawar** (gebetan Satria) = tokoh baru; referensi `docs/ref/mawar_referensi.png` (topi kucing, rambut panjang, rok gelap). Mesh aslinya 2 juta segitiga — perlu disederhanakan (`blender/dec.py`) sebelum dipakai di adegan.
+Referensi wajah: `docs/ref/ekspresi_satria.png` (20 ekspresi Satria), `docs/ref/ekspresi_ucup_ref.png`, `docs/ref/budi_plenger_ref.png`.
+
 ## 4. Dunia dan latar
 
 - Rumus denah ke 3D: `X(mx)=(mx-800)*0.035`, `Z(my)=(my-1300)*0.035` (meter). Jl. Jagang Raya membentang di sumbu z (x=0). Gang Mawar di z=-16.8, Gang Melati di z=5.6.
