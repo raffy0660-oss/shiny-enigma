@@ -52,3 +52,13 @@ Terukur penuh: 20 video (12 Kacaurus, 8 Inggris); video Kacaurus 9 menit dilewat
 6. Klimaks → kamera ikut aksi (ikut motor, ikut lompat), tempo makin cepat.
 7. Gerak melambat (ease-out) saat tiba di subjek; jangan berhenti mendadak kecuali untuk punchline.
 8. Akting saat bicara: mulut + kepala (1 kata = 1 gerak mikro, ditambah denyut suku kata) + tangan.
+
+## Keyframe kamera (dari skill motion-doctrine, animation-principles, cinematic-camera, frost-sequence-camera-orbit)
+Pakai `web/camtrack.js`: daftar key `{ t, pos, tgt, fov, roll, ease }` lalu `applyCamera(cam, KEYS, t)` tiap frame; cek dengan `checkSpeed(KEYS)` sebelum render.
+- **`flow`** (Hermite/Catmull-Rom, kecepatan menyambung) untuk perjalanan panjang yang melewati beberapa titik tanpa berhenti.
+- **`inout`** (smootherstep) untuk "tahan → gerak → tahan": mulai pelan, tiba pelan. Default untuk berpindah ke tokoh yang bicara.
+- **`hold`** atau dua key identik = kamera diam menunggu aksi/kalimat selesai. Akhiri video dengan hold.
+- Pola cinematic-camera: buka rapat pada aksi yang sudah bergerak → tahan sampai aksi selesai → buka konteks → bergerak ke kontras/payoff → mundur sementara sisanya selesai → tahan untuk akhir. Kamera bergerak KE aksi berikutnya; aksinya terjadi saat kamera menahan. Jangan ada aksi penting saat kamera sedang di perjalanan.
+- Durasi gerak kamera sinematik 0,8–2 s (animation-principles); untuk GajeLu (aturan pelan) perpindahan antar-subjek 1,5–2,5 s.
+- motion-doctrine: arah gerak antar-adegan harus konsisten (keluar ke kiri → masuk dari kanan, jangan bolak-balik), pilih satu arah dominan per video; maju (Z) = masuk lebih dalam, mundur = sesuatu yang besar tiba/terungkap. **Diam 0,3–0,75 s sebelum klimaks** (koma dramatis). Gerak harus punya sebab (aksi memicu gerak kamera di frame yang sama). Jangan goyang/napas kosong untuk mengisi waktu — isi dengan cerita.
+- Prinsip 1/3: jangan menempuh lebih dari ±1/3 layar tanpa keyframe perantara; maksimal ±1/3 elemen bergerak bersamaan.
