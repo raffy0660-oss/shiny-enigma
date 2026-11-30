@@ -5,14 +5,17 @@
 //             picks up the bucket, POV from above: empty, zoom to the bottom, puts it down.   35.0-38.5  looks left/right, sighs, shoulders drop.
 const S6 = { bf: V3(0.34, 0, 0.94), head: V3(), sh0: 1, bk: null, bkBase: V3(), bucketRim: V3() };
 RESETS.push(() => { if (S6.bk) { S6.bk.position.copy(S6.bkBase); S6.bk.visible = true; } BD.mattress.position.set(-1.3, 0.4, -BD.size.D / 2 + 1.2); BD.mattress.rotation.set(0, 0, 0); });
-scn({ id: 's06', t0: 25.65, t1: 38.5, indoor: true,
+const SC06 = scn({ id: 's06', t0: 25.65, t1: 38.5, indoor: true,
   sfx: [[25.65, 3.8, 'refrigerator hum, room tone'], [28.9, 0.7, 'refrigerator door closing thud'], [29.9, 0.6, 'footsteps running on wooden floor'], [30.7, 1.2, 'heavy lifting strain grunt cartoon, exaggerated'], [32.4, 0.8, 'huge mattress dropping impact thud, exaggerated'],
     [34.1, 1.2, 'empty plastic bucket echo, hollow'], [35.1, 0.8, 'comedic failure sound, sad trombone short'], [37.6, 0.9, 'long tired sigh cartoon']],
   setup() { place(sat, V3(0, 0, 0), 0); S6.sh0 = wpos(sat, 'L_Upperarm').y; S6.bk = BD.group.children.find((c) => c.isGroup && Math.abs(c.position.x - 0.2) < 0.02 && Math.abs(c.position.z + 0.55) < 0.02); S6.bkBase = S6.bk.position.clone(); },
   segs: [
-    { t0: 25.65, t1: 29.7, dof: 0.003, keys: () => { const P = KFR(), h = V3(P.x, P.y + S6.sh0 + 0.3, P.z); return [
-      { t: 25.65, pos: [h.x - 2.0, h.y + 0.1, h.z - 1.5], tgt: [h.x + 0.15, h.y - 0.15, h.z - 0.5], fov: 36, ease: 'flow' },
-      { t: 29.7, pos: [h.x - 1.5, h.y + 0.02, h.z - 1.1], tgt: [h.x + 0.1, h.y - 0.1, h.z - 0.4], fov: 30, ease: 'hold' }]; } },
+    { t0: 25.65, t1: 27.35, dof: 0.003, keys: () => { const h = KFR().add(V3(0, 0.95, 0)), c = wp(KT, V3(1.55, 1.12, -0.5)); return [
+      { t: 25.65, pos: c.toArray(), tgt: h.toArray(), fov: 40, ease: 'flow' }, { t: 27.35, pos: [c.x + 0.05, c.y, c.z + 0.05], tgt: h.toArray(), fov: 36, ease: 'hold' }]; } },
+    { t0: 27.35, t1: 29.0, dof: 0.002, keys: () => { const i = wp(KT, V3(KT.anchors.fridge.x, 1.05, -1.15)); return [                          // "jangan-jangan ikan gue masuk ke kulkas": INSIDE the fridge, over his shoulder
+      { t: 27.35, pos: wp(KT, V3(3.58, 1.5, 1.38)).toArray(), tgt: i.toArray(), fov: 42, ease: 'flow' }, { t: 29.0, pos: wp(KT, V3(3.48, 1.42, 1.2)).toArray(), tgt: i.toArray(), fov: 36, ease: 'hold' }]; } },
+    { t0: 29.0, t1: 29.7, dof: 0.003, keys: () => { const h = KFR().add(V3(0, 0.95, 0)), c = wp(KT, V3(1.55, 1.12, -0.5)); return [
+      { t: 29.0, pos: c.toArray(), tgt: h.toArray(), fov: 36, ease: 'flow' }, { t: 29.7, pos: [c.x + 0.05, c.y, c.z + 0.05], tgt: h.toArray(), fov: 34, ease: 'hold' }]; } },
     { t0: 29.7, t1: 32.5, shake: (t) => 0.014 * (pulse(30.9, 31.9, t) + 2 * pulse(32.35, 32.9, t)), keys: [
       { t: 29.7, pos: [OFF.B.x + 2.2, 0.6, 1.5], tgt: [OFF.B.x + 0.2, 0.9, -1.1], fov: 56, ease: 'flow' },
       { t: 31.4, pos: [OFF.B.x + 2.0, 0.45, 1.3], tgt: [OFF.B.x - 0.1, 1.3, -1.1], fov: 58, ease: 'flow' },
@@ -23,16 +26,16 @@ scn({ id: 's06', t0: 25.65, t1: 38.5, indoor: true,
     { t0: 33.5, t1: 34.2, keys: [
       { t: 33.5, pos: [OFF.B.x + 1.6, 1.0, 0.6], tgt: [OFF.B.x + 0.2, 0.75, -0.8], fov: 44, ease: 'flow' },
       { t: 34.2, pos: [OFF.B.x + 1.5, 1.0, 0.5], tgt: [OFF.B.x + 0.2, 0.8, -0.8], fov: 42, ease: 'hold' }] },
-    { t0: 34.2, t1: 35.0, dof: 0.001, keys: () => [
+    { t0: 34.2, t1: 35.0, dof: 0.001, keys: () => (SC06.perform(34.5), [
       { t: 34.2, pos: [S6.bucketRim.x + S6.bf.x * 0.7, S6.bucketRim.y + 0.7, S6.bucketRim.z + S6.bf.z * 0.7], tgt: [S6.bucketRim.x, S6.bucketRim.y - 0.4, S6.bucketRim.z], fov: 55, ease: 'inout' },
-      { t: 35.0, pos: [S6.bucketRim.x + S6.bf.x * 0.35, S6.bucketRim.y + 0.5, S6.bucketRim.z + S6.bf.z * 0.35], tgt: [S6.bucketRim.x, S6.bucketRim.y - 0.4, S6.bucketRim.z], fov: 50, ease: 'hold' }] },
+      { t: 35.0, pos: [S6.bucketRim.x + S6.bf.x * 0.35, S6.bucketRim.y + 0.5, S6.bucketRim.z + S6.bf.z * 0.35], tgt: [S6.bucketRim.x, S6.bucketRim.y - 0.4, S6.bucketRim.z], fov: 50, ease: 'hold' }]) },
     { t0: 35.0, t1: 38.5, keys: [
       { t: 35.0, pos: [OFF.B.x + 1.9, 1.25, 2.4], tgt: [OFF.B.x + 0.3, 0.95, -0.9], fov: 40, ease: 'flow' },
       { t: 38.5, pos: [OFF.B.x + 1.5, 1.2, 1.9], tgt: [OFF.B.x + 0.2, 0.95, -0.9], fov: 34, ease: 'hold' }] }],
   perform(t) {
     if (t < 29.7) {                                                                         // ---------- fridge ----------
       const P = KFR(); place(sat, P, Math.PI); play(sat, 'standing_relax', t * 0.8); sat.root.updateMatrixWorld(true);
-      KT.setFridge(1 - ss(28.9, 29.5, t)); const peekOut = 1 - ss(26.0, 26.5, t); lean(sat, 0.2 * peekOut, 0);
+      KT.setFridge(1 - ss(29.05, 29.55, t)); const peekOut = 1 - ss(26.0, 26.5, t), peekIn = pulse(27.35, 29.0, t); lean(sat, 0.2 * peekOut + 0.32 * peekIn, 0);
       look(sat, V3(0.0, -0.05, -1), 1); tiltHead(sat, 0.05 * ss(29.3, 29.7, t), 0, 0);
       const sp = talking(t, 'SATRIA'); sat.setFace({ expr: t > 29.0 ? 'embarrassed' : t > 26.5 ? 'confused' : 'surprised', open: sp ? Math.min(0.9, talk(t, 1.2)) : 0, look: [0, 0], blink: blinkAt(t, 5) }); if (sp) speakHead(sat, t, 0.8, 5);
       blobUnder(sat); sat.root.updateMatrixWorld(true); return; }

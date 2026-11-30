@@ -25,11 +25,11 @@ function makeAquarium(G, px, pz, TW = 1.5) {
   const TH = 0.7, TD = 0.5, ty = 0.82;
   const water = new THREE.Mesh(new THREE.BoxGeometry(TW - 0.04, TH - 0.1, TD - 0.04), new THREE.MeshStandardMaterial({ color: '#7fd4e8', transparent: true, opacity: 0.38, roughness: 0.1, depthWrite: false })); water.position.set(0, ty + TH / 2 - 0.04, 0); aq.add(water);
   const glass = new THREE.Mesh(new THREE.BoxGeometry(TW, TH, TD), new THREE.MeshStandardMaterial({ color: '#cfeefa', transparent: true, opacity: 0.12, roughness: 0.05, depthWrite: false })); glass.position.set(0, ty + TH / 2, 0); aq.add(glass);
-  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(aq, 0.03, TH, 0.03, std({ color: '#222' }), x * TW / 2, ty + TH / 2, z * TD / 2); box(aq, TW + 0.04, 0.03, TD + 0.04, std({ color: '#222' }), 0, ty + TH, 0);
+  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(aq, 0.03, TH, 0.03, std({ color: '#222' }), x * TW / 2, ty + TH / 2, z * TD / 2); for (const sz of [-1, 1]) { box(aq, TW + 0.04, 0.03, 0.04, std({ color: '#222' }), 0, ty + TH, sz * TD / 2); box(aq, 0.04, 0.03, TD + 0.04, std({ color: '#222' }), sz * TW / 2, ty + TH, 0); }   // open top rim (no lid: the hand goes in from above)
   mk(new THREE.BoxGeometry(TW - 0.06, 0.05, TD - 0.06), std({ color: '#e8d8a8', roughness: 1 }), aq, [0, ty + 0.03, 0]);                         // gravel
   for (const [x, z, s, c] of [[-0.45, -0.05, 1.0, '#8a8a90'], [-0.25, 0.08, 0.7, '#a09aa0'], [0.35, -0.1, 1.3, '#767a82'], [0.55, 0.1, 0.8, '#908c94'], [0.05, -0.12, 0.6, '#a8a4a8']]) { const r = mk(new THREE.IcosahedronGeometry(0.1 * s, 0), std({ color: c, roughness: 0.9, flatShading: true }), aq, [x, ty + 0.08 + 0.05 * s, z]); r.scale.set(1.2, 0.8, 1); r.rotation.set(R(), R(), R()); }
   for (const [x, z, h] of [[-0.62, -0.12, 0.35], [-0.55, 0.0, 0.28], [0.62, -0.1, 0.4], [0.7, 0.05, 0.3], [0.1, -0.18, 0.25]]) for (let k = 0; k < 4; k++) { const l = mk(new THREE.ConeGeometry(0.035, h, 5), std({ color: ['#3f9a4a', '#58b358', '#2f7d3e'][k % 3], roughness: 0.8 }), aq, [x + (k - 1.5) * 0.03, ty + 0.05 + h / 2, z + (k % 2) * 0.02]); l.rotation.z = (k - 1.5) * 0.12; }
-  mk(new THREE.BoxGeometry(TW, 0.04, 0.12), new THREE.MeshBasicMaterial({ color: '#fff7d6' }), aq, [0, ty + TH - 0.02, TD / 2 - 0.1]);
+  mk(new THREE.BoxGeometry(TW, 0.03, 0.06), new THREE.MeshBasicMaterial({ color: '#fff7d6' }), aq, [0, ty + TH - 0.02, -TD / 2 + 0.05]);   // light strip along the BACK edge
   const bubbles = []; for (let i = 0; i < 14; i++) { const b = mk(new THREE.SphereGeometry(0.014 + 0.01 * R(), 8, 6), new THREE.MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: 0.55, roughness: 0.1 }), aq, [0, 0, 0]); b.castShadow = false; bubbles.push({ m: b, x: -0.1 + 0.2 * R(), z: -0.05 + 0.1 * R(), ph: R(), sp: 0.25 + 0.2 * R() }); }
   // the missing fish: flat black silhouette that blinks (visible only when `fishOn`)
   const fs = new THREE.Shape(); fs.moveTo(0.14, 0); fs.bezierCurveTo(0.1, 0.1, -0.06, 0.1, -0.12, 0.0); fs.lineTo(-0.2, 0.08); fs.lineTo(-0.2, -0.08); fs.lineTo(-0.12, 0.0); fs.bezierCurveTo(-0.06, -0.1, 0.1, -0.1, 0.14, 0);
@@ -73,7 +73,12 @@ function makeClock(G, x, y, z) {
 export function buildLiving() {
   const { G, wm } = room(7, 5, 2.9, '#f7d9a6', 'wood'), W = 7, D = 5, H = 2.9; G.name = 'living';
   slab(G, W, H, 0.16, wm, 0, 0, -D / 2);                                                                     // back wall
-  slab(G, D, H, 0.16, wm, W / 2, 0, 0, -Math.PI / 2, [{ x: 0.2, y: 0.9, w: 1.5, h: 1.2 }]);                  // right wall with window
+  slab(G, D, H, 0.16, wm, W / 2, 0, 0, -Math.PI / 2, [{ x: 0.2, y: 0.9, w: 1.5, h: 1.2 }, { x: 1.7, y: 0, w: 0.95, h: 2.1 }]);   // right wall: window + the FRONT DOOR (z = +1.7)
+  const fdFrame = std({ color: '#6b3d22' }); box(G, 0.16, 2.18, 0.12, fdFrame, W / 2, 1.09, 1.7 - 0.53); box(G, 0.16, 2.18, 0.12, fdFrame, W / 2, 1.09, 1.7 + 0.53); box(G, 0.16, 0.1, 1.2, fdFrame, W / 2, 2.14, 1.7);
+  const fdHinge = new THREE.Group(); fdHinge.position.set(W / 2 - 0.02, 0, 1.7 + 0.47); fdHinge.rotation.y = Math.PI / 2; G.add(fdHinge); const fdLeaf = new THREE.Group(); fdHinge.add(fdLeaf);
+  box(fdLeaf, 0.94, 2.06, 0.06, std({ map: tex(planks('#8a4e2a', true)), roughness: 0.55 }), 0.47, 1.03, 0);
+  for (const sd of [1, -1]) { mk(new THREE.SphereGeometry(0.035, 10, 8), std({ color: '#d6a640', roughness: 0.3, metalness: 0.8 }), fdLeaf, [0.82, 1.0, sd * 0.06]); for (const [py, ph] of [[0.55, 0.7], [1.45, 0.75]]) box(fdLeaf, 0.7, ph, 0.012, std({ color: '#6b3d22' }), 0.47, py, sd * 0.034, 0.004); }
+  const outLight = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 2.1), new THREE.MeshBasicMaterial({ color: '#ffd9a0' })); outLight.position.set(W / 2 + 0.25, 1.05, 1.7); outLight.rotation.y = -Math.PI / 2; G.add(outLight);   // warm daylight seen through the open door
   const door = { x: -0.8, w: 0.95, h: 2.1 };                                                                  // along the left wall, z = +0.8 .. measured on the slab's x axis (rotated +90deg => slab x = -z)
   slab(G, D, H, 0.16, wm, -W / 2, 0, 0, Math.PI / 2, [{ x: -0.8, y: 0, w: 0.95, h: 2.1 }]);                    // left wall with doorway at z = +0.8
   box(G, 0.12, 2.18, 0.12, std({ color: '#6b3d22' }), -W / 2, 1.09, 0.8 - 0.53); box(G, 0.12, 2.18, 0.12, std({ color: '#6b3d22' }), -W / 2, 1.09, 0.8 + 0.53); box(G, 0.12, 0.1, 1.2, std({ color: '#6b3d22' }), -W / 2, 2.14, 0.8);
@@ -114,7 +119,8 @@ export function buildLiving() {
     tvLight.intensity = 1.2 + 0.7 * Math.abs(Math.sin(t * 5.3)) + 0.4 * Math.sin(t * 13);
     fan.update(t); clock.update(t);
   }
-  return { group: G, anchors: A, update, size: { W, D, H }, tvLight, chair: ch };
+  A.frontDoor = new THREE.Vector3(W / 2 - 0.55, 0, 1.7); A.frontKnob = () => { fdLeaf.updateMatrixWorld(true); return new THREE.Vector3(0.82, 1.0, -0.06).applyMatrix4(fdLeaf.matrixWorld); };
+  return { group: G, anchors: A, update, size: { W, D, H }, tvLight, chair: ch, tv: { ctx: tvx, tex: tvT }, setFrontDoor(u) { fdHinge.rotation.y = Math.PI / 2 + 1.5 * Math.min(1, Math.max(0, u)) ** 2 * (3 - 2 * Math.min(1, Math.max(0, u))); } };
 }
 
 // ----------------------------------------------------------------------------------------------------------------- AQUARIUM ROOM (next to the TV room)
@@ -150,12 +156,19 @@ export function buildKitchen() {
   const wood = std({ map: tex(planks('#9a6a3c', true)), roughness: 0.65 }), steel = std({ color: '#b9c0c6', roughness: 0.3, metalness: 0.7 }), blk = std({ color: '#1c1c20', roughness: 0.5 });
   // ---- bathroom (closed front, door) x in [-4, -1.5] ----
   const BX = -4, BW = 2.5; const bath = new THREE.Group(); G.add(bath);
-  slab(bath, 0.2 + 0.0, H, 0.14, wallC, BX + BW, 0, 0, Math.PI / 2); slab(bath, BW, H, 0.12, std({ map: tex(plaster('#a8d4dc'), 1 / 2, 1 / 2), roughness: 0.9, side: THREE.DoubleSide }), BX + BW / 2, 0, D / 2 - 0.08, 0, [{ x: 0.35, y: 0, w: 0.95, h: 2.1 }]);
-  slab(bath, D, H, 0.14, wallC, BX + BW, 0, 0, Math.PI / 2);
-  box(bath, 0.12, 2.18, 0.12, wood, BX + BW / 2 + 0.35 - 0.53, 1.09, D / 2 - 0.08); box(bath, 0.12, 2.18, 0.12, wood, BX + BW / 2 + 0.35 + 0.53, 1.09, D / 2 - 0.08); box(bath, 1.2, 0.1, 0.12, wood, BX + BW / 2 + 0.35, 2.14, D / 2 - 0.08);
-  const bHinge = new THREE.Group(); bHinge.position.set(BX + BW / 2 + 0.35 - 0.47, 0, D / 2 - 0.08); bath.add(bHinge); const bLeaf = new THREE.Group(); bHinge.add(bLeaf);
+  // front wall solid (teal plaster); the DOOR is on the side wall facing the kitchen (Irav, 30 Nov: "pintu kamar mandi pindah ke sebelah")
+  const teal = std({ map: tex(plaster('#a8d4dc'), 1 / 2, 1 / 2), roughness: 0.9, side: THREE.DoubleSide });
+  slab(bath, BW, H, 0.12, teal, BX + BW / 2, 0, D / 2 - 0.08);
+  const DZ = 0.45; slab(bath, D, H, 0.14, teal, BX + BW, 0, 0, Math.PI / 2, [{ x: -DZ, y: 0, w: 0.95, h: 2.1 }]);      // rotated +90deg: slab x = -z, so the hole sits at z = +DZ
+  box(bath, 0.16, 2.18, 0.12, wood, BX + BW, 1.09, DZ - 0.53); box(bath, 0.16, 2.18, 0.12, wood, BX + BW, 1.09, DZ + 0.53); box(bath, 0.16, 0.1, 1.2, wood, BX + BW, 2.14, DZ);
+  const bHinge = new THREE.Group(); bHinge.position.set(BX + BW + 0.02, 0, DZ + 0.47); bHinge.rotation.y = Math.PI / 2; bath.add(bHinge); const bLeaf = new THREE.Group(); bHinge.add(bLeaf);
   box(bLeaf, 0.94, 2.06, 0.06, std({ map: tex(planks('#4aa3b5', true)), roughness: 0.55 }), 0.47, 1.03, 0); mk(new THREE.SphereGeometry(0.035, 10, 8), steel, bLeaf, [0.82, 1.0, 0.06]);
   mk(new THREE.PlaneGeometry(0.5, 0.2), std({ map: tex(cv(256, 100, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#1b6e86'; g.font = '900 54px sans-serif'; g.textAlign = 'center'; g.fillText('WC', w / 2, 70); })) }), bLeaf, [0.47, 1.75, 0.034]);
+  // a closed room for the inside shots: front wall with a window over the kitchen + ceiling (the cameras now stand IN the kitchen)
+  slab(G, W - BW, H, 0.16, wallC, BX + BW + (W - BW) / 2, 0, D / 2, 0, [{ x: 0.6, y: 1.0, w: 1.3, h: 1.0 }]);
+  mk(new THREE.PlaneGeometry(1.3, 1.0), new THREE.MeshBasicMaterial({ color: '#ffe2b0' }), G, [BX + BW + (W - BW) / 2 + 0.6, 1.5, D / 2 + 0.05], [0, Math.PI, 0]).castShadow = false;
+  for (const dx of [-0.67, 0, 0.67]) box(G, 0.06, 1.06, 0.1, wood, BX + BW + (W - BW) / 2 + 0.6 + dx, 1.5, D / 2 - 0.03); for (const dy of [-0.52, 0.52]) box(G, 1.4, 0.06, 0.1, wood, BX + BW + (W - BW) / 2 + 0.6, 1.5 + dy, D / 2 - 0.03);
+  { const c = mk(new THREE.PlaneGeometry(W + 0.4, D + 0.4), std({ color: '#f3e6cc', roughness: 1 }), G, [0, H, 0], [Math.PI / 2, 0, 0]); c.castShadow = false; }
   // bathroom interior: bak mandi, gayung, toilet
   box(bath, 1.1, 0.8, 0.8, std({ color: '#6fb6d6', roughness: 0.5 }), BX + 0.9, 0.4, -0.7); mk(new THREE.PlaneGeometry(0.95, 0.65), new THREE.MeshStandardMaterial({ color: '#8fd7ee', roughness: 0.1 }), bath, [BX + 0.9, 0.8, -0.7], [-Math.PI / 2, 0, 0]);
   cyl(bath, 0.1, 0.08, 0.1, std({ color: '#e0453a' }), BX + 1.0, 0.86, -0.7); box(bath, 0.4, 0.5, 0.45, std({ color: '#f4f4f0' }), BX + 2.0, 0.25, -0.5); cyl(bath, 0.2, 0.18, 0.35, std({ color: '#f4f4f0' }), BX + 2.0, 0.62, -0.7);
@@ -175,18 +188,28 @@ export function buildKitchen() {
   for (let i = 0; i < 3; i++) cyl(G, 0.13, 0.12, 0.14, steel, SX - 0.2 + (i - 1) * 0.2, 0.18, -D / 2 + 0.45);                                                     // pots inside
   // ---- fridge x in [2.55, 3.75] ----
   const FX = 3.15, FW = 1.1, FH = 1.9, FD = 0.75; const fr = new THREE.Group(); fr.position.set(FX, 0, -D / 2 + FD / 2 + 0.1); G.add(fr);
-  const fm = std({ color: '#d7e3ea', roughness: 0.3, metalness: 0.3 }), inside = std({ color: '#f5f7f7', roughness: 0.6, side: THREE.DoubleSide });
+  const fm = std({ color: '#d7e3ea', roughness: 0.3, metalness: 0.3 }), inside = std({ color: '#dfe6e8', roughness: 0.7, side: THREE.DoubleSide });
   box(fr, FW, FH, 0.06, inside, 0, FH / 2 + 0.05, -FD / 2 + 0.03); box(fr, 0.06, FH, FD, inside, -FW / 2 + 0.03, FH / 2 + 0.05, 0); box(fr, 0.06, FH, FD, inside, FW / 2 - 0.03, FH / 2 + 0.05, 0); box(fr, FW, 0.06, FD, inside, 0, FH + 0.05, 0); box(fr, FW, 0.06, FD, inside, 0, 0.08, 0);
   for (const y of [0.55, 1.0, 1.45]) box(fr, FW - 0.1, 0.02, FD - 0.1, std({ color: '#cfe8f0', transparent: true, opacity: 0.7 }), 0, y, 0);
   for (const [x, y, c] of [[-0.3, 0.7, '#e0453a'], [-0.1, 0.7, '#3f9a4a'], [0.2, 0.7, '#e9c46a'], [0.35, 1.15, '#4a7fd6'], [-0.3, 1.15, '#f4f4f0'], [0.0, 1.15, '#e0453a'], [-0.25, 1.6, '#ffd23f'], [0.25, 1.6, '#8a5a3a']]) { cyl(fr, 0.06, 0.06, 0.24, std({ color: c, roughness: 0.5 }), x, y + 0.13, 0.0); }
   box(fr, 0.5, 0.06, 0.3, std({ color: '#f2d9a0' }), -0.1, 0.12, 0.1); for (let i = 0; i < 5; i++) mk(new THREE.SphereGeometry(0.035, 8, 6), std({ color: '#fff4e0' }), fr, [-0.28 + i * 0.12, 0.17, 0.1]);
-  const fl = new THREE.PointLight('#e8f6ff', 2.0, 3, 1.4); fl.position.set(0, 1.3, 0.1); fr.add(fl); fl.visible = false;
+  { const veg = (geo, c, p, r = [0, 0, 0]) => mk(geo, std({ color: c, roughness: 0.6 }), fr, p, r);
+    veg(new THREE.SphereGeometry(0.11, 12, 10), '#7cc35a', [0.3, 0.68, 0.02]); veg(new THREE.SphereGeometry(0.09, 12, 10), '#9bd46e', [0.12, 0.66, 0.12]);              // cabbage / lettuce
+    for (let i = 0; i < 3; i++) veg(new THREE.ConeGeometry(0.025, 0.2, 8), '#f07a2a', [-0.15 + i * 0.06, 0.6, 0.18], [0, 0, Math.PI / 2]);                        // carrots
+    for (let i = 0; i < 4; i++) veg(new THREE.SphereGeometry(0.04, 10, 8), '#e0453a', [-0.38 + (i % 2) * 0.09, 0.6, -0.1 + Math.floor(i / 2) * 0.09]);       // tomatoes
+    mk(new THREE.BoxGeometry(0.1, 0.2, 0.1), std({ color: '#f4f4f0' }), fr, [0.32, 1.12, 0.15]); mk(new THREE.BoxGeometry(0.1, 0.04, 0.1), std({ color: '#3f6fd6' }), fr, [0.32, 1.24, 0.15]);   // milk carton
+    mk(new THREE.BoxGeometry(0.24, 0.1, 0.18), std({ color: '#d8f0ff', transparent: true, opacity: 0.75, roughness: 0.2 }), fr, [-0.22, 1.08, 0.12]); mk(new THREE.BoxGeometry(0.2, 0.06, 0.14), std({ color: '#f2b84b' }), fr, [-0.22, 1.07, 0.12]);   // leftovers box
+    mk(new THREE.CylinderGeometry(0.11, 0.08, 0.08, 16), std({ color: '#fff4e0' }), fr, [0.05, 1.52, 0.1]); mk(new THREE.SphereGeometry(0.08, 12, 8), std({ color: '#c0392b' }), fr, [0.05, 1.57, 0.1]);   // bowl of sambal
+  }
+  const fl = new THREE.PointLight('#e8f6ff', 0.8, 2.5, 1.6); fl.position.set(0, 1.3, 0.1); fr.add(fl); fl.visible = false;
   const fHinge = new THREE.Group(); fHinge.position.set(FW / 2, 0.05, FD / 2); fr.add(fHinge); const fLeaf = new THREE.Group(); fHinge.add(fLeaf);
   box(fLeaf, FW, FH, 0.08, fm, -FW / 2, FH / 2, 0.04, 0.02); box(fLeaf, 0.05, 0.5, 0.06, steel, -FW + 0.12, 1.3, 0.1);
+  for (const y of [0.55, 1.15]) { box(fLeaf, FW - 0.2, 0.03, 0.1, std({ color: '#e8eef2' }), -FW / 2, y, -0.07); box(fLeaf, FW - 0.2, 0.08, 0.01, std({ color: '#cfe8f0', transparent: true, opacity: 0.8 }), -FW / 2, y + 0.05, -0.12);
+    for (let i = 0; i < 4; i++) { const c = ['#2fa84f', '#e0453a', '#f2c14e', '#ffffff'][(i + (y > 1 ? 2 : 0)) % 4]; cyl(fLeaf, 0.035, 0.035, 0.2, std({ color: c, roughness: 0.3 }), -FW + 0.22 + i * 0.22, y + 0.12, -0.07); cyl(fLeaf, 0.018, 0.018, 0.04, std({ color: '#333' }), -FW + 0.22 + i * 0.22, y + 0.24, -0.07); } }   // door shelves with bottles
   const lamp = new THREE.PointLight('#ffbf78', 3.0, 11, 1.4); lamp.position.set(0, 2.5, 1.2); G.add(lamp);
-  const A = { bathDoor: new THREE.Vector3(BX + BW / 2 + 0.35, 0, D / 2 - 0.08), stove: new THREE.Vector3(SX - 0.2, 0, -D / 2 + 1.35), cabinet: new THREE.Vector3(SX - 0.25, 0, -D / 2 + 1.2), fridge: new THREE.Vector3(FX, 0, -D / 2 + 1.55), D, W };
+  const A = { bathDoor: new THREE.Vector3(BX + BW + 0.45, 0, 0.45), bathIn: new THREE.Vector3(BX + BW - 0.7, 0, 0.35), stove: new THREE.Vector3(SX - 0.2, 0, -D / 2 + 1.35), cabinet: new THREE.Vector3(SX - 0.25, 0, -D / 2 + 1.2), fridge: new THREE.Vector3(FX, 0, -D / 2 + 1.55), D, W };
   const ease = (u) => u * u * (3 - 2 * u), c01 = (x) => Math.min(1, Math.max(0, x));
-  return { group: G, anchors: A, setBathDoor(u) { bHinge.rotation.y = -1.9 * ease(c01(u)); }, setCabinet(u) { cabHinge.rotation.y = -1.7 * ease(c01(u)); }, setFridge(u) { fHinge.rotation.y = 1.9 * ease(c01(u)); fl.visible = u > 0.02; }, fridgeLight: fl, lamp, size: { W, D, H } };
+  return { group: G, anchors: A, setBathDoor(u) { bHinge.rotation.y = Math.PI / 2 + 1.6 * ease(c01(u)); }, setCabinet(u) { cabHinge.rotation.y = -1.7 * ease(c01(u)); }, setFridge(u) { fHinge.rotation.y = 1.9 * ease(c01(u)); fl.visible = u > 0.02; }, fridgeLight: fl, lamp, size: { W, D, H } };
 }
 
 // ----------------------------------------------------------------------------------------------------------------- BEDROOM

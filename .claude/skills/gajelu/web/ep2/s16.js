@@ -5,8 +5,8 @@
 scn({ id: 's16', t0: 109.4, t1: 114.1, indoor: false,
   sfx: [[109.4, 1.0, 'comedic incredulous gasp'], [111.6, 0.5, 'casual comedic pop'], [112.0, 0.6, 'light sparkle shimmer']],
   segs: [
-    { t0: 109.4, t1: 111.4, dof: 0.003, keys: () => [camKey(109.4, SAT2().add(V3(0, 0.1, 0)).add(V3(0, -0.04, -0.05)), DLG.bud, 3.08, { ang: 0.45, fov: 34, ease: 'flow', dy: -0.02 }), camKey(111.4, SAT2().add(V3(0, 0.12, 0)).add(V3(0, -0.04, -0.05)), DLG.bud, 1.89, { ang: 0.45, fov: 26, ease: 'hold', dy: -0.02 })] },
-    { t0: 111.4, t1: 114.1, dof: 0.003, keys: () => [camSide(111.4, BUD2().add(V3(0, 0.06, 0)), 1.9, { fov: 32, ease: 'flow', dx: 0.2, side: 1 }), camSide(114.1, BUD2().add(V3(0, 0.1, 0)), 1.6, { fov: 30, ease: 'hold', dx: 0.2, side: 1 })] }],
+    { t0: 109.4, t1: 111.4, dof: 0.003, keys: () => [camOTS(109.4, SAT2(), BUD2(), { back: 0.75, fov: 36 }), camOTS(111.4, SAT2(), BUD2(), { back: 0.55, fov: 30, ease: 'hold' })] },
+    { t0: 111.4, t1: 114.1, dof: 0.003, keys: () => [camOTS(111.4, BUD2().add(V3(0, 0.12, 0)), SAT2(), { back: 0.75, fov: 38 }), camOTS(114.1, BUD2().add(V3(0, 0.15, 0)), SAT2(), { back: 0.6, fov: 34, ease: 'hold' })] }],
   perform(t) {
     HERO.budi.setDoor(1); HERO.budi.group.updateMatrixWorld(true); parkVario();
     const stop = DLG.bud.clone().add(V3(0.75, 0, 0.0)), bP = DLG.bud.clone().add(V3(-0.35, 0, 0)), bowlAt = (dz) => BUD2().add(V3(0, 0.55, dz));

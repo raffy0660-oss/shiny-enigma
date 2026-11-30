@@ -36,7 +36,7 @@ scn({ id: 's02', t0: 2.7, t1: 8.3, indoor: true,
       { t: 6.1, pos: [S2.head.x + 0.5, S2.head.y + 0.05, S2.head.z - 2.4], tgt: [S2.head.x, S2.head.y, S2.head.z], fov: 38, ease: 'inout' },
       { t: 6.5, pos: [S2.head.x + 0.35, S2.head.y + 0.03, S2.head.z - 1.7], tgt: [S2.head.x, S2.head.y, S2.head.z], fov: 24, ease: 'inout' },     // quick zoom
       { t: 7.4, pos: [S2.head.x + 0.35, S2.head.y + 0.03, S2.head.z - 1.72], tgt: [S2.head.x, S2.head.y, S2.head.z], fov: 24, ease: 'inout' },
-      { t: 8.3, pos: [S2.head.x + 0.6, S2.head.y + 0.1, S2.head.z - 2.8], tgt: [S2.head.x - 0.1, S2.head.y - 0.1, S2.head.z], fov: 38, ease: 'hold' }] }],
+      { t: 8.3, pos: [S2.head.x + 0.7, S2.head.y + 0.1, S2.head.z - 2.1], tgt: [S2.head.x - 0.1, S2.head.y - 0.1, S2.head.z], fov: 38, ease: 'hold' }] }],
   perform(t) {
     bapakAt(t);
     // 3D-ish wavy text from the doorway toward Bapak (screen space): "PAAAAK!" then the bigger line

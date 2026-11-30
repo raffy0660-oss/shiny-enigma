@@ -17,7 +17,7 @@ scn({ id: 's08', t0: 56.3, t1: 61.35, indoor: false,
     { t: 56.3, pos: [h.x + 0.35, h.y + 0.05, h.z - 1.15], tgt: [h.x, h.y - 0.02, h.z], fov: 38, ease: 'flow' },
     { t: 61.35, pos: [h.x + 0.3, h.y + 0.05, h.z - 1.0], tgt: [h.x, h.y - 0.02, h.z], fov: 36, ease: 'hold' }]; } }],
   perform(t) {
-    HERO.satria.setDoor(1); HERO.satria.group.updateMatrixWorld(true);
+    HERO.satria.setDoor(1); HERO.satria.setGate(0); parkHome(); HERO.satria.group.updateMatrixWorld(true);
     place(sat, SH.door.clone().add(V3(0, 0, -0.2)), Math.PI); play(sat, 'standing_relax', t * 0.8); sat.root.updateMatrixWorld(true);
     const stopShake = ss(56.9, 57.1, t);                                         // the head-shake stops
     tiltHead(sat, 0.0, 0.0, 0.3 * Math.sin((t - 56.3) * 4.4) * (1 - stopShake) * ss(56.3, 56.45, t));
