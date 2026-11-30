@@ -89,6 +89,7 @@ export async function upgradeTripo(WORLD, opt = {}) {
   const TRIPO_FOR = { pos_ronda: ['pos_ronda', 3.3], gerobak_bakso: ['umkm_indonesia_04', 2.0], rambu_zona: ['asset_jalanan_02', 2.1], warung_mak_wati: ['umkm_indonesia_09', 2.9] };
   const jobs = [];
   for (const s of WORLD.SWAP) {
+    if (s.hero) continue;                                          // hero houses stay procedural (gjhouse.js)
     const p = s.g.position;
     if (s.house) {
       const inCore = core(p.x, p.z);

@@ -114,9 +114,10 @@ const CROWD = CLONES.concat([rey, wowo, wati, ucup]).map((C, i) => {
 
 // ---------- locations ----------
 const LA = { rey: V3(1.91, 0, -14.28), wowo: V3(2.83, 0, -15.47), wati: V3(2.35, 0, -16.6), ucup: V3(1.95, 0, -13.6) };        // Jl. Jagang Raya, by the pos ronda
-const GM = { gate: V3(-9.6, 0, -14.4), turn: V3(-8.9, 0, -16.3), stop: V3(-4.4, 0, -16.2), pole: V3(-2.75, 0, -16.4) };            // Gang Mawar walk
+const GM = { gate: V3(-9.6, 0, -14.4), turn: V3(-8.9, 0, -16.3), stop: V3(-5.6, 0, -16.45), pole: V3(-2.75, 0, -16.4) };            // Gang Mawar walk
 const LC = { budi: V3(2.65, 0, 1.15), sat: V3(1.85, 0, 2.95), stopZ: 0.55, rtStand: V3(1.75, 0, 0.95) };                          // bengkel spesialis standar
 const yawTo = (from, to) => Math.atan2(to.x - from.x, to.z - from.z);
+const lerpAng = (a, b, u) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return a + d * u; };
 const hide = (C, v = false) => { C.root.visible = v; if (C.blob) C.blob.visible = v; };
 // who speaks when (mouth + talking head windows, from audio/vo_words.json)
 const SPK = { rey: [[0, 1.05], [12.55, 13.85]], warga: [[1.75, 2.5], [17.0, 18.05], [72.5, 75.15]], satNarr: [[2.9, 9.0]], sat: [[25.0, 26.8], [29.4, 30.9]],
@@ -207,24 +208,51 @@ function performCrowdA(t) {
   for (const C of [rey, wowo, wati, ucup]) blobUnder(C);
 }
 // Satria: walk-and-talk through Gang Mawar (2.95-9), then the dialogue with Budi at the bengkel (24.8-33.4), then watching the finale
-function satWalkPos(t) {             // out of the gate, turn east along the gang, stop by the corner pole
+// Satria leaves his house (hero house, gjhouse.js): door -> teras -> gate -> gang -> stop by the corner pole. One smooth curve, speed integrated
+// from a profile (slows at the gate), so position, heading and the walk cycle are continuous (30 Nov: the old 2-segment path jumped at 4.4 s).
+const SATW = (() => { const H = window.HERO && window.HERO.satria; if (!H) return null;
+  const L = (x, z) => H.group.localToWorld(new THREE.Vector3(x, 0, z)).setY(0), dx = H.door.x, fz = H.gate.z, fr = H.door.z;
+  const pts = [L(dx + 0.32, fr - 0.8), L(dx + 0.22, fr - 0.2), L(dx + 0.05, fr + 0.6), L(dx, fr + 1.35), L(dx, fz), L(dx - 0.35, fz + 0.7), L(dx - 1.3, fz + 0.92), GM.stop.clone()];
+  const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal', 0.5), len = curve.getLength();
+  const T0 = 3.45, T1 = 8.0, gateT = 4.55, vAt = (t) => ss(T0, T0 + 0.45, t) * (1 - ss(T1 - 0.6, T1, t)) * (1 - 0.5 * Math.exp(-(((t - gateT) / 0.28) ** 2)));
+  const dt = 1 / 480, tab = []; let acc = 0; for (let t = T0; t <= T1 + 1e-9; t += dt) { tab.push(acc); acc += vAt(t) * dt; }
+  const k = len / acc;                                                   // scale so the walk ends exactly at the stop
+  const sAt = (t) => { if (t <= T0) return 0; if (t >= T1) return len; const f = (t - T0) / dt, i = Math.floor(f); return k * (tab[i] + (tab[Math.min(i + 1, tab.length - 1)] - tab[i]) * (f - i)); };
+  return { curve, len, sAt, T0, T1, start: pts[0] }; })();
+function satWalkPos(t) {
+  if (SATW) { const s = SATW.sAt(t); return s <= 0 ? SATW.start.clone() : SATW.curve.getPointAt(Math.min(1, s / SATW.len)).setY(0); }
   const a = ss(2.95, 4.4, t), b = cl((t - 4.0) / 4.4);
   if (t < 4.4) return GM.gate.clone().lerp(GM.turn, a);
   return GM.turn.clone().lerp(GM.stop, ease3(Math.min(1, b)) * 0.25 + Math.min(1, b) * 0.75);
+}
+function satHeading(t) {                 // smooth heading from the curve tangent; faces the door before leaving, turns to the pole at the end
+  if (!SATW) return null;
+  const s = SATW.sAt(t), u = Math.min(0.999, Math.max(0.001, s / SATW.len)), tg = SATW.curve.getTangentAt(u), walkYaw = Math.atan2(tg.x, tg.z);
+  const doorYaw = Math.atan2(tg.x, tg.z), poleYaw = yawTo(GM.stop, GM.pole);
+  return lerpAng(walkYaw, poleYaw, ss(SATW.T1 - 0.2, SATW.T1 + 0.5, t)) + 0 * doorYaw;
+}
+function performHouse(t) {               // door + gate of Satria's house
+  const H = window.HERO && window.HERO.satria; if (!H) return;
+  H.setDoor(ss(3.02, 3.5, t)); H.setGate(ss(4.1, 4.5, t)); H.interiorLight.visible = t < 9.5;
 }
 function performSatria(t) {
   if (t >= 2.95 && t < 9.0) {
     hide(sat, true); resetPose(sat);
     const p = satWalkPos(t), pn = satWalkPos(t + 0.05), mv = pn.distanceTo(p) / 0.05, walking = cl(mv / 0.6);
-    const yaw = mv > 0.05 ? Math.atan2(pn.x - p.x, pn.z - p.z) : yawTo(p, cam.position) * 0.6 + Math.atan2(1, 0) * 0.4;
+    const yaw = SATW ? satHeading(t) : mv > 0.05 ? Math.atan2(pn.x - p.x, pn.z - p.z) : yawTo(p, cam.position) * 0.6 + Math.atan2(1, 0) * 0.4;
     sat.root.position.copy(p); sat.root.rotation.set(0, yaw, 0); sat.root.updateMatrixWorld(true);
-    mo(sat, 'walk', t * 1.0, walking);
+    mo(sat, 'walk', SATW ? SATW.sAt(t) / 1.15 : t * 1.0, walking);                 // walk cycle driven by distance: no foot sliding
     if (walking < 1) clipPose(sat, SRC, 'look_around', 2 + t * 0.4, { weight: (1 - walking) * 0.5 });
     sat.root.updateMatrixWorld(true);
     const camDir = cam.position.clone().sub(wpos(sat, 'NeckTwist01')).setY(0).normalize();
     look(sat, camDir.multiplyScalar(0.35), 1);
     const beat = talk(t);
     if (walking < 0.6) arm(sat, 'L_', at(sat, 'Spine02', 0.27 + 0.04 * beat, 0.16, -0.12 + 0.07 * beat), 0.0, 0.6, -0.3);   // explaining gestures once he slows down
+    { const H = window.HERO && window.HERO.satria;                       // hands: left pulls the door knob, right pushes the gate
+      if (H && t > 2.95 && t < 3.65) { const wk = ss(2.97, 3.12, t) * (1 - ss(3.42, 3.62, t)), knob = H.door.leaf.localToWorld(V3(0.85, 1.02, -0.07)), cur = wpos(sat, 'L_Hand');
+        arm(sat, 'L_', cur.lerp(knob, wk), 0.2, 0.5, -0.3); }
+      if (H && t > 3.95 && t < 4.75) { const wk = ss(3.97, 4.12, t) * (1 - ss(4.45, 4.7, t)), bar = H.gateBarWorld(), cur = wpos(sat, 'R_Hand');
+        arm(sat, 'R_', cur.lerp(bar, wk), 0.2, -0.5, -0.3); } }
     if (t > 8.0) { const pole = GM.pole.clone().add(V3(0, 1.1, 0)), sh = wpos(sat, 'R_Upperarm'); arm(sat, 'R_', sh.clone().add(pole.sub(sh).setLength(sat.armL * 0.9)), 0, -0.3, -0.5); }  // "...cukup aneh" thumbs at Budi behind the pole
     speakHead(sat, t, 1.0, 0.9);
     sat.setFace({ expr: t < 6.1 ? 'neutral' : t < 7.9 ? 'happy' : 'sly', talk: true, open: Math.min(0.95, talk(t, 1.2)), look: [0.1, 0.05], blink: Math.abs(t - 5.4) < 0.05 ? 1 : 0 });
@@ -263,7 +291,7 @@ function performBudi(t) {
   hide(budi, true); stool.visible = true; resetPose(budi);
   const p = LC.budi.clone(), faceRoad = yawTo(p, V3(0.8, 0, p.z - 0.6));
   const standUp = ss(35.0, 35.8, t);                               // "Budi mencoba..." gets up for the next victim
-  budi.root.position.copy(p); budi.root.rotation.set(0, t > 24.8 && t < 33.5 ? yawTo(p, LC.sat) : faceRoad, 0); budi.root.updateMatrixWorld(true);
+  budi.root.position.copy(p); budi.root.rotation.set(0, lerpAng(faceRoad, yawTo(p, LC.sat), ss(24.65, 25.15, t) * (1 - ss(33.3, 33.8, t))), 0); budi.root.updateMatrixWorld(true);
   const sitW = 1 - standUp;
   if (sitW > 0.01) clipPose(budi, SRC, 'sit', 1.2, { weight: sitW, loop: false });
   budi.root.updateMatrixWorld(true);
@@ -272,7 +300,7 @@ function performBudi(t) {
   if (standUp > 0.99) {                                             // standing: bouncy, then the shout, then frozen, panic
     const panic = ss(58.9, 59.3, t) * (1 - ss(66.0, 66.5, t)), frozen = t > 50.8 && t < 58.9;
     stand(budi, p, faceRoad + (t > 52.6 ? 0.5 : 0), t, { idle: frozen ? 0 : 0.7, sway: 0.15 * ss(38.4, 38.6, t) * (1 - ss(39.6, 39.9, t)) });
-    budi.root.position.x += panic * 0.012 * Math.sin(t * 60); budi.root.updateMatrixWorld(true);       // trembling
+    budi.root.position.x += panic * 0.008 * Math.sin(t * 31); budi.root.updateMatrixWorld(true);       // trembling
     if (t < 38.4) rubHands(budi, t);
     else if (t < 40.2) { const k = ss(38.4, 38.6, t); for (const P of ['L_', 'R_']) arm(budi, P, at(budi, 'Head', 0.18, S_(P) * 0.07 * k, -0.08), 0.1, S_(P) * 0.5, -0.3); }   // cupped hands, shouting
     else if (t > 43.2 && t < 45.2) pointAt(budi, 'R_', toW2(V3(SEAT2.x - 0.1, 0.16, 0.2)));          // "standar motornya belum dinaikin"
@@ -291,6 +319,10 @@ function performBudi(t) {
 const RT_ARRIVE = 36.0, RT_STOP = 40.6;
 function rtBikeZ(t) { if (t >= RT_STOP) return LC.stopZ; const u = cl((t - (RT_STOP - 6.0)) / 6.0); return LC.stopZ - 26 * Math.pow(1 - u, 1.7); }
 const RT_OFF = 54.35;
+function placeWhistle(t) {
+  whistle.visible = t > 63.3 && t < 69.5;
+  if (whistle.visible) { const h = wpos(pakrt, 'R_Hand'), q = B(pakrt, 'R_Hand').getWorldQuaternion(new THREE.Quaternion()); whistle.position.copy(h).add(V3(0, 0.02, 0)); whistle.quaternion.copy(q); whistle.rotateY(Math.PI / 2); }
+}
 function performPakRT(t) {
   if (t < 33.5) { hide(pakrt); bike2.visible = false; whistle.visible = false; return; }
   hide(pakrt, true); bike2.visible = true;
@@ -314,7 +346,7 @@ function performPakRT(t) {
     if (pakrt.root.parent !== scene) scene.attach(pakrt.root);
     resetPose(pakrt);
     const off = toW2(V3(bx + SEAT2.x, 0, 0.55)), w = ss(RT_OFF, 56.0, t), p = off.clone().lerp(LC.rtStand, w);
-    const yaw = t < 68.4 ? yawTo(p, LC.budi) : yawTo(p, V3(p.x - 0.4, 0, p.z - 3));                  // finale: turns to the camera/crowd
+    const yaw = lerpAng(yawTo(p, LC.budi), yawTo(p, V3(p.x - 0.4, 0, p.z - 3)), ss(68.25, 68.95, t));                  // finale: turns to the camera/crowd
     pakrt.root.position.copy(p); pakrt.root.rotation.set(0, yaw, 0); pakrt.root.updateMatrixWorld(true);
     stand(pakrt, p, yaw, t, { idle: 0.2, sway: 0.12 * ss(56, 56.6, t) * (1 - ss(58.6, 59, t)) });
     // manual walk (no emote clips for Pak RT, Irav): IK steps + bob + arm swing while he walks from the bike to Budi
@@ -335,8 +367,7 @@ function performPakRT(t) {
     look(pakrt, t < 68.4 ? toBudi.clone().sub(wpos(pakrt, 'Head')).setY(-0.25).normalize().multiplyScalar(0.3) : V3(0, 0.05, 0), 1);
   }
   // whistle in the right hand (from the pocket on)
-  whistle.visible = t > 63.3 && t < 69.5;
-  if (whistle.visible) { const h = wpos(pakrt, 'R_Hand'), q = B(pakrt, 'R_Hand').getWorldQuaternion(new THREE.Quaternion()); whistle.position.copy(h).add(V3(0, 0.02, 0)); whistle.quaternion.copy(q); whistle.rotateY(Math.PI / 2); }
+  placeWhistle(t);
   const sp = speaking('pakrt', t);
   if (sp) speakHead(pakrt, t, 0.6, 3.1);                                                             // calm, small head moves
   const f = { mouth: 'flat', brows: 'angry', open: sp ? 0.1 + talk(t, 1.1) : 0, look: [0, 0] };
@@ -395,10 +426,13 @@ const povAdit = (t) => { const h = wpos(adit, 'Head'), p = pitchAt(t, aditPlan(t
 const frontAdit = (E) => (t) => { const zb = bikeZ(t, E); return { pos: V3(0.1, 0.95, zb + 2.5), tgt: V3(0.8, 1.15, zb + 0.15), fov: 44 }; };
 fn(2.3, 2.62, povAdit, { shake: [2.3, 0.012] }); fn(2.62, 2.95, frontAdit(E1));
 // --- Satria walks through Gang Mawar ---
-fn(2.95, 4.7, (t) => { const p = satWalkPos(t); return { pos: V3(-6.9, 1.45, -18.3), tgt: p.clone().add(V3(0, 1.1, 0)), fov: 46 }; });
+const satSmooth = (t, win = 0.35) => { const v = V3(0, 0, 0); for (let i = 0; i < 8; i++) v.add(satWalkPos(t - win * i / 7)); return v.multiplyScalar(1 / 8); };   // camera follows a smoothed Satria
+fn(2.95, 4.7, (t) => { const door = window.HERO && window.HERO.satria ? window.HERO.satria.group.localToWorld(V3(window.HERO.satria.door.x, 0, window.HERO.satria.door.z)) : GM.gate, k = ss(3.3, 4.6, t);
+  const tg = door.clone().lerp(satSmooth(t), ss(3.25, 3.9, t)).add(V3(0, 1.12, 0)); return { pos: V3(-7.15 + 0.5 * k, 1.38, -18.05 + 0.25 * k), tgt: tg, fov: 42 - 3 * k }; });   // across the gang: door opens, Satria steps out, gate
 fn(4.7, 6.08, (t) => { const p = satWalkPos(t), k = ease3(cl((t - 5.1) / 0.6)); return { pos: V3(p.x + 3.4 - 1.0 * k, 1.28, p.z - 0.35), tgt: V3(p.x, 1.12, p.z), fov: 44 - 4 * k }; });
 kf(6.1, 6.78, C_([-6.2, 6.4, -22.5], [-3, 0.6, -12], 52), C_([-5.6, 7.6, -23.4], [-3, 0.6, -12], 52));
-{ const A = C_([-6.4, 1.4, -15.45], [-4.4, 1.15, -16.2], 44), Bc = C_([-4.2, 1.25, -15.2], [-2.1, 1.0, -16.05], 40); hp(6.8, 9.0, A, Bc, 7.95, 0.9); }   // down Gang Mawar: Satria in front, then the lens finds Budi peeking behind the pole
+fn(6.8, 9.0, (t) => { const k = ease3(cl((t - 7.95) / 0.9)), sp = satSmooth(t).add(V3(0, 1.12, 0));            // over the fence: follow Satria, then the lens finds Budi peeking behind the pole
+  return { pos: V3(-6.9, 1.45, -15.1).lerp(V3(-4.2, 1.3, -15.2), k), tgt: sp.lerp(V3(-2.1, 1.0, -16.05), k), fov: 44 - 4 * k }; });   // down Gang Mawar: Satria in front, then the lens finds Budi peeking behind the pole
 fn(9.0, 10.88, (t) => { const zb = -30 + 7.2 * (t - 9.0); return { pos: V3(-1.0, 0.9, -19.4), tgt: V3(0.8, 0.7, zb), fov: 50 }; });
 { const A = C_([0.2, 1.25, -16.4], [1.92, 1.2, -14.28], 44); hp(10.9, 12.5, A, near(A, 0.42, 36), 11.6, 0.6); }
 // --- flashback (black & white) ---
@@ -444,10 +478,11 @@ fo(74.3, 75.18, C_([2.9, 1.48, -1.0], [1.2, 1.1, 2.6], 44), C_([2.3, 3.0, -2.2],
 kf(75.2, 77.98, C_([0.9, 0.45, -0.6], [1.75, 1.35, 0.95], 48), C_([1.3, 0.45, -0.75], [1.75, 1.35, 0.95], 46));
 face(78.0, 79.6, budi, [1.4, 0, 0.2], 1.7, 38, 30, 78.8);
 kf(79.6, END, C_([1.4, 1.3, -0.8], [1.5, 1.0, 2.0], 44), C_([-1.2, 2.8, -6.5], [1.5, 1.0, 2.0], 54));
-const shotAt = (t) => SHOTS.find((s) => t >= s.t0 && t < s.t1) || SHOTS[SHOTS.length - 1];
+const SHOTS_BY_T0 = SHOTS.slice().sort((a, b) => a.t0 - b.t0);
+const shotAt = (t) => { let s = SHOTS_BY_T0[0]; for (const x of SHOTS_BY_T0) if (x.t0 <= t + 1e-6) s = x; return s; };   // (29 Nov glitch: frames in the 0.02 s gaps between shots used the LAST shot)
 function camera(t) {
   const s = shotAt(t); const c = s.f(t);
-  if (s.shake) { const [t0, a] = s.shake, k = t > t0 ? a * Math.exp(-6 * (t - t0)) : 0; c.pos.x += Math.sin(t * 83) * k; c.pos.y += Math.cos(t * 71) * k; }
+  if (s.shake) { const [t0, a] = s.shake, k = t > t0 ? a * Math.exp(-6 * (t - t0)) : 0; c.pos.x += (Math.sin(t * 29) * 0.7 + Math.sin(t * 17.3) * 0.3) * k; c.pos.y += (Math.cos(t * 23) * 0.7 + Math.cos(t * 13.1) * 0.3) * k; }   // shake < 5 Hz: no aliasing at 24 fps
   cam.position.copy(c.pos); cam.up.set(0, 1, 0); cam.lookAt(c.tgt); cam.fov = c.fov; cam.updateProjectionMatrix();
   if (Q.get('cam')) { const v = Q.get('cam').split(',').map(Number); cam.position.set(v[0], v[1], v[2]); cam.lookAt(v[3], v[4], v[5]); cam.fov = v[6] || 45; cam.updateProjectionMatrix(); }
   const d = cam.position.distanceTo(c.tgt);
@@ -517,12 +552,46 @@ function caption(t) {
 
 // ================= FRAME =================
 const CULL = makeCuller(STATIC_ROOTS, cam, WORLD.sun); window.CULL_ON = Q.get('nocull') !== '1'; window.CULL = CULL;
-window.frame = (t) => {
-  performAdit(t); performPakRT(t);
+// ---- temporal pose filter (29 Nov deglitch): every character pose = weighted average of the poses at t-2..t+2 frames (1-4-6-4-1).
+// Turns one-frame snaps into a short ease and removes vibration above ~6 Hz (IK flips, syllable twitches) while staying a pure function of t,
+// so parallel / out-of-order rendering is unaffected. Teleports (> 0.5 m) and visibility changes are never blended; riders are left alone.
+function evalAt(t) {
+  performHouse(t); performAdit(t); performPakRT(t);
   if (t < 20.6) performCrowdA(t); else if (t < 68.4) for (const C of [rey, wowo, wati, ucup]) hide(C);
   performCrowdC(t); performBudi(t);
   camera(t);
-  performSatria(t); smoke(t);
+  performSatria(t);
+}
+const FILTER_CAST = [sat, budi, pakrt, rey, wowo, wati, ucup, ...CLONES];
+const _fM = new THREE.Matrix4(), _fP = new THREE.Vector3(), _fQ = new THREE.Quaternion(), _fS = new THREE.Vector3();
+function snapPose() { return FILTER_CAST.map((C) => { C.root.updateMatrixWorld(true); C.root.matrixWorld.decompose(_fP, _fQ, _fS);
+  const q = {}; for (const [n, b] of Object.entries(C.bones)) q[n] = b.quaternion.clone();
+  return { vis: C.root.visible, rider: C.root.parent !== scene, p: _fP.clone(), r: _fQ.clone(), q, hip: C.bones.Hip ? C.bones.Hip.position.clone() : null }; }); }
+function poseAt(t) {
+  if (Q.get('nofilter') === '1') { evalAt(t); return; }
+  const W = [1, 4, 6, 4, 1], S = [];
+  for (let k = -2; k <= 2; k++) { if (k === 0) continue; evalAt(t + k / 24); S.push({ w: W[k + 2], s: snapPose() }); }
+  evalAt(t); const cur = snapPose();                                  // the real frame last: faces, props and visibility come from t itself
+  FILTER_CAST.forEach((C, ci) => { const c = cur[ci]; if (!c.vis || c.rider) return;
+    const use = S.filter((x) => x.s[ci].vis && !x.s[ci].rider && x.s[ci].p.distanceTo(c.p) < 0.5);
+    if (!use.length) return;
+    const wsum = 6 + use.reduce((a, x) => a + x.w, 0);
+    const P = c.p.clone().multiplyScalar(6 / wsum); for (const x of use) P.addScaledVector(x.s[ci].p, x.w / wsum);
+    const avgQ = (get) => { const q0 = get(c); let x = q0.x * 6, y = q0.y * 6, z = q0.z * 6, w = q0.w * 6;
+      for (const u of use) { const q = get(u.s[ci]); const sg = (q.x * q0.x + q.y * q0.y + q.z * q0.z + q.w * q0.w) < 0 ? -1 : 1; x += sg * q.x * u.w; y += sg * q.y * u.w; z += sg * q.z * u.w; w += sg * q.w * u.w; }
+      return new THREE.Quaternion(x, y, z, w).normalize(); };
+    // root (world) -> back into the parent's space
+    const R = avgQ((s) => s.r); _fM.compose(P, R, _fS.setFromMatrixScale(C.root.matrixWorld)); C.root.parent.updateMatrixWorld(true);
+    _fM.premultiply(new THREE.Matrix4().copy(C.root.parent.matrixWorld).invert()); _fM.decompose(C.root.position, C.root.quaternion, C.root.scale);
+    for (const n of Object.keys(C.bones)) C.bones[n].quaternion.copy(avgQ((s) => s.q[n]));
+    if (C.bones.Hip && c.hip) { const h = c.hip.clone().multiplyScalar(6 / wsum); for (const u of use) h.addScaledVector(u.s[ci].hip, u.w / wsum); C.bones.Hip.position.copy(h); }
+    C.root.updateMatrixWorld(true);
+    if (C.blob && C.blob.visible && C.bones.L_Foot) { const a = wpos(C, 'L_Foot'), b = wpos(C, 'R_Foot'); C.blob.position.x = (a.x + b.x) / 2; C.blob.position.z = (a.z + b.z) / 2 + 0.02; }
+  });
+  placeWhistle(t); camera(t);                                         // the camera frames the filtered heads
+}
+window.frame = (t) => {
+  poseAt(t); smoke(t);
   if (window.CULL_ON) CULL.update(); else CULL.restore();
   if (Q.get('raw') === '1') renderer.render(scene, cam); else composer.render();
   og.drawImage(renderer.domElement, 0, 0); caption(t);
@@ -531,6 +600,12 @@ window.frame = (t) => {
 window.frameCam = (v) => { cam.position.set(v[0], v[1], v[2]); cam.lookAt(v[3], v[4], v[5]); cam.fov = v[6] || 45; cam.updateProjectionMatrix(); WORLD.focus(v[3], v[5], 14);
   composer.render(); og.clearRect(0, 0, W, H); og.drawImage(renderer.domElement, 0, 0); return out.toDataURL('image/jpeg', 0.85); };
 // shot diagnostics (no render): occlusion grid + how big the nearest head is on screen
+window.poseOnly = (t) => {     // animation + camera only (no render): for jitter analysis
+  poseAt(t);
+  const o = { cam: [...cam.position.toArray(), ...new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion).toArray(), cam.fov] };
+  for (const [k, C] of Object.entries({ sat, budi, pakrt, adit, rey, wowo, wati, ucup })) { if (!C.root.visible) continue;
+    for (const b of ['Head', 'L_Hand', 'R_Hand', 'Hip', 'L_Foot', 'R_Foot', 'L_Forearm', 'R_Forearm']) if (C.bones[b]) o[k + '.' + b] = wpos(C, b).toArray(); }
+  return o; };
 window.__CAM = cam; window.__THREE = THREE; window.__CH = { sat, budi, pakrt };
 window.diag = (ts) => { const rc = new THREE.Raycaster(), res = [], CH = { sat, budi, pakrt, adit, rey, wowo, wati, ucup };
   const SEG = [['Head', null], ['NeckTwist01', 'Head'], ['Spine02', 'NeckTwist01'], ['Hip', 'Spine02'], ['L_Upperarm', 'L_Forearm'], ['R_Upperarm', 'R_Forearm'], ['L_Forearm', 'L_Hand'], ['R_Forearm', 'R_Hand'], ['L_Thigh', 'L_Calf'], ['R_Thigh', 'R_Calf']];

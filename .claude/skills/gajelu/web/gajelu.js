@@ -102,8 +102,9 @@ export function buildGajeLu(scene, renderer, opt = {}) {
     if (R() > 0.5) { const c = std({ color: ['#c73a32', '#2d72c8', '#2e9a55'][(R() * 3) | 0], roughness: 0.45 }); for (let k = 0; k < 2; k++) { const ch = new THREE.Group(); ch.position.set(w * 0.2 + k * 0.45, 0.16, d / 2 + 0.4); g.add(ch); box(ch, [0.36, 0.03, 0.36], [0, 0.42, 0], c, [0, 0, 0], 0.01); box(ch, [0.36, 0.3, 0.03], [0, 0.6, -0.17], c); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) cyl(ch, 0.015, 0.02, 0.42, [a * 0.15, 0.21, b * 0.15], c); } }
     if (R() > 0.55) { tube(g, [V(-w / 2 + 0.2, 1.9, d / 2 + 0.75), V(0, 1.78, d / 2 + 0.77), V(w / 2 - 0.2, 1.9, d / 2 + 0.75)], 0.005, M.iron); for (let k = 0; k < 4; k++) { const cl = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.5), std({ color: ['#e04b4b', '#f2f2ea', '#3b77c8', '#f2c94c'][k], side: THREE.DoubleSide })); cl.position.set(-w / 2 + 0.6 + k * (w - 1.2) / 3, 1.55, d / 2 + 0.76); cl.castShadow = true; g.add(cl); } }
     for (let k = 0; k < 2; k++) { const p = new THREE.Group(); p.position.set(-w / 2 + 0.4 + k * 0.35, 0.16, d / 2 + 0.85); g.add(p); cyl(p, 0.12, 0.09, 0.22, [0, 0.11, 0], std({ color: '#9a5232' })); for (let q = 0; q < 5; q++) { const l = new THREE.Mesh(new THREE.IcosahedronGeometry(0.11, 0), M.leaf[q % 3]); l.position.set(rr(-0.08, 0.08), 0.3 + rr(0, 0.15), rr(-0.08, 0.08)); l.castShadow = true; p.add(l); } }
-    SWAP.push({ g, asset: 'rumah_kampung', sx: w / 6.4, sz: d / 5.6, wall: wallC, roof: roofC, w, d, floors: o.floors || 1, tripo: o.tripo, house: true });
-    { const toW = (lx, lz) => [x + lx * Math.cos(ry) + lz * Math.sin(ry), z - lx * Math.sin(ry) + lz * Math.cos(ry)];
+    SWAP.push({ g, asset: 'rumah_kampung', sx: w / 6.4, sz: d / 5.6, wall: wallC, roof: roofC, w, d, floors: o.floors || 1, tripo: o.tripo, hero: o.hero, house: true });
+    if (o.hero) (globalThis.HERO_SLOTS = globalThis.HERO_SLOTS || {})[o.hero] = g;   // used by a scene: rebuilt by gjhouse.js (working door/gate)
+    if (!o.hero) { const toW = (lx, lz) => [x + lx * Math.cos(ry) + lz * Math.sin(ry), z - lx * Math.sin(ry) + lz * Math.cos(ry)];
       const bushes = ['semak_1', 'semak_2_bunga', 'semak_3_bunga', 'pot_bunga'];
       for (let k = 0; k < 2; k++) { const [wx, wz] = toW(rr(-w / 2, w / 2), d / 2 + 1.75); VEG.push([bushes[(R() * 4) | 0], wx, wz, R() * 6, rr(0.7, 1.1)]); }
       if (R() > 0.55) { const [wx, wz] = toW(0, d / 2 + 1.7); VEG.push(['pagar_tanaman', wx, wz, ry, w / 3.6]); }
@@ -157,7 +158,7 @@ export function buildGajeLu(scene, renderer, opt = {}) {
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.07, 8, 16), silver); ring.position.set(-0.75, 2.55, 0); ring.castShadow = true; g.add(ring);
     box(g, [1.4, 0.35, 0.04], [0, 0.55, 0.82], std({ map: signTex(400, 100, '#3a2a1a', '#f2c230', 'PELOPOR HIHUU', 'BERDIRI SEJAK 2010') })); take(11.0, -12.3, 3.4, 2.4); SWAP.push({ g, asset: 'patung_peluit' }); }
   // 9 + 10 Rumah Satria + Warung Mak Wati (facing Gang Mawar), warung on the main-road side
-  house(X(520), Z(1015), 9.8, 8, 0 + Math.PI, { wall: '#f2d38a', roof: '#a4492b', tripo: 'rumah_satria' });
+  house(X(520), Z(1015), 9.8, 8, 0 + Math.PI, { wall: '#f2d38a', roof: '#a4492b', hero: 'satria' });   // hero house (Satria walks out of its door in ep1)
   { const g = new THREE.Group(); g.position.set(X(665), 0, Z(1065)); g.rotation.y = Math.PI / 2; env.add(g);
     box(g, [3.0, 2.6, 2.4], [0, 1.3, -0.4], wall('#cfe0c3')); box(g, [3.3, 0.06, 1.4], [0, 2.45, 1.2], tile('#8e3f27'), [0.25, 0, 0]);
     box(g, [2.6, 0.85, 0.5], [0, 0.6, 1.0], std({ color: '#5b8bc0', roughness: 0.5 }), [0, 0, 0], 0.02);
