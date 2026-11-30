@@ -23,6 +23,13 @@ const budi2 = NEED.budi2 ? await loadChar('budi2', donor) : null;        // WITH
 const CAST = [sat, wowo, budi, budi2].filter(Boolean);
 for (const C of CAST) { scene.add(C.root); scene.add(C.blob); C.root.visible = C.blob.visible = false; }
 const SRC = makeSource(sat);
+// Irav (30 Nov): stronger, more readable lighting on the bodies -> glossier cloth (env reflections show), warm fresnel rim that wraps the silhouette
+for (const C of CAST) C.root.traverse((o) => { if (!o.isMesh || !o.material) return; for (const m of (Array.isArray(o.material) ? o.material : [o.material])) { if (!m.isMeshStandardMaterial) continue;
+  const shiny = C !== budi; m.roughness = shiny ? 0.42 : 0.6; m.envMap = scene.environment; m.envMapIntensity = shiny ? 1.3 : 0.75;   /* Budi's fish bag blew out to white when glossy */
+  m.onBeforeCompile = (sh) => { sh.uniforms.rimColor = { value: new THREE.Color('#ffe2c2') }; sh.uniforms.rimK = { value: shiny ? 0.95 : 0.3 }; sh.uniforms.rimP = { value: 2.3 };
+    sh.fragmentShader = 'uniform vec3 rimColor; uniform float rimK; uniform float rimP;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>',
+      '#include <emissivemap_fragment>\n float rimF = pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), rimP);\n totalEmissiveRadiance += rimColor * rimF * rimK;'); };
+  m.customProgramCacheKey = () => 'gajelu-rim2'; m.needsUpdate = true; } });
 const MOTIONS = await loadMotions();                                     // 92 clips, same skeleton as every GajeLu character
 const CAT = NEED.cat ? await loadCat(0.42) : null; if (CAT) { scene.add(CAT.root); CAT.root.visible = false; }   // 0.42: Irav, the cat read too big
 const FISH = makeFish(0.34); scene.add(FISH.root); FISH.root.visible = false;

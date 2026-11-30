@@ -36,7 +36,7 @@ function camera(t, S) {
 // ---- lighting mode: kampung afternoon vs warm interiors ----
 const HEMI = []; scene.traverse((o) => { if (o.isHemisphereLight) HEMI.push([o, o.intensity]); });
 const SUN0 = WORLD.sun.intensity;
-function lighting(indoor) { WORLD.sun.intensity = SUN0 * (indoor ? 0.18 : 1); for (const [h, i] of HEMI) h.intensity = i * (indoor ? 0.5 : 1); }
+function lighting(indoor) { WORLD.sun.intensity = SUN0 * (indoor ? 0.4 : 1.15); for (const [h, i] of HEMI) h.intensity = i * (indoor ? 0.55 : 0.85); }   // more key/fill contrast: shapes and body highlights read better
 
 // ---- small utils ----
 const lerp = (a, b, u) => a + (b - a) * u, mix3 = (a, b, u) => a.clone().lerp(b, u);

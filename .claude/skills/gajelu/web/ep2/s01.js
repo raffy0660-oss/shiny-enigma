@@ -4,9 +4,11 @@
 // Camera: slow dolly-in, OTS.  SFX: aquarium bubbles, mysterious pop, subtle comedic confusion.
 scn({ id: 's01', t0: 0, t1: 2.7, indoor: true,
   sfx: [[0.0, 2.7, 'aquarium bubbles ambience, soft water filter hum'], [0.95, 0.4, 'mysterious soft pop'], [1.55, 0.4, 'mysterious soft pop'], [1.9, 0.5, 'comedic confusion wobble sound']],
-  segs: [{ t0: 0, t1: 2.7, shake: null, keys: [
-    { t: 0.0, pos: [OFF.B.x + 2.75, 1.68, 1.9], tgt: [OFF.B.x + 1.5, 1.3, -1.8], fov: 50, ease: 'flow' },
-    { t: 2.7, pos: [OFF.B.x + 2.3, 1.52, 0.75], tgt: [OFF.B.x + 1.5, 1.22, -1.8], fov: 48, ease: 'hold' }] }],
+  segs: [{ t0: 0, t1: 2.7, shake: (t) => 0.006 * pulse(1.0, 1.5, t), keys: [          // hook: 1 s settle, then a decisive push-in (closer, not in his face), then a slow arc
+    { t: 0.0, pos: [OFF.B.x + 2.75, 1.62, 1.95], tgt: [OFF.B.x + 1.5, 1.25, -1.8], fov: 50, ease: 'inout' },
+    { t: 1.0, pos: [OFF.B.x + 2.62, 1.6, 1.75], tgt: [OFF.B.x + 1.48, 1.24, -1.8], fov: 49, ease: 'inout' },
+    { t: 1.55, pos: [OFF.B.x + 2.15, 1.46, 0.62], tgt: [OFF.B.x + 1.38, 1.15, -1.6], fov: 44, ease: 'flow' },
+    { t: 2.7, pos: [OFF.B.x + 1.92, 1.42, 0.42], tgt: [OFF.B.x + 1.45, 1.12, -1.7], fov: 42, ease: 'hold' }] }],
   perform(t) {
     const tank = BD.anchors.tankFront, P = wp(BD, V3(tank.x - 0.28, 0, -0.78));
     place(sat, P, Math.PI);                                                       // faces -z, the aquarium
