@@ -4,15 +4,15 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-let seed = 11; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647, rr = (a, b) => a + (b - a) * R();
-const cv = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c; };
-const tex = (c, rx = 1, ry = 1) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 16; return t; };
-const std = (o) => new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0, ...o });
+let seed = 11; export const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647; export const rr = (a, b) => a + (b - a) * R();
+export const cv = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c; };
+export const tex = (c, rx = 1, ry = 1) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 16; return t; };
+export const std = (o) => new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0, ...o });
 const hex2 = (hex, d) => { const n = parseInt(hex.slice(1), 16), c = (v) => Math.max(0, Math.min(255, Math.round(v + d))); return `rgb(${c(n >> 16)},${c((n >> 8) & 255)},${c(n & 255)})`; };
-const soft = (g, w, h, n, r0, r1, col, a) => { for (let i = 0; i < n; i++) { const x = R() * w, y = R() * h, r = rr(r0, r1), gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col.replace('A', a)); gr.addColorStop(1, col.replace('A', 0)); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); } };
+export const soft = (g, w, h, n, r0, r1, col, a) => { for (let i = 0; i < n; i++) { const x = R() * w, y = R() * h, r = rr(r0, r1), gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col.replace('A', a)); gr.addColorStop(1, col.replace('A', 0)); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); } };
 
 // texture sets (1 texture tile = 1 m unless noted) -------------------------------------------------------------
-function plaster(base) {           // smooth warm plaster: big soft tone variation, faint trowel marks, a few hairline cracks
+export function plaster(base) {           // smooth warm plaster: big soft tone variation, faint trowel marks, a few hairline cracks
   return cv(1024, 1024, (g, w, h) => { g.fillStyle = base; g.fillRect(0, 0, w, h);
     soft(g, w, h, 26, 80, 260, 'rgba(255,245,215,A)', 0.16); soft(g, w, h, 22, 60, 220, 'rgba(150,100,40,A)', 0.09);
     for (let i = 0; i < 70; i++) { g.strokeStyle = `rgba(${R() > 0.5 ? '255,250,230' : '120,80,30'},${rr(0.03, 0.07)})`; g.lineWidth = rr(6, 18); g.beginPath(); const x = R() * w, y = R() * h; g.moveTo(x, y); g.quadraticCurveTo(x + rr(-60, 60), y + rr(-20, 20), x + rr(-120, 120), y + rr(-30, 30)); g.stroke(); }
@@ -27,11 +27,11 @@ function clayTiles(base) {          // terracotta roof: 4 rows x 5 tiles per tex
       const sh = g.createLinearGradient(0, y + th * 0.72, 0, y + th); sh.addColorStop(0, 'rgba(40,10,0,0)'); sh.addColorStop(1, 'rgba(40,10,0,.45)'); g.fillStyle = sh; g.fillRect(x + 3, y + th * 0.72, tw - 6, th * 0.28); }
     soft(g, w, h, 14, 40, 160, 'rgba(60,60,40,A)', 0.18); soft(g, w, h, 8, 30, 100, 'rgba(255,200,150,A)', 0.12); });
 }
-function terrazzo() {                // teras floor: 40 cm cream-terracotta tiles
+export function terrazzo() {                // teras floor: 40 cm cream-terracotta tiles
   return cv(512, 512, (g, w, h) => { const n = 4, s = w / n; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const v = rr(-8, 8); g.fillStyle = (x + y) % 2 ? hex2('#e9d6b6', v) : hex2('#c9774e', v); g.fillRect(x * s, y * s, s, s); g.fillStyle = 'rgba(80,50,30,.35)'; g.fillRect(x * s, y * s, s, 3); g.fillRect(x * s, y * s, 3, s); }
     soft(g, w, h, 10, 30, 90, 'rgba(255,255,255,A)', 0.1); });
 }
-function planks(base, vertical = true) {   // wood: planks with soft grain (1 m)
+export function planks(base, vertical = true) {   // wood: planks with soft grain (1 m)
   return cv(512, 512, (g, w, h) => { g.fillStyle = base; g.fillRect(0, 0, w, h); const n = 6, s = w / n;
     for (let i = 0; i < n; i++) { g.fillStyle = hex2(base, rr(-14, 10)); vertical ? g.fillRect(i * s, 0, s - 3, h) : g.fillRect(0, i * s, w, s - 3);
       for (let k = 0; k < 18; k++) { g.strokeStyle = `rgba(50,25,10,${rr(0.05, 0.16)})`; g.lineWidth = rr(1, 2.5); g.beginPath(); if (vertical) { const x = i * s + rr(4, s - 6); g.moveTo(x, 0); g.bezierCurveTo(x + rr(-6, 6), h * 0.3, x + rr(-6, 6), h * 0.7, x + rr(-4, 4), h); } else { const y = i * s + rr(4, s - 6); g.moveTo(0, y); g.bezierCurveTo(w * 0.3, y + rr(-6, 6), w * 0.7, y + rr(-6, 6), w, y + rr(-4, 4)); } g.stroke(); } } });
@@ -42,8 +42,8 @@ function glassTex() {
 }
 
 // helpers ---------------------------------------------------------------------------------------------------------
-function mk(geo, mat, p, pos, rot) { const m = new THREE.Mesh(geo, mat); m.position.set(...pos); if (rot) m.rotation.set(...rot); m.castShadow = m.receiveShadow = true; p.add(m); return m; }
-const rbox = (w, h, d, r = 0.02) => new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2 - 1e-4, h / 2 - 1e-4, d / 2 - 1e-4));
+export function mk(geo, mat, p, pos, rot) { const m = new THREE.Mesh(geo, mat); m.position.set(...pos); if (rot) m.rotation.set(...rot); m.castShadow = m.receiveShadow = true; p.add(m); return m; }
+export const rbox = (w, h, d, r = 0.02) => new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2 - 1e-4, h / 2 - 1e-4, d / 2 - 1e-4));
 // world-scaled UVs for a plane-like geometry lying in XY (u = x, v = y) so 1 texture tile = 1 m everywhere
 function worldUV(geo, axis = 'z') { const p = geo.attributes.position, uv = new Float32Array(p.count * 2);
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); if (axis === 'z') { uv[i * 2] = x; uv[i * 2 + 1] = y; } else if (axis === 'x') { uv[i * 2] = z; uv[i * 2 + 1] = y; } else { uv[i * 2] = x; uv[i * 2 + 1] = z; } }

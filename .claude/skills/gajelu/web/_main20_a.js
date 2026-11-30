@@ -11,7 +11,8 @@ const [budi, wati, pakrt, ucup] = [await loadChar('budi', donor), await loadChar
 const CAST = [adit, rey, sat, wowo, budi, wati, pakrt, ucup];
 for (const C of CAST) { scene.add(C.root); scene.add(C.blob); }
 const SRC = makeSource(sat);
-const VO = await (await fetch('vo_env_full.json')).json();
+const EP2 = Q.get('ep') === '2';
+const VO = await (await fetch(EP2 ? 'audio2/ep2_env.json' : 'vo_env_full.json')).json();
 const env = (t) => { const i = Math.max(0, Math.min(VO.env.length - 1, t * VO.fps)), a = Math.floor(i), f = i - a; return VO.env[a] * (1 - f) + (VO.env[Math.min(a + 1, VO.env.length - 1)] || 0) * f; };
 
 // ---- Adit's bike: everything rider-related is solved in the rig's local frame (bike front = local -x), the rig is turned so local -x = world +z
@@ -95,7 +96,7 @@ function rotWorld(bone, axis, ang) { if (Math.abs(ang) < 1e-5) return; bone.upda
   const qb = bone.getWorldQuaternion(new THREE.Quaternion()), qp = bone.parent.getWorldQuaternion(new THREE.Quaternion());
   bone.quaternion.copy(qp.invert().multiply(new THREE.Quaternion().setFromAxisAngle(axis, ang).multiply(qb))); bone.updateWorldMatrix(false, true); }
 // word onsets: transcript words (audio/vo_words.json) + loudness rises the transcript missed (shouts like HIHUU)
-const VW = await (await fetch('audio/vo_words.json')).json();
+const VW = await (await fetch(EP2 ? 'audio2/ep2_words.json' : 'audio/vo_words.json')).json();
 const ONSETS = (() => { const o = VW.map((w) => w[0]); const e = VO.env, F = VO.fps;
   for (let k = 2; k < e.length; k++) if (e[k] > 0.25 && e[k] - e[k - 2] > 0.18 && !o.some((x) => Math.abs(x - k / F) < 0.16)) o.push(k / F);
   return o.sort((a, b) => a - b); })();

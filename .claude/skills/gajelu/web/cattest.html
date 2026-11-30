@@ -1,0 +1,14 @@
+<!doctype html><html><body style="margin:0;background:#222">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'; import { loadCat, poseCat } from './gjcat.js';
+const C = await loadCat(1.0), S = 360, W = 5, poses = [
+  { name: 'bind', s: {} }, { name: 'yaw +0.9', s: { headYaw: 0.9 } }, { name: 'yaw -0.9', s: { headYaw: -0.9 } }, { name: 'yaw+0.9 meow', s: { headYaw: 0.9, meow: 1, headPitch: 0.25 } }, { name: 'meow 0.6', s: { meow: 0.6, headYaw: 0.5 } },
+  { name: 'tail swish', s: { tail: 1, t: 0.4 } }, { name: 'ears', s: { ears: 1, t: 0.02 } }, { name: 'crouch', s: { crouch: 1 } }, { name: 'hop 0.5', s: { hop: 0.5 } }, { name: 'hop 0.05', s: { hop: 0.05 } }];
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#cfd6dc'); scene.add(new THREE.HemisphereLight('#fff', '#8a8070', 1.8)); const d = new THREE.DirectionalLight('#fff', 1.6); d.position.set(3, 6, 5); scene.add(d); scene.add(C.root);
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(S, S); const out = document.createElement('canvas'); out.width = S * W; out.height = S * 2; const g = out.getContext('2d');
+const cam = new THREE.PerspectiveCamera(30, 1, 0.01, 20); cam.position.set(1.1, 0.7, 1.5); cam.lookAt(0, 0.42, 0);
+const mk = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 8), new THREE.MeshBasicMaterial({ color: '#00ff00', depthTest: false })); mk.renderOrder = 9; scene.add(mk);
+poses.forEach((p, i) => { poseCat(C, { t: 1, ...p.s }); { const v = new THREE.Vector3(), a = new THREE.Vector3(); C.noseIdx.forEach((ix) => { C.sk.getVertexPosition(ix, v); C.sk.applyBoneTransform(ix, v); v.applyMatrix4(C.sk.matrixWorld); a.add(v); }); mk.position.copy(a.multiplyScalar(1 / C.noseIdx.length)); } r.render(scene, cam); g.drawImage(r.domElement, (i % W) * S, Math.floor(i / W) * S); g.fillStyle = '#111'; g.font = 'bold 18px sans-serif'; g.fillText(p.name, (i % W) * S + 8, Math.floor(i / W) * S + 22); });
+window.INFO = { mouth: C.mouthPos.toArray().map((v) => +v.toFixed(3)) }; window.OUT = out.toDataURL('image/jpeg', 0.9); window.DONE = true;
+</script></body></html>
