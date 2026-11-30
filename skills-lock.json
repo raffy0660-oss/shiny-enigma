@@ -15,6 +15,13 @@
       "skillPath": "skills/cinematic-camera/SKILL.md",
       "computedHash": "ba5ce59874c845e380a89cc750693f0ea3d8cefa915614d93b6ef0e63816b74d"
     },
+    "earshot": {
+      "source": "leonxlnx/earshot",
+      "commit": "7a7f7c5c70d4a763a1eca4b3666af7c77e313f97",
+      "sourceType": "github",
+      "skillPath": "skills/earshot/SKILL.md",
+      "computedHash": "4ce67786e15c6018bd50254c159494d6d70c6b051177fc4b4f9aadd5390872d7"
+    },
     "frost-sequence-camera-orbit": {
       "source": "heygen-com/hyperframes",
       "commit": "e113bfd6d3134ae267933090cb511b3d80dfa67d",
@@ -28,6 +35,20 @@
       "sourceType": "github",
       "skillPath": ".agents/skills/motion-doctrine/SKILL.md",
       "computedHash": "45cce525dc6ed9731e6b8544c023a3c2c8494f3cae453eaf6cc9315f51dee4b7"
+    },
+    "openverse-sfx": {
+      "source": "varnan-tech/opendirectory",
+      "commit": "caac7cda5621e289591e4e74b400e66ac72ad25b",
+      "sourceType": "github",
+      "skillPath": "skills/openverse-sfx/SKILL.md",
+      "computedHash": "faba16576e42b55c0b51ebf4bd131ac9a7b7c48fb62fa27326b03a141a54f928"
+    },
+    "real-sound": {
+      "source": "leonxlnx/earshot",
+      "commit": "7a7f7c5c70d4a763a1eca4b3666af7c77e313f97",
+      "sourceType": "github",
+      "skillPath": "skills/real-sound/SKILL.md",
+      "computedHash": "0caed483c0c11a7b3dcc7e449d2856a1845a9ea13251f2708ff0e9c4397045fb"
     }
   }
 }
