@@ -541,7 +541,7 @@ function caption(t) {
   if (Q.get('captions') === '0') return;
   let w = '', t0 = 0; for (const [tt, s] of CAPS) if (t >= tt) { w = s; t0 = tt; }
   if (!w) return;
-  const big = w === 'HIHUUU!' || w === 'PRIIIIT!', sp = speakerAt(t);
+  const big = w === 'HIHUUU!' || w === 'PRIIIIT!', sp = speakerAt(t0 + 0.05);   // speaker is locked to the caption line (30 Nov bug: tail of BUDI 'IYA, PAK.' showed SATRIA)
   const size = (big ? 108 : (w.length > 16 ? 40 : w.length > 13 ? 46 : 52)) * (W / 720) * (1 + 0.1 * Math.max(0, 1 - (t - t0) / 0.1));
   const cy = H * (big ? 0.3 : 0.72);
   og.save(); og.font = `700 ${size}px O`; og.textAlign = 'center'; og.textBaseline = 'middle';
@@ -573,7 +573,7 @@ function poseAt(t) {
   for (let k = -2; k <= 2; k++) { if (k === 0) continue; evalAt(t + k / 24); S.push({ w: W[k + 2], s: snapPose() }); }
   evalAt(t); const cur = snapPose();                                  // the real frame last: faces, props and visibility come from t itself
   FILTER_CAST.forEach((C, ci) => { const c = cur[ci]; if (!c.vis || c.rider) return;
-    const use = S.filter((x) => x.s[ci].vis && !x.s[ci].rider && x.s[ci].p.distanceTo(c.p) < 0.5);
+    const use = S.filter((x) => x.s[ci].vis && x.s[ci].p.distanceTo(c.p) < 0.5);   // samples still on the bike blend in: getting off is no longer a 1-frame snap
     if (!use.length) return;
     const wsum = 6 + use.reduce((a, x) => a + x.w, 0);
     const P = c.p.clone().multiplyScalar(6 / wsum); for (const x of use) P.addScaledVector(x.s[ci].p, x.w / wsum);
@@ -600,6 +600,8 @@ window.frame = (t) => {
 window.frameCam = (v) => { cam.position.set(v[0], v[1], v[2]); cam.lookAt(v[3], v[4], v[5]); cam.fov = v[6] || 45; cam.updateProjectionMatrix(); WORLD.focus(v[3], v[5], 14);
   composer.render(); og.clearRect(0, 0, W, H); og.drawImage(renderer.domElement, 0, 0); return out.toDataURL('image/jpeg', 0.85); };
 // shot diagnostics (no render): occlusion grid + how big the nearest head is on screen
+window.capAudit = () => { const out = []; for (let i = 0; i < Math.round(END * 24); i++) { const t = i / 24; let w = '', t0 = 0; for (const [tt, x] of CAPS) if (t >= tt) { w = x; t0 = tt; }
+  if (w && speakerAt(t) !== speakerAt(t0 + 0.05)) out.push([i, w, speakerAt(t0 + 0.05), speakerAt(t)]); } return out; };
 window.poseOnly = (t) => {     // animation + camera only (no render): for jitter analysis
   poseAt(t);
   const o = { cam: [...cam.position.toArray(), ...new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion).toArray(), cam.fov] };

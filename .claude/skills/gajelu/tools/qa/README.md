@@ -6,3 +6,4 @@ Jalankan setelah render frame (out/ep1f) atau langsung dari animasi (tanpa rende
 - `glitch.py <root>`: lonjakan beda antar-frame yang bukan di titik cut, dari JPG hasil render.
 - `flicker.py <root>`: piksel yang berubah lalu kembali (kedip/pop), dari JPG hasil render.
 Target sebelum render final: 0 frame di celah shot, sentakan hanya di cut, getaran nyaris 0.
+- `capaudit.js <root>`: frame yang label penutur captionnya berbeda dari penutur baris caption itu (pakai `window.capAudit()`).
