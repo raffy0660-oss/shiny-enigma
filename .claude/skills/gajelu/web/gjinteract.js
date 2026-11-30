@@ -1,0 +1,162 @@
+// Interaction kit for Kampung GajeLu (30 Nov, Irav: "bawa kopi", "ambil barang di kepala, dilawan dan didorong").
+// Everything here is a pure function of the pose it is given + time, so parallel / out-of-order rendering stays deterministic.
+//   reachPalm   : IK so the PALM (not the wrist) reaches a point, with the palm facing a given direction (cup stays upright)
+//   gripCurl    : curl the finger bones around what is held (native rigs; donor-rigged hands are one mitten block)
+//   placeInPalm / headTop / handover : props that sit in a palm, on a head, and move between them without a jump
+//   buildCollider / keepOutPoint / separateRoots / penetration : head sphere + torso capsule per character, so hands and bodies never pass through
+//   pushHands / staggerOffset : shove with both palms on the chest, and the reaction of the one being shoved
+import * as THREE from 'three';
+import { ik, aim, wpos } from './jrig.js';
+
+export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+export const clamp01 = (x) => Math.min(1, Math.max(0, x));
+export const ss = (a, b, t) => { const x = clamp01((t - a) / (b - a)); return x * x * (3 - 2 * x); };
+const UP = V(0, 1, 0), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion();
+
+// Hand-bone-local axes: n = out of the palm face, f = wrist -> fingers. Calibrated from the finger bones + the relaxed idle pose (calib.html, 30 Nov);
+// all donor-rigged characters share Satria's skeleton, so they share these values.
+const SAT = { L: { n: [-0.23, -0.011, 0.973], f: [0.02, 1, 0.016] }, R: { n: [-0.54, -0.006, 0.841], f: [0.015, 1, 0.017] } };
+export const PALM = { satria: SAT, pakrt: SAT, budi: SAT, wati: SAT, ucup: SAT, reyhan: SAT, wowo: SAT, adit: SAT };
+const axes = (C, P) => (PALM[C.name] || PALM[C.base?.name] || SAT)[P[0]];
+
+export function basisOf(C) { const f = V(0, 0, 1).applyQuaternion(C.root.getWorldQuaternion(_q)).setY(0).normalize(); return { f, l: UP.clone().cross(f).normalize(), u: UP }; }
+
+// ---- stretchy arms (chibi arms are 22-31 cm: Pak RT cannot even reach his own face) ----------------------------------------------
+// Elbow and wrist are moved outward along the arm; the mesh in the blend zones stretches with them (rubber-hose cartoon stretch), the hand stays rigid.
+const _arm = new WeakMap();
+function armRest(C, P) { let r = _arm.get(C); if (!r) { r = {}; _arm.set(C, r); } if (!r[P]) r[P] = { fo: C.bones[P + 'Forearm'].position.clone(), ha: C.bones[P + 'Hand'].position.clone() }; return r[P]; }
+export function stretchArm(C, P, k) { const r = armRest(C, P); C.bones[P + 'Forearm'].position.copy(r.fo).multiplyScalar(k); C.bones[P + 'Hand'].position.copy(r.ha).multiplyScalar(k); C.root.updateMatrixWorld(true); }
+export function resetStretch(C) { for (const P of ['L_', 'R_']) { const r = _arm.get(C); if (r && r[P]) stretchArm(C, P, 1); } }
+export const STRETCH_MAX = 3.0;
+
+// ---- palm frame ------------------------------------------------------------------------------------------------------
+export function palmFrame(C, P) {
+  const hand = C.bones[P + 'Hand'], q = hand.getWorldQuaternion(new THREE.Quaternion()), a = axes(C, P);
+  const f = V(...a.f).applyQuaternion(q).normalize(), n = V(...a.n).applyQuaternion(q).normalize();
+  return { pos: wpos(C, P + 'Palm'), f, n, z: f.clone().cross(n), q };
+}
+export function orientPalm(C, P, nW, fW, w = 1) {
+  const hand = C.bones[P + 'Hand'], a = axes(C, P);
+  const dF = fW.clone().normalize(); let dN = nW.clone().sub(dF.clone().multiplyScalar(nW.dot(dF)));
+  if (dN.lengthSq() < 1e-6) dN = Math.abs(dF.y) < 0.9 ? UP.clone().sub(dF.clone().multiplyScalar(dF.y)) : V(1, 0, 0); dN.normalize();
+  const lF = V(...a.f).normalize(); let lN = V(...a.n); lN.sub(lF.clone().multiplyScalar(lN.dot(lF))).normalize();
+  const Md = new THREE.Matrix4().makeBasis(dF, dN, dF.clone().cross(dN)), Ml = new THREE.Matrix4().makeBasis(lF, lN, lF.clone().cross(lN));
+  const qd = new THREE.Quaternion().setFromRotationMatrix(Md), ql = new THREE.Quaternion().setFromRotationMatrix(Ml);
+  const qW = qd.multiply(ql.invert()), pw = hand.parent.getWorldQuaternion(_q2).invert(), local = pw.multiply(qW);
+  if (w >= 1) hand.quaternion.copy(local); else hand.quaternion.slerp(local, w);
+  hand.updateMatrixWorld(true);
+}
+const defaultPole = (C, P) => { const b = basisOf(C), sh = wpos(C, P + 'Upperarm'), s = P[0] === 'L' ? 1 : -1; return sh.addScaledVector(b.f, -0.25).addScaledVector(b.l, s * 0.28).addScaledVector(UP, -0.3); };
+// PALM at `target`, palm face toward `n`, fingers toward `f` (both optional). Re-solves a few times because turning the hand moves the palm.
+export function reachPalm(C, P, target, { n = null, f = null, pole = null, w = 1, stretch = true } = {}) {
+  const up = C.bones[P + 'Upperarm'], lo = C.bones[P + 'Forearm'], ha = C.bones[P + 'Hand'], pl = pole || defaultPole(C, P), T = target.clone();
+  if (stretch) { const sh = wpos(C, P + 'Upperarm'), palmLen = wpos(C, P + 'Palm').distanceTo(wpos(C, P + 'Hand')); armRest(C, P);
+    const need = Math.max(0, T.distanceTo(sh) - palmLen * 0.85), k = Math.min(STRETCH_MAX, Math.max(1, need / (C.col.armL * 0.97))); stretchArm(C, P, k); }
+  for (let k = 0; k < 4; k++) {
+    if (n) orientPalm(C, P, n, f || basisOf(C).f, w);
+    C.root.updateMatrixWorld(true); const off = wpos(C, P + 'Palm').sub(wpos(C, P + 'Hand'));
+    ik(up, lo, ha, T.clone().sub(off), pl); ha.updateMatrixWorld(true);
+  }
+  if (n) { orientPalm(C, P, n, f || basisOf(C).f, w); C.root.updateMatrixWorld(true); }
+  return wpos(C, P + 'Palm').distanceTo(T);                       // reach error in metres (QA)
+}
+// the palm that is already in place keeps tracking a moving point (used after the pose filter smoothed a contact)
+export function reachWeighted(C, P, target, opts, w) { if (w <= 0.001) return; const cur = wpos(C, P + 'Palm'); reachPalm(C, P, cur.lerp(target, w), opts); }
+
+// ---- fingers ---------------------------------------------------------------------------------------------------------
+function rotBoneWorld(b, axis, ang) {
+  const qw = b.getWorldQuaternion(new THREE.Quaternion()), qr = new THREE.Quaternion().setFromAxisAngle(axis, ang), pw = b.parent.getWorldQuaternion(new THREE.Quaternion()).invert();
+  b.quaternion.copy(pw.multiply(qr.multiply(qw))); b.updateMatrixWorld(true);
+}
+export function gripCurl(C, P, amount, thumb = 0.5) {
+  if (amount <= 0.001 || !C.bones[P + 'Index1']) return;
+  const F = palmFrame(C, P), axis = F.f.clone().cross(F.n).normalize();
+  for (const [name, k] of [['Index', 1], ['Mid', 1.05], ['Ring', 1.0], ['Pinky', 0.9]]) for (const [j, a] of [[1, 0.75], [2, 0.95], [3, 0.7]]) { const b = C.bones[P + name + j]; if (b) rotBoneWorld(b, axis, amount * k * a); }
+  for (const [j, a] of [[1, 0.35], [2, 0.5], [3, 0.4]]) { const b = C.bones[P + 'Thumb' + j]; if (b) rotBoneWorld(b, axis, amount * thumb * a); }
+}
+
+// ---- props ------------------------------------------------------------------------------------------------------------
+export function placeInPalm(obj, C, P, off = [0, 0, 0], rot = null) {       // off in palm frame: x = along fingers, y = out of the palm (up when palm-up), z = across
+  const F = palmFrame(C, P); obj.position.copy(F.pos).addScaledVector(F.f, off[0]).addScaledVector(F.n, off[1]).addScaledVector(F.z, off[2]);
+  obj.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(F.f, F.n, F.z)); if (rot) obj.quaternion.multiply(_q.setFromEuler(new THREE.Euler(...rot)));
+}
+export function poseOf(obj) { return { p: obj.position.clone(), q: obj.quaternion.clone() }; }
+export function blendPose(obj, A, B, u) { u = clamp01(u); obj.position.copy(A.p).lerp(B.p, u); obj.quaternion.copy(A.q).slerp(B.q, u); }
+export function headTopPose(C, lift = 0.0) { const t = C.bones.HeadTop; const p = t.getWorldPosition(V()).addScaledVector(UP, lift), q = new THREE.Quaternion(); return { p, q }; }
+
+// ---- colliders ---------------------------------------------------------------------------------------------------------
+// Measured once in the bind pose: head sphere (+ a HeadTop / HeadC socket on the Head bone) and a torso capsule Hip -> Spine02.
+export function buildCollider(C) {
+  C.root.updateMatrixWorld(true); const sk = C.skinned, si = sk.geometry.attributes.skinIndex, sw = sk.geometry.attributes.skinWeight, B = sk.skeleton.bones, v = V();
+  const H = { min: V(1e9, 1e9, 1e9), max: V(-1e9, -1e9, -1e9) }, T = { min: V(1e9, 1e9, 1e9), max: V(-1e9, -1e9, -1e9) }; let top = null;
+  for (let i = 0; i < si.count; i++) { let bi = 0, bw = -1; for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w > bw) { bw = w; bi = si.getComponent(i, k); } }
+    const bn = B[bi].name; const isH = bn === 'Head', isT = /^(Hip|Waist|Spine01|Spine02)$/.test(bn); if (!isH && !isT) continue;
+    sk.getVertexPosition(i, v); sk.applyBoneTransform(i, v); v.applyMatrix4(sk.matrixWorld);
+    if (isH) { H.min.min(v); H.max.max(v); if (!top || v.y > top.y) top = v.clone(); } else { T.min.min(v); T.max.max(v); } }
+  const headC = H.min.clone().add(H.max).multiplyScalar(0.5), hs = H.max.clone().sub(H.min), headR = (hs.x + hs.y + hs.z) / 6 * 0.95;
+  const head = C.bones.Head; head.updateMatrixWorld(true);
+  const mkSock = (name, wp) => { const s = new THREE.Object3D(); s.name = name; s.position.copy(head.worldToLocal(wp.clone())); head.add(s); C.bones[name] = s; C.rest[name] = s.quaternion.clone(); };
+  mkSock('HeadC', headC); mkSock('HeadTop', top);
+  armRest(C, 'L_'); armRest(C, 'R_'); const ts = T.max.clone().sub(T.min); C.col = { headR, torsoR: Math.min(ts.x, ts.z) / 2 * 0.95, armL: wpos(C, 'L_Upperarm').distanceTo(wpos(C, 'L_Forearm')) + wpos(C, 'L_Forearm').distanceTo(wpos(C, 'L_Hand')) };
+  return C.col;
+}
+const segPoint = (p, a, b) => { const ab = b.clone().sub(a), u = clamp01(p.clone().sub(a).dot(ab) / Math.max(1e-9, ab.lengthSq())); return a.clone().addScaledVector(ab, u); };
+export function keepOutPoint(p, C, margin = 0.02) {
+  const hc = wpos(C, 'HeadC'), r = C.col.headR + margin, d = p.clone().sub(hc); if (d.length() < r) p.copy(hc).add(d.setLength(r));
+  const a = wpos(C, 'Hip'), b = wpos(C, 'Spine02'), c = segPoint(p, a, b), r2 = C.col.torsoR + margin, d2 = p.clone().sub(c); if (d2.length() < r2) p.copy(c).add(d2.setLength(r2));
+  return p;
+}
+export function depthInside(p, C) {            // how deep (m) a point is inside the other character's head sphere / torso capsule (0 = outside)
+  const hc = wpos(C, 'HeadC'), dh = C.col.headR - p.distanceTo(hc), c = segPoint(p, wpos(C, 'Hip'), wpos(C, 'Spine02')), dt = C.col.torsoR - p.distanceTo(c); return Math.max(0, dh, dt);
+}
+// any palm that ended up inside another character (free-hanging arms of two characters standing close) is moved out of that body
+export function avoidHands(list, margin = 0.02) { let moved = 0;
+  for (const C of list) for (const P of ['L_', 'R_']) for (const O of list) { if (O === C) continue; const p = wpos(C, P + 'Palm'); if (depthInside(p, O) > 0.004) { reachPalm(C, P, keepOutPoint(p.clone(), O, margin), { stretch: false }); moved++; } }
+  return moved; }
+export function separateRoots(list, gap = 0.04) {      // horizontal push-apart of character roots (torso radii)
+  for (let it = 0; it < 3; it++) for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) { const A = list[i], Bc = list[j], pa = A.root.position, pb = Bc.root.position;
+    const dx = pb.x - pa.x, dz = pb.z - pa.z, d = Math.hypot(dx, dz), need = A.col.torsoR + Bc.col.torsoR + gap; if (d < need && d > 1e-6) { const k = (need - d) / 2 / d; pa.x -= dx * k; pa.z -= dz * k; pb.x += dx * k; pb.z += dz * k; } }
+}
+
+// ---- pushing ------------------------------------------------------------------------------------------------------------
+// Both palms of `pusher` on the chest of `target`. u: 0 = hands at the own chest, 1 = arms extended into the target. Returns the contact point.
+export function pushHands(pusher, target, u, { spread = 0.13, height = 0.0 } = {}) {
+  const pc = wpos(pusher, 'Spine02'), tc = wpos(target, 'Spine02'), dir = tc.clone().sub(pc).setY(0).normalize(), lat = UP.clone().cross(dir).normalize();
+  const contact = tc.clone().addScaledVector(dir, -(target.col.torsoR + 0.02)).add(V(0, height, 0));
+  const own = pc.clone().addScaledVector(dir, pusher.col.torsoR * 0.6 + 0.1).add(V(0, -0.02, 0)), e = u * u * (3 - 2 * u);
+  for (const [P, s] of [['L_', 1], ['R_', -1]]) { const tp = own.clone().lerp(contact, e).addScaledVector(lat, s * spread); reachPalm(pusher, P, tp, { n: dir.clone(), f: UP.clone().addScaledVector(dir, 0.25), pole: wpos(pusher, P + 'Upperarm').addScaledVector(lat, s * 0.5).addScaledVector(UP, -0.1) }); }
+  return contact;
+}
+// the shoved body: horizontal displacement along dir with a quick start and a soft settle, plus a lean back. Returns { dx, lean }.
+export function staggerOffset(t, t0, dir, dist = 0.8, dur = 0.7) {
+  const u = clamp01((t - t0) / dur), e = 1 - Math.pow(1 - u, 3), over = u < 1 ? 0 : 0, lean = Math.sin(Math.min(1, (t - t0) / (dur * 1.6)) * Math.PI) * (t >= t0 ? 1 : 0);
+  return { off: dir.clone().multiplyScalar(dist * e + over), lean };
+}
+export function leanSpine(C, dirW, amount) { const sp = wpos(C, 'Spine01'); aim(C.bones.Spine01, C.bones.Spine02, sp.clone().add(UP).addScaledVector(dirW, amount)); }
+export function lookAtPoint(C, p, w = 0.8) { const n = wpos(C, 'NeckTwist01'), d = p.clone().sub(wpos(C, 'Head')).normalize(); aim(C.bones.NeckTwist01, C.bones.Head, n.clone().add(UP).addScaledVector(d, w)); }
+
+// ---- simple ballistic flight for a released prop (analytic, deterministic) ----------------------------------------------
+export function ballistic(p0, v0, t, groundY, bounce = 0.35) {
+  const g = -9.8; let y = p0.y, vy = v0.y, tt = 0, x = p0.x, z = p0.z, vx = v0.x, vz = v0.z, rest = false; const dt = 1 / 240;
+  for (; tt < t; tt += dt) { vy += g * dt; y += vy * dt; x += vx * dt; z += vz * dt; if (y < groundY) { y = groundY; if (Math.abs(vy) > 0.5) { vy = -vy * bounce; vx *= 0.7; vz *= 0.7; } else { vy = 0; vx *= 0.9; vz *= 0.9; rest = true; } } }
+  return { p: V(x, y, z), rest };
+}
+
+// ---- props: a rubber duck and a coffee cup (world size, metres) --------------------------------------------------------
+export function makeDuck(s = 1) {
+  const g = new THREE.Group(), y = new THREE.MeshStandardMaterial({ color: '#ffd23f', roughness: 0.45 }), o = new THREE.MeshStandardMaterial({ color: '#ff8a1f', roughness: 0.5 });
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.075 * s, 16, 12), y); body.scale.set(1.15, 0.85, 1); body.position.y = 0.065 * s; g.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.048 * s, 14, 10), y); head.position.set(0.06 * s, 0.14 * s, 0); g.add(head);
+  const beak = new THREE.Mesh(new THREE.BoxGeometry(0.04 * s, 0.014 * s, 0.04 * s), o); beak.position.set(0.11 * s, 0.13 * s, 0); g.add(beak);
+  for (const z of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.008 * s, 8, 6), new THREE.MeshBasicMaterial({ color: '#111' })); e.position.set(0.085 * s, 0.155 * s, z * 0.028 * s); g.add(e); }
+  const tail = new THREE.Mesh(new THREE.ConeGeometry(0.03 * s, 0.06 * s, 8), y); tail.position.set(-0.085 * s, 0.1 * s, 0); tail.rotation.z = Math.PI / 2 + 0.5; g.add(tail);
+  g.traverse((m) => { if (m.isMesh) m.castShadow = true; }); return g;   // origin = underside of the body, +y up, beak toward +x
+}
+export function makeCup() {
+  const g = new THREE.Group(), w = new THREE.MeshStandardMaterial({ color: '#f4efe6', roughness: 0.35 }), c = new THREE.MeshStandardMaterial({ color: '#3a2214', roughness: 0.2 });
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.044, 0.11, 20, 1, true), w); cup.position.y = 0.055; g.add(cup);
+  const bot = new THREE.Mesh(new THREE.CircleGeometry(0.044, 20), w); bot.rotation.x = -Math.PI / 2; bot.position.y = 0.001; g.add(bot);
+  const cof = new THREE.Mesh(new THREE.CircleGeometry(0.054, 20), c); cof.rotation.x = -Math.PI / 2; cof.position.y = 0.092; cof.name = 'coffee'; g.add(cof);
+  const han = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.007, 8, 16, Math.PI), w); han.position.set(0.062, 0.058, 0); han.rotation.z = -Math.PI / 2; g.add(han);
+  g.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.material.side = THREE.DoubleSide; } }); return g;   // origin = base of the cup, +y up
+}

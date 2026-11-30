@@ -187,3 +187,14 @@ Pemicu: peluit Pak RT terlihat dipegang di lengan, karena prop ditempel ke **sen
 - Dada tidak boleh ikut tulang bahu (|x| < 0,6 × lebar badan): sebelumnya seluruh dada kaus Ucup ikut bahu.
 - Cek rig setiap ada karakter baru: `tools/qa/rigrun.js` + `web/rigview.html` (lihat `tools/qa/README.md`).
 - Jarak sendi pergelangan → telapak: satria 3–6 cm, reyhan 4 cm, wowo 5 cm, adit 4–5 cm, pakrt 9 cm, budi 5 cm, wati 4–6 cm, ucup 2,5 cm.
+
+## Kit interaksi (30 Nov): bawa barang, ambil dari kepala, tarik-menarik, dorong
+`web/gjinteract.js` + halaman uji `web/interact.html?scene=a|b` (A = Wati bawa kopi jalan lalu menyesap; B = Pak RT mengambil bebek dari kepala Wati, direbut, didorong dua telapak, bebek terlempar, diambil lagi dan dipasang kembali). QA: `tools/qa/iqa.js`.
+- **Temuan penting: lengan karakter chibi sangat pendek** (bahu → pergelangan: Pak RT 22 cm, Wati 31 cm, sementara bahu setinggi 0,9 m dan kepala 0,6 m). Mulut Wati 45 cm di depan bahunya, tidak mungkin sampai tanpa trik. Karena itu `reachPalm` memakai **lengan melar ala kartun** (`stretchArm`, siku dan pergelangan digeser keluar sampai ×3, mesh di zona sambungan ikut memanjang, tangan tetap kaku). Panggil `resetStretch(C)` di awal tiap frame.
+- `reachPalm(C,'R_',target,{n,f,pole,stretch})`: TELAPAK sampai target, muka telapak ke arah `n` (cangkir tetap tegak: selisih 0,006° saat jalan), jari ke arah `f`. Mengembalikan selisih jangkauan (m).
+- `gripCurl(C,P,amount)`: jari melengkung (hanya rig asli: satria, reyhan, wowo, adit; tangan donor satu blok kaku).
+- Prop: `placeInPalm`, `headTopPose` (socket `HeadTop` di kepala), `blendPose`, `ballistic` (lemparan analitik + pantulan), `makeDuck`, `makeCup`. Perpindahan kepala → telapak → tanah memakai interpolasi pose, tidak pernah melompat (QA: nol lompatan > 35 cm/frame).
+- Collider (`buildCollider`, panggil sekali saat pose bind): bola kepala + kapsul badan. `keepOutPoint`, `depthInside`, `separateRoots`, `avoidHands` (telapak yang masuk badan lawan dikeluarkan).
+- Dorong: `pushHands(pusher,target,u)` (dua telapak di dada target), reaksi: klip Mawar `hit_to_body_01` + geser badan + `leanSpine`.
+- Klip Mawar yang dipakai: walk, idle, standing_relax, angry_02, hit_to_body_01. Yang siap dipakai lagi: hit_to_head, box_01..03, front_kick_01/02, fall, hug, lift_heavy, football_catch.
+- Batas yang diketahui: aksesori yang menyatu dengan mesh (topi kerucut, bebek di TV Reyhan) tidak bisa diambil, harus prop terpisah; collider hanya bola+kapsul (tembus sesekali ≤ 6 cm); belum terhubung ke `poseAt` (penghalus pose) di `_mainFull_b.js`, jadi kontak perlu di-solve ulang setelah penghalus bila dipakai di episode.
