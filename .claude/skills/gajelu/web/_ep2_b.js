@@ -153,10 +153,13 @@ const TEA = (() => { const g = new THREE.Group(), glass = new THREE.Mesh(new THR
   const tea = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.04, 0.12, 16), new THREE.MeshStandardMaterial({ color: '#b2561e', roughness: 0.35 })); tea.position.y = -0.015;
   const straw = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.2, 6), new THREE.MeshStandardMaterial({ color: '#ff4d6d' })); straw.position.set(0.012, 0.07, 0); straw.rotation.z = -0.12; g.add(glass, tea, straw);
   for (const [x, y, z] of [[0.012, 0.03, 0.01], [-0.015, 0.0, -0.01], [0.0, 0.05, -0.015]]) { const ice = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.026, 0.026), new THREE.MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: 0.7 })); ice.position.set(x, y, z); ice.rotation.set(x * 40, y * 20, 0); g.add(ice); }
-  g.traverse((o) => { o.castShadow = false; }); return prop(g, budi.bones.R_Palm); })();
+  g.traverse((o) => { o.castShadow = false; }); return prop(g, scene); })();   // world-space prop: NOT parented to the hand bone, so it never tilts with the wrist or sinks into the hand (see placeTea)
+const TEAJ = V3();                                   // tiny positional jiggle a scene may add (no rotation: the tea always stays upright)
+const TEA_ON_PALM = 0.085;                           // glass centre above the palm centre: the glass sits ON the palm, bottom touching
+function placeTea() { if (!TEA.visible) return; budi.root.updateMatrixWorld(true); const p = budi.bones.R_Palm.getWorldPosition(V3()); TEA.position.copy(p).add(V3(0, TEA_ON_PALM, 0)).add(TEAJ); TEA.rotation.set(0, 0, 0); }
 function budiBase(P, yaw, t, { lean: ln = -0.12 } = {}) { place(budi, P, yaw); play(budi, 'standing_relax', t * 0.8); budi.root.updateMatrixWorld(true); lean(budi, ln, 0); budi.root.updateMatrixWorld(true); }
 function holdGlass(k = 1, sip = 0) {            // right hand carries the glass at the belly; sip lifts it to the mouth
-  TEA.visible = true; TEA.position.set(0.0, 0.0, 0.0); const palm = at(budi, 'Hip', 0.28, -0.12, 0.2 + 0.28 * sip); armPalm(budi, 'R_', palm, 0.1, -0.4, -0.2); }
+  TEA.visible = true; const palm = at(budi, 'Hip', 0.28, -0.12, 0.2 + 0.28 * sip); armPalm(budi, 'R_', palm, 0.1, -0.4, -0.2); }
 function budiFace(t, o = {}) { const sp = talking(t, 'BUDI'); budi.setFace({ open: sp ? Math.min(0.9, talk(t, 1.2)) : 0, blink: blinkAt(t, 11), ...o }); if (sp) speakHead(budi, t, 0.9, 11); }
 function satTalk(t, o = {}) { const sp = talking(t, 'SATRIA'); sat.setFace({ open: sp ? Math.min(0.95, talk(t, 1.25)) : 0, blink: blinkAt(t, 12), ...o }); if (sp) speakHead(sat, t, 1.0, 12); return sp; }
 const camPlace = (obj, right, up, fwd) => { cam.updateMatrixWorld(true); obj.position.copy(cam.localToWorld(V3(right, up, -fwd))); };

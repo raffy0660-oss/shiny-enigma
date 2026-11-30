@@ -19,7 +19,7 @@ scn({ id: 's17', t0: 114.1, t1: 117.3, indoor: false,
     lean(sat, 0.18 * rage + 0.2 * ss(115.5, 115.9, tf), 0); look(sat, V3(-1, 0.1, 0).normalize(), 1); tiltHead(sat, 0.1 * Math.sin(tf * 21) * rage, 0, shake * 3);
     const sp = talking(tf, 'SATRIA') && t < 116.8; sat.setFace({ expr: 'angry', open: sp ? Math.min(0.95, talk(tf, 1.4)) : (t >= 116.8 ? 0.8 : 0), look: [-0.2, 0.2], blink: 0 }); if (sp) speakHead(sat, tf, 1.2, 12); blobUnder(sat);
     // Budi: blinks, nudges the fish bowl
-    budiBase(bP, Math.PI / 2, t, { lean: -0.12 }); holdGlass(1, 0); TEA.visible = true; TEA.rotation.set(0, 0, 0);
+    budiBase(bP, Math.PI / 2, t, { lean: -0.12 }); holdGlass(1, 0); TEA.visible = true;
     const fix = pulse(116.4, 116.8, t); armPalm(budi, 'L_', wpos(budi, 'L_Hand').lerp(BUD2().add(V3(0, 0.5, 0.15)), 0), 0, 0.3, -0.2);
     if (fix > 0.01) { const sh2 = wpos(budi, 'L_Upperarm'), tg = BUD2().add(V3(0, 0.52, 0.17)); armPalm(budi, 'L_', sh2.clone().add(tg.sub(sh2).setLength(budi.armL * 0.97)).lerp(at(budi, 'Hip', 0.05, 0.3, 0), 1 - fix), 0, 0.3, -0.2); }
     budiFace(t, { look: [0, 0.2], mouth: 'grin', blink: pulse(116.32, 116.55, t) > 0.5 ? 1 : 0 }); blobUnder(budi);

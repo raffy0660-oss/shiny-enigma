@@ -31,6 +31,6 @@ scn({ id: 's10', t0: 68.0, t1: 75.6, indoor: false,
     if (t >= 70.2) { const sip = pulse(72.0, 72.5, t) + pulse(74.7, 75.5, t); budi.root.updateMatrixWorld(true); lean(budi, -0.1, 0);
       const pnt = pulse(73.2, 74.5, t); const palm = at(budi, 'Hip', 0.28, -0.12, 0.2 + 0.32 * sip); const sh = wpos(budi, 'R_Upperarm'); const tgt = DLG.sat.clone().add(V3(0, 0.8, 0)); const pa = sh.clone().add(tgt.sub(sh).setLength(budi.armL * 0.7));
       armPalm(budi, 'R_', palm.lerp(pa, pnt), 0.1, -0.4, -0.2);
-      budi.updateMatrixWorld?.(); TEA.visible = true; TEA.rotation.set(0.0, 0, 0.9 * sip);
+      TEA.visible = true;
       budiFace(t, { brows: (t > 72.7 && t < 74.0) ? 'up' : undefined, look: [0.3, 0] }); tiltHead(budi, 0.14 * pulse(72.8, 74.4, t), 0, 0); blobUnder(budi); }
   } });

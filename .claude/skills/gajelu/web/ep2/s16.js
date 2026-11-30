@@ -21,6 +21,5 @@ scn({ id: 's16', t0: 109.4, t1: 114.1, indoor: false,
     armPalm(budi, 'R_', palm.clone().lerp(pa, prd), 0.1, -0.4, -0.2);
     if (rel < 0.99) for (const P of ['L_']) { const sh2 = wpos(budi, P + 'Upperarm'), tgt = BUDH().add(V3(0, 0.55, 0.13)); armPalm(budi, P, sh2.clone().add(tgt.sub(sh2).setLength(budi.armL * 0.97)).lerp(at(budi, 'Hip', 0.05, 0.3, 0), rel), 0, 0.3, -0.2); }
     else armPalm(budi, 'L_', at(budi, 'Hip', 0.05, 0.3, 0), 0, 0.3, -0.2);
-    TEA.rotation.set(0, 0, 0);
     tiltHead(budi, 0.06 * Math.sin(t * 1.4), -0.14 * prd, 0); budiFace(t, { brows: prd > 0.3 ? 'up' : undefined, look: [0, 0.1], mouth: prd > 0.2 ? 'grin' : undefined }); blobUnder(budi);
   } });

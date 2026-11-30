@@ -5,7 +5,7 @@ window.EP2_SCENES = SCENES; Object.assign(globalThis, { sat, wowo, budi, budi2, 
 window.frame = (t) => {
   hideAll(); OVER.length = 0; for (const f of RESETS) f(); STATE.bw = STATE.flash = STATE.black = STATE.whip = 0;
   const S = sceneAt(t); if (S !== CUR) { CUR = S; if (S.setup) S.setup(); } lighting(S.indoor);
-  const c = camera(t, S); S.perform(t, c);
+  TEAJ.set(0, 0, 0); const c = camera(t, S); S.perform(t, c); placeTea();
   for (const R of [LV, BD]) R.update(t); KT.fridgeLight.intensity = KT.fridgeLight.visible ? 2 : 0;
   grade.uniforms.bw.value = STATE.bw; grade.uniforms.flash.value = STATE.flash; whip.uniforms.amt.value = STATE.whip;
   if (Q.get('raw') === '1') renderer.render(scene, cam); else composer.render();

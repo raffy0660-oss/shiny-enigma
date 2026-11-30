@@ -25,7 +25,7 @@ scn({ id: 's15', t0: 105.4, t1: 109.4, indoor: false,
     TEA.visible = true; const handsUp = guard;
     if (handsUp > 0.01) for (const P of ['L_', 'R_']) { const sh = wpos(budi, P + 'Upperarm'), tgt = BUDH().add(V3(0, 0.55, -0.13 * (P === 'L_' ? -1 : 1) * -1)); armPalm(budi, P, wpos(budi, P + 'Hand').lerp(sh.clone().add(tgt.sub(sh).setLength(budi.armL * 0.97)), handsUp), 0, S_(P) * 0.3, -0.2); }
     else holdGlass(1, 0);
-    TEA.rotation.set(0.0, 0, 0.7 * Math.sin((t - 108.2) * 22) * Math.exp(-(t - 108.2) * 3.5) * (t > 108.2 ? 1 : 0));
+    { const j = Math.sin((t - 108.2) * 22) * Math.exp(-(t - 108.2) * 3.5) * (t > 108.2 ? 1 : 0); TEAJ.set(0.03 * j, 0.015 * Math.abs(j), 0.02 * j); }   // the glass jiggles (position only), stays upright
     budiFace(t, { brows: 'up', look: [-0.4, 0.5], mouth: guard > 0.4 ? 'shout' : undefined, open: guard > 0.4 ? Math.max(0.4, talk(t, 1.2)) : 0 }); tiltHead(budi, 0.1 * guard, 0.1 * back, 0); blobUnder(budi);
     satTalk(t, { expr: t > 109.2 ? 'confused' : 'determined', look: [0, 0.3], blink: 0 }); blobUnder(sat);
   } });
