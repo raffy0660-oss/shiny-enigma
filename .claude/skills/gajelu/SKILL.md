@@ -178,3 +178,12 @@ Temuan di ep1: 15 frame "nyelip", ±60 sentakan pose, dan getaran di 838 frame. 
 
 ## Rumah hero (30 Nov, ide Irav)
 Rumah yang DIPAKAI adegan dibuat prosedural (`web/gjhouse.js` → `buildHeroHouse`): tekstur kanvas tajam (plester, genteng, keramik, kayu), **lubang pintu sungguhan + daun pintu berengsel** (`setDoor(u)`), ruang dalam berlampu hangat, teras bertiang, pagar dengan **gerbang besi berengsel** (`setGate(u)`), plus `knobWorld()` dan `gateBarWorld()` untuk IK tangan. Rumah latar tetap model Tripo. Cara pakai: di `gajelu.js` beri `house(..., { hero: 'nama' })` (gjtripo melewati rumah hero), lalu `_head5.js` membangunnya ke `HERO.nama`. Contoh: rumah Satria (No.7) di Gang Mawar.
+
+## Rig akurat: tangan vs lengan vs kaki (30 Nov)
+Pemicu: peluit Pak RT terlihat dipegang di lengan, karena prop ditempel ke **sendi pergelangan**, padahal telapak kartun Pak RT ada 9 cm lebih ke luar (tangannya 16 cm).
+- **Socket telapak dan telapak kaki untuk SEMUA karakter** (`addSockets` di `jrig.js`): `L_Palm`/`R_Palm` = pusat vertex yang ikut tulang Hand + jari, `L_Sole`/`R_Sole` = pusat kaki diturunkan ke vertex terbawah. Jadi Object3D anak tulang, ikut semua pose. **Prop yang dipegang → `R_Palm`/`L_Palm`, bukan `R_Hand`.**
+- **`armPalm(C, 'R_', target, ...)`** (`_main20_a.js`): IK yang membuat TELAPAK mencapai target (gagang pintu, peluit, gerbang, setang baru). `arm()` lama menaruh pergelangan di target.
+- **Sendi terukur** (`ARM_FIX` di `jrig.js`, diukur dengan penggaris di `armview.html`): Wati bahu 0,17 / siku 0,29 / pergelangan 0,355 (dulu bahunya di ujung lengan baju), Ucup bahu 0,19 / siku 0,24 / pergelangan 0,285 (dulu pergelangannya di ujung jari). Pak RT dan Budi sudah tepat lewat deteksi otomatis.
+- Dada tidak boleh ikut tulang bahu (|x| < 0,6 × lebar badan): sebelumnya seluruh dada kaus Ucup ikut bahu.
+- Cek rig setiap ada karakter baru: `tools/qa/rigrun.js` + `web/rigview.html` (lihat `tools/qa/README.md`).
+- Jarak sendi pergelangan → telapak: satria 3–6 cm, reyhan 4 cm, wowo 5 cm, adit 4–5 cm, pakrt 9 cm, budi 5 cm, wati 4–6 cm, ucup 2,5 cm.

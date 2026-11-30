@@ -81,6 +81,9 @@ function stand(C, P, yaw, t, { tc = null, k = 1, idle = 0, sway = 0 } = {}) {
 function basis(C) { const f = C.root.getWorldDirection(V3()); f.y = 0; f.normalize(); return { f, l: V3().crossVectors(V3(0, 1, 0), f).normalize() }; }
 function at(C, bone, df, dl, du) { const { f, l } = basis(C); return wpos(C, bone).addScaledVector(f, df).addScaledVector(l, dl).add(V3(0, du, 0)); }
 function arm(C, P, target, pf, pl, pu) { const { f, l } = basis(C), sh = wpos(C, P + 'Upperarm'); ik(B(C, P + 'Upperarm'), B(C, P + 'Forearm'), B(C, P + 'Hand'), target, sh.clone().addScaledVector(f, pf).addScaledVector(l, pl).add(V3(0, pu, 0))); }
+// palm IK (30 Nov): the PALM reaches the target, not the wrist joint (big cartoon hands: Pak RT's palm is 9 cm past his wrist)
+function armPalm(C, P, target, pf, pl, pu) { const palm = C.bones[P + 'Palm']; if (!palm) return arm(C, P, target, pf, pl, pu);
+  for (let k = 0; k < 3; k++) { C.root.updateMatrixWorld(true); const off = wpos(C, P + 'Palm').sub(wpos(C, P + 'Hand')); arm(C, P, target.clone().sub(off), pf, pl, pu); } }
 const S_ = (P) => (P === 'L_' ? 1 : -1);
 function handsOnHips(C) { const hw = wpos(C, 'L_Thigh').distanceTo(wpos(C, 'R_Thigh')) / 2 + 0.08; for (const P of ['L_', 'R_']) arm(C, P, at(C, 'Hip', 0.0, S_(P) * hw, 0.06), -0.15, S_(P) * 0.6, 0); }
 function pointAt(C, P, tgt) { const sh = wpos(C, P + 'Upperarm'); arm(C, P, sh.clone().add(tgt.clone().sub(sh).setLength(C.armL * 0.97)), 0, S_(P) * 0.2, -0.5); }

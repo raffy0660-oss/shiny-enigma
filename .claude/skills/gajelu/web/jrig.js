@@ -279,6 +279,23 @@ function drawScreen(S, f) {   // Reyhan's TV-head screen: pixel emoticon eyes
   S.t.needsUpdate = true;
 }
 
+// ---------------- palm / sole sockets ----------------
+// For each Hand / Foot bone: centre of the bind-pose vertices whose strongest weight is that bone (or its fingers / toes);
+// sole = that centre dropped to the lowest foot vertex. Stored as child Object3Ds of the bones, so they follow every pose.
+function addSockets(model, bones) {
+  model.updateMatrixWorld(true); let sk = null; model.traverse((o) => { if (o.isSkinnedMesh && !sk && o.visible !== false) sk = o; }); if (!sk) return;
+  const si = sk.geometry.attributes.skinIndex, sw = sk.geometry.attributes.skinWeight, N = si.count, B = sk.skeleton.bones, v = new THREE.Vector3();
+  const owner = (bn) => { const m = bn.match(/^([LR])_(Hand|Foot)$/); if (m) return m[1] + '_' + m[2];
+    const f = bn.match(/^([LR])_(Thumb|Index|Middle|Ring|Pinky|Finger)/); if (f) return f[1] + '_Hand'; const t = bn.match(/^([LR])_Toe/); if (t) return t[1] + '_Foot'; return null; };
+  const acc = {};
+  for (let i = 0; i < N; i++) { let bi = 0, bw = -1; for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w > bw) { bw = w; bi = si.getComponent(i, k); } }
+    const o = owner(B[bi].name); if (!o) continue; sk.getVertexPosition(i, v); sk.applyBoneTransform(i, v); v.applyMatrix4(sk.matrixWorld);
+    const a = acc[o] || (acc[o] = { n: 0, s: new THREE.Vector3(), minY: 1e9 }); a.n++; a.s.add(v); a.minY = Math.min(a.minY, v.y); }
+  for (const [o, a] of Object.entries(acc)) { const b = bones[o]; if (!b || a.n < 30) continue; const c = a.s.multiplyScalar(1 / a.n);
+    const isFoot = o.endsWith('Foot'); if (isFoot) c.y = a.minY;
+    const sock = new THREE.Object3D(); sock.name = o.replace('Hand', 'Palm').replace('Foot', 'Sole'); b.updateMatrixWorld(true); sock.position.copy(b.worldToLocal(c.clone())); b.add(sock); bones[sock.name] = sock; }
+}
+
 // ---------------- character loader ----------------
 export async function loadChar(name, { scale = 1.75, rotY = 0, donor = null, srcRotY = 0 } = {}) {
   const gl = donor ? { scene: await loadCharFromDonor(name, donor, { rotY: srcRotY }), animations: [] } : await loader.loadAsync(`lo/${name}.glb`);
@@ -288,6 +305,7 @@ export async function loadChar(name, { scale = 1.75, rotY = 0, donor = null, src
   model.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material) { softenMap(o.material, 0.8); addRim(o.material); o.material.metalness = 0; o.material.roughness = Math.max(0.6, o.material.roughness ?? 0.8); } }
     if (o.isSkinnedMesh) skinned = o; if (o.isBone) bones[o.name] = o; });
   root.updateMatrixWorld(true);
+  addSockets(model, bones);   // L_Palm / R_Palm / L_Sole / R_Sole: what the character holds or stands on (not the wrist / ankle joint)
   const rest = {}; for (const [n, b] of Object.entries(bones)) rest[n] = b.quaternion.clone();
   const C = { name, root, model, bones, rest, skinned, clips: gl.animations };
   { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -429,7 +447,9 @@ const MAIN = ['Hip', 'Waist', 'Spine01', 'Spine02', 'NeckTwist01', 'Head', 'L_Cl
   'L_Thigh', 'L_Calf', 'L_Foot', 'R_Thigh', 'R_Calf', 'R_Foot'];
 const CHILD = { Hip: 'Waist', Waist: 'Spine01', Spine01: 'Spine02', Spine02: 'NeckTwist01', NeckTwist01: 'Head', L_Clavicle: 'L_Upperarm', L_Upperarm: 'L_Forearm', L_Forearm: 'L_Hand',
   R_Clavicle: 'R_Upperarm', R_Upperarm: 'R_Forearm', R_Forearm: 'R_Hand', L_Thigh: 'L_Calf', L_Calf: 'L_Foot', R_Thigh: 'R_Calf', R_Calf: 'R_Foot' };
-function fitSkeletonToBody(geo, dsk, bones, byName, P) {
+// measured on the textured T-pose with a ruler (armview.html, 30 Nov): x of shoulder / elbow / wrist in the fitted model space (same both sides)
+const ARM_FIX = { wati: { sh: 0.17, el: 0.29, wr: 0.355 }, ucup: { sh: 0.19, el: 0.24, wr: 0.285 } };
+function fitSkeletonToBody(geo, dsk, bones, byName, P, name = '') {
   const BP = geo.attributes.position.array, NB = BP.length / 3;
   // donor mesh in its bind pose (world)
   const dg = dsk.geometry.attributes.position, AP = new Float32Array(dg.count * 3), v = new THREE.Vector3();
@@ -455,9 +475,11 @@ function fitSkeletonToBody(geo, dsk, bones, byName, P) {
     const loT = yBot + 0.4 * (armY0 - yBot);
     let sb = -1; for (let b = 4; b < NBIN; b++) if (hi[b] > lo[b] && lo[b] > loT) { sb = b; break; }
     let sbE = -1; for (let b = 4; b < NBIN; b++) if (ext(b) > 0 && ext(b) < torsoExt * 0.45) { sbE = b; break; }
+    const zlo = new Float32Array(NBIN).fill(1e9), zhi = new Float32Array(NBIN).fill(-1e9); for (let k = 0; k < NB; k++) { const x = BP[k * 3] * side, y = BP[k * 3 + 1]; if (x <= 0 || y < yBot || y > yTop || x > maxX) continue; const b = Math.min(NBIN - 1, Math.floor(x / maxX * NBIN)); zlo[b] = Math.min(zlo[b], BP[k * 3 + 2]); zhi[b] = Math.max(zhi[b], BP[k * 3 + 2]); }
+    (globalThis.__FITP = globalThis.__FITP || []).push({ side, maxX, armY0, yTop, yBot, y: Array.from(lo).map((v, i) => [+(v).toFixed(3), +(hi[i]).toFixed(3)]), z: Array.from(zlo).map((v, i) => [+(v).toFixed(3), +(zhi[i]).toFixed(3)]) });
     (globalThis.__FITD = globalThis.__FITD || []).push({ fwm: null, side, maxX: +maxX.toFixed(3), sbLo: sb, sbExt: sbE, prof: Array.from({ length: 20 }, (_, i) => { const b = i * 4; return [+lo[b].toFixed(2), +hi[b].toFixed(2)]; }) });
     if (sb < 0) continue;
-    const shX = (sb / NBIN) * maxX, tipX = maxX;
+    const AF = ARM_FIX[name], shX = AF ? AF.sh : (sb / NBIN) * maxX, tipX = maxX;
     const ys = [], zs = []; for (let k = 0; k < NB; k++) { const x = BP[k * 3] * side; if (x > shX + 0.2 * (tipX - shX) && x < shX + 0.8 * (tipX - shX) && BP[k * 3 + 1] > yBot && BP[k * 3 + 1] < yTop) { ys.push(BP[k * 3 + 1]); zs.push(BP[k * 3 + 2]); } }
     const armY = pct(ys, 0.5), armZ = pct(zs, 0.5);
     // donor proportions along its own arm
@@ -467,6 +489,7 @@ function fitSkeletonToBody(geo, dsk, bones, byName, P) {
     { const b0 = Math.floor(sb + 0.1 * (NBIN - sb)), b1 = Math.floor(sb + 0.4 * (NBIN - sb)), ex = []; for (let b = b0; b <= b1; b++) if (ext(b) > 0) ex.push(ext(b));
       const armE = pct(ex, 0.5); let wb = -1; for (let b = Math.floor(sb + 0.35 * (NBIN - sb)); b < NBIN; b++) if (ext(b) > 0 && ext(b) < armE * 0.68) { wb = b; break; }
       if (wb > 0) { const fwm = ((wb / NBIN) * maxX - shX) / (tipX - shX); if (fwm > 0.4 && fwm < 0.92) { fe = fe * (fwm / fw); fw = fwm; } } }
+    if (AF) { fe = (AF.el - shX) / (tipX - shX); fw = (AF.wr - shX) / (tipX - shX); }
     if (has(pre + 'Clavicle')) { const c = P(pre + 'Clavicle'); set(pre + 'Clavicle', new THREE.Vector3(c.x * (shX / Math.abs(aSh.x)) * 0.85, armY + (c.y - aSh.y), armZ)); }
     set(pre + 'Upperarm', new THREE.Vector3(side * shX, armY, armZ)); set(pre + 'Forearm', new THREE.Vector3(X(fe), armY, armZ)); set(pre + 'Hand', new THREE.Vector3(X(fw), armY, armZ));
     const rec = { wristX: X(fw), handI: byName[pre + 'Hand'], shX }; if (side > 0) out.R = rec; else out.L = rec;
@@ -504,7 +527,7 @@ export async function loadCharFromDonor(name, donorName, { rotY = 0, scale = 1.7
   // ---- fit the donor skeleton to THIS body (Irav 29 Nov: keep each character's own proportions) ----
   // joints move to B's anatomy measured on its T-pose mesh (shoulder/elbow/wrist from the arm, hips from the pelvis width, ankles from the soles);
   // bone ORIENTATIONS stay the donor's, so rest-delta retargeting (clipPose) is unchanged; bind inverses are recomputed for the fitted rest.
-  const FIT = globalThis.NOFIT ? null : fitSkeletonToBody(geo, dsk, bones, byName, P);
+  const FIT = globalThis.NOFIT ? null : fitSkeletonToBody(geo, dsk, bones, byName, P, name);
   const segs = MAIN.filter((n) => byName[n] !== undefined).map((n) => {
     const a = P(n); let b = CHILD[n] ? P(CHILD[n]) : null;
     if (!b) { // end bones: extend along the parent direction
@@ -536,7 +559,7 @@ export async function loadCharFromDonor(name, donorName, { rotY = 0, scale = 1.7
       let t = (ax * D[q * 3] + ay * D[q * 3 + 1] + az * D[q * 3 + 2]) / L2[q]; t = t < 0 ? 0 : t > 1 ? 1 : t;
       const ex = ax - D[q * 3] * t, ey = ay - D[q * 3 + 1] * t, ez = az - D[q * 3 + 2] * t;
       let d = Math.sqrt(ex * ex + ey * ey + ez * ez);
-      if (FIT) { const ax = Math.abs(x); if (ISARM[q] && ISCLAV[q] === false && ax < FIT.torsoX(x) * 0.9) d += 1; else if (!ISARM[q] && !ISCLAV[q] && !ISHEAD[q] && ax > FIT.torsoX(x) * 1.08 && y > FIT.armLowY) d += 1; }
+      if (FIT) { const ax = Math.abs(x); if (ISCLAV[q] && ax < FIT.torsoX(x) * 0.6) d += 1; if (ISARM[q] && ISCLAV[q] === false && ax < FIT.torsoX(x) * 0.9) d += 1; else if (!ISARM[q] && !ISCLAV[q] && !ISHEAD[q] && ax > FIT.torsoX(x) * 1.08 && y > FIT.armLowY) d += 1; }
       if (y > headY + 0.01 && !ISHEAD[q] && Math.abs(x - HP.x) < faceHW * 1.02 && Math.abs(z - HP.z) < faceHZ * 1.05) d += 0.2;
       if (d < d0) { d2 = d1; i2 = i1; d1 = d0; i1 = i0; d0 = d; i0 = q; } else if (d < d1) { d2 = d1; i2 = i1; d1 = d; i1 = q; } else if (d < d2) { d2 = d; i2 = q; }
     }

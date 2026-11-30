@@ -1,0 +1,43 @@
+<!doctype html><html><body style="margin:0;background:#222">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Rig inspector: every character in its bind (T) pose, mesh coloured by the bone that dominates each vertex,
+// white dot = Hand / Foot joint, black dot = centre of the vertices that really move with the hand / foot (palm / sole).
+//   rigview.html?n=satria,reyhan,...&pose=clipname&u=0.4
+import * as THREE from 'three'; import { loadChar, loadMotions, clipPose, resetPose } from './jrig.js';
+const Q = new URLSearchParams(location.search), names = (Q.get('n') || 'satria,reyhan,wowo,adit,pakrt,budi,wati,ucup').split(','), pose = Q.get('pose');
+const CAT = [['hand', /Hand|Finger|Thumb|Index|Middle|Ring|Pinky/, '#ff2d2d'], ['forearm', /Forearm/, '#ff9a1f'], ['upperarm', /Upperarm/, '#ffe14d'], ['clavicle', /Clavicle/, '#ff7fd0'],
+  ['head', /Head|Neck/, '#3f7bff'], ['foot', /Foot|Toe/, '#a24dff'], ['calf', /Calf/, '#18c7b0'], ['thigh', /Thigh/, '#7fe0ff'], ['torso', /./, '#4fc04f']];
+const catOf = (n) => CAT.find(([, re]) => re.test(n));
+const S = 380, out = document.createElement('canvas'); out.width = S * Math.min(4, names.length); out.height = S * 1.25 * Math.ceil(names.length / 4); const g = out.getContext('2d');
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(S, S * 1.25);
+const M = pose ? await loadMotions() : null, report = {};
+for (let ci = 0; ci < names.length; ci++) {
+  const n = names[ci], donor = ['budi', 'wati', 'pakrt', 'ucup'].includes(n) ? { donor: 'satria', srcRotY: -Math.PI / 2 } : n === 'reyhan' ? { rotY: -Math.PI / 2 } : {};
+  const C = await loadChar(n, { ...donor, scale: 1 }); resetPose(C);
+  if (pose && M.clips[pose]) clipPose(C, M, pose, M.clips[pose].duration * +(Q.get('u') || 0.45), { weight: 1 });
+  const s = new THREE.Scene(); s.background = new THREE.Color('#2a2730'); s.add(C.root); C.root.updateMatrixWorld(true);
+  const meshes = []; C.root.traverse((o) => { if (o.isSkinnedMesh && o.visible) meshes.push(o); if (o.isMesh && !o.isSkinnedMesh) o.visible = false; });
+  const acc = {}, v = new THREE.Vector3();
+  for (const m of meshes) {
+    const gsi = m.geometry.attributes.skinIndex, gsw = m.geometry.attributes.skinWeight, pos = m.geometry.attributes.position, col = new Float32Array(pos.count * 3), bones = m.skeleton.bones;
+    for (let i = 0; i < pos.count; i++) { let bi = 0, bw = -1; for (let k = 0; k < 4; k++) { const w = gsw.getComponent(i, k); if (w > bw) { bw = w; bi = gsi.getComponent(i, k); } }
+      const bn = bones[bi].name, [cat, , hex] = catOf(bn), c = new THREE.Color(hex); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+      if (cat === 'hand' || cat === 'foot') { m.getVertexPosition(i, v); m.applyBoneTransform(i, v); v.applyMatrix4(m.matrixWorld);
+        const side = /^L_|Left|_L\b|\.L/.test(bn) ? 'L' : /^R_|Right|_R\b|\.R/.test(bn) ? 'R' : (v.x > 0 ? 'xp' : 'xn'), key = cat + '_' + side;
+        const a = acc[key] || (acc[key] = { n: 0, sum: new THREE.Vector3(), min: new THREE.Vector3(1e9, 1e9, 1e9), max: new THREE.Vector3(-1e9, -1e9, -1e9) }); a.n++; a.sum.add(v); a.min.min(v); a.max.max(v); } }
+    m.geometry.setAttribute('color', new THREE.BufferAttribute(col, 3)); m.material = new THREE.MeshBasicMaterial({ vertexColors: true });
+  }
+  const dot = (p, c, rad = 0.012) => { const d = new THREE.Mesh(new THREE.SphereGeometry(rad, 12, 8), new THREE.MeshBasicMaterial({ color: c, depthTest: false })); d.position.copy(p); d.renderOrder = 9; s.add(d); };
+  const rep = { joints: {}, regions: {} };
+  for (const b of ['L_Hand', 'R_Hand', 'L_Foot', 'R_Foot', 'L_Forearm', 'R_Forearm']) if (C.bones[b]) { const p = C.bones[b].getWorldPosition(new THREE.Vector3()); rep.joints[b] = p.toArray().map((x) => +x.toFixed(3)); if (/Hand|Foot/.test(b)) dot(p, '#ffffff'); }
+  for (const b of ['L_Palm', 'R_Palm', 'L_Sole', 'R_Sole']) if (C.bones[b]) { const p = C.bones[b].getWorldPosition(new THREE.Vector3()); rep.joints[b] = p.toArray().map((x) => +x.toFixed(3)); dot(p, '#00ff66', 0.016); }
+  for (const [k, a] of Object.entries(acc)) { const c = a.sum.clone().multiplyScalar(1 / a.n); dot(c, '#000000', 0.009); rep.regions[k] = { n: a.n, centre: c.toArray().map((x) => +x.toFixed(3)), min: a.min.toArray().map((x) => +x.toFixed(3)), max: a.max.toArray().map((x) => +x.toFixed(3)) }; }
+  report[n] = rep;
+  const bb = new THREE.Box3().setFromObject(C.root), cx = (bb.min.x + bb.max.x) / 2, cy = (bb.min.y + bb.max.y) / 2, hw = Math.max((bb.max.x - bb.min.x) / 2, (bb.max.y - bb.min.y) / 2 / 1.25) * 1.08;
+  const cam = new THREE.OrthographicCamera(-hw, hw, hw * 1.25, -hw * 1.25, 0.01, 50); cam.position.set(cx, cy, 10); cam.lookAt(cx, cy, 0);
+  r.render(s, cam); g.drawImage(r.domElement, (ci % 4) * S, Math.floor(ci / 4) * S * 1.25);
+  g.fillStyle = '#fff'; g.font = 'bold 20px sans-serif'; g.fillText(n, (ci % 4) * S + 10, Math.floor(ci / 4) * S * 1.25 + 26);
+}
+window.REPORT = report; window.OUT = out.toDataURL('image/jpeg', 0.9); window.DONE = true;
+</script></body></html>

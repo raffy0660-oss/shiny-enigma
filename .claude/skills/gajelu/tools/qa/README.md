@@ -7,3 +7,5 @@ Jalankan setelah render frame (out/ep1f) atau langsung dari animasi (tanpa rende
 - `flicker.py <root>`: piksel yang berubah lalu kembali (kedip/pop), dari JPG hasil render.
 Target sebelum render final: 0 frame di celah shot, sentakan hanya di cut, getaran nyaris 0.
 - `capaudit.js <root>`: frame yang label penutur captionnya berbeda dari penutur baris caption itu (pakai `window.capAudit()`).
+- `rigrun.js <root> "n=satria,pakrt,..." out.jpg out.json` + `web/rigview.html`: semua karakter dalam T-pose diwarnai per tulang dominan (merah tangan, oranye lengan bawah, kuning lengan atas, pink bahu, biru kepala, hijau badan, ungu kaki). Titik putih = sendi Hand/Foot, hitam = pusat area tangan/kaki, hijau = socket Palm/Sole. JSON berisi jarak sendi ke telapak.
+- `web/armview.html?n=pakrt,budi,wati,ucup`: close-up lengan bertekstur dengan penggaris x (titik bahu/siku/pergelangan) untuk mengukur sendi secara manual.

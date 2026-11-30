@@ -321,7 +321,7 @@ function rtBikeZ(t) { if (t >= RT_STOP) return LC.stopZ; const u = cl((t - (RT_S
 const RT_OFF = 54.35;
 function placeWhistle(t) {
   whistle.visible = t > 63.3 && t < 69.5;
-  if (whistle.visible) { const h = wpos(pakrt, 'R_Hand'), q = B(pakrt, 'R_Hand').getWorldQuaternion(new THREE.Quaternion()); whistle.position.copy(h).add(V3(0, 0.02, 0)); whistle.quaternion.copy(q); whistle.rotateY(Math.PI / 2); }
+  if (whistle.visible) { const h = wpos(pakrt, pakrt.bones.R_Palm ? 'R_Palm' : 'R_Hand'), q = B(pakrt, 'R_Hand').getWorldQuaternion(new THREE.Quaternion()); /* held in the palm, not at the wrist */ whistle.position.copy(h).add(V3(0, 0.02, 0)); whistle.quaternion.copy(q); whistle.rotateY(Math.PI / 2); }
 }
 function performPakRT(t) {
   if (t < 33.5) { hide(pakrt); bike2.visible = false; whistle.visible = false; return; }
@@ -361,7 +361,7 @@ function performPakRT(t) {
     if (t < 61.8 && wk < 0.5) armsCrossed(pakrt);
     else if (wk < 0.5) armsDown(pakrt, 0, 0.12);
     const hand = pocket > 0.01 ? at(pakrt, 'Spine02', 0.16, -0.1, 0.02) : show > 0.01 ? at(pakrt, 'Spine02', 0.32, -0.12, 0.06) : blow > 0.01 ? at(pakrt, 'Head', 0.12, -0.02, -0.07) : null;
-    if (hand) arm(pakrt, 'R_', hand, 0, -0.6, -0.3);
+    if (hand) armPalm(pakrt, 'R_', hand, 0, -0.6, -0.3);
     if (t > 68.8 && t < 77.9) arm(pakrt, 'R_', at(pakrt, 'R_Upperarm', 0.1, -0.12, 0.45), 0, -0.6, 0);  // ketua komunitas: fist up
     if (t > 66.9 && t < 68.0) rotWorld(B(pakrt, 'Head'), basis(pakrt).l, -0.18 * ss(66.9, 67.3, t));  // head back while blowing
     look(pakrt, t < 68.4 ? toBudi.clone().sub(wpos(pakrt, 'Head')).setY(-0.25).normalize().multiplyScalar(0.3) : V3(0, 0.05, 0), 1);
