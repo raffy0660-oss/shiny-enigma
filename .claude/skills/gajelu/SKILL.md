@@ -198,3 +198,11 @@ Pemicu: peluit Pak RT terlihat dipegang di lengan, karena prop ditempel ke **sen
 - Dorong: `pushHands(pusher,target,u)` (dua telapak di dada target), reaksi: klip Mawar `hit_to_body_01` + geser badan + `leanSpine`.
 - Klip Mawar yang dipakai: walk, idle, standing_relax, angry_02, hit_to_body_01. Yang siap dipakai lagi: hit_to_head, box_01..03, front_kick_01/02, fall, hug, lift_heavy, football_catch.
 - Batas yang diketahui: aksesori yang menyatu dengan mesh (topi kerucut, bebek di TV Reyhan) tidak bisa diambil, harus prop terpisah; collider hanya bola+kapsul (tembus sesekali ≤ 6 cm); belum terhubung ke `poseAt` (penghalus pose) di `_mainFull_b.js`, jadi kontak perlu di-solve ulang setelah penghalus bila dipakai di episode.
+
+## Rumah Budi versi three.js (30 Nov)
+`buildBudiHouse()` di `web/gjhouse.js`: replika prosedural dari `tripo_env/rumah_budi.glb`, diukur dari render ortografis berpenggaris (`web/glbview.html?f=...&ruler=1`, model diskalakan ke tinggi 4,2 m). Kampung memakai versi ini (`house(..., { hero: 'budi' })`, skala 1,1, plot sama dengan versi Tripo). Perbandingan: `docs/ref/rumah_budi_replika_vs_tripo.jpg`.
+- Badan 3,5 × 5,45 m, dinding hijau sage dengan noda pink-coklat di bawah, lantai beton 27 cm; atap limasan dengan genteng melengkung satu per satu (InstancedMesh, warna oranye bervariasi, 3 genteng tambalan pucat), bubungan dan jurai bertutup, lisplang kayu.
+- Muka (+z lokal): 2 jendela kembar berkisi + ventilasi jalusi, pintu kayu berposter **berengsel** (`setDoor(u)`, `knobWorld()`), ventilasi di atas pintu.
+- Teras: lantai beton, 2 tiang kayu bersiku, atap seng bergelombang (geometri bergelombang sungguhan) di bawah tepi genteng, tembok rendah di ujung sepeda, 2 anak tangga di ujung belakang.
+- Prop: bangku kayu, kursi dengan toa, sepeda biru, bola pantai merah-putih, kolam ikan bundar dengan ikan oranye, galah bambu bersandar, antena TV kayu di tepi atap, keran + ember biru, tong sampah, pagar kayu lapuk tidak rata, papan nama (`sign1`/`sign2`, default "RUMAH BUDI" karena tulisan di model Tripo tidak terbaca).
+- Bandingkan dengan `glbview.html?proc=budi` (8 tampilan) vs `glbview.html?f=tripo_env/rumah_budi.glb&h=4.2`.

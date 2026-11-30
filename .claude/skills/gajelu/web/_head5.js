@@ -9,7 +9,7 @@ import { loadChar, loadMotor, resetPose, aim, ik, wpos, makeSource, clipPose } f
 import { buildGajeLu } from './gajelu.js';
 import { upgradeTripo } from './gjtripo.js';
 import { makeCuller } from './cull.js';
-import { buildHeroHouse } from './gjhouse.js';
+import { buildHeroHouse, buildBudiHouse } from './gjhouse.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
@@ -33,6 +33,8 @@ window.__R = { renderer, scene, get composer() { return composer; } };
 const HERO = {};
 if (globalThis.HERO_SLOTS && globalThis.HERO_SLOTS.satria) { const g = globalThis.HERO_SLOTS.satria; for (const c of g.children) c.visible = false; g.visible = true;
   const H = buildHeroHouse({ w: 9.8, d: 8, h: 2.9, wall: '#f2c766', roof: '#b64a28', trim: '#c8582a', pillar: '#f0b93a' }); g.add(H.group); g.updateMatrixWorld(true); HERO.satria = H; }
+if (globalThis.HERO_SLOTS && globalThis.HERO_SLOTS.budi) { const g = globalThis.HERO_SLOTS.budi; for (const c of g.children) c.visible = false; g.visible = true;
+  const H = buildBudiHouse(); H.group.scale.setScalar(1.1); H.group.position.set(-0.3, 0, 0.4); g.add(H.group); g.updateMatrixWorld(true); HERO.budi = H; }   // same plot as the Tripo version, door at a human scale
 window.HERO = HERO;
 const STATIC_ROOTS = scene.children.slice();   // the kampung itself; anything added later (cast, bikes, props) is dynamic
 // ================= POST: bloom + whip blur + grade/vignette/grain =================

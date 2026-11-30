@@ -133,7 +133,7 @@ export function buildGajeLu(scene, renderer, opt = {}) {
   house(X(1415), Z(230), 8, 5.6, Math.PI, { wall: '#f2e3c6', roof: '#c0533e', noFence: true });
   { const t = signTex(512, 128, '#2e7d4f', '#fff', 'SD NUSA INDAH', 'KAMPUNG GAJELU'); box(env, [3, 0.7, 0.06], [X(1415), 3.1, Z(230) + 3.6], std({ map: t })); }
   // 4 Rumah Budi + kolam lele
-  house(X(500), Z(510), 7, 5.6, facing(X(500), Z(510)), { wall: '#a9cdb9', tripo: 'rumah_budi' });
+  house(X(500), Z(510), 7, 5.6, facing(X(500), Z(510)), { wall: '#a9cdb9', hero: 'budi' });   // hero house: procedural replica of the Tripo rumah_budi (gjhouse.js buildBudiHouse)
   { const p = new THREE.Mesh(new THREE.CircleGeometry(1, 32), std({ color: '#3e6f7f', roughness: 0.05, metalness: 0.2, envMapIntensity: 1.5 })); p.rotation.x = -Math.PI / 2; p.scale.set(2.6, 1.4, 1); p.position.set(X(500), 0.02, Z(660)); env.add(p);
     const rim = new THREE.Mesh(new THREE.TorusGeometry(1, 0.08, 6, 32), M.concrete); rim.rotation.x = -Math.PI / 2; rim.scale.set(2.6, 1.4, 1); rim.position.set(X(500), 0.04, Z(660)); env.add(rim); take(X(500), Z(660), 5.6, 3.2); }
   // 5 Rumah Reyhan with 9 TV antennas
