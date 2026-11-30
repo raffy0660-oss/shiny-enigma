@@ -58,7 +58,7 @@ const out = document.createElement('canvas'); out.width = W; out.height = H; con
 const toScreen = (v) => { const p = v.clone().project(cam); return [(p.x * 0.5 + 0.5) * W, (-p.y * 0.5 + 0.5) * H, p.z]; };
 const OVER = [];                                           // per-frame overlay draw calls registered by scenes
 const overlay = (fn) => OVER.push(fn);
-const outBounce = (x) => { const u = cl(x); return u < 1 ? 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2) : 1; };
+const outBounce = (x) => { const u = cl(x); return u < 1 ? Math.max(0, 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2)) : 1; };   // never negative (canvas arc() throws on a negative radius)
 function popSign(txt, x, y, size, t, t0, { col = '#fff', bg = '#ff4d6d', life = 9 } = {}) {      // "?" / "!" bubble that pops up with overshoot
   const u = t - t0; if (u < 0 || u > life) return; const s = outBounce(u / 0.28) * (1 - ss(life - 0.4, life, u)), k = size * s;
   og.save(); og.translate(x, y - 0.1 * size * Math.sin(u * 3)); og.rotate(Math.sin(u * 4) * 0.06); og.shadowColor = 'rgba(0,0,0,.4)'; og.shadowBlur = k * 0.15; og.shadowOffsetY = k * 0.05;
@@ -90,6 +90,7 @@ function dustPuff(t, t0, pos, { n = 8, spread = 0.5, size = 0.35, col = '#d8c3a0
 // ================= second view: the thought bubble / flashback is a real second camera render clipped into the frame =================
 // draws a render of `renderFn()` (sets camera + poses, renders raw) into a circle at (cx, cy) radius r (px), with a bubble rim + tail dots
 function bubbleView(renderFn, cx, cy, r, { tail = null, rim = '#fff', full = 0 } = {}) {
+  r = Math.max(r, 2); if (r < 3) return;                                   // pop-in starts at radius 0
   const save = { pos: cam.position.clone(), q: cam.quaternion.clone(), fov: cam.fov, aspect: cam.aspect, bg: scene.background };
   renderFn(); renderer.render(scene, cam);
   og.save(); og.shadowColor = 'rgba(0,0,0,.35)'; og.shadowBlur = r * 0.1; og.beginPath(); og.arc(cx, cy, r, 0, 7); og.fillStyle = '#fff'; og.fill(); og.restore();
