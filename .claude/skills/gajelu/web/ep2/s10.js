@@ -9,15 +9,15 @@ scn({ id: 's10', t0: 68.0, t1: 75.6, indoor: false,
   setup() {},
   segs: [
     { t0: 68.0, t1: 69.9, keys: [
-      { t: 68.0, pos: [-3.3, 1.45, -30.0], tgt: [-8.2, 1.3, -28.6], fov: 44, ease: 'flow' },
-      { t: 69.9, pos: [-3.6, 1.45, -30.2], tgt: [-8.2, 1.3, -28.6], fov: 42, ease: 'hold' }] },
+      { t: 68.0, pos: [-0.9, 1.4, -30.6], tgt: [-7.0, 1.25, -28.6], fov: 44, ease: 'flow' },
+      { t: 69.9, pos: [-1.2, 1.4, -30.6], tgt: [-7.4, 1.25, -28.6], fov: 42, ease: 'hold' }] },
     { t0: 69.9, t1: 71.9, keys: [
       { t: 69.9, pos: [-6.9, 1.2, -28.0], tgt: [-9.3, 1.0, -28.7], fov: 32, ease: 'flow' },
-      { t: 71.9, pos: [-5.6, 1.15, -27.7], tgt: [-7.9, 0.9, -28.8], fov: 28, ease: 'hold' }] },
+      { t: 71.9, pos: [-3.3, 1.15, -27.7], tgt: [-5.2, 0.9, -29.0], fov: 30, ease: 'hold' }] },
     { t0: 71.9, t1: 72.55, keys: [
-      { t: 71.9, pos: [-5.5, 1.05, -27.8], tgt: [-7.35, 0.85, -28.9], fov: 28, ease: 'flow' },
-      { t: 72.55, pos: [-5.55, 1.05, -27.8], tgt: [-7.35, 0.85, -28.9], fov: 26, ease: 'hold' }] },
-    { t0: 72.55, t1: 75.6, dof: 0.003, keys: () => [camKey(72.55, BUDH().add(V3(0, -0.2, 0)), DLG.sat, 1.9, { ang: 0.95, fov: 26, ease: 'flow' }), camKey(75.6, BUDH().add(V3(0, -0.2, 0)), DLG.sat, 1.6, { ang: 0.9, fov: 24, ease: 'hold' })] }],
+      { t: 71.9, pos: [-3.1, 1.0, -28.2], tgt: [-4.85, 0.85, -29.1], fov: 28, ease: 'flow' },
+      { t: 72.55, pos: [-3.15, 1.0, -28.2], tgt: [-4.8, 0.85, -29.1], fov: 26, ease: 'hold' }] },
+    { t0: 72.55, t1: 75.6, dof: 0.003, keys: () => [camKey(72.55, BUDH().add(V3(0, -0.2, 0)), DLG.sat, 1.9, { ang: -0.6, fov: 26, ease: 'flow' }), camKey(75.6, BUDH().add(V3(0, -0.2, 0)), DLG.sat, 1.6, { ang: -0.55, fov: 24, ease: 'hold' })] }],
   perform(t) {
     HERO.budi.setDoor(ss(69.9, 70.8, t)); HERO.budi.group.updateMatrixWorld(true); parkVario();
     // Satria at the gate calls out

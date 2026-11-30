@@ -7,11 +7,11 @@ const bowlTop = () => BUDH().add(V3(0, 0.62, 0));
 scn({ id: 's12', t0: 87.0, t1: 94.2, indoor: false,
   sfx: [[87.0, 4.4, 'quiet kampung ambience, soft wind'], [91.9, 0.8, 'magical reveal chime ascending'], [92.0, 0.5, 'tiny sparkle twinkle'], [92.9, 0.5, 'comedic ding']],
   segs: [{ t0: 87.0, t1: 94.2, dof: 0.003, keys: () => { const f = BUDH(); return [
-    camKey(87.0, f.clone().add(V3(0, -0.2, 0)), DLG.sat, 1.9, { ang: 0.5, fov: 26, ease: 'flow' }),
-    camKey(89.4, f.clone().add(V3(0, -0.2, 0)), DLG.sat, 1.9, { ang: 0.5, fov: 26, ease: 'inout' }),
-    camKey(91.6, f.clone().add(V3(0, 0.05, 0)), DLG.sat, 1.9, { ang: 0.5, fov: 26, ease: 'inout' }),         // tilt-up with the finger, stops short of the bowl
-    camKey(92.7, f.clone().add(V3(0, 0.45, 0)), DLG.sat, 1.7, { ang: 0.4, fov: 28, ease: 'inout' }),          // reveal: the bowl + fish
-    camKey(94.2, f.clone().add(V3(0, 0.3, 0)), DLG.sat, 2.0, { ang: 0.4, fov: 32, ease: 'hold' })]; } }],
+    camKey(87.0, f.clone().add(V3(0, -0.2, 0)), DLG.sat, 1.9, { ang: -0.5, fov: 26, ease: 'flow' }),
+    camKey(89.4, f.clone().add(V3(0, -0.2, 0)), DLG.sat, 1.9, { ang: -0.5, fov: 26, ease: 'inout' }),
+    camKey(91.6, f.clone().add(V3(0, 0.05, 0)), DLG.sat, 1.9, { ang: -0.5, fov: 26, ease: 'inout' }),         // tilt-up with the finger, stops short of the bowl
+    camKey(92.7, f.clone().add(V3(0, 0.45, 0)), DLG.sat, 1.7, { ang: -0.4, fov: 28, ease: 'inout' }),          // reveal: the bowl + fish
+    camKey(94.2, f.clone().add(V3(0, 0.3, 0)), DLG.sat, 2.0, { ang: -0.4, fov: 32, ease: 'hold' })]; } }],
   perform(t) {
     HERO.budi.setDoor(1); HERO.budi.group.updateMatrixWorld(true); parkVario();
     budiBase(DLG.bud, Math.PI / 2, t); sat_stand(t);

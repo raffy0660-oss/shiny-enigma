@@ -6,9 +6,9 @@ const fz = (t) => Math.min(t, 115.95);
 scn({ id: 's17', t0: 114.1, t1: 117.3, indoor: false,
   sfx: [[114.2, 1.5, 'comedic outraged shout sting'], [115.9, 0.9, 'loud comedic impact boom'], [116.0, 0.8, 'record scratch'], [116.35, 0.5, 'tiny cute blink pop'], [116.85, 0.7, 'final freeze frame impact sting, cymbal crash']],
   segs: [
-    { t0: 114.1, t1: 116.25, dof: 0.002, shake: (t) => 0.006 + 0.03 * pulse(115.8, 116.25, t), keys: () => [camSide(114.1, SAT2().add(V3(0, 0.02, 0)), 1.6, { fov: 26, ease: 'flow', dx: -0.15 }), camSide(115.7, SAT2().add(V3(0, 0.02, 0)), 1.4, { fov: 24, ease: 'inout', dx: -0.16 }), camSide(116.2, SAT2().add(V3(0, 0.0, 0)), 0.85, { fov: 18, ease: 'hold', dx: -0.14 })] },
-    { t0: 116.25, t1: 116.8, dof: 0.003, keys: () => [camSide(116.25, BUD2().add(V3(0, 0.3, 0)), 1.8, { fov: 28, ease: 'flow', dx: 0.2 }), camSide(116.8, BUD2().add(V3(0, 0.35, 0)), 1.7, { fov: 27, ease: 'hold', dx: 0.2 })] },
-    { t0: 116.8, t1: 117.3, dof: 0.002, keys: () => [camSide(116.8, SAT2().add(V3(0, 0.0, 0)), 0.85, { fov: 18, ease: 'hold', dx: -0.14 })] }],
+    { t0: 114.1, t1: 116.25, dof: 0.002, shake: (t) => 0.006 + 0.03 * pulse(115.8, 116.25, t), keys: () => [camKey(114.1, SAT2().add(V3(0, 0.02, 0)).add(V3(0, -0.04, -0.05)), DLG.bud, 2.24, { ang: 0.25, fov: 26, ease: 'flow', dy: -0.02 }), camKey(115.7, SAT2().add(V3(0, 0.02, 0)).add(V3(0, -0.04, -0.05)), DLG.bud, 1.96, { ang: 0.25, fov: 24, ease: 'inout', dy: -0.02 }), camKey(116.2, SAT2().add(V3(0, 0.0, 0)).add(V3(0, -0.04, -0.05)), DLG.bud, 1.19, { ang: 0.25, fov: 18, ease: 'hold', dy: -0.02 })] },
+    { t0: 116.25, t1: 116.8, dof: 0.003, keys: () => [camSide(116.25, BUD2().add(V3(0, 0.3, 0)), 1.8, { fov: 28, ease: 'flow', dx: 0.2, side: 1 }), camSide(116.8, BUD2().add(V3(0, 0.35, 0)), 1.7, { fov: 27, ease: 'hold', dx: 0.2, side: 1 })] },
+    { t0: 116.8, t1: 117.3, dof: 0.002, keys: () => [camKey(116.8, SAT2().add(V3(0, 0.0, 0)).add(V3(0, -0.04, -0.05)), DLG.bud, 1.19, { ang: 0.25, fov: 18, ease: 'hold', dy: -0.02 })] }],
   perform(t) {
     HERO.budi.setDoor(1); HERO.budi.group.updateMatrixWorld(true); parkVario();
     const stop = DLG.bud.clone().add(V3(0.75, 0, 0.0)), bP = DLG.bud.clone().add(V3(-0.35, 0, 0)), tf = t >= 116.8 ? fz(115.95) : t;   // freeze frame: the last shot re-uses the angriest moment

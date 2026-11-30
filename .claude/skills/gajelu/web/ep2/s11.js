@@ -16,7 +16,7 @@ scn({ id: 's11', t0: 75.6, t1: 87.0, indoor: false,
   sfx: [[75.6, 3.0, 'quick footsteps stepping closer on grass'], [78.5, 1.0, 'soft thinking hum'], [82.2, 0.5, 'cartoon pop'], [82.4, 4.2, 'underwater bubbles gentle'], [84.2, 1.0, 'light spinning swoosh'], [85.6, 1.1, 'water swirl bubbles light'], [86.9, 0.5, 'cartoon pop disappear']],
   segs: [
     { t0: 75.6, t1: 78.45, dof: 0.003, keys: () => [camKey(75.6, SATH().add(V3(0, -0.1, 0)), DLG.bud, 2.2, { ang: -0.55, fov: 34, ease: 'flow' }), camKey(78.45, SATH().add(V3(0, -0.1, 0)), DLG.bud, 1.7, { ang: -0.5, fov: 30, ease: 'hold' })] },
-    { t0: 78.45, t1: 82.2, dof: 0.003, keys: () => [camKey(78.45, BUDH().add(V3(0, -0.2, 0)), DLG.sat, 1.9, { ang: 0.5, fov: 26, ease: 'flow' }), camKey(82.2, BUDH().add(V3(0, -0.2, 0)), DLG.sat, 1.6, { ang: 0.45, fov: 24, ease: 'hold' })] },
+    { t0: 78.45, t1: 82.2, dof: 0.003, keys: () => [camKey(78.45, BUDH().add(V3(0, -0.2, 0)), DLG.sat, 1.9, { ang: -0.6, fov: 26, ease: 'flow' }), camKey(82.2, BUDH().add(V3(0, -0.2, 0)), DLG.sat, 1.6, { ang: -0.55, fov: 24, ease: 'hold' })] },
     { t0: 82.2, t1: 87.0, dof: 0.002, keys: () => [camKey(82.2, SATH().add(V3(0, -0.1, 0)), DLG.bud, 2.0, { ang: -0.5, fov: 36, ease: 'flow' }),
       camKey(83.3, SATH().add(V3(0, -0.1, 0)), DLG.bud, 2.0, { ang: -0.5, fov: 36, ease: 'inout' }), camKey(83.95, SATH().add(V3(0.0, 0.0, 0)), DLG.bud, 1.6, { ang: -0.5, fov: 26, ease: 'inout' }),
       camKey(84.3, SATH().add(V3(0, -0.1, 0)), DLG.bud, 2.0, { ang: -0.5, fov: 36, ease: 'flow' }), camKey(87.0, SATH().add(V3(0, -0.1, 0)), DLG.bud, 1.9, { ang: -0.5, fov: 34, ease: 'hold' })] }],

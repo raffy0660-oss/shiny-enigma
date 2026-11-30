@@ -143,7 +143,7 @@ const BH = { door: V3(-9.42, 0, -28.7), porch: V3(-7.7, 0, -28.7), stop: V3(-4.6
 const KFR = () => wp(KT, V3(KT.anchors.fridge.x - 0.05, 0, KT.anchors.fridge.z + 0.95));   // where Satria stands at the fridge (scenes 05/06)
 
 // ================= Budi's house dialogue set (scenes 10-17) =================
-const DLG = { sat: V3(-5.45, 0, -28.4), bud: V3(-7.35, 0, -28.9) };
+const DLG = { sat: V3(-2.9, 0, -29.2), bud: V3(-4.8, 0, -29.2) };   // both on the GRASS east of the picket fence (x = -6.5): no fence between cameras and actors
 const SATH = () => DLG.sat.clone().add(V3(0, 1.0, 0)), BUDH = () => DLG.bud.clone().add(V3(0, 1.0, 0));
 const sideV = (from, to) => V3().crossVectors(upV, to.clone().sub(from).setY(0).normalize()).normalize();
 // camera helper: key at time t looking at `tgt` from `dist` away on the line (from -> tgt) rotated by `ang` (rad) and `dy` higher

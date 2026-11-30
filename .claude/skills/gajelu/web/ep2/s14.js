@@ -4,9 +4,9 @@
 scn({ id: 's14', t0: 103.0, t1: 105.4, indoor: false,
   sfx: [[103.0, 0.6, 'record scratch'], [103.1, 0.7, 'dramatic impact boom hit'], [104.6, 0.8, 'comedic shock sting, cartoon gasp']],
   segs: [{ t0: 103.0, t1: 105.4, dof: 0.002, shake: (t) => 0.02 * pulse(104.45, 105.4, t) + 0.025 * Math.exp(-Math.max(0, t - 103.0) * 6) * (t > 103.0 ? 1 : 0), keys: () => [
-    camSide(103.0, SATH(), 2.6, { fov: 36, ease: 'inout', dx: -0.15 }),
-    camSide(103.3, SATH(), 1.4, { fov: 24, ease: 'inout', dx: -0.18 }),
-    camSide(105.4, SATH().add(V3(0, 0.02, 0)), 1.3, { fov: 24, ease: 'hold', dx: -0.18 })] }],
+    camKey(103.0, SATH().add(V3(0, -0.04, -0.05)), DLG.bud, 3.64, { ang: 0.25, fov: 36, ease: 'inout', dy: -0.02 }),
+    camKey(103.3, SATH().add(V3(0, -0.04, -0.05)), DLG.bud, 1.96, { ang: 0.25, fov: 24, ease: 'inout', dy: -0.02 }),
+    camKey(105.4, SATH().add(V3(0, 0.02, 0)).add(V3(0, -0.04, -0.05)), DLG.bud, 1.82, { ang: 0.25, fov: 24, ease: 'hold', dy: -0.02 })] }],
   perform(t) {
     HERO.budi.setDoor(1); HERO.budi.group.updateMatrixWorld(true); parkVario();
     budiBase(DLG.bud, Math.PI / 2, t); holdGlass(1, 0); TEA.visible = true; budiFace(t, { look: [0, 0], mouth: 'grin' }); blobUnder(budi);

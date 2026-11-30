@@ -4,7 +4,7 @@
 // time-skip through the kampung (hard cut with a short blur), brakes hard in front of Budi's house with a dust puff at the rear wheel.
 const S9 = { sx: V3(), seatL: V3(), gripL: V3(), gripR: V3(), boardY: 0.12, L: 1, H: 1, measured: false };
 const VP0 = V3(-7.4, 0, -16.4);
-const PATH = new THREE.CatmullRomCurve3([V3(-7.4, 0, -16.4), V3(-5.0, 0, -16.6), V3(-2.6, 0, -16.7), V3(-1.5, 0, -19.0), V3(-1.5, 0, -24.5), V3(-1.9, 0, -28.2), V3(-4.6, 0, -28.7)], false, 'centripetal');
+const PATH = new THREE.CatmullRomCurve3([V3(-7.4, 0, -16.4), V3(-5.0, 0, -16.6), V3(-2.6, 0, -16.7), V3(-1.5, 0, -19.0), V3(-1.5, 0, -24.0), V3(-2.4, 0, -26.0), V3(-3.7, 0, -26.4)], false, 'centripetal');
 const PL = PATH.getLength(), RIDE0 = 63.25, RIDE1 = 67.1;
 const prof = (x, a = 0.1, b = 0.1) => { x = cl(x); const N = 1 - (a + b) / 2; if (x < a) return x * x / (2 * a) / N; if (x <= 1 - b) return (x - a / 2) / N; const y = 1 - x; return 1 - y * y / (2 * b) / N; };
 const rideP = (t) => PATH.getPointAt(prof((t - RIDE0) / (RIDE1 - RIDE0))), rideTan = (t) => PATH.getTangentAt(Math.min(0.999, Math.max(0.001, prof((t - RIDE0) / (RIDE1 - RIDE0)))));
@@ -40,11 +40,11 @@ scn({ id: 's09', t0: 61.35, t1: 68.0, indoor: false,
     { t0: 63.25, t1: 65.4, keys: () => { const ks = []; for (let k = 0; k <= 8; k++) { const t = 63.25 + 2.15 * k / 8, P = rideP(t), tn = rideTan(t), side = V3().crossVectors(upV, tn).normalize();
       ks.push({ t, pos: [P.x + side.x * 3.3 - tn.x * 0.8, 1.1, P.z + side.z * 3.3 - tn.z * 0.8], tgt: [P.x + tn.x * 0.8, 0.6, P.z + tn.z * 0.8], fov: 46, ease: k === 8 ? 'hold' : 'flow' }); } return ks; } },
     { t0: 65.4, t1: 67.1, keys: [
-      { t: 65.4, pos: [-5.4, 0.9, -26.4], tgt: [-1.4, 0.7, -27.6], fov: 48, ease: 'flow' },
-      { t: 67.1, pos: [-5.5, 0.9, -26.6], tgt: [-4.2, 0.6, -28.7], fov: 44, ease: 'hold' }] },
+      { t: 65.4, pos: [-6.0, 0.95, -28.6], tgt: [-1.6, 0.7, -24.6], fov: 50, ease: 'flow' },
+      { t: 67.1, pos: [-6.0, 0.95, -28.4], tgt: [-3.2, 0.6, -26.2], fov: 44, ease: 'hold' }] },
     { t0: 67.1, t1: 68.0, keys: [
-      { t: 67.1, pos: [-3.0, 1.5, -31.2], tgt: [-7.6, 1.2, -28.3], fov: 46, ease: 'flow' },
-      { t: 68.0, pos: [-3.2, 1.5, -31.6], tgt: [-7.9, 1.2, -28.3], fov: 46, ease: 'hold' }] }],
+      { t: 67.1, pos: [-0.8, 1.4, -30.8], tgt: [-3.6, 0.9, -27.4], fov: 46, ease: 'flow' },
+      { t: 68.0, pos: [-0.6, 1.4, -31.2], tgt: [-3.5, 1.0, -28.2], fov: 46, ease: 'hold' }] }],
   perform(t) {
     HERO.satria.setDoor(1);
     // bubble bursts into white particles at 61.4
@@ -56,8 +56,8 @@ scn({ id: 's09', t0: 61.35, t1: 68.0, indoor: false,
     else if (t < 63.0) { const a = SH.door.clone().add(V3(0, 0, -0.2)), b = V3(-7.3, 0, -16.1); const w = walkTo(sat, a, b, 62.0, 62.9, t, { rate: 2.0 }); if (w.moving) play(sat, 'run', (t - 62.0) * 1.1); sat.setFace({ expr: 'determined', open: 0, look: [0, 0] }); bikeAt(VP0, V3(1, 0, 0)); }
     else if (t < RIDE1) { const P = rideP(t), tn = rideTan(t), brake = pulse(RIDE1 - 0.35, RIDE1 + 0.05, t), roll = 0.0; bikeAt(P, tn, 0, 0.08 * brake); riderOn(sat, 0.3 * brake); }
     else if (t < 67.5) { const P = PATH.getPointAt(1), tn = PATH.getTangentAt(0.999); bikeAt(P, tn, 0, 0); riderOn(sat, 0); }
-    else { const P = PATH.getPointAt(1), tn = PATH.getTangentAt(0.999), side = V3().crossVectors(upV, tn).normalize(); bikeAt(P, tn); const a = P.clone().addScaledVector(side, 0.2), b = P.clone().addScaledVector(side, 1.0).addScaledVector(tn, 0.3);
-      walkTo(sat, a, b, 67.5, 67.95, t, { yaw0: yawFrom(P, P.clone().add(tn)), yaw1: -Math.PI / 2 }); }
+    else { const P = PATH.getPointAt(1), tn = PATH.getTangentAt(0.999); bikeAt(P, tn); const a = P.clone().add(V3(0.1, 0, 0.5));
+      const w = walkTo(sat, a, DLG.sat, 67.5, 67.97, t, { yaw0: yawFrom(P, P.clone().add(tn)), yaw1: -Math.PI / 2, rate: 2.2 }); if (w.moving) play(sat, 'run', (t - 67.5) * 1.1); }
     if (t >= 62.9 && t < 67.5) sat.setFace({ expr: t > 66.8 ? 'surprised' : 'excited', open: 0.0, look: [0.2, 0], brows: 'angry', blink: blinkAt(t, 10) });
     blobUnder(sat);
     speedLines(t, pulse(63.3, 65.35, t)); STATE.whip = 0.04 * pulse(65.25, 65.6, t);
