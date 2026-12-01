@@ -1,0 +1,67 @@
+
+BAKSO TERGANTUNG
+FINAL SCRIPT
+ATURAN CAPTION & AUDIO
+Semua caption menggunakan warna putih.
+Dialog langsung diberi nama karakter, arahan ekspresi/suara dalam bahasa Inggris, lalu dialog.
+Narasi tidak diberi nama, label, atau arahan ekspresi. Langsung tulis kalimat narasinya.
+Narasi adalah voice-over. Mulut Satria tidak bergerak saat narasi berlangsung.
+Dialog langsung harus menggunakan lip-sync dan kamera fokus kepada karakter yang berbicara.
+Pesan WhatsApp juga menggunakan warna putih.
+SCENE 1 — ADIT DI RUMAH
+SATRIA [Friendly, casual tone. Relaxed pitch, slightly emphasize "Adit" as if calling a friend.]
+“Dit, Adit, sini mampir.”
+ADIT [Spontaneous and laid-back. Respond immediately with a playful, matter-of-fact tone.]
+“Loh, ya boleh lah, wong ditawari.”
+Awalnya gue cuma pengen makan bakso. Kebetulan ketemu Adit, jadi sekalian aja gue ajak dia.
+SATRIA [Friendly and inviting, with a slight upward intonation.]
+“Dit, udah makan belum? Ngebakso yuk. Ajak temen-temen yang lain juga.”
+ADIT [Quick, relaxed, and straightforward.]
+“Ya udah, ayo.”
+SCENE 2 — GRUP WHATSAPP
+Akhirnya gue langsung ngajak Reyhan sama Budi lewat grup WhatsApp.
+SATRIA — CHAT [Energetic and casual, like inviting close friends.]
+“Woi, pada kosong nggak? Ngebakso yuk!”
+REYHAN — CHAT [Enthusiastic, quick response.]
+“Gas!”
+BUDI — CHAT [Neutral and practical, short delivery.]
+“Di mana?”
+SATRIA — CHAT [Casual, slightly uncertain but unconcerned.]
+“Belum tahu, cari aja nanti.”
+ADIT — CHAT [Genuinely confused, emphasize "belum tahu".]
+“Lah, ngajak ngebakso tapi tempatnya belum tahu?”
+SATRIA — CHAT [Cheerful and carefree, as if it’s a simple solution.]
+“Yang penting kumpul dulu.”
+SCENE 3 — BERTEMU PAK RT
+Nggak lama kemudian, kami semua akhirnya kumpul di pinggir jalan. Masalahnya, nggak ada satu pun dari kami yang tahu tempat bakso terdekat.
+SATRIA [Polite and friendly, curious upward intonation.]
+“Pak, mau tanya. Tukang bakso terdekat di mana ya?”
+BAPAK [Calm and matter-of-fact, delivering the answer without hesitation.]
+“Tergantung tukang baksonya.”
+REYHAN [Confused, slightly hesitant, with a questioning tone.]
+“Maksudnya gimana, Pak?”
+ADIT [Innocently puzzled, genuinely asking without sarcasm.]
+“Emang nggak tentu ya tukang bakso kalau mangkal?”
+Karena jawabannya nggak membantu sama sekali, kami memutuskan buat cari sendiri.
+SCENE 4 — MENEMUKAN GEROBAK BAKSO
+Eh, itu ada gerobak bakso!
+SATRIA [Polite and curious, expecting a simple answer.]
+“Mas, yang jualan baksonya mana?”
+PENJAGA GEROBAK [Casual and indifferent, completely ordinary delivery.]
+“Orangnya lagi di rumah. Ini alamatnya.”
+Akhirnya kami dikasih alamat rumah si penjual. Tapi pas sampai sana, kok malah banyak orang berkumpul?
+INSERT ALAMAT
+JL. GAJELU NOMOR 67RUMAH PAK AMBA
+SCENE 5 — RUMAH PAK AMBA
+SATRIA [Polite but cautious, slightly lowering his voice.]
+“Permisi, Pak. Ini ada apa ya?”
+PAK WOWO [Quiet, flat, and strangely casual. Slight pause before the last word.]
+“Tergantung orangnya.”
+REYHAN [Frustrated and incredulous. Raise the volume on "LAH" and speak the rest quickly.]
+“LAH! JAWABANNYA LAGI!”
+Jujur, gue mulai curiga. Dari tadi semua orang jawabnya sama. Akhirnya Adit ngajak kami buat lihat ke dalam.
+ADIT [Direct and impatiently curious, still completely casual.]
+“Udah, masuk aja. Ada apa sih?”
+Tapi begitu kami melihat ke dalam rumah, semuanya langsung terdiam. Di kejauhan, terlihat sosok seseorang yang sudah tidak bernyawa.
+END SCENE
+Hard cut to black. No additional dialogue, narration, or punchline.

@@ -1,0 +1,38 @@
+<!doctype html><html><body style="margin:0;background:#222">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Contact sheets for the ep3 asset kit. ?s=a (props) | b (amba exterior) | c (amba interior) | d (whatsapp + alamat)
+import * as THREE from 'three'; import { buildAditYard, buildGerobak, buildBowl, buildNote, buildAmbaHouse, buildAmbaInterior, drawWhatsApp, drawAddressCard } from './gjbakso.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const q = new URLSearchParams(location.search), S = q.get('s') || 'a', CW = 640, CH = 400;
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(CW, CH); r.shadowMap.enabled = true; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = +(q.get('ex') || 0.95);
+const pm = new THREE.PMREMGenerator(r); const scene = new THREE.Scene(); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.5;
+const cool = S === 'b' || S === 'c'; scene.background = new THREE.Color(cool ? '#aeb8c4' : '#f1dcb6');
+scene.add(new THREE.HemisphereLight(cool ? '#dfe8f5' : '#fff1dc', cool ? '#6c7480' : '#b79a78', cool ? 0.9 : 1.2));
+const sun = new THREE.DirectionalLight(cool ? '#e6eeff' : '#ffd9a8', cool ? 1.6 : 2.6); sun.position.set(6, 9, 7); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10, far: 40 }); sun.shadow.bias = -0.0005; scene.add(sun, sun.target);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: cool ? '#8f9490' : '#c9a876', roughness: 1 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -0.01; floor.receiveShadow = true; scene.add(floor);
+const cam = new THREE.PerspectiveCamera(45, CW / CH, 0.05, 120);
+const out = document.createElement('canvas'); out.width = CW * 3; out.height = CH * 2; const g = out.getContext('2d');
+const shot = (i, p, t, fov = 45) => { cam.fov = fov; cam.position.set(...p); cam.lookAt(...t); cam.updateProjectionMatrix(); r.render(scene, cam); g.drawImage(r.domElement, (i % 3) * CW, Math.floor(i / 3) * CH); };
+const timeT = +(q.get('t') || 3);
+if (S === 'a') {
+  const Y = buildAditYard(); Y.group.position.set(0, 0, 0); scene.add(Y.group); Y.update(timeT);
+  const G = buildGerobak(); G.group.position.set(8, 0, 0); G.group.rotation.y = -0.4; scene.add(G.group); G.update(timeT);
+  const B = buildBowl(); B.group.position.set(14, 1, 0); scene.add(B.group); B.update(timeT);
+  const N = buildNote(); N.group.position.set(15, 1, 1.0); N.group.rotation.set(-0.5, 0.1, 0); scene.add(N.group);
+  shot(0, [1.2, 1.6, 4.2], [-0.2, 0.5, 0]); shot(1, [0.4, 0.95, 1.6], [0.1, 0.65, 0.3], 38); shot(2, [-2.8, 1.3, 2.2], [-0.8, 0.5, 0.1]);
+  shot(3, [8.5, 1.9, 4.4], [8, 1.0, 0]); shot(4, [7.2, 1.25, 2.2], [8.4, 1.15, 0], 40); shot(5, [14, 1.5, 1.6], [14.3, 1.1, 0.2], 40);
+} else if (S === 'b') {
+  const A = buildAmbaHouse(); scene.add(A.group); A.update(timeT); A.setDoor(0.75);
+  shot(0, [0, 2.4, 18], [0, 1.4, 2]); shot(1, [-7, 1.7, 13], [0, 1.3, 4]); shot(2, [7, 1.7, 14], [-1, 1.3, 4]); shot(3, [3, 1.5, 9.5], [0, 1.4, 3], 55); shot(4, [6, 3.5, 12], [5, 2.4, 8], 40); shot(5, [0, 12, 12], [0, 0, 4], 50);
+} else if (S === 'c') {
+  const I = buildAmbaInterior(); scene.add(I.group); I.setDoor(0.55); sun.intensity = 0.4; scene.environmentIntensity = 0.12; for (const l of I.lights) l.castShadow = false;
+  scene.getObjectByName('ceiling').visible = q.get('ceil') === '1';
+  shot(0, [0.1, 1.55, 3.6], [0, 1.2, -4], 50); shot(1, [0.6, 1.5, 2.2], [0, 1.2, -4.2], 42); shot(2, [-1.0, 1.6, 1.2], [0.2, 1.3, -4], 55); shot(3, [4.5, 5.5, 2], [0, 0.8, -1.5], 55); shot(4, [0, 1.4, -2.0], [0, 1.4, -6], 60); shot(5, [1.3, 1.5, 3.4], [-0.2, 1.1, -3], 60);
+} else {
+  const c = (draw) => { const cc = document.createElement('canvas'); cc.width = 540; cc.height = 960; draw(cc.getContext('2d'), 540, 960); return cc; };
+  const times = [18.2, 19.0, 20.8, 22.6, 25.0, 29.5]; times.forEach((t, i) => { const cc = c((g2, w, h) => drawWhatsApp(g2, w, h, t, { taps: [{ t: 18.3, x: 900, y: 1700 }], notif: { t: 20.4, title: 'Reyhan WhatsApp', text: 'Gas!' } })); g.drawImage(cc, 0, 0, 540, 960, (i % 3) * CW + 60, Math.floor(i / 3) * CH, 266, CH); });
+  g.clearRect(0, 0, 0, 0); const ad = c((g2, w, h) => drawAddressCard(g2, w, h, 1.2)); g.drawImage(ad, 0, 0, 540, 960, 5 * CW - 0 + 0, CH, 0, 0);
+}
+window.OUT = out.toDataURL('image/jpeg', 0.92); window.frame = () => window.OUT; window.DONE = true;
+</script></body></html>
