@@ -35,9 +35,44 @@ export const FACES = {
   wati:   { x0: -0.09, x1: 0.09, y0: 0.645, y1: 0.79, eyes: [[0.22, 0.43], [0.77, 0.43]], eyeW: 0.3, eyeH: 0.36, mouth: [0.5, 0.71], skin: '#eaa576', glasses: true, probeY: 0.685, defBrows: 'angry', defMouth: 'frown', browW: 1.4 },   // emak galak: angry brows + frown by default
   pakrt:  { x0: -0.09, x1: 0.075, y0: 0.6, y1: 0.725, eyes: [[0.26, 0.28], [0.74, 0.28]], eyeW: 0.19, eyeH: 0.3, mouth: [0.5, 0.9], skin: '#eda07a', browsAlways: true, probeY: 0.69 },
   ucup:   { x0: -0.1, x1: 0.1, y0: 0.505, y1: 0.6, eyes: [[0.3, 0.23], [0.7, 0.23]], eyeW: 0.2, eyeH: 0.3, mouth: [0.5, 0.81], skin: '#f0b08c', probeY: 0.535, chibi: true, skinProbe: [-0.06, 0.535] },   // Irav's Ucup sheet: eyes painted on the skin right under the fringe, the real 3D bangs cover their top; tiny mouth near the chin; marks on a front plane
+  // ep3 (1 Des): mas penjaga gerobak (voxel boy, donor-rigged). Wajah 'beam' dilukis mirip foto referensi Irav: alis tebal lurus, mata almond menyipit saat senyum, senyum lebar gigi atas, garis senyum; kulit digelapkan (skinTint)
+  masbakso: { x0: -0.085, x1: 0.085, y0: 0.665, y1: 0.8, eyes: [[0.29, 0.42], [0.71, 0.42]], eyeW: 0.21, eyeH: 0.14, mouth: [0.5, 0.8], skin: '#7c4a33', probeY: 0.75, beam: true, skinTint: [0.66, 0.6, 0.64] },
   wowo:   { x0: -0.09, x1: 0.08, y0: 0.625, y1: 0.742, eyes: [[0.3, 0.17], [0.72, 0.17]], eyeW: 0.2, eyeH: 0.2, mouth: [0.5, 0.84], skin: '#eda07a', funny: true, probeY: 0.645 },
 };
 
+// ---- 'beam' face (ep3 mas bakso): voxel-pixel features, wide toothy smile by default ----
+function drawBeamFace(F, cfg, f) { drawBeam0(F, cfg, f); F.t.needsUpdate = true; }
+function drawBeam0(F, cfg, f) {
+  const { g, W, H } = F; g.clearRect(0, 0, W, H); const px = W / 62, P = (u, v) => [u * W, v * H];
+  const E = f.expr || ''; let mode = f.mouth || (['serious', 'bored', 'annoyed', 'tired', 'sad', 'thinking'].includes(E) ? 'flat' : ['surprised', 'shocked'].includes(E) ? 'o' : 'grin');
+  const o = Math.max(0, Math.min(1, f.open || 0)), smile = mode === 'grin' ? 1 : 0, dark = '#1b0f0a', lip = '#4a2016';
+  const lk = f.look || [0, 0], blink = (f.blink || 0) > 0.5;
+  // smile lines + cheek lift
+  if (smile) { g.fillStyle = 'rgba(55,22,12,.38)'; for (const s of [-1, 1]) for (let k = 0; k < 6; k++) { const [x, y] = P(0.5 + s * (0.26 + k * 0.006), 0.63 + k * 0.035); g.fillRect(x - px * 0.5, y, px, px * 1.4); } }
+  // brows: thick, straight with a small outer step
+  g.fillStyle = dark; for (const [u] of cfg.eyes) { const s = u < 0.5 ? -1 : 1, [cx, cy] = P(u, 0.25 - (E === 'surprised' || E === 'shocked' ? 0.05 : 0)); const bw = 0.24 * W, bh = 2.4 * px;
+    g.fillRect(cx - bw / 2, cy, bw, bh); g.fillRect(s > 0 ? cx + bw / 2 - bw * 0.3 : cx - bw / 2, cy + bh * 0.6, bw * 0.3, bh * 0.7); if (mode === 'flat') g.fillRect(s > 0 ? cx - bw / 2 : cx + bw / 6, cy - px * 0.8, bw / 3, px); }
+  // eyes: almond, narrowed by the smile
+  for (const [u, v] of cfg.eyes) { const [cx, cy] = P(u, v), ew = cfg.eyeW * W, eh = cfg.eyeH * H * (smile ? 0.8 : 1) * (mode === 'o' ? 1.3 : 1);
+    if (blink) { g.fillStyle = dark; g.fillRect(cx - ew / 2, cy - px * 0.6, ew, px * 1.6); continue; }
+    g.fillStyle = '#f4efe6'; g.fillRect(cx - ew / 2 + px, cy - eh / 2, ew - 2 * px, eh); g.fillRect(cx - ew / 2, cy - eh / 2 + px, ew, eh - 2 * px);
+    const iw = ew * 0.46, ix = cx + lk[0] * ew * 0.18 - iw / 2, iy = cy - eh / 2 + lk[1] * eh * 0.15;
+    g.fillStyle = '#3b1f10'; g.fillRect(ix, iy, iw, eh); g.fillStyle = '#0d0705'; g.fillRect(ix + iw * 0.25, iy + eh * 0.2, iw * 0.5, eh * 0.6);
+    g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(ix + iw * 0.15, iy + eh * 0.12, px * 1.2, px * 1.2);
+    g.fillStyle = dark; g.fillRect(cx - ew / 2 - px * 0.5, cy - eh / 2 - px * 1.4, ew + px, px * 1.6);                         // heavy upper lid line
+    if (smile) { g.fillStyle = 'rgba(70,30,18,.75)'; g.fillRect(cx - ew / 2 + px, cy + eh / 2 - px * 0.6, ew - 2 * px, px * 1.2); } }    // lower lid pushed up by the cheeks
+  // mouth
+  const [mx, my] = P(cfg.mouth[0], cfg.mouth[1]);
+  if (mode === 'flat' && o < 0.15) { g.fillStyle = lip; for (let x = -12; x <= 12; x++) g.fillRect(mx + x * px, my + Math.round(-(x * x) / 70) * px * 0.5, px, px * 1.5); return; }
+  if (mode === 'o') { const r = (4 + 5 * o) * px; g.fillStyle = lip; g.fillRect(mx - r - px, my - r - px, 2 * r + 2 * px, 2 * r + 2 * px); g.fillStyle = '#2a0c08'; g.fillRect(mx - r, my - r, 2 * r, 2 * r); return; }
+  const hw = (smile ? 15 : 12) * px, hTop = 3.4 * px, hBot = (4.2 + 7 * o) * px, teethH = 3 * px;
+  for (let x = -hw; x < hw; x += px) { const k = (x + px / 2) / hw, lift = k * k * 3.2 * px * smile, top = my - hTop - lift * 0.5, bot = my + hBot * (1 - k * k) - lift * 0.2 + px;
+    g.fillStyle = lip; g.fillRect(mx + x, top - px, px, bot - top + 2 * px);
+    g.fillStyle = '#3a0d0a'; g.fillRect(mx + x, top, px, bot - top);
+    g.fillStyle = '#fbf8f0'; g.fillRect(mx + x, top, px, Math.min(teethH, bot - top));
+    if (o > 0.35 && Math.abs(k) < 0.55) { g.fillStyle = '#c4545a'; g.fillRect(mx + x, bot - px * 2, px, px * 1.6); } }
+  g.fillStyle = 'rgba(160,150,140,.55)'; for (let i = -4; i <= 4; i++) g.fillRect(mx + i * px * 2.6, my - hTop - 0.2 * px, Math.max(1, px * 0.18), teethH);                // tooth gaps
+}
 function faceCanvas(cfg) {
   const W = 512, H = Math.round(512 * (cfg.y1 - cfg.y0) / (cfg.x1 - cfg.x0));
   const c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -304,6 +339,11 @@ export async function loadChar(name, { scale = 1.75, rotY = 0, donor = null, src
   let skinned = null; const bones = {};
   model.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material) { softenMap(o.material, 0.8); addRim(o.material); o.material.metalness = 0; o.material.roughness = Math.max(0.6, o.material.roughness ?? 0.8); } }
     if (o.isSkinnedMesh) skinned = o; if (o.isBone) bones[o.name] = o; });
+  if (FACES[name]?.skinTint) { const [kr, kg, kb] = FACES[name].skinTint; const done = new Set(); model.traverse((o) => { const m = o.isMesh && o.material, t = m && m.map; if (!t || !t.image || done.has(t)) return; done.add(t);
+    const im = t.image, c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height), a = d.data;
+    for (let i = 0; i < a.length; i += 4) { const r = a[i], gg = a[i + 1], b = a[i + 2], mx = Math.max(r, gg, b), mn = Math.min(r, gg, b); if (mx < 90 || r < gg || gg < b || (mx - mn) / mx < 0.25) continue;   // warm skin tones only (hair, black clothes, white chain excluded)
+      a[i] = r * kr; a[i + 1] = gg * kg; a[i + 2] = b * kb; }
+    g.putImageData(d, 0, 0); const nt = new THREE.CanvasTexture(c); nt.flipY = t.flipY; nt.colorSpace = t.colorSpace; nt.wrapS = t.wrapS; nt.wrapT = t.wrapT; nt.anisotropy = 8; nt.channel = t.channel; nt.userData.soft = true; m.map = nt; m.needsUpdate = true; }); }
   root.updateMatrixWorld(true);
   addSockets(model, bones);   // L_Palm / R_Palm / L_Sole / R_Sole: what the character holds or stands on (not the wrist / ankle joint)
   const rest = {}; for (const [n, b] of Object.entries(bones)) rest[n] = b.quaternion.clone();
@@ -358,7 +398,7 @@ export async function loadChar(name, { scale = 1.75, rotY = 0, donor = null, src
       for (const [u] of cfg.eyes) for (const dx of [-0.012, 0, 0.012]) for (const dy of [-0.008, 0, 0.008]) z = Math.max(z, probe(cfg.x0 + (cfg.x1 - cfg.x0) * u + dx, ey + dy));
       C.lens = mk(cfg, 0.002, z); }
     else if (cfg.glasses) { C.lens = mk(cfg, 0.003, probe(cfg.x0 + (cfg.x1 - cfg.x0) * cfg.eyes[0][0], cfg.y1 - (cfg.y1 - cfg.y0) * cfg.eyes[0][1])); }
-    C.setFace = (f) => { if (f.expr && cfg.exprStyle) { drawExprFace(C.face, cfg, f); return; } if (cfg.chibi) { drawChibiEyes(C.face, cfg, f, 'face'); drawChibiMouth(C.face, cfg, f); if (C.lens) drawChibiEyes(C.lens, cfg, f, 'marks'); return; } if (C.lens) { drawFace(C.face, { ...cfg, eyes: null }, f); drawFace(C.lens, cfg, { ...f, mouth: 'none' }); } else drawFace(C.face, cfg, f); if (C.screen) drawScreen(C.screen, f); };
+    C.setFace = (f) => { if (cfg.beam) { drawBeamFace(C.face, cfg, f); return; } if (f.expr && cfg.exprStyle) { drawExprFace(C.face, cfg, f); return; } if (cfg.chibi) { drawChibiEyes(C.face, cfg, f, 'face'); drawChibiMouth(C.face, cfg, f); if (C.lens) drawChibiEyes(C.lens, cfg, f, 'marks'); return; } if (C.lens) { drawFace(C.face, { ...cfg, eyes: null }, f); drawFace(C.lens, cfg, { ...f, mouth: 'none' }); } else drawFace(C.face, cfg, f); if (C.screen) drawScreen(C.screen, f); };
     C.setFace({});
   }
   return C;
@@ -516,7 +556,9 @@ function fitSkeletonToBody(geo, dsk, bones, byName, P, name = '') {
 export async function loadCharFromDonor(name, donorName, { rotY = 0, scale = 1.75 } = {}) {
   const [tg, dg] = await Promise.all([loader.loadAsync(`lo/${name}.glb`), loader.loadAsync(`lo/${donorName}.glb`)]);
   let tm = null; tg.scene.updateMatrixWorld(true); tg.scene.traverse((o) => { if (o.isMesh && !tm) tm = o; });
-  const geo = tm.geometry.clone(); geo.applyMatrix4(tm.matrixWorld); geo.rotateY(rotY);
+  const geo = tm.geometry.clone();
+  for (const k of Object.keys(geo.attributes)) { const a = geo.attributes[k]; if (a.isInterleavedBufferAttribute || !(a.array instanceof Float32Array)) { const f = new Float32Array(a.count * a.itemSize); for (let i = 0; i < a.count; i++) for (let c = 0; c < a.itemSize; c++) f[i * a.itemSize + c] = a.getComponent(i, c); geo.setAttribute(k, new THREE.BufferAttribute(f, a.itemSize)); } }   // gltf-transform output (ep3: amba, masbakso) can be interleaved / quantized
+  geo.applyMatrix4(tm.matrixWorld); geo.rotateY(rotY);
   geo.computeBoundingBox(); const bb = geo.boundingBox; geo.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2);
   // donor skeleton copy
   const donor = SkeletonUtils.clone(dg.scene); donor.updateMatrixWorld(true);

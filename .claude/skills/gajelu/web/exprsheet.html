@@ -5,7 +5,7 @@
 import * as THREE from 'three'; import { loadChar } from './jrig.js';
 const Q = new URLSearchParams(location.search), n = Q.get('n') || 'ucup';
 const EX = (Q.get('e') || 'normal,senang,ketawa,kaget,shock,marah,malu,lelah,sedih,kesal,bingung,curiga,cemas,sokkeren,putusasa').split(',');
-const C = await loadChar(n, ['budi', 'wati', 'pakrt', 'ucup'].includes(n) ? { donor: 'satria', srcRotY: -Math.PI / 2, scale: 1 } : { scale: 1 });
+const C = await loadChar(n, ['budi', 'wati', 'pakrt', 'ucup', 'masbakso', 'amba'].includes(n) ? { donor: 'satria', srcRotY: -Math.PI / 2, scale: 1 } : { scale: 1 });
 const FY = +(Q.get('fy') || 0.62);
 const s = new THREE.Scene(); s.background = new THREE.Color('#cfc8d0'); s.add(new THREE.HemisphereLight('#fff', '#998', 2.4)); const d = new THREE.DirectionalLight('#fff', 1.3); d.position.set(0.5, 1, 3); s.add(d); s.add(C.root);
 const S = 300, cols = 5, rows = Math.ceil(EX.length / 5), out = document.createElement('canvas'); out.width = S * cols; out.height = S * rows + 0; const g = out.getContext('2d');

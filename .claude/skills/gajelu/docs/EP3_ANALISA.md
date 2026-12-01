@@ -23,7 +23,7 @@ Sumber: Final Script, Storyboard 19 shot, VO `audio3/vo_ep3.mp3` (96,6 s, kata p
 | 87.86-96.42 | Narasi: terdiam, sosok tidak bernyawa | 18-19 |
 
 ## Selisih dokumen vs VO (perlu keputusan Irav)
-1. **Shot 1 (environment) tidak punya waktu.** VO langsung bicara di 0.12 s. Usul: geser seluruh VO +2.0 s (total ±98,6 s), 2 s awal = ambience + wide kursi merah/meja/kopi.
+1. ~~Shot 1~~ **Beres (Irav 1 Des):** shot 1 bukan shot, hanya penjelasan cara bikin shot. Video langsung mulai dengan shot 2 di detik 0 (VO tidak digeser). Wide awal shot 2 sekaligus memperkenalkan kursi merah, meja, kopi.
 2. **Shot 3 (rebutan kopi) tanpa dialog** dan jeda VO cuma 0.18 s. Usul: main di atas narasi 3.20-8.80 (mulut Satria diam sesuai aturan narasi).
 3. **Ending.** Storyboard shot 19 punya 5 dialog penutup (Satria "Ya Allah...", Budi "Pantesan...", Reyhan, Budi, Adit "terus kita jadi makan bakso nggak?"). Final Script dan VO tidak punya. Aku ikuti Final Script: hard cut hitam setelah "bernyawa".
 4. VO punya baris Budi "Sama lagi, kok jawabannya sama lagi?" (58.08) yang tidak ada di Final Script (ada di storyboard). Caption ikut VO.
@@ -43,10 +43,15 @@ Dibuat hari ini (`web/gjbakso.js`, lihat `bakso_assets.html?s=a|b|c|d`):
 - interior Pak Amba: lorong redup dingin, pintu kamar setengah terbuka sebagai foreground, kamar gelap dengan jendela, `hangSlot` untuk model Pak Amba
 - UI WhatsApp dark mode: pesan satu-satu, typing indicator, sentuhan layar, notifikasi
 
+## Model dari Irav (1 Des)
+- `web/lo/amba.glb` (Pak Amba, jas hitam, wajah Tripo sudah ada) dan `web/lo/masbakso.glb` (voxel boy). Mentah 2 juta segitiga -> ±140 ribu: `gltf-transform weld -> simplify --ratio 0.072 --error 0.0008 -> dequantize -> resize 1024 -> jpeg`. Keduanya menghadap +x, tanpa rig: `loadChar(n, { donor: 'satria', srcRotY: -Math.PI / 2 })`.
+- `jrig.js`: loader donor sekarang menerima atribut interleaved/terkuantisasi (keluaran gltf-transform).
+- Mas bakso: wajah `beam` (FACES.masbakso) dilukis mirip foto referensi Irav: kulit digelapkan (`skinTint`), alis tebal lurus, mata almond menyipit saat senyum, senyum lebar gigi atas, garis senyum. Ekspresi: default senyum lebar; serious/bored = mulut datar; surprised = mulut O; `open` = bicara. Uji: `exprsheet.html?n=masbakso&e=neutral,happy,serious,surprised,bored&fy=0.72`.
+
 ## Masih kurang (dari Irav)
-1. Model 3D Pak Amba (untuk shot 19; ditaruh di `hangSlot`, membelakangi kamera, kaki tidak menyentuh lantai).
-2. Model 3D mas penjaga gerobak (remaja).
-3. Keputusan poin 1, 2, 3 di atas.
+1. (sudah) model Pak Amba dan mas penjaga.
+2. (sudah) shot 1.
+3. Keputusan poin 2 dan 3 di atas.
 4. Nama grup WhatsApp (sementara "GajeLu Gang") dan apakah nama gerobak "BAKSO PAK AMBA" sudah benar.
 5. Musik latar (storyboard minta ringan -> komedi -> misterius -> putus mendadak). SFX nanti pakai skill real-sound/openverse.
 
