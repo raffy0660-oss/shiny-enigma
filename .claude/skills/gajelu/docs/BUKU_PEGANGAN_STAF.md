@@ -84,14 +84,14 @@ Kamera (aturan GajeLu):
 - Selaras dengan gaya referensi: Kacaurus tenang dan percakapan-driven, jadi musik dan ambience harus tipis dan tidak berebut dengan VO. Tidak ada woosh transisi.
 - Setiap aksi yang terlihat di layar (langkah, benda diangkat, pintu, kertas) punya suara tepat di frame aksi, dengan variasi supaya tidak berulang.
 - Ruang berbeda punya suara ruang berbeda (luar kampung, jalan, dalam rumah, lorong dingin). Heningkan sebelum momen puncak.
-- Mastering sekitar −16 LUFS, puncak maksimal −2 dB, musik turun lebih dari 10 dB saat VO bicara.
+- Mastering −14 LUFS, puncak maksimal −2 dBTP (semua 33 video referensi ada di −14 ±1). Bed (musik+ambience) tetap terdengar tipis dan rata; VO sekitar 18–20 dB di atas bed (Kacaurus), ducking ringan 3–6 dB supaya tidak memompa. Tidak ada hening total di tengah video. Tanpa woosh. Jeda VO milik Irav, jangan digeser.
 - Peringatan jujur: staf tidak bisa mendengar. Ukur (LUFS, puncak, level per jendela), lalu beri Irav daftar detik untuk dicek dengan headphone.
 - Pekerjaan lanjutan yang disarankan: ukur suara 34 video referensi (loudness, rasio musik terhadap VO, ambience) dan jadikan target. Butuh videonya dari Drive.
 
 ## Editor caption
 
 - Referensi: font kondensed tebal kapital (mirip Oswald/Bebas), putih dengan bayangan lembut, tengah-bawah, 2–3 kata per tampilan.
-- Aturan Irav (menimpa referensi): narasi putih tanpa label. Dialog diwarnai sesuai pakaian pembicara. Teks WhatsApp putih. Tidak ada watermark.
+- Aturan Irav (menimpa referensi): narasi putih tanpa label. Dialog diwarnai sesuai pakaian pembicara. Teks WhatsApp putih. Watermark kecil "GajeLu" di kiri atas dipertahankan (Irav minta nama Malang diganti GajeLu; referensi juga memakai watermark channel).
 - Warna per tokoh harus terbaca di atas latar manapun: beri kontur halus atau bayangan, uji pada latar terang dan gelap.
 - Teks sinkron dengan kata VO, tidak memotong kata di tengah, tidak menutupi wajah atau aksi.
 - Insert 2D (layar HP, kertas tulisan tangan, kartu alamat) dipakai sebagai cutaway penjelas, seperti referensi.
