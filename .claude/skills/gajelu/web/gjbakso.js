@@ -53,7 +53,7 @@ const tubeAlong = (p, pts, r, m, closed = false, seg = 64) => mk(new THREE.TubeG
 const roundRectPath = (w, d, r, y, n = 6) => { const pts = []; for (const [cx, cz, a0] of [[w / 2 - r, d / 2 - r, 0], [-w / 2 + r, d / 2 - r, Math.PI / 2], [-w / 2 + r, -d / 2 + r, Math.PI], [w / 2 - r, -d / 2 + r, Math.PI * 1.5]]) for (let i = 0; i <= n; i++) { const a = a0 + (i / n) * Math.PI / 2; pts.push([cx + Math.cos(a) * r, y, cz + Math.sin(a) * r]); } return pts; };
 
 // ---------------- Adit's yard: kursi merah + meja kecil + kopi ----------------
-export function buildAditYard() {
+export function buildAditYard({ slab = true } = {}) {
   const G = new THREE.Group(); G.name = 'aditYard';
   const tile = std({ map: tex(terrazzo(), 1 / 1.6, 1 / 1.6), roughness: 0.5 });
   const woodC = std({ map: tex(planks('#7a4b2a', true)), roughness: 0.5 }); withNM(woodC, NM.wood, 1, 0.6);
@@ -97,6 +97,7 @@ export function buildAditYard() {
   const rubber = std({ color: '#1f5fa8', roughness: 0.6 });
   for (const s of [-1, 1]) { const sd = new THREE.Group(); sd.position.set(-1.55 + s * 0.07, 0.125, 0.95); sd.rotation.y = 0.2 + s * 0.08; G.add(sd); const sole = mk(new THREE.CylinderGeometry(0.05, 0.05, 0.016, 20), rubber, sd, [0, 0, 0]); sole.scale.set(1, 1, 2.4); tubeAlong(sd, [[-0.04, 0.008, 0.02], [0, 0.03, -0.04], [0.04, 0.008, 0.02]], 0.005, std({ color: '#e8e8e8', roughness: 0.5 }), false, 12); }
   mk(rbox(0.6, 0.012, 0.4, 0.004), withNM(std({ color: '#7a6a4a', roughness: 1 }), NM.weave, 3, 0.8), G, [0.9, 0.126, 1.0]);   // keset
+  if (!slab) { G.children[0].visible = G.children[1].visible = false; pot.visible = false; for (const c of G.children) if (c.position.z > 0.8 || c.position.x > 1.2) c.visible = false; }   // on an existing porch (Satria's): drop the terrace slab, pot, sandals and mat
   return { group: G, chair: ch, seat: new THREE.Vector3(-0.8, 0.12 + 0.6, 0.05), cup, cupPos: new THREE.Vector3(0.05, 0.12 + 0.52, 0.32), tableTop: 0.12 + 0.52, coffee: cup,
     update(t) { steam.update(t); } };
 }
@@ -246,14 +247,14 @@ function monobloc(parent, x, z, ry, c) {
 }
 
 // ---------------- rumah Pak Amba (eksterior) ----------------
-export function buildAmbaHouse() {
+export function buildAmbaHouse(o = {}) {
   const G = new THREE.Group(); G.name = 'ambaHouse';
-  const H = buildHeroHouse({ w: 9.2, d: 7.4, h: 2.9, wall: '#b9b8a8', trim: '#6f6a5c', roof: '#6a4034', pillar: '#a8a48f' });   // dingin, pudar (bukan kuning-oranye ceria)
+  const H = buildHeroHouse({ number: '67', w: 9.2, d: 7.4, h: 2.9, wall: '#b9b8a8', trim: '#6f6a5c', roof: '#6a4034', pillar: '#a8a48f' });   // dingin, pudar (bukan kuning-oranye ceria)
   G.add(H.group);
-  const gz = 4.3 + 3.2;                                                                                   // halaman depan
-  mk(rbox(11, 0.06, 7.2, 0.01), std({ color: '#a7a398', roughness: 0.95, map: tex(cv(512, 512, (g, w, h) => { g.fillStyle = '#a9a69b'; g.fillRect(0, 0, w, h); soft(g, w, h, 40, 20, 90, 'rgba(60,60,55,A)', 0.12); g.strokeStyle = 'rgba(50,50,45,.5)'; g.lineWidth = 2; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(0, i * 128); g.lineTo(w, i * 128); g.moveTo(i * 128, 0); g.lineTo(i * 128, h); g.stroke(); } }), 11 / 2.5, 7.2 / 2.5) }), G, [0, 0.03, gz - 0.4]);
+  const gz = o.gz ?? 4.3 + 3.2;                                                                           // halaman depan (kampung: lebih dekat, tenda sampai bibir jalan)
+  if (o.slab !== false) mk(rbox(11, 0.06, 7.2, 0.01), std({ color: '#a7a398', roughness: 0.95, map: tex(cv(512, 512, (g, w, h) => { g.fillStyle = '#a9a69b'; g.fillRect(0, 0, w, h); soft(g, w, h, 40, 20, 90, 'rgba(60,60,55,A)', 0.12); g.strokeStyle = 'rgba(50,50,45,.5)'; g.lineWidth = 2; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(0, i * 128); g.lineTo(w, i * 128); g.moveTo(i * 128, 0); g.lineTo(i * 128, h); g.stroke(); } }), 11 / 2.5, 7.2 / 2.5) }), G, [0, 0.03, gz - 0.4]);
   // tenda terpal biru + tiang + kursi plastik berbaris + karpet
-  const tent = new THREE.Group(); tent.position.set(-3.1, 0, gz + 0.9); G.add(tent);
+  const tent = new THREE.Group(); tent.position.set(o.tentX ?? -3.1, 0, gz + 0.9); G.add(tent);
   const tarp = std({ color: '#2b5f9e', roughness: 0.7, side: THREE.DoubleSide });
   for (const x of [-2.1, 2.1]) for (const z of [-1.5, 1.5]) cyl(tent, 0.04, 0.04, 2.5, std({ color: '#c9c9c4', roughness: 0.4, metalness: 0.6 }), x, 1.3, z, 10);
   const roof = mk(new THREE.PlaneGeometry(4.6, 3.4, 10, 8), tarp, tent, [0, 2.5, 0], [-Math.PI / 2, 0, 0]); const pp = roof.geometry.attributes.position; for (let i = 0; i < pp.count; i++) pp.setZ(i, Math.sin(pp.getX(i) * 1.6) * 0.06 - Math.abs(pp.getY(i)) * 0.03); pp.needsUpdate = true; roof.geometry.computeVertexNormals();
@@ -268,7 +269,7 @@ export function buildAmbaHouse() {
   cyl(fp, 0.025, 0.035, 3.2, std({ color: '#8a7a4a', roughness: 0.8 }), 0, 1.6, 0, 8);
   const flag = mk(new THREE.PlaneGeometry(0.55, 0.36, 12, 6), std({ color: '#e8c21c', roughness: 0.7, side: THREE.DoubleSide }), fp, [0.37, 2.95, 0]);
   const fpos = flag.geometry.attributes.position, f0 = Float32Array.from(fpos.array);
-  const crowd = []; for (let i = 0; i < 26; i++) crowd.push(new THREE.Vector3(-3.4 + (i % 9) * 0.82 + rr(-0.2, 0.2), 0, gz - 1.0 + Math.floor(i / 9) * 0.9 + rr(-0.2, 0.2)));   // titik siluet kerumunan
+  const crowd = []; for (let i = 0; i < 26; i++) crowd.push(new THREE.Vector3(-4.6 + (i % 9) * 0.82 + rr(-0.2, 0.2), 0, gz - 1.0 + Math.floor(i / 9) * 0.9 + rr(-0.2, 0.2)));   // titik siluet kerumunan
   return { group: G, house: H, door: H.door, setDoor: H.setDoor, setGate: H.setGate, crowdSpots: crowd, flagY: 2.95,
     update(t) { for (let i = 0; i < fpos.count; i++) { const x = f0[i * 3], u = x / 0.7 + 0.5; fpos.setZ(i, Math.sin(u * 5 - t * 3) * 0.04 * u); } fpos.needsUpdate = true; } };
 }
@@ -311,11 +312,12 @@ export function buildAmbaInterior() {
   const clk = cyl(G, 0.2, 0.2, 0.04, std({ color: '#efe9d8', roughness: 0.5 }), W / 2 - 0.1, 2.15, -1.6, 28); clk.rotation.z = Math.PI / 2; for (const [h, a] of [[0.13, 0.3], [0.09, 3.9]]) { const hd = box(G, 0.012, h, 0.01, std({ color: '#222' }), W / 2 - 0.125, 2.15 + Math.cos(a) * h / 2, -1.6 + Math.sin(a) * h / 2, 0.002); }
   cyl(G, 0.006, 0.006, 0.4, std({ color: '#222' }), 0, H - 0.2, 0.5, 6); const lamp = mk(new THREE.ConeGeometry(0.22, 0.2, 20, 1, true), new THREE.MeshStandardMaterial({ color: '#e6eefc', emissive: '#9fb8e8', emissiveIntensity: 0.9, side: THREE.DoubleSide, roughness: 0.6 }), G, [0, H - 0.5, 0.5]);
   // cahaya dingin dan redup: bola lampu kecil + cahaya jendela
-  const L1 = new THREE.PointLight('#bcd0ff', 6, 8, 2); L1.position.set(0, H - 0.6, 0.5); G.add(L1);
-  const L2 = new THREE.PointLight('#a8bce8', 3, 6, 2); L2.position.set(1.2, 1.7, -1.0); G.add(L2);
+  const L1 = new THREE.PointLight('#bcd0ff', 2.2, 8, 2); L1.position.set(0, H - 1.1, 0.5); G.add(L1);
+  const L2 = new THREE.PointLight('#a8bce8', 1.6, 6, 2); L2.position.set(1.2, 1.7, -1.0); G.add(L2);
+  const L3 = new THREE.PointLight('#cfe0ff', 9, 7, 2); L3.position.set(0.1, 2.0, -5.4); G.add(L3);   // bedroom window light: backlights the doorway (silhouette)
   return { group: G, hang, door: { leaf, hinge }, setDoor(u) { hinge.rotation.y = -1.45 * clamp01(u); }, ceiling: ceil,
     anchors: { entry: new THREE.Vector3(0, 0, z1 - 0.6), doorway: new THREE.Vector3(0, 0, endZ), hallLen: L, roomCentre: new THREE.Vector3(0, 0, -5.4) },
-    lights: [L1, L2], setMood(k) { L1.intensity = 6 * k; L2.intensity = 3 * k; } };
+    lights: [L1, L2, L3], setMood(k) { L1.intensity = 2.2 * k; L2.intensity = 1.6 * k; L3.intensity = 9 * k; } };
 }
 
 // ---------------- WhatsApp (dark mode, semua teks putih) ----------------
@@ -349,7 +351,7 @@ export function drawWhatsApp(g, W, H, t, o = {}) {
   for (const it of vis) { const m = it.m, k = ss(0, 0.22, t - appear(m)), by = 250 + it.y - off + (1 - k) * 30, bx = m.mine ? w - 40 - it.bw : 40; if (by > h) continue;
     g.globalAlpha = k; if (!m.mine) { g.fillStyle = AV[m.who] || '#667'; g.beginPath(); g.arc(bx + 6, by + 30, 0, 0, 0); g.fill(); }
     g.fillStyle = m.mine ? '#005c4b' : '#202c33'; g.beginPath(); g.roundRect(bx, by, it.bw, it.bh, 28); g.fill();
-    let ty = by + 56; if (!m.mine) { g.fillStyle = AV[m.who] ? '#7fe0b0' : '#fff'; g.font = '600 32px Arial'; g.textAlign = 'left'; g.fillStyle = ({ 'Budi Tubles': '#e6b07a', 'Reyhan WhatsApp': '#7fe0a0', 'Adit Kalkulus': '#8fb8ff' })[m.who] || '#fff'; g.fillText(m.who, bx + 34, ty); ty += 56; }
+    let ty = by + 56; if (!m.mine) { g.fillStyle = AV[m.who] ? '#7fe0b0' : '#fff'; g.font = '600 32px Arial'; g.textAlign = 'left'; g.fillStyle = ({ 'Budi Tubles': '#d2a47c', 'Reyhan WhatsApp': '#f2c14e', 'Adit Kalkulus': '#c3c6cc' })[m.who] || '#fff'; g.fillText(m.who, bx + 34, ty); ty += 56; }
     g.fillStyle = '#fff'; g.font = FONT; g.textAlign = 'left'; for (const l of it.lines) { g.fillText(l, bx + 34, ty); ty += 58; }
     g.fillStyle = '#9fb3bb'; g.font = '400 24px Arial'; g.textAlign = 'right'; g.fillText('9:41' + (m.mine ? ' ✓✓' : ''), bx + it.bw - 22, by + it.bh - 14); g.globalAlpha = 1; }
   // typing indicator: pengirim berikutnya mengetik sebelum pesan muncul

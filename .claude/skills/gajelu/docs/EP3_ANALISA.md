@@ -57,3 +57,10 @@ Dibuat hari ini (`web/gjbakso.js`, lihat `bakso_assets.html?s=a|b|c|d`):
 
 ## Catatan konten
 Shot 19 sensitif (sosok tergantung). Storyboard sudah aman: dari jauh, membelakangi, tanpa wajah/luka. Aku tetap ikut itu, siluet saja. Perlu diingat kebijakan YouTube soal adegan bunuh diri, walau ini komedi gelap dan tidak eksplisit.
+
+## Status build (1 Des, malam)
+- 6 scene: `web/ep3/s01..s06.js` (teras rumah kuning Satria, WhatsApp, Pak RT, gerobak, rumah Pak Amba luar, lorong dalam). Build: `bash scripts/build_ep3.sh all` -> `web/ep3_all.html`.
+- Caption: narasi putih tanpa label; dialog berwarna sesuai baju (Satria biru muda, Adit abu-abu, Reyhan kuning mustard, Budi cokelat, Pak RT krem, Pak Wowo hijau helm, mas gerobak pink). Chat WhatsApp putih.
+- Palet: oranye dilunakkan (langit pucat, matahari krem, grade lebih netral); makin dingin dan redup menuju rumah Pak Amba.
+- Ending ikut VO/Final Script: berhenti di "bernyawa", hard cut hitam di 96.5 s. Sosok Pak Amba hanya siluet jauh dari belakang di ambang pintu, tanpa tali, wajah, atau detail.
+- Render final: `bash scripts/render_ep3_final.sh 3 1080 1920 24` (resumable) -> `out/ep3_final_1080x1920.mp4` (VO saja; SFX dan musik belum dicampur).

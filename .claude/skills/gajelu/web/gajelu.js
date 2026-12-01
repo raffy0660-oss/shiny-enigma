@@ -182,7 +182,7 @@ export function buildGajeLu(scene, renderer, opt = {}) {
     for (let k = 0; k < 14; k++) { const mg = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), std({ color: '#f2c230', roughness: 0.3 })); mg.position.set(rr(-1.8, 1.8), rr(2.6, 3.4), rr(-1.8, 1.8)); mg.scale.y = 1.3; t.add(mg); }
     box(t, [1.3, 0.5, 0.04], [0, 1.4, 0.45], std({ map: signTex(400, 150, '#fff', '#b2271f', 'DILARANG NGAMBIL', 'MANGGA! - PAK RT') })); take(X(470), Z(1640), 4.5, 4.5); }
   // 15 Rumah kosong "angker" (grey, tilted, boarded)
-  { const g = house(X(1270), Z(1680), 8.4, 7, facing(X(1270), Z(1680)) + 0.07, { wall: '#9a9a9a', roof: '#5a5a5a' });
+  { const g = house(X(1270), Z(1680), 8.4, 7, facing(X(1270), Z(1680)) + 0.07, { wall: '#9a9a9a', roof: '#5a5a5a', hero: globalThis.EP3 ? 'amba' : undefined });   // ep3: rumah Pak Amba (gjbakso.js buildAmbaHouse)
     for (let k = 0; k < 3; k++) box(g, [1.0, 0.1, 0.04], [2.2, 1.2 + k * 0.25, 3.15], M.wood, [0, 0, rr(-0.4, 0.4)]); }
   // 16 Kandang ayam "Alarm RT"
   { const g = new THREE.Group(); g.position.set(X(1015), 0, Z(1630)); env.add(g); box(g, [2.4, 1.3, 1.6], [0, 0.65, 0], M.wood);

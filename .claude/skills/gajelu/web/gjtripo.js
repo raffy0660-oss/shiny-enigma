@@ -132,7 +132,7 @@ export async function upgradeTripo(WORLD, opt = {}) {
   const vj = [];
   for (const v of WORLD.VEG) {
     const [nm, x, z, ry, s] = v, m = VMAP[nm];
-    if (nm !== 'rumput' && (opt.clear || DEFAULT_CLEAR).some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r)) continue;   // keep camera spots free of trees / hedges
+    if (nm !== 'rumput' && (opt.clear || DEFAULT_CLEAR.concat(globalThis.EXTRA_CLEAR || [])).some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r)) continue;   // keep camera spots free of trees / hedges
     if (!m || !core(x, z)) { rest.push(v); continue; }
     let name = m[0]; if (name === 'asset_semak_0') name = 'asset_semak_0' + (1 + ((hash(x, z) * 6) | 0));
     vj.push(put(env, name, { pos: [x, 0, z], ry, h: m[1] * s }));

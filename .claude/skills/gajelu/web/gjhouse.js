@@ -153,7 +153,7 @@ export function buildHeroHouse(o = {}) {
   { const b = new THREE.Group(); b.position.set(w * 0.22, 0.16, front + 0.45); G.add(b); mk(rbox(1.4, 0.06, 0.38), M.door, b, [0, 0.42, 0]); for (const s of [-1, 1]) mk(rbox(0.06, 0.42, 0.34), M.frame, b, [s * 0.6, 0.21, 0]); }
   for (const [px, pz] of [[-w / 2 + 0.55, tz1 - 0.35], [w / 2 - 0.65, tz1 - 0.35], [DOOR.x + 0.95, front + 0.3]]) { mk(new THREE.CylinderGeometry(0.16, 0.12, 0.26, 14), M.plinth, G, [px, 0.29, pz]); for (let k = 0; k < 6; k++) mk(new THREE.IcosahedronGeometry(0.12, 0), std({ color: ['#4c8a2e', '#66a33c', '#3a7326'][k % 3] }), G, [px + rr(-0.1, 0.1), 0.5 + rr(0, 0.18), pz + rr(-0.1, 0.1)]); }
   for (const s of [0, 1]) mk(rbox(0.11, 0.025, 0.26, 0.01), std({ color: s ? '#2c6bb5' : '#c0392b' }), G, [DOOR.x + 0.6 + s * 0.15, 0.175, front + 0.5], [0, 0.2 * (s ? 1 : -1), 0]);
-  mk(new THREE.PlaneGeometry(0.34, 0.22), std({ map: tex(cv(256, 160, (g, W, H) => { g.fillStyle = '#1f4e8c'; g.beginPath(); g.roundRect(0, 0, W, H, 18); g.fill(); g.fillStyle = '#fff'; g.font = '900 96px M, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('No.7', W / 2, H / 2 + 4); })), roughness: 0.4 }), G, [DOOR.x + 0.82, 1.85, front + 0.012]);
+  mk(new THREE.PlaneGeometry(0.34, 0.22), std({ map: tex(cv(256, 160, (g, W, H) => { g.fillStyle = '#1f4e8c'; g.beginPath(); g.roundRect(0, 0, W, H, 18); g.fill(); g.fillStyle = '#fff'; g.font = `900 ${o.number ? 74 : 96}px M, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText((o.number ? 'No.' + o.number : 'No.7'), W / 2, H / 2 + 4); })), roughness: 0.4 }), G, [DOOR.x + 0.82, 1.85, front + 0.012]);
 
   const ease = (u) => u * u * (3 - 2 * u);
   return {
