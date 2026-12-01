@@ -1,4 +1,7 @@
-# Generate every SFX / music-loop asset for ep3 with ElevenLabs sound-generation (cached by name). Usage: python3 gen_assets.py
+# Generate every SFX / music-loop asset for ep3 (cached by name). Usage: python3 gen_assets.py [name ...]
+#   1) ElevenLabs sound-generation (table A). Quota was exhausted on 1 Dec (401 quota_exceeded): do NOT retry in a loop; the existing mp3/wav are kept.
+#   2) earshot make (table ES): takes of designs learned from public-domain recordings (cloth/rustle, swipe/cloth, cup/set, tap/*, slide/paper). Free, offline.
+#   3) real recordings (table REAL): Freesound previews, CC0, taken from the cached Openverse results in sfx3/search (Openverse API itself was rate-limited, HTTP 429).
 import json, os, sys, time, subprocess, urllib.request
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gen')
 # name: (prompt, seconds, loop)
@@ -48,10 +51,13 @@ A = {
  'clock':       ('quiet wall clock ticking slowly in a silent room', 6, True),
 }
 only = set(sys.argv[1:])
+QUOTA_DEAD = os.environ.get('ELEVEN_DEAD', '1') == '1'     # set ELEVEN_DEAD=0 once the quota is back
 for name, (prompt, dur, loop) in A.items():
     if only and name not in only: continue
     path = f'{OUT}/{name}.mp3'
     if os.path.exists(path) and os.path.getsize(path) > 2000: continue
+    if QUOTA_DEAD and not os.path.exists(path.replace('.mp3', '.wav')): print('skip (quota)', name); continue
+    if os.path.exists(path.replace('.mp3', '.wav')): continue
     body = {'text': prompt, 'duration_seconds': dur, 'prompt_influence': 0.5}
     if loop: body.update({'loop': True, 'model_id': 'eleven_text_to_sound_v2'})
     req = urllib.request.Request('https://api.elevenlabs.io/v1/sound-generation', data=json.dumps(body).encode(), headers={'Content-Type': 'application/json'})
@@ -67,3 +73,34 @@ for name, (prompt, dur, loop) in A.items():
                 with urllib.request.urlopen(urllib.request.Request('https://api.elevenlabs.io/v1/sound-generation', data=json.dumps(body).encode(), headers={'Content-Type': 'application/json'}), timeout=120) as r: open(path, 'wb').write(r.read()); print('ok (noloop)', name)
             except Exception as e2: print('ERR2', name, e2)
     time.sleep(0.3)
+
+# ---- 2) earshot takes (name: (words, design id, seed)); EARSHOT_THREADS=1, run with nice ----
+ES = {
+ 'cloth_rustle0': ('clothing rustling as someone moves', 'cloth/rustle', 0), 'cloth_rustle1': ('clothing rustling as someone moves', 'cloth/rustle', 1), 'cloth_rustle2': ('clothing rustling as someone moves', 'cloth/rustle', 2),
+ 'cloth_swipe0': ('a soft cloth swipe', 'swipe/cloth', 0), 'cloth_swipe1': ('a soft cloth swipe', 'swipe/cloth', 1), 'cloth_swipe2': ('a soft cloth swipe', 'swipe/cloth', 2),
+ 'cup_set0': ('a ceramic cup set down on a saucer', 'cup/set', 0), 'cup_set1': ('a ceramic cup set down on a saucer', 'cup/set', 1), 'cup_set2': ('a ceramic cup set down on a saucer', 'cup/set', 2),
+ 'tap_g0': ('a finger touching a screen', 'tap/glass', 0), 'tap_g1': ('a finger touching a screen', 'tap/glass', 1), 'tap_g2': ('a finger touching a screen', 'tap/glass', 2), 'tap_g3': ('a finger touching a screen', 'tap/finger', 3),
+ 'paper_slide': ('a sheet of paper sliding across a desk', 'slide/paper', 0), 'paper_slide1': ('a sheet of paper sliding across a desk', 'slide/paper', 1),
+}
+for name, (words, sid, seed) in ES.items():
+    if only and name not in only: continue
+    path = f'{OUT}/{name}.wav'
+    if os.path.exists(path) and os.path.getsize(path) > 2000: continue
+    r = subprocess.run(['nice', '-n', '19', 'earshot', 'make', words, '--sound', sid, '--seed', str(seed), '-o', path], capture_output=True, text=True, env={**os.environ, 'EARSHOT_THREADS': '1'})
+    print('earshot', name, (r.stdout.splitlines() or ['?'])[0])
+# ---- 3) real recordings, CC0 (Freesound previews, no attribution needed; logged in sfx3/credits.txt) ----
+REAL = {
+ 'cup_saucer_real': ('https://cdn.freesound.org/previews/568/568757_485650-hq.mp3', 'Cup and Saucer, Freesound 568757, CC0'),
+ 'teacup_clank_real': ('https://cdn.freesound.org/previews/389/389432_5103176-hq.mp3', 'Tea Cup Clank, Freesound 389432, CC0'),
+}
+for name, (url, credit) in REAL.items():
+    if only and name not in only: continue
+    path = f'{OUT}/{name}.mp3'
+    if os.path.exists(path) and os.path.getsize(path) > 2000: continue
+    try:
+        with urllib.request.urlopen(url, timeout=60) as r: open(path, 'wb').write(r.read())
+        open(os.path.join(os.path.dirname(OUT), 'credits.txt'), 'a').write(f'{name}: {credit}\n'); print('real', name, os.path.getsize(path))
+    except Exception as e:                                   # python urllib gets 403 from the CDN through the proxy sometimes; curl works
+        r = subprocess.run(['curl', '-sS', '-m', '60', '-o', path, '-w', '%{http_code}', url], capture_output=True, text=True)
+        if r.stdout.strip() == '200': open(os.path.join(os.path.dirname(OUT), 'credits.txt'), 'a').write(f'{name}: {credit}\n'); print('real (curl)', name, os.path.getsize(path))
+        else: print('ERR real', name, e, r.stdout)
