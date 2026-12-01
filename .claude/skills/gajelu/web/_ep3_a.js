@@ -37,6 +37,8 @@ const PORCH_Y = (() => { const r = new THREE.Raycaster(V3(-6.3, 0.9, -14.3), V3(
 // ep3: the east roof pillar + a planter stand where Satria sits and block every camera from the east -> hide them (the roof overhang does not show it)
 if (HERO.satria) HERO.satria.group.traverse((o) => { if (!o.isMesh) return; const b = new THREE.Box3().setFromObject(o), c = b.getCenter(V3()), sz = b.getSize(V3());
   if (c.x > -5.7 && c.x < -4.7 && c.z > -15.0 && c.z < -14.5 && sz.x < 0.45 && (sz.y > 2 || sz.y < 0.4)) o.visible = false; });
+// ep3 (Irav, 1 Des): the front fence (wall + iron bars + gate) of Satria's house shows in the hook and is unwanted -> remove it for the whole episode
+if (HERO.satria && HERO.satria.fence) { for (const o of HERO.satria.fence) o.visible = false; globalThis.FENCE = HERO.satria.fence; }
 const YARD = buildAditYard({ slab: false }); YARD.group.position.set(-5.95, PORCH_Y - 0.12, -14.25); YARD.group.rotation.y = Math.PI; YARD.chair.position.x = 0.8; scene.add(YARD.group); YARD.group.updateMatrixWorld(true);
 const STOOL = (() => { const g = new THREE.Group(), w = new THREE.MeshStandardMaterial({ color: '#8a5a34', roughness: 0.6 }); const top = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.04, 24), w); top.position.y = 0.29; top.castShadow = true; g.add(top);
   for (let i = 0; i < 4; i++) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.013, 0.3, 8), w); l.position.set(Math.cos(i * 1.57 + 0.78) * 0.13, 0.15, Math.sin(i * 1.57 + 0.78) * 0.13); l.castShadow = true; g.add(l); }

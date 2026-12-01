@@ -138,6 +138,7 @@ export function buildHeroHouse(o = {}) {
   { const ch = new THREE.Group(); ch.position.set(DOOR.x + 1.1, 0, z0 + 0.4); room.add(ch); const c = std({ color: '#c0392b', roughness: 0.5 }); mk(rbox(0.42, 0.04, 0.42), c, ch, [0, 0.44, 0]); mk(rbox(0.42, 0.4, 0.04), c, ch, [0, 0.66, -0.2]); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) mk(new THREE.CylinderGeometry(0.018, 0.022, 0.44, 8), c, ch, [a * 0.18, 0.22, b * 0.18]); }
   const lamp = new THREE.PointLight('#ffcf8a', 2.2, 7, 1.6); lamp.position.set(DOOR.x, h - 0.4, z0 + 0.3); G.add(lamp);
   mk(new THREE.SphereGeometry(0.09, 12, 8), new THREE.MeshBasicMaterial({ color: '#fff1cc' }), G, [DOOR.x, h - 0.32, z0 + 0.3]).castShadow = false;
+  const _fenceN0 = G.children.length;       // everything added from here to the teras dressing = the front fence (wall, bars, pillars, gate); exposed as `fence` so an episode can hide it
   // ---- front fence: low plastered wall + iron bars, iron gate in line with the door ----
   const fz = front + 1.95, gateW = 1.05, GATE = { x: DOOR.x, w: gateW };
   const seg = (x0, x1) => { const len = x1 - x0, cx = (x0 + x1) / 2; if (len < 0.05) return; mk(rbox(len, 0.5, 0.18, 0.02), M.wall, G, [cx, 0.25, fz]); mk(rbox(len + 0.02, 0.06, 0.22), M.band, G, [cx, 0.53, fz]);
@@ -149,6 +150,7 @@ export function buildHeroHouse(o = {}) {
   const gHinge = new THREE.Group(); gHinge.position.set(GATE.x - gateW / 2, 0, fz); G.add(gHinge);
   { const gl = new THREE.Group(); gHinge.add(gl); for (const y of [0.1, 0.62, 1.12]) mk(new THREE.BoxGeometry(gateW, 0.035, 0.035), M.iron, gl, [gateW / 2, y, 0]);
     for (let x = 0.03; x <= gateW; x += 0.1) mk(new THREE.BoxGeometry(0.02, 1.05, 0.02), M.iron, gl, [x, 0.62, 0]); mk(new THREE.SphereGeometry(0.03, 8, 6), M.brass, gl, [gateW - 0.08, 0.7, 0.04]); }
+  const fence = G.children.slice(_fenceN0);
   // ---- teras dressing: bench, flower pots, sandals, house number ----
   { const b = new THREE.Group(); b.position.set(w * 0.22, 0.16, front + 0.45); G.add(b); mk(rbox(1.4, 0.06, 0.38), M.door, b, [0, 0.42, 0]); for (const s of [-1, 1]) mk(rbox(0.06, 0.42, 0.34), M.frame, b, [s * 0.6, 0.21, 0]); }
   for (const [px, pz] of [[-w / 2 + 0.55, tz1 - 0.35], [w / 2 - 0.65, tz1 - 0.35], [DOOR.x + 0.95, front + 0.3]]) { mk(new THREE.CylinderGeometry(0.16, 0.12, 0.26, 14), M.plinth, G, [px, 0.29, pz]); for (let k = 0; k < 6; k++) mk(new THREE.IcosahedronGeometry(0.12, 0), std({ color: ['#4c8a2e', '#66a33c', '#3a7326'][k % 3] }), G, [px + rr(-0.1, 0.1), 0.5 + rr(0, 0.18), pz + rr(-0.1, 0.1)]); }
@@ -157,7 +159,7 @@ export function buildHeroHouse(o = {}) {
 
   const ease = (u) => u * u * (3 - 2 * u);
   return {
-    group: G, interiorLight: lamp,
+    group: G, interiorLight: lamp, fence,
     door: { x: DOOR.x, z: front, knobLocal: new THREE.Vector3(DOOR.w - 0.1, 1.02, 0.06), leaf, hinge }, gate: { x: GATE.x, z: fz, hinge: gHinge, w: gateW },
     setDoor(u) { hinge.rotation.y = 1.75 * ease(Math.max(0, Math.min(1, u))); },        // + = swings into the house
     setGate(u) { gHinge.rotation.y = 1.5 * ease(Math.max(0, Math.min(1, u))); },        // swings into the yard

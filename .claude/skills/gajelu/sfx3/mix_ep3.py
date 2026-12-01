@@ -104,7 +104,8 @@ def walk(surface, tref, rate, off, a, b, g, pan=0.0, who=0):
 cloth(0.22, -28); cloth(1.40, -32)                                          # Satria raises / lowers his hand to wave Adit over (web/ep3/s01.js satriaAt: pulse 0.2-1.5)
 walk('road', -1.0, 1.2, 0.3, 0.0, 1.6, -24, pan=0.15)                        # Adit walking along Gang Mawar (walkTo -1.0..1.6, rate 1.2)
 step('road', 1.78, -28, pan=0.1)                                           # Adit stops and pivots toward Satria (1.6-2.0)
-fx('gate_open', 2.0, -21, dur=1.0, fo=0.25)                                 # HERO.satria.setGate(ss(2.0, 2.7))
+# (gerbang rumah Satria dihapus dari video, 1 Des: tidak ada suara gerbang di 2,0 s)
+# fx('gate_open', 2.0, -21, dur=1.0, fo=0.25)                                 # HERO.satria.setGate(ss(2.0, 2.7))
 walk([(2.5, 'road'), (3.6, 'tile')], 2.5, 1.15, 0.3, 2.5, 4.7, -24, pan=0.1)   # pathWalk toGate 2.5-4.7: road, through the gate, onto the porch
 fx('cup_pick', 4.05, -18)                                                  # Satria lifts the cup from the table (pick = ss(4.0, 4.4))
 cloth(4.75, -30)                                                           # cup offered to Adit (4.7-5.25), nothing sliding on a table any more
