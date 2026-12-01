@@ -12,6 +12,7 @@ Staf tidak menulis ulang atau mengubah narasi, VO, maupun storyboard. Kalau mene
 | Agen | Bagian | Keluaran |
 | --- | --- | --- |
 | `gajelu-penulis-storyboard` | analis: membaca narasi, VO, storyboard Irav; bukan penulis | `docs/EP<n>_ANALISA.md`, daftar shot, daftar aset kurang |
+| `gajelu-analis-video` | analis video senior: membedah 34 video referensi dan hasil kita, menulis brief untuk 8 staf, mengukur hasil render | `docs/BRIEF_ANALIS/*.md`, `analisa_ref/`, `scripts/ukur_video.py` |
 | `gajelu-art-director-3d` | rumah, properti, material, model baru | `web/gj*.js`, `web/lo/*.glb` |
 | `gajelu-animator` | blocking, gerak, ekspresi, kamera per shot | `web/ep<n>/s*.js` |
 | `gajelu-sinematografer` | cahaya, grade, fog, DOF | `web/_ep<n>_a.js`, `web/_ep<n>_b.js` (mood, grade) |
@@ -20,13 +21,17 @@ Staf tidak menulis ulang atau mengubah narasi, VO, maupun storyboard. Kalau mene
 | `gajelu-qa-pengawas` | pemeriksa, hanya melapor | laporan temuan |
 | `gajelu-operator-render` | render, encode, mux | `out/ep<n>_final*.mp4` |
 
+## Analis video dan brief
+
+Analis video memegang 34 video referensi Irav (`/root/gajelu/ref_video/v/Referensi Detektif/`). Ia membaca semuanya, mengukur cahaya, kamera, ritme, teks, cerita, dan audio, lalu menulis satu brief per staf di `docs/BRIEF_ANALIS/`. Delapan staf lain membaca brief peran mereka sebelum bekerja. Setelah tiap render, analis mengukur video kita dan membandingkannya dengan referensi, lalu memperbarui brief. Begitulah kantor ini terus membaik.
+
 ## Alur satu episode
 
 1. **Bahan masuk.** Irav kirim narasi, VO, storyboard. Analis storyboard menerjemahkannya jadi daftar shot, timing, dan daftar aset, tanpa mengubah isinya.
 2. **Aset.** Art director membangun semua yang dibutuhkan. Model atau foto dari Irav boleh dipakai kalau ada, tapi bukan kewajiban Irav.
 3. **Scene.** Animator menulis scene per kelompok shot; sinematografer mengatur cahaya; editor caption mengisi teks.
 4. **Suara.** Sound designer membuat mix, tanpa gumam saat karakter bicara.
-5. **Pemeriksaan.** QA melapor temuan. Produser mengirim tiap temuan ke staf yang tepat dan mengulang sampai bersih.
+5. **Pemeriksaan.** Analis video mengukur hasil terhadap referensi, lalu QA melapor temuan. Produser mengirim tiap temuan ke staf yang tepat dan mengulang sampai bersih.
 6. **Render.** Operator render menjalankan render 1080x1920 dan menempel audio. QA memeriksa file akhir.
 7. **Kirim.** Produser mengirim video ke Irav beserta catatan jujur: apa yang sudah diukur, apa yang belum bisa didengar atau dilihat.
 

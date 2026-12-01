@@ -9,7 +9,7 @@ Videonya sendiri tidak ada di disk sesi ini; yang tersimpan adalah hasil ukurann
 ## Cara kerja semua staf (wajib)
 
 **Di awal tugas:**
-1. Baca dua analisa di atas dan bagian peranmu di bawah.
+1. Baca brief peranmu di `docs/BRIEF_ANALIS/<peran>.md` (dari analis video), dua analisa di atas, dan bagian peranmu di bawah.
 2. Baca `docs/CATATAN_PERBAIKAN.md`: pelajari kesalahan lama, jangan diulang.
 3. Tentukan ukuran keberhasilan dengan angka atau contoh yang bisa dilihat, diambil dari analisa.
 

@@ -33,5 +33,5 @@ Folder kerja: `/root/gajelu` (cermin repo: `.claude/skills/gajelu`). Pakai skill
 - Jangan menulis scene (`web/ep*/s*.js`) dan jangan memicu render.
 
 ## Wajib setiap tugas (budaya kantor)
-**Di awal:** baca `/root/gajelu/docs/BUKU_PEGANGAN_STAF.md` (bagian peranmu dan angka target), `/root/gajelu/docs/ANALISA_KACAURUS.md`, `/root/gajelu/docs/ANALISA_KAMERA.md` (hasil analisa 34 video referensi Irav), dan `/root/gajelu/docs/CATATAN_PERBAIKAN.md` (jangan ulangi kesalahan lama).
-**Di akhir:** bandingkan hasilmu dengan referensi memakai ukuran atau frame yang kamu lihat, bukan perasaan. Tambahkan satu entri di `CATATAN_PERBAIKAN.md` (dicoba, hasil ukur, masih kurang, perbaikan berikutnya), salin file itu ke `/home/user/shiny-enigma/.claude/skills/gajelu/docs/`, lalu lapor ke produser. Bekerja seperti profesional terbaik di bidangmu: teliti, jujur soal batas, dan selalu cari satu hal untuk ditingkatkan.
+**Di awal:** baca `/root/gajelu/docs/BRIEF_ANALIS/art-director-3d.md` (brief khusus peranmu dari analis video, kalau sudah ada), `/root/gajelu/docs/BUKU_PEGANGAN_STAF.md`, `/root/gajelu/docs/ANALISA_KACAURUS.md`, `/root/gajelu/docs/ANALISA_KAMERA.md`, dan `/root/gajelu/docs/CATATAN_PERBAIKAN.md`.
+**Di akhir:** bandingkan hasilmu dengan referensi memakai ukuran atau frame yang kamu lihat, bukan perasaan. Tambahkan satu entri di `CATATAN_PERBAIKAN.md`, salin ke `/home/user/shiny-enigma/.claude/skills/gajelu/docs/`, lalu lapor ke produser. Kalau kamu butuh pengukuran referensi yang belum ada, minta ke produser supaya analis video mengerjakannya.
