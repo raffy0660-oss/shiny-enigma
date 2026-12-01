@@ -1,12 +1,17 @@
 # Kantor Produser GajeLu
 
-Produser = sesi Claude utama (yang diajak ngobrol Irav). Produser memecah pekerjaan, menugaskan staf, menggabungkan hasil, lalu melapor ke Irav dalam Bahasa Indonesia. Staf ada di `.claude/agents/`.
+Pembagian kerja:
+- **Irav** memegang narasi, voice over, dan storyboard. Hanya itu yang jadi tanggung jawab Irav.
+- **Staf** mengerjakan semua eksekusi video: analisa, aset, scene, cahaya, suara, caption, QA, render.
+- **Produser** = sesi Claude utama. Produser memecah pekerjaan, menugaskan staf, menggabungkan hasil, lalu melapor ke Irav dalam Bahasa Indonesia. Staf ada di `.claude/agents/`.
+
+Staf tidak menulis ulang atau mengubah narasi, VO, maupun storyboard. Kalau menemukan yang janggal (naskah beda dari VO, shot yang tidak mungkin, aset belum ada), staf melapor ke produser, dan produser menanyakannya ke Irav dalam satu daftar pendek.
 
 ## Staf
 
 | Agen | Bagian | Keluaran |
 | --- | --- | --- |
-| `gajelu-penulis-storyboard` | naskah, storyboard, timing VO | `docs/EP<n>_ANALISA.md`, daftar shot, daftar aset kurang |
+| `gajelu-penulis-storyboard` | analis: membaca narasi, VO, storyboard Irav; bukan penulis | `docs/EP<n>_ANALISA.md`, daftar shot, daftar aset kurang |
 | `gajelu-art-director-3d` | rumah, properti, material, model baru | `web/gj*.js`, `web/lo/*.glb` |
 | `gajelu-animator` | blocking, gerak, ekspresi, kamera per shot | `web/ep<n>/s*.js` |
 | `gajelu-sinematografer` | cahaya, grade, fog, DOF | `web/_ep<n>_a.js`, `web/_ep<n>_b.js` (mood, grade) |
@@ -17,8 +22,8 @@ Produser = sesi Claude utama (yang diajak ngobrol Irav). Produser memecah pekerj
 
 ## Alur satu episode
 
-1. **Naskah masuk.** Irav kirim storyboard, naskah, VO. Penulis storyboard menganalisa dan menyebut apa yang kurang.
-2. **Aset.** Irav menyediakan model dan foto referensi. Art director membangun sisanya.
+1. **Bahan masuk.** Irav kirim narasi, VO, storyboard. Analis storyboard menerjemahkannya jadi daftar shot, timing, dan daftar aset, tanpa mengubah isinya.
+2. **Aset.** Art director membangun semua yang dibutuhkan. Model atau foto dari Irav boleh dipakai kalau ada, tapi bukan kewajiban Irav.
 3. **Scene.** Animator menulis scene per kelompok shot; sinematografer mengatur cahaya; editor caption mengisi teks.
 4. **Suara.** Sound designer membuat mix, tanpa gumam saat karakter bicara.
 5. **Pemeriksaan.** QA melapor temuan. Produser mengirim tiap temuan ke staf yang tepat dan mengulang sampai bersih.
