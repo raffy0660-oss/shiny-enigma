@@ -3,6 +3,8 @@
 #   python3 mix_ep3.py            -> /root/gajelu/out/ep3_mix.m4a      (VO + beds + foley, mastered to -16 LUFS)
 # Cue times = video seconds (same clock as web/ep3/*.js). Assets: sfx3/gen/*.mp3|wav (ElevenLabs sound-generation + earshot).
 import os, subprocess, json, sys
+STEMS = '--stems' in sys.argv      # --stems: write separate aligned WAV stems instead of one baked master (see export below)
+VIDEO_LEN = 2319 / 24               # video duration in seconds (2319 frames at 24 fps); every stem is padded to exactly this
 G = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gen'); VO = '/root/gajelu/audio3/vo_ep3.mp3'; OUT = '/root/gajelu/out/ep3_mix.m4a'; END = 96.5
 def asset(n):
     for e in ('.wav', '.mp3'):
@@ -51,6 +53,31 @@ steps('fs_road', 67.4, 69.0, -23, voices=3); steps('fs_grass', 69.0, 70.8, -23)
 one('door_open', 82.0, -16); steps('fs_grass', 82.9, 85.2, -24); one('gate_open', 83.0, -17); steps('fs_tile', 85.2, 87.7, -25, voices=2)
 steps('fs_hall', 87.95, 91.85, -22); steps('fs_tile', 88.0, 91.85, -27, rate=0.8, voices=2)
 
+def export_stems(ins, fc):
+    """Separate stems, sample-aligned (all start at t=0, all exactly VIDEO_LEN long, 48 kHz stereo 16-bit WAV).
+    Beds are ducked by the VO exactly as in the master; one common gain (the master's loudnorm offset) is applied so that vo_sfx + musik + ambience sums back to the -16 LUFS master."""
+    d = '/root/gajelu/out/stems'; pre = d + '/_pre'; os.makedirs(pre, exist_ok=True)
+    sc = 'sidechaincompress=threshold=0.03:ratio=9:attack=15:release=450:makeup=1'
+    fc.append(f'[0:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{END},asplit=3[vo][vok1][vok2]')
+    fc.append(f'[mus][vok1]{sc}[musd]'); fc.append(f'[amb][vok2]{sc}[ambd]')
+    fade = 'afade=t=out:st=%.3f:d=0.03' % (END - 0.03)
+    for a, b in (('vo', 'o_vo'), ('musd', 'o_mus'), ('ambd', 'o_amb'), ('fx', 'o_fx')): fc.append(f'[{a}]{fade}[{b}]')
+    cmd = ['ffmpeg', '-y', '-loglevel', 'error'] + ins + ['-filter_complex', ';'.join(fc)]
+    for b, f in (('o_vo', 'vo'), ('o_mus', 'musik'), ('o_amb', 'ambience'), ('o_fx', 'sfx')): cmd += ['-map', f'[{b}]', '-t', str(END), '-ar', '48000', '-c:a', 'pcm_f32le', f'{pre}/{f}.wav']
+    subprocess.run(cmd, check=True)
+    # one gain for everything = what the master's two-pass loudnorm applies (linear mode = a constant gain)
+    sumf = pre + '/sum.wav'
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error'] + sum([['-i', f'{pre}/{f}.wav'] for f in ('vo', 'musik', 'ambience', 'sfx')], []) + ['-filter_complex', 'amix=inputs=4:normalize=0:duration=longest', '-c:a', 'pcm_f32le', sumf], check=True)
+    r = subprocess.run(['ffmpeg', '-i', sumf, '-af', 'loudnorm=I=-16:TP=-2:LRA=9:print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    m = json.loads(r[r.rfind('{'):r.rfind('}') + 1]); g = -16.0 - float(m['input_i']); print('gain dB', g, 'sum LUFS', m['input_i'], 'peak', m['input_tp'])
+    pad = f'apad=whole_dur={VIDEO_LEN:.6f},atrim=end={VIDEO_LEN:.6f},asetpts=PTS-STARTPTS'
+    def out(name, filt, inputs):
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error'] + sum([['-i', f'{pre}/{i}.wav'] for i in inputs], []) + ['-filter_complex', filt + f',volume={g}dB,{pad}', '-ar', '48000', '-c:a', 'pcm_s16le', f'{d}/{name}.wav'], check=True)
+    out('ep3_1_VO_SFX', 'amix=inputs=2:normalize=0:duration=longest', ['vo', 'sfx'])
+    out('ep3_2_MUSIK', 'anull', ['musik']); out('ep3_3_AMBIENCE', 'anull', ['ambience'])
+    out('ep3_x_VO_saja', 'anull', ['vo']); out('ep3_x_SFX_saja', 'anull', ['sfx'])
+    print('stems ->', d)
+
 def main():
     ins = ['-i', VO]; fc = []; lab = {'music': [], 'amb': [], 'fx': []}; n = 1
     for (bus, name, t0, t1, g, fi, fo, rate, loop, off) in C:
@@ -74,6 +101,7 @@ def main():
         if not lab[bus]: fc.append(f'anullsrc=r=48000:cl=stereo,atrim=0:{END}[{out}]'); return
         fc.append(''.join(lab[bus]) + f'amix=inputs={len(lab[bus])}:normalize=0:duration=longest,atrim=0:{END}[{out}]')
     mix('music', 'mus'); mix('amb', 'amb'); mix('fx', 'fx')
+    if STEMS: return export_stems(ins, fc)
     fc.append(f'[0:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{END},asplit=2[vo][vok]')
     fc.append('[mus][amb]amix=inputs=2:normalize=0[bed]')
     fc.append('[bed][vok]sidechaincompress=threshold=0.03:ratio=9:attack=15:release=450:makeup=1[bedd]')        # beds sink 10+ dB whenever someone talks
