@@ -29,6 +29,6 @@ scn({ id: 's06', t0: 87.86, t1: 96.7, indoor: true,
   perform(t) {
     INT.group.visible = true; INT.ceiling.visible = true; INT.setDoor(0.62); walkers(t); if (t > 91.9) figure(t); else figure(t), amba.root.visible = t > 91.0;
     // ambience: very slow lamp flicker and a cold shaft from the window
-    INT.lights[0].intensity = 2.2 * (0.97 + 0.03 * Math.sin(t * 7.1) * Math.sin(t * 1.3));
+    INT.lights[0].intensity = 3.2 * (0.97 + 0.03 * Math.sin(t * 7.1) * Math.sin(t * 1.3));
     if (t >= 96.5) STATE.black = 1;                           // hard cut to black (no fade, no extra line)
   } });

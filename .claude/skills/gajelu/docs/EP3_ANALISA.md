@@ -64,3 +64,11 @@ Shot 19 sensitif (sosok tergantung). Storyboard sudah aman: dari jauh, membelaka
 - Palet: oranye dilunakkan (langit pucat, matahari krem, grade lebih netral); makin dingin dan redup menuju rumah Pak Amba.
 - Ending ikut VO/Final Script: berhenti di "bernyawa", hard cut hitam di 96.5 s. Sosok Pak Amba hanya siluet jauh dari belakang di ambang pintu, tanpa tali, wajah, atau detail.
 - Render final: `bash scripts/render_ep3_final.sh 3 1080 1920 24` (resumable) -> `out/ep3_final_1080x1920.mp4` (VO saja; SFX dan musik belum dicampur).
+
+## Pencahayaan ala Kacaurus (1 Des)
+Resep dari `docs/ANALISA_KACAURUS.md`, diukur dengan statistik frame (kecerahan, kontras p95-p5, saturasi HSV, suhu R-B):
+- grade matte pastel: hitam diangkat ke lavender-cokelat, putih ditekan, bayangan lavender, saturasi pastel (warna hangat/oranye dinaikkan paling kecil), vignette tipis, glow/halation lembut (bloom 0.32).
+- rim light dingin `#A9B4FF` yang selalu mengikuti kamera dan berada di belakang subjek (garis terang tipis di rambut, bahu, topi).
+- luar ruang: key krem lembut + ambient lavender; rumah Pak Amba: makin dingin dan redup, bayangan ungu.
+- dalam lorong: ungu-biru dengan satu lampu hangat sebagai sumber cerita.
+Hasil ukur siang: kecerahan 130-152 (target 130), kontras 115-149 (119), saturasi 64-74 (80), hangat +26 sampai +40 (+28). Detail ada di `_ep3_a.js` (blok "Kacaurus lighting recipe") dan `camera()` di `_ep3_b.js`.

@@ -312,12 +312,12 @@ export function buildAmbaInterior() {
   const clk = cyl(G, 0.2, 0.2, 0.04, std({ color: '#efe9d8', roughness: 0.5 }), W / 2 - 0.1, 2.15, -1.6, 28); clk.rotation.z = Math.PI / 2; for (const [h, a] of [[0.13, 0.3], [0.09, 3.9]]) { const hd = box(G, 0.012, h, 0.01, std({ color: '#222' }), W / 2 - 0.125, 2.15 + Math.cos(a) * h / 2, -1.6 + Math.sin(a) * h / 2, 0.002); }
   cyl(G, 0.006, 0.006, 0.4, std({ color: '#222' }), 0, H - 0.2, 0.5, 6); const lamp = mk(new THREE.ConeGeometry(0.22, 0.2, 20, 1, true), new THREE.MeshStandardMaterial({ color: '#e6eefc', emissive: '#9fb8e8', emissiveIntensity: 0.9, side: THREE.DoubleSide, roughness: 0.6 }), G, [0, H - 0.5, 0.5]);
   // cahaya dingin dan redup: bola lampu kecil + cahaya jendela
-  const L1 = new THREE.PointLight('#bcd0ff', 2.2, 8, 2); L1.position.set(0, H - 1.1, 0.5); G.add(L1);
-  const L2 = new THREE.PointLight('#a8bce8', 1.6, 6, 2); L2.position.set(1.2, 1.7, -1.0); G.add(L2);
+  const L1 = new THREE.PointLight('#ffd6a0', 3.2, 8, 2); L1.position.set(0, H - 1.1, 0.5); G.add(L1);
+  const L2 = new THREE.PointLight('#a99ad8', 1.8, 6, 2); L2.position.set(1.2, 1.7, -1.0); G.add(L2);
   const L3 = new THREE.PointLight('#cfe0ff', 9, 7, 2); L3.position.set(0.1, 2.0, -5.4); G.add(L3);   // bedroom window light: backlights the doorway (silhouette)
   return { group: G, hang, door: { leaf, hinge }, setDoor(u) { hinge.rotation.y = -1.45 * clamp01(u); }, ceiling: ceil,
     anchors: { entry: new THREE.Vector3(0, 0, z1 - 0.6), doorway: new THREE.Vector3(0, 0, endZ), hallLen: L, roomCentre: new THREE.Vector3(0, 0, -5.4) },
-    lights: [L1, L2, L3], setMood(k) { L1.intensity = 2.2 * k; L2.intensity = 1.6 * k; L3.intensity = 9 * k; } };
+    lights: [L1, L2, L3], setMood(k) { L1.intensity = 3.2 * k; L2.intensity = 1.8 * k; L3.intensity = 9 * k; } };
 }
 
 // ---------------- WhatsApp (dark mode, semua teks putih) ----------------

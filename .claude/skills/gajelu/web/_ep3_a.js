@@ -77,7 +77,17 @@ function crowd(t, on) { for (const g of SILS) { g.visible = on; if (!on) continu
 // ---- softer, calmer warm palette (Irav 1 Des: "oren santai aja"): paler sky, creamier sun, gentler grade ----
 scene.traverse((o) => { const m = o.material; if (m && m.isShaderMaterial && m.fragmentShader && m.fragmentShader.includes('vec3 top = vec3(.42,.52,.78)')) { m.fragmentShader = m.fragmentShader.replace('mid = vec3(.96,.74,.54), low = vec3(1.,.82,.62)', 'mid = vec3(.9,.8,.68), low = vec3(.95,.87,.76)').replace('vec3(1.,.8,.6) * (pow(s, 6.)', 'vec3(1.,.9,.76) * (pow(s, 6.)'); m.needsUpdate = true; } });
 WORLD.sun.color.set('#ffe2c2'); scene.fog.color.set('#ebdcc8'); scene.traverse((o) => { if (o.isHemisphereLight) o.groundColor.set('#a8927a'); });
-grade.material.fragmentShader = grade.material.fragmentShader.replace('mix(vec3(l), c, 1.25)', 'mix(vec3(l), c, 1.08)').replace('vec3(1.05,1.0,.92)', 'vec3(1.03,1.0,.96)');
+// ---- Kacaurus lighting recipe (docs/ANALISA_KACAURUS.md, Irav 1 Des): matte pastel grade (target brightness ~130, contrast ~119, saturation ~80, warm ~+28), blacks lifted to lavender-brown (p2 ~ .11-.25),
+//      whites soft (p98 ~ .66-.82), lavender shadows, soft halation, almost no vignette; a cool lavender RIM (#A9B4FF) always behind the subject (see RIM in camera()) ----
+grade.material.fragmentShader = grade.material.fragmentShader.replace('c = mix(vec3(l), c, 1.25);', 'float wm = clamp((c.r - c.b) / max(max(c.r, c.g), .001), 0., 1.); c = mix(vec3(l), c, mix(2.5, 1.3, wm));')   /* strong pastel colour, but warm/orange hues boosted least (Irav: not too orange) */.replace('vec3(1.05,1.0,.92)', 'vec3(1.03,1.0,.96)')
+  .replace('smoothstep(.5, 0., l) * .5', 'smoothstep(.55, 0., l) * .7')
+  .replace('c = vec3(.065, .055, .07) + c * (vec3(.95) - vec3(.065, .055, .07));', 'c = vec3(.09, .078, .11) + c * (vec3(.81, .80, .785) - vec3(.09, .078, .11));')
+  .replace('smoothstep(.38, .85, length(q)) * .42', 'smoothstep(.45, .95, length(q)) * .18');
+renderer.toneMappingExposure = 0.7;
+{ const bl = composer.passes.find((p) => p.constructor.name === 'UnrealBloomPass'); if (bl) { bl.strength = 0.32; bl.radius = 0.65; bl.threshold = 0.84; } }          // soft glow / halation on bright areas
+scene.traverse((o) => { if (o.isDirectionalLight && o.color.getHex() === 0xa9b4ff) o.intensity = 0.2; });                                                      // the fixed world rim is replaced by a camera-following one
+const RIM = new THREE.DirectionalLight('#a9b4ff', 1.25); RIM.castShadow = false; scene.add(RIM, RIM.target);
+
 grade.uniforms.cool = { value: 0 };
 grade.material.fragmentShader = grade.material.fragmentShader.replace('uniform float time, flash, bw;', 'uniform float time, flash, bw, cool;').replace('c *= vec3(1.06, 1.0, .9);', 'c *= mix(vec3(1.025, 1.0, .955), vec3(.94, .98, 1.06), cool); c *= 1. - cool * .16;');
 grade.material.needsUpdate = true;

@@ -32,6 +32,7 @@ function camera(t, S) {
   const sa = sg.shake ? sg.shake(t) : 0; if (sa) { const o = shk(t, sa); cam.position.add(o); cam.rotateZ(o.y * 0.6); }
   const d = cam.position.distanceTo(c.tgt);
   WORLD.focus(c.tgt.x, c.tgt.z, 9);
+  { const dir = c.tgt.clone().sub(cam.position).setY(0).normalize(), sd = V3(-dir.z, 0, dir.x); RIM.position.copy(c.tgt).addScaledVector(dir, 7).addScaledVector(sd, 2.2).add(V3(0, 4.5, 0)); RIM.target.position.copy(c.tgt); RIM.target.updateMatrixWorld(); }   // cool rim from behind the subject (Kacaurus: thin bright edge on hair, shoulders, hats)
   dof.uniforms.focus.value = d; const dv = typeof sg.dof === 'function' ? sg.dof(t) : sg.dof; dof.uniforms.aperture.value = Q.get('cam') ? 0 : Math.min(0.003, dv ?? (d < 3.2 ? 0.0025 : 0.001)); if (sg.focus) dof.uniforms.focus.value = sg.focus(t, d);
   return c;
 }
