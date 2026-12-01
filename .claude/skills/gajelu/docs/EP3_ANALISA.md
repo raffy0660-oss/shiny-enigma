@@ -72,3 +72,10 @@ Resep dari `docs/ANALISA_KACAURUS.md`, diukur dengan statistik frame (kecerahan,
 - luar ruang: key krem lembut + ambient lavender; rumah Pak Amba: makin dingin dan redup, bayangan ungu.
 - dalam lorong: ungu-biru dengan satu lampu hangat sebagai sumber cerita.
 Hasil ukur siang: kecerahan 130-152 (target 130), kontras 115-149 (119), saturasi 64-74 (80), hangat +26 sampai +40 (+28). Detail ada di `_ep3_a.js` (blok "Kacaurus lighting recipe") dan `camera()` di `_ep3_b.js`.
+
+## Audio: SFX + musik + ambience (1 Des)
+- `sfx3/mix_ep3.py` -> `out/ep3_mix.m4a` (VO + bed + foley, master -15.9 LUFS, true peak -6.7 dBFS, 96.5 s). `scripts/mux_ep3.sh` memasangnya ke video tanpa render ulang -> `out/ep3_final_sfx_1080x1920.mp4`.
+- Karakter bicara = tidak ada suara gumam/gibberish. Musik dan ambience otomatis turun >10 dB saat VO bicara (sidechain).
+- Musik: ringan (0-3) -> komedi ringan (3-14) -> aktif untuk WhatsApp (14-30) -> komedi (30-52) -> komedi sedikit fals/janggal di gerobak (52-67) -> misterius (67-92.4) -> putus mendadak di 92.4 saat reveal.
+- SFX utama: langkah (jalan, teras, rumput, lorong), gerbang dan pintu berderit, cangkir + aksen komedi saat kopi ditarik (6.05), seruput, bubble pop (10.55), saku HP + tap + notifikasi WhatsApp, sapu Pak RT, panci mendidih, mangkuk, kertas, whoosh kartu alamat, jam dinding dan sub-bass samar saat reveal.
+- Sumber: musik dan sebagian SFX digenerate ElevenLabs (loop 22 s), sisanya earshot. Openverse kena batas rate saat dipakai, dan kuota ElevenLabs habis, jadi belum semuanya rekaman asli.
