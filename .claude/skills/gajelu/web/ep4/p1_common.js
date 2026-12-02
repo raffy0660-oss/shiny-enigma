@@ -52,7 +52,7 @@ function living(t, o = {}) {
     if (ask > 0.01) hand(sat, 'L_', L0.clone().lerp(at(sat, 'Hip', 0.45, 0.32, 0.42), ask), { n: V3(0, 1, 0) });
     if (nod > 0.01) tiltHead(sat, 0, 0.1 * Math.sin((t - 35.5) * 7) * nod, 0); }
   // head: looks at the bottle, then at what the hands do, then at the map; startle turns to Ucup
-  const lookTgt = t < 3.4 ? base.clone().add(V3(0, 0.3, 0)) : t < 6 ? corkW : t < 15.8 ? LIV.mc : null;
+  const lookTgt = t < 3.4 ? base.clone().add(V3(0, 0.3, 0)) : t < 6 ? corkW : t < 15.86 ? LIV.mc : null;
   if (t < 15.86) lookAtPoint(sat, lookTgt, 0.75);
   else if (t >= 24.6 && t < 27.5) lookAtPoint(sat, LIV.mc, 0.7);
   else lookAtPoint(sat, headOf(ucup), 0.45);
