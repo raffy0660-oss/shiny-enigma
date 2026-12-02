@@ -38,8 +38,8 @@ const S2 = (R) => R * 2 * 1.3;
 // ---------- GLSL bersama ----------
 const GLSL_CAUSTIC = `
 float caustic(vec2 p, float t){ p *= .6; vec2 i = p; float c = 1.; float inten = .006;
-  for (int n = 0; n < 4; n++){ float tt = t * (1. - (3.5 / float(n + 1))); i = p + vec2(cos(tt - i.x) + sin(tt + i.y), sin(tt - i.y) + cos(tt + i.x)); c += 1. / length(vec2(p.x / (sin(i.x + tt) / inten), p.y / (cos(i.y + tt) / inten))); }
-  c /= 4.; c = 1.17 - pow(c, 1.4); return pow(abs(c), 8.); }`;
+  for (int n = 0; n < 4; n++){ float tt = t * (1. - (3.5 / float(n + 1))); i = p + vec2(cos(tt - i.x) + sin(tt + i.y), sin(tt - i.y) + cos(tt + i.x)); c += 1. / max(length(vec2(p.x / (sin(i.x + tt) / inten + 1e-4), p.y / (cos(i.y + tt) / inten + 1e-4))), 1e-3); }
+  c /= 4.; c = 1.17 - pow(min(c, 50.), 1.4); return min(pow(abs(c), 8.), 3.); }`;
 const FOG_V = ['\n#include <fog_pars_vertex>\n', '\n#include <fog_vertex>\n'], FOG_F = ['\n#include <fog_pars_fragment>\n', '\n#include <fog_fragment>\n'];   // #include harus di awal baris
 const C = (hex) => new THREE.Color(hex);
 
@@ -78,6 +78,7 @@ export function buildWaterfall(opts = {}) {
     const wallZ = (x, y) => { const yy = Math.min(y, H + 0.2); let z = zLip - 0.55 - 0.9 * (1 - clamp(yy / H)) + relief(x, y);
       const ax = Math.abs(x), flank = Math.max(ax - (W / 2 + 0.8), 0); z += Math.min(0.035 * flank * flank, 7) * (0.6 + 0.6 * clamp(y / H));      // ngarai melengkung ke arah kamera
       if (y > H) z -= (y - H) * 1.4 - 0.6;                                                    // puncak: surut ke belakang
+      { const zs = zLip + o.vh * Math.sqrt(2 * Math.max(H - Math.min(y, H), 0) / G), inside = 1 - sstep(W * 0.5 + 0.4, W * 0.5 + 3.0, ax); z = mix(z, Math.min(z, zs - 0.5), inside); }   // dinding tidak menembus tirai
       return z; };
     for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) { const x = mix(-XM, XM, i / NX), y = mix(Y0, Y1, j / NY), k = j * (NX + 1) + i; pos[k * 3] = x; pos[k * 3 + 1] = y; pos[k * 3 + 2] = wallZ(x, y); uv[k * 2] = i / NX; uv[k * 2 + 1] = j / NY; }
     for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const a = j * (NX + 1) + i, b = a + 1, c = a + NX + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
@@ -103,11 +104,13 @@ export function buildWaterfall(opts = {}) {
       g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('aWet', new THREE.BufferAttribute(wet, 1)); if (keep) list.push(g); }
     const g = mergeGeometries(list), m = patchRock(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88 }), U); const mesh = new THREE.Mesh(g, m); mesh.castShadow = mesh.receiveShadow = true; mesh.name = 'boulders'; group.add(mesh); parts.boulders = mesh; tris.boulders = count(g); }
 
-  // ===== 3. dasar kolam (mangkuk, pasir/kerikil, kaustik) =====
-  { const g = new THREE.PlaneGeometry(R * 2.6, R * 2.6, 56, 56); g.rotateX(-Math.PI / 2); const p = g.attributes.position, col = new Float32Array(p.count * 3), wet = new Float32Array(p.count).fill(1);
-    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z) / R, y = -2.6 * (1 - sstep(0, 1.0, r)) + 0.4 * sstep(1.0, 1.15, r) - 0.05 + (fbm(x * 0.7, z * 0.7, 2, o.seed, 3) - 0.5) * 0.35; p.setY(i, y); const t = fbm(x * 1.5, z * 1.5, 4, o.seed, 3); const b = [0.70, 0.62, 0.48]; for (let q = 0; q < 3; q++) col[i * 3 + q] = b[q] * (0.7 + t * 0.5) * (q === 1 ? 1 : 1); }
+  // ===== 3. dasar kolam + lantai hutan (satu mesh besar: mangkuk di tengah, tepi landai, tanah berumput di luar; bedY() dipakai juga untuk menaruh tokoh) =====
+  const bedY = (x, z) => { const r = Math.hypot(x, z) / R, far = sstep(1.4, 3.2, r); return -2.6 * (1 - sstep(0, 1.0, r)) + 0.4 * sstep(1.0, 1.15, r) - 0.05 + (fbm(x * 0.7, z * 0.7, 2, o.seed, 3) - 0.5) * 0.35 * (1 - far * 0.6) + far * (0.9 + 1.6 * fbm(x * 0.06, z * 0.06, 8, o.seed, 3)); };
+  { const SZ = R * 9, SEG = Math.round(120 * Math.min(1, 0.6 + o.quality * 0.4)); const g = new THREE.PlaneGeometry(SZ, SZ, SEG, SEG); g.rotateX(-Math.PI / 2); const p = g.attributes.position, col = new Float32Array(p.count * 3), wet = new Float32Array(p.count);
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z) / R, y = bedY(x, z); p.setY(i, y); const t = fbm(x * 1.5, z * 1.5, 4, o.seed, 3), gr = fbm(x * 0.25, z * 0.25, 6, o.seed, 3);
+      const sand = [0.72, 0.64, 0.50], grass = [0.32 + gr * 0.12, 0.50 + gr * 0.08, 0.25], earth = [0.55, 0.45, 0.38], land = sstep(1.0, 1.35, r), gm = sstep(0.22, 0.5, gr);
+      for (let q = 0; q < 3; q++) col[i * 3 + q] = mix(sand[q], mix(earth[q], grass[q], gm), land) * (0.86 + t * 0.26); wet[i] = 1 - land * 0.85 - 0.0 + (y < 0.05 ? 0 : 0); wet[i] = clamp(wet[i]) * (y < 0.25 ? 1 : 0.2); }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('aWet', new THREE.BufferAttribute(wet, 1)); g.computeVertexNormals();
-    // kaustik penuh di dasar: aWet=1 menggelapkan; kaustik dari patchRock dibatasi y < 1.3 (dasar selalu di bawahnya)
     const mesh = new THREE.Mesh(g, patchRock(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), U)); mesh.receiveShadow = true; mesh.name = 'bed'; mesh.position.z = 0; group.add(mesh); parts.bed = mesh; tris.bed = count(g); }
 
   // ===== 4. tirai air: 3 lapis (parallax), alur dua-fasa tak perlu karena skrol seragam di ruang-g; lebar melebar ke bawah; 4 aliran di bibir =====
@@ -119,25 +122,31 @@ export function buildWaterfall(opts = {}) {
     const vs = `varying vec2 vUv; varying vec3 vW, vN; varying float vS; attribute float aS; uniform float uT, uLayer; ${FOG_V[0]}
       void main(){ vUv = uv; vS = aS; vec3 p = position; p.z += sin(p.x * 3.1 + aS * .55 - uT * 2.1 + uLayer * 6.) * .045 * smoothstep(0., 4., aS) + uLayer * .16 - .16; p.x *= 1. + (uLayer - 1.) * .02;
         vec4 wp = modelMatrix * vec4(p, 1.); vW = wp.xyz; vN = normalize(mat3(modelMatrix) * normal); vec4 mvPosition = viewMatrix * wp; gl_Position = projectionMatrix * mvPosition; ${FOG_V[1]} }`;
-    const fs = `uniform sampler2D uTex; uniform float uT, uH, uWm, uOp, uSeed; uniform vec3 uSunDir, uSunCol, uSkyCol, uRim, uDeep; varying vec2 vUv; varying vec3 vW, vN; varying float vS; ${FOG_F[0]}
-      void main(){ float v = vUv.y, xm = (vUv.x - .5) * uWm, g = .2 * pow(max(vS, .01), .8);       // g(s): turunan menurun -> kecepatan jatuh naik ke bawah, tanpa distorsi menumpuk
-        float a = texture(uTex, vec2(xm * .55 + uSeed, g * .7 - uT * .85)).r, b = texture(uTex, vec2(xm * 1.3 + uSeed * 2., g * 1.1 - uT * 1.35)).g, c = texture(uTex, vec2(xm * 3.1 - uSeed, g * 2.2 - uT * 2.4)).b;
-        float body = a * .5 + b * .32 + c * .18, pul = smoothstep(.55, .85, texture(uTex, vec2(xm * .35 + uSeed * 3., g * .25 - uT * .5)).a);
-        float u2 = abs(vUv.x * 2. - 1.), lat = 1. - pow(u2, 3.), chan = .5 + .5 * cos(vUv.x * 25.13 + (a - .5) * 3.), cm = mix(chan * chan * 1.4, 1., smoothstep(.03, .32, v));
-        float th = lat * cm * (.55 + .9 * body), lace = texture(uTex, vec2(xm * 2.2 - uSeed, g * 1.6 - uT * 1.8)).b;
-        float al = smoothstep(.16, .5, th - (1. - lat) * lace * .5) * smoothstep(0., .012, v) * (1. - smoothstep(.93, 1., v));
-        vec3 N = normalize(vN); if (!gl_FrontFacing) N = -N; N = normalize(N + vec3((a - .5) * .5 + (c - .5) * .2, (b - .5) * .15, 0.)); vec3 V = normalize(cameraPosition - vW); float nv = clamp(dot(N, V), 0., 1.);
-        float foam = clamp(pul * .8 + smoothstep(.6, 1., body) * .5 + (1. - lat) * .4 + smoothstep(.75, 1., v) * .6, 0., 1.);
-        vec3 col = mix(mix(uDeep, vec3(.86, .96, .95), clamp(body * .9 + th * .2, 0., 1.)), vec3(1.), foam);
-        col *= mix(uSkyCol, uSunCol, clamp(dot(N, uSunDir) * .5 + .5, 0., 1.));
-        col += uSunCol * pow(clamp(dot(-V, uSunDir), 0., 1.), 3.) * (.25 + th * .6) * (1. - foam * .4);              // tembus cahaya bila matahari di belakang tirai
-        col += uSkyCol * pow(1. - nv, 3.) * .25 + uRim * pow(1. - nv, 2.2) * .22;                                       // fresnel + rim lavender
-        col += uSunCol * pow(clamp(dot(reflect(-uSunDir, N), V), 0., 1.), 48.) * body * .9;                              // kilau matahari
-        col = mix(col, uSkyCol * 1.1, smoothstep(.8, 1., v) * .5);
-        gl_FragColor = vec4(col, uOp * al * (.5 + .5 * th + foam * .4)); ${FOG_F[1]} \n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n }`;
+    const fs = `uniform sampler2D uTex; uniform float uT, uH, uWm, uOp, uSeed; uniform vec3 uSunDir, uSunCol, uSkyCol, uRim, uDeep, uMid; varying vec2 vUv; varying vec3 vW, vN; varying float vS; ${FOG_F[0]}
+      void main(){ float v = vUv.y, xm = (vUv.x - .5) * uWm, g = .2 * pow(max(vS, .01), .8);       // g(s): kecepatan jatuh naik ke bawah, tanpa distorsi menumpuk
+        // alur memanjang (x rapat, y renggang) -> garis-garis air vertikal yang tegas; tiga skala bergerak beda kecepatan
+        float a = texture(uTex, vec2(xm * .62 + uSeed, g * .20 - uT * .30)).r, b = texture(uTex, vec2(xm * 1.5 + uSeed * 2., g * .30 - uT * .46)).g, c = texture(uTex, vec2(xm * 3.6 - uSeed, g * .48 - uT * .80)).b;
+        float body = a * .46 + b * .34 + c * .20, pul = smoothstep(.55, .82, texture(uTex, vec2(xm * .35 + uSeed * 3., g * .25 - uT * .5)).a);
+        float u2 = abs(vUv.x * 2. - 1.), lat = 1. - pow(u2, 4.), chan = .5 + .5 * cos(vUv.x * 18.85 + (a - .5) * 2.5), cm = mix(chan * .85 + .15, 1., smoothstep(.0, .14, v));
+        float th = lat * cm * (.62 + .8 * body), lace = texture(uTex, vec2(xm * 2.2 - uSeed, g * .8 - uT * .9)).b;
+        float al = smoothstep(.2, .42, th - (1. - lat) * lace * .45) * smoothstep(0., .01, v) * (1. - smoothstep(.95, 1., v));
+        vec3 N = normalize(vN); if (!gl_FrontFacing) N = -N; N = normalize(N + vec3((a - .5) * .45 + (c - .5) * .2, (b - .5) * .12, 0.)); vec3 V = normalize(cameraPosition - vW); float nv = clamp(dot(N, V), 0., 1.);
+        // gaya GajeLu: pita putih krem tegas (tepi lembut) di atas badan toska, bayangan biru-lavender, tanpa putih mentok
+        float streak = smoothstep(.58, .68, body + pul * .08 + smoothstep(.6, 1., v) * .14), foamTop = smoothstep(.0, .2, 1. - v) * (1. - smoothstep(.0, .06, v)) * .0;
+        float depthTint = clamp(th * .85 - streak * .5 + (1. - v) * .1, 0., 1.);
+        vec3 body3 = mix(uMid, uDeep, depthTint * .6);                                                                   // toska muda -> toska dalam
+        float ndl = clamp(dot(N, uSunDir) * .5 + .5, 0., 1.);
+        vec3 lit = mix(vec3(.62, .66, .95), vec3(1., .96, .90), ndl);                                                    // bayangan biru-lavender -> key krem
+        vec3 col = mix(body3 * lit * 1.05, vec3(.88, .86, .84) * lit, streak * .9);
+        col = mix(col, vec3(1.), clamp(pul * .35 + smoothstep(.82, 1., v) * .55, 0., 1.) * .8);                          // busa di kaki air terjun
+        col += uSunCol * pow(clamp(dot(-V, uSunDir), 0., 1.), 3.) * (.12 + th * .3) * (1. - streak * .5);               // tembus cahaya bila matahari di belakang tirai
+        col += uRim * pow(1. - nv, 2.4) * .32 + uSkyCol * pow(1. - nv, 3.) * .12;                                        // rim lavender
+        col += uSunCol * pow(clamp(dot(reflect(-uSunDir, N), V), 0., 1.), 40.) * (.35 + body * .5);                       // kilau matahari
+        col = mix(col, uSkyCol * 1.05, smoothstep(.9, 1., v) * .35);
+        gl_FragColor = vec4(col, clamp(uOp * al * (.72 + .5 * th + streak * .3), 0., .96)); ${FOG_F[1]} \n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n }`;
     const geo = sheetGeo(); parts.sheets = []; tris.sheets = 0;
     for (let L = 0; L < 3; L++) { const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: true, vertexShader: vs, fragmentShader: fs,
-        uniforms: { ...THREE.UniformsLib.fog, uTex: U.uTex, uT: U.uT, uH: { value: H }, uWm: { value: W }, uOp: { value: [0.82, 0.62, 0.5][L] }, uSeed: { value: 0.31 * L + 0.17 }, uLayer: { value: L }, uDeep: { value: C('#6fc9c4') }, ...SH } });   // sebar (bukan merge): merge menggandakan nilai sehingga uT tidak lagi dipakai bersama
+        uniforms: { ...THREE.UniformsLib.fog, uTex: U.uTex, uT: U.uT, uH: { value: H }, uWm: { value: W }, uOp: { value: [1.0, 0.8, 0.6][L] }, uSeed: { value: 0.31 * L + 0.17 }, uLayer: { value: L }, uDeep: { value: C('#2f9fb6') }, uMid: { value: C('#7fdccf') }, ...SH } });   // sebar (bukan merge): merge menggandakan nilai sehingga uT tidak lagi dipakai bersama
       const mesh = new THREE.Mesh(geo, m); mesh.renderOrder = 2 + L * 0.1; mesh.frustumCulled = false; mesh.name = 'sheet' + L; group.add(mesh); parts.sheets.push(mesh); tris.sheets += count(geo); } }
 
   // ===== 5. permukaan kolam: Reflector (refleksi planar, tanpa MSAA) + shader air =====
@@ -154,13 +163,14 @@ export function buildWaterfall(opts = {}) {
         vec3 col = mix(body, refl, fr); col += uSunCol * pow(clamp(dot(reflect(-uSunDir, N), V), 0., 1.), 150.) * 2.2;
         float ph = fract(uT / 2.4), wA = 1. - abs(2. * ph - 1.), phB = fract(ph + .5);          // busa mengalir keluar: dua fasa agar tidak melar
         float cA = texture(uTex, p * .22 - dir * ph * 2.6 * .22 + vec2(0., uT * .01)).a, cB = texture(uTex, p * .22 - dir * phB * 2.6 * .22 + .37).a, cell = mix(cB, cA, wA);
-        float fi = 1. - smoothstep(.8, 4.8, d + (cell - .5) * 2.4), foam = smoothstep(.38, .7, fi * .9 + cell * .55 - .32) * (turb * .7 + .3), sf = smoothstep(.45, .95, shore * (.55 + cell * .8));
-        foam = clamp(max(foam, sf * .9), 0., 1.); col = mix(col, vec3(1., .985, .96), foam * .92);
+        float fi = 1. - smoothstep(.6, 3.4, d + (cell - .5) * 2.0), foam = smoothstep(.42, .72, fi * .9 + cell * .5 - .3) * (turb * .8 + .2), sf = smoothstep(.45, .95, shore * (.55 + cell * .8));
+        foam = clamp(max(foam, sf * .9), 0., 1.); col = mix(col, vec3(.99, .97, .94), foam * .85);
         float alpha = max(mix(.45, .97, smoothstep(.1, .6, dep)) * smoothstep(0., .1, dep), foam * .95);
         gl_FragColor = vec4(col, alpha); ${FOG_F[1]} \n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n }`;
     const shader = { name: 'GJPool', uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, uTex: U.uTex, uNrm: { value: nrmTex }, uDepth: { value: depthTex }, uT: U.uT, uSize: { value: size }, uRefl: { value: 1 }, uRotG: { value: new THREE.Matrix3() },
-        uSunDir: SH.uSunDir, uSunCol: U.uSunCol, uSkyCol: SH.uSkyCol, uShallow: { value: C('#8fe3d2') }, uMid: { value: C('#35a8b0') }, uDeep: { value: C('#17687f') }, ...THREE.UniformsLib.fog }, vertexShader: vs, fragmentShader: fs };
+        uSunDir: SH.uSunDir, uSunCol: U.uSunCol, uSkyCol: SH.uSkyCol, uShallow: { value: C('#7bdcc9') }, uMid: { value: C('#2c9fb0') }, uDeep: { value: C('#15607a') }, ...THREE.UniformsLib.fog }, vertexShader: vs, fragmentShader: fs };
     const pool = new Reflector(new THREE.PlaneGeometry(size, size), { textureWidth: o.reflectRes, textureHeight: o.reflectRes, multisample: 0, clipBias: 0.003, shader });
+    { const u = pool.material.uniforms; u.uTex.value = U.uTex; u.uNrm.value = nrmTex; u.uDepth.value = depthTex; u.uSunCol = U.uSunCol; u.uSkyCol = SH.uSkyCol; u.uSunDir = SH.uSunDir; }   // Reflector meng-klon uniform: pulihkan yang harus dibagi
     pool.rotation.x = -Math.PI / 2; pool.material.transparent = true; pool.material.depthWrite = false; pool.material.fog = true; pool.renderOrder = 1; pool.name = 'pool'; if (!o.reflect) pool.onBeforeRender = () => {}; pool.material.uniforms.uRefl.value = o.reflect ? 1 : 0; group.add(pool); parts.pool = pool; tris.pool = 2; }
 
   // ===== 6. tanaman tropis (digabung, sway di shader): pakis (paku) dan daun keladi di tepi kolam / dasar tebing =====
@@ -191,22 +201,22 @@ export function buildWaterfall(opts = {}) {
   const sprite = (n, cfg) => { const base = new THREE.PlaneGeometry(1, 1), g = new THREE.InstancedBufferGeometry(); g.index = base.index; g.setAttribute('position', base.attributes.position); g.setAttribute('uv', base.attributes.uv); g.instanceCount = n;
     const a = new Float32Array(n * 4), r = rng(cfg.seed); for (let i = 0; i < a.length; i++) a[i] = r(); g.setAttribute('aS', new THREE.InstancedBufferAttribute(a, 4));
     const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: U.uT, uTex: U.uTex, uLife: { value: new THREE.Vector2(...cfg.life) }, uOut: { value: new THREE.Vector2(...cfg.out) }, uUp: { value: new THREE.Vector2(...cfg.up) }, uGrav: { value: cfg.grav }, uSize: { value: new THREE.Vector2(...cfg.size) },
-        uR0: { value: cfg.r0 }, uC: { value: new THREE.Vector3(0, cfg.y0, 0) }, uWind: { value: new THREE.Vector3(...cfg.wind) }, uAlpha: { value: cfg.alpha }, uCol: { value: C(cfg.col) }, uSunCol: U.uSunCol, uRim: SH.uRim, uBack: { value: 0 } },
-      vertexShader: `uniform float uT, uGrav, uR0; uniform vec2 uLife, uOut, uUp, uSize; uniform vec3 uC, uWind; attribute vec4 aS; varying vec2 vUv; varying float vA, vSeed, vD;
+        uR0: { value: cfg.r0 }, uC: { value: new THREE.Vector3(0, cfg.y0, 0) }, uWind: { value: new THREE.Vector3(...cfg.wind) }, uAlpha: { value: cfg.alpha }, uFade: { value: cfg.fade || 9 }, uCol: { value: C(cfg.col) }, uSunCol: U.uSunCol, uRim: SH.uRim, uBack: { value: 0 } },
+      vertexShader: `uniform float uT, uGrav, uR0, uFade; uniform vec2 uLife, uOut, uUp, uSize; uniform vec3 uC, uWind; attribute vec4 aS; varying vec2 vUv; varying float vA, vSeed, vD;
         void main(){ float life = mix(uLife.x, uLife.y, aS.y), ph = fract(aS.x + uT / life), age = ph * life, ang = aS.z * 6.2832, r0 = .4 + aS.w * uR0;
           vec3 dir = vec3(cos(ang), 0., sin(ang)); vec3 c = uC + dir * r0 + dir * mix(uOut.x, uOut.y, aS.y) * age + vec3(0., mix(uUp.x, uUp.y, aS.w) * age - .5 * uGrav * age * age, 0.) + uWind * age;
-          c.y = max(c.y, .02); float sz = mix(uSize.x, uSize.y, ph) * (.6 + .8 * aS.y); vA = smoothstep(0., .12, ph) * (1. - smoothstep(.55, 1., ph)); vUv = uv; vSeed = aS.x;
+          c.y = max(c.y, .02); float sz = mix(uSize.x, uSize.y, ph) * (.6 + .8 * aS.y); vA = smoothstep(0., .12, ph) * (1. - smoothstep(.55, 1., ph)) * (1. - smoothstep(uFade * .55, uFade, length(c.xz - uC.xz))); vUv = uv; vSeed = aS.x;
           vec4 mv = modelViewMatrix * vec4(c, 1.); vD = -mv.z; mv.xy += position.xy * sz; gl_Position = projectionMatrix * mv; }`,
       fragmentShader: `uniform sampler2D uTex; uniform float uAlpha, uBack; uniform vec3 uCol, uSunCol, uRim; varying vec2 vUv; varying float vA, vSeed, vD;
-        void main(){ vec2 q = vUv * 2. - 1.; float r = length(q), n = texture(uTex, vUv * .6 + vSeed * 7.).r; float a = smoothstep(1., .15, r + (n - .5) * .5) * vA * uAlpha * smoothstep(.5, 2.5, vD);
+        void main(){ vec2 q = vUv * 2. - 1.; float r = length(q), n = texture(uTex, vUv * .6 + vSeed * 7.).r; float a = exp(-r * r * (2.6 + n * 1.2)) * smoothstep(1., .85, r) * vA * uAlpha * smoothstep(.5, 2.5, vD);
           gl_FragColor = vec4(uCol + uSunCol * uBack * .5 + uRim * .05, a); \n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n }` });
     const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = cfg.order; mesh.name = cfg.name; group.add(mesh); parts[cfg.name] = mesh; tris[cfg.name] = 2 * n; return mesh; };
-  sprite(Math.round(1400 * o.quality), { name: 'spray', seed: o.seed + 100, life: [1.2, 2.6], out: [0.4, 2.6], up: [1.2, 5.0], grav: 7.0, size: [0.12, 0.55], r0: 2.4, y0: 0.1, wind: [0, 0, 0.15], alpha: 0.55, col: '#f2f6ff', order: 3 });
-  sprite(Math.round(42 * o.quality), { name: 'mist', seed: o.seed + 200, life: [8, 14], out: [0.2, 0.7], up: [0.25, 0.65], grav: 0, size: [3.5, 9], r0: R * 0.55, y0: 0.6, wind: [0.1, 0, 0.35], alpha: 0.11, col: '#e9eef8', order: 4 });
+  sprite(Math.round(1400 * o.quality), { name: 'spray', fade: 8, seed: o.seed + 100, life: [1.2, 2.6], out: [0.4, 2.6], up: [1.2, 5.0], grav: 7.0, size: [0.1, 0.42], r0: 2.4, y0: 0.1, wind: [0, 0, 0.15], alpha: 0.5, col: '#f2f6ff', order: 3 });
+  sprite(Math.round(28 * o.quality), { name: 'mist', fade: 9, seed: o.seed + 200, life: [8, 14], out: [0.2, 0.7], up: [0.25, 0.65], grav: 0, size: [3, 7], r0: R * 0.45, y0: 0.6, wind: [0.1, 0, 0.35], alpha: 0.07, col: '#e9eef8', order: 4 });
 
   // ===== 8. berkas cahaya (god rays palsu): bidang silang aditif, noise bayangan daun yang bergerak pelan =====
   { const n = Math.round(o.shafts * o.quality), r = rng(o.seed + 300), dirDown = sunDir.clone().negate(), qd = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dirDown), len = H * 1.2;
-    const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uT: U.uT, uTex: U.uTex, uInt: { value: 0.16 }, uCol: { value: C('#ffdcaa') } },
+    const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uT: U.uT, uTex: U.uTex, uInt: { value: 0.09 }, uCol: { value: C('#ffdcaa') } },
       vertexShader: 'varying vec2 vUv; varying vec3 vW; void main(){ vUv = uv; vec4 wp = modelMatrix * vec4(position, 1.); vW = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }',
       fragmentShader: `uniform sampler2D uTex; uniform float uT, uInt; uniform vec3 uCol; varying vec2 vUv; varying vec3 vW;
         void main(){ float ac = abs(vUv.x - .5) * 2., b = exp(-ac * ac * 3.) * smoothstep(0., .15, vUv.y) * smoothstep(1., .55, vUv.y); float lf = .5 + .5 * texture(uTex, vec2(vUv.x * 2. + vW.x * .05, vUv.y * 1.5 - uT * .03)).r;
@@ -236,7 +246,7 @@ export function buildWaterfall(opts = {}) {
   }
   // GTAOPass dan BokehPass menggambar ulang scene dengan material depth/normal: tirai, spray, kabut, berkas, pelangi akan terbaca sebagai dinding padat (halo AO, DOF salah).
   // Bungkus keduanya:  const wrap = (p) => { const r = p.render.bind(p); p.render = (...a) => { WF.setTransparentVisible(false); r(...a); WF.setTransparentVisible(true); }; }; wrap(ao); wrap(dof);
-  const transp = [...parts.sheets, parts.spray, parts.mist, parts.shafts, parts.rainbow], vis0 = new Map();
+  const transp = [...parts.sheets, parts.spray, parts.mist, parts.shafts, parts.rainbow, parts.pool], vis0 = new Map();
   const setTransparentVisible = (v) => { for (const m of transp) { if (!v) { vis0.set(m, m.visible); m.visible = false; } else m.visible = vis0.has(m) ? vis0.get(m) : true; } };
-  return { group, update, parts, setTransparentVisible, stats: () => ({ tris, total: total() }), impact: new THREE.Vector3(0, 0, 0), lip: new THREE.Vector3(0, H, zLip), height: H, poolRadius: R, setSun(dir) { sunDir.copy(dir).normalize(); parts.pool.material.uniforms.uSunDir.value.copy(sunDir); } };
+  return { group, update, parts, setTransparentVisible, stats: () => ({ tris, total: total() }), impact: new THREE.Vector3(0, 0, 0), lip: new THREE.Vector3(0, H, zLip), height: H, poolRadius: R, heightAt: bedY, setSun(dir) { sunDir.copy(dir).normalize(); parts.pool.material.uniforms.uSunDir.value.copy(sunDir); } };
 }
