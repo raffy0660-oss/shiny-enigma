@@ -1,0 +1,24 @@
+<!doctype html><html><body style="margin:0;background:#222">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Uji beringin + Satria (skala) dengan cahaya ala ep3 (matahari #ffe2c2, kabut #ebdcc8, exposure 0.8). Tanpa post-proses.
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { buildBeringin } from './gjberingin.js';
+const Q = new URLSearchParams(location.search), W = +(Q.get('w') || 720), H = +(Q.get('h') || 1280), T = +(Q.get('t') || 3);
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
+r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.8;
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#e8cfb2'); scene.fog = new THREE.Fog('#ebdcc8', 30, 110);
+scene.add(new THREE.HemisphereLight('#f3e3d0', '#a8927a', 1.0));
+const sun = new THREE.DirectionalLight('#ffe2c2', 3.0); sun.position.set(-18, 26, 16); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 90 }); sun.shadow.bias = -0.0004; scene.add(sun);
+const rim = new THREE.DirectionalLight('#a9b4ff', 0.8); rim.position.set(10, 8, -20); scene.add(rim);
+const gm = new THREE.Mesh(new THREE.CircleGeometry(80, 48), new THREE.MeshStandardMaterial({ color: '#8d7a5c', roughness: 1 })); gm.rotation.x = -Math.PI / 2; gm.receiveShadow = true; scene.add(gm);
+const B = await buildBeringin({ height: 14, wind: 1 }); scene.add(B.group); B.update(T);
+const s = (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('lo/satria.glb')).scene; s.updateMatrixWorld(true);
+let bb = new THREE.Box3().setFromObject(s); const sh = bb.max.y - bb.min.y; s.position.set(5, -bb.min.y, 12); s.rotation.y = 0.3; s.traverse((o) => { if (o.isMesh) { o.castShadow = true; } }); scene.add(s);
+window.INFO = { beringin: B.info.sizeM.toArray(), satriaH: sh, tris: 0 };
+const cams = [[[4, 3.2, 40], [0, 6.5, 0], 38], [[3.5, 0.9, 19], [0, 3.8, 0], 52]];
+const out = document.createElement('canvas'); out.width = W * cams.length; out.height = H; const g = out.getContext('2d');
+cams.forEach(([p, t, f], i) => { const c = new THREE.PerspectiveCamera(f, W / H, 0.1, 300); c.position.set(...p); c.lookAt(...t); r.render(scene, c); g.drawImage(r.domElement, i * W, 0); });
+window.OUT = out.toDataURL('image/jpeg', 0.92); window.DONE = true;
+</script></body></html>
