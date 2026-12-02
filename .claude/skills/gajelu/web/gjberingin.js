@@ -1,8 +1,8 @@
 // Beringin (Ficus benghalensis) hero Part 1 ep4 "Berburu Harta Karun".
-//   const { group, update, info } = await buildBeringin({ height: 14, wind: 1 });
+//   const { group, update, info } = await buildBeringin({ height: 9, wind: 1 });
 //   scene.add(group); update(t);   // t detik, fungsi murni waktu (aman untuk render paralel)
 // Model: web/lo/beringin.glb (Tripo, ±140k segitiga, 2 tekstur jpeg 1024, matte).
-// Depan = +z, pivot di tanah (y=0, di tengah jejak akar), tinggi akhir = opts.height (14 m),
+// Depan = +z, pivot di tanah (y=0, di tengah jejak akar), tinggi akhir = opts.height (default 9 m, keputusan Irav),
 // tajuk ±18-20 m. Ayunan angin: vertex shader tanpa rig, bobot dari tinggi dan jarak ke poros batang
 // (tajuk bergetar halus, ujung akar gantung berayun), semua dari fungsi t, frekuensi < 1 Hz
 // (aman dari batas Nyquist 24 fps).
@@ -12,7 +12,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 
 export async function buildBeringin(opts = {}) {
-  const { height = 14, wind = 1, url = './lo/beringin.glb', tint = '#ffffff', shadows = true, yaw = 0, sink = 0.025, lift = 1 } = opts;
+  const { height = 9, wind = 1, url = './lo/beringin.glb', tint = '#ffffff', shadows = true, yaw = 0, sink = 0.025, lift = 1 } = opts;
   const gltf = await new GLTFLoader().loadAsync(url);
   const model = gltf.scene;
 

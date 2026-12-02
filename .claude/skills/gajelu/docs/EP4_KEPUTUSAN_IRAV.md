@@ -12,3 +12,4 @@ Berlaku untuk semua staf. Menimpa storyboard bila bertabrakan.
 8. VO Part 3 ±105 s: "Cup" (caption tulis "Cup").
 9. Irav akan mengirim foto/video acuan air terjun.
 10. Render 1080x1920 (bukan 2K).
+11. Pohon beringin tinggi 9 m (buildBeringin({height: 9})), bukan 14 m.
