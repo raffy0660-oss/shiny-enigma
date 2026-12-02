@@ -37,6 +37,8 @@ export const FACES = {
   ucup:   { x0: -0.1, x1: 0.1, y0: 0.505, y1: 0.6, eyes: [[0.3, 0.23], [0.7, 0.23]], eyeW: 0.2, eyeH: 0.3, mouth: [0.5, 0.81], skin: '#f0b08c', probeY: 0.535, chibi: true, skinProbe: [-0.06, 0.535] },   // Irav's Ucup sheet: eyes painted on the skin right under the fringe, the real 3D bangs cover their top; tiny mouth near the chin; marks on a front plane
   // ep3 (1 Des): mas penjaga gerobak (voxel boy, donor-rigged). Wajah 'beam' dilukis mirip foto referensi Irav: alis tebal lurus, mata almond menyipit saat senyum, senyum lebar gigi atas, garis senyum; kulit digelapkan (skinTint)
   masbakso: { x0: -0.085, x1: 0.085, y0: 0.665, y1: 0.8, eyes: [[0.29, 0.42], [0.71, 0.42]], eyeW: 0.21, eyeH: 0.14, mouth: [0.5, 0.8], skin: '#7c4a33', probeY: 0.75, beam: true, skinTint: [0.66, 0.6, 0.64] },
+  // ep4 (2 Des): Mawar (gebetan Satria). Rig Tripo sendiri (78 tulang, tanpa donor). Diukur lewat rasterizer bind-pose: kulit wajah x -0.06..0.062, dagu y 0.63; poni tengah menggantung sampai y 0.682 (z 0.13), kulit z 0.10-0.115 -> bidang wajah di z kulit (probeY 0.645). Mata ditaruh di celah kulit di bawah poni; benjol bibir merah muda bawaan model ditutup (cover) lalu mulut kecil digambar
+  mawar:  { x0: -0.06, x1: 0.062, y0: 0.63, y1: 0.728, eyes: [[0.21, 0.54], [0.79, 0.54]], eyeW: 0.17, eyeH: 0.22, mouth: [0.5, 0.745], skin: '#fcd1c6', probeY: 0.645, mawar: true, cover: [0.37, 0.58, 0.61, 0.86], skinProbe: [0.03, 0.645] },
   wowo:   { x0: -0.09, x1: 0.08, y0: 0.625, y1: 0.742, eyes: [[0.3, 0.17], [0.72, 0.17]], eyeW: 0.2, eyeH: 0.2, mouth: [0.5, 0.84], skin: '#eda07a', funny: true, probeY: 0.645 },
 };
 
@@ -143,6 +145,52 @@ function drawFace(F, cfg, f) {
   else if (shape === 'cheeky') { g.fillRect(mx - 9 * px, my - k, 14 * px, k); g.fillRect(mx + 5 * px, my - 2 * k, 4 * px, k); g.fillStyle = '#e46a6a'; g.fillRect(mx - 2 * px, my, 6 * px, 4 * px); }
   else { g.fillRect(mx - 10 * px, my - 2 * k, 4 * px, k); g.fillRect(mx - 6 * px, my - k, 12 * px, k); g.fillRect(mx + 6 * px, my - 2 * k, 4 * px, k); }   // pixel smile
   if (f.sweat) { g.fillStyle = 'rgba(150,200,255,.9)'; g.fillRect(W * 0.86, H * 0.12 + f.sweat * H * 0.2, 4 * px, 6 * px); }
+  F.t.needsUpdate = true;
+}
+
+// ---------------- Mawar face (ep4): oval dark eyes + white highlight dots, half-lowered lids, thin brows, big pink blush, tiny line mouth; default = flat/cuek like the reference ----------------
+// f: { expr, open (talk 0..1), blink, look:[x,y], blush 0..1, brows:'angry'|'sad'|'up', mouth:'flat'|'frown'|'smile'|'o'|'smirk'|'wavy' }
+const MAWAR_EXPR = {   // lid = fraction of the eye covered from the top; e: eye shape; b: brow; m: mouth; bl: blush strength
+  neutral: { lid: 0.46, e: 'oval', b: 'flat', m: 'flat', bl: 0.65 }, cuek: { lid: 0.5, e: 'oval', b: 'flat', m: 'flat', bl: 0.65 }, bored: { lid: 0.62, e: 'oval', b: 'low', m: 'flat', bl: 0.6 },
+  annoyed: { lid: 0.55, e: 'oval', b: 'angry', m: 'frown', bl: 0.5 }, angry: { lid: 0.42, e: 'oval', b: 'angry', m: 'frown', bl: 0.7 }, disgusted: { lid: 0.56, e: 'oval', b: 'low', m: 'wavy', bl: 0.4, look: [0.6, 0] },
+  smug: { lid: 0.52, e: 'oval', b: 'flat', m: 'smirk', bl: 0.7 }, surprised: { lid: 0.08, e: 'oval', b: 'up', m: 'o', bl: 0.6 }, shocked: { lid: 0, e: 'wide', b: 'up', m: 'o', bl: 0.3 },
+  happy: { lid: 0, e: 'arc', b: 'up', m: 'smile', bl: 0.9 }, laughing: { lid: 0, e: 'arc', b: 'up', m: 'open', bl: 0.9 }, embarrassed: { lid: 0.4, e: 'oval', b: 'sad', m: 'wavy', bl: 1, look: [-0.6, 0.3] },
+  sad: { lid: 0.5, e: 'oval', b: 'sad', m: 'frown', bl: 0.5 }, tired: { lid: 0.72, e: 'oval', b: 'low', m: 'flat', bl: 0.5 }, thinking: { lid: 0.4, e: 'oval', b: 'up', m: 'flat', bl: 0.6, look: [0.5, -0.6] },
+};
+function drawMawarFace(F, cfg, f) {
+  const { g, W, H } = F, ex = MAWAR_EXPR[f.expr] || MAWAR_EXPR.neutral, px = W / 80, D = '#1a1012', P = (u, v) => [u * W, v * H];
+  g.clearRect(0, 0, W, H); g.lineCap = 'round'; g.lineJoin = 'round';
+  if (cfg.cover && cfg.coverColor && !cfg.noCover) { const [u0, v0, u1, v1] = cfg.cover; g.fillStyle = cfg.coverColor; g.fillRect(u0 * W, v0 * H, (u1 - u0) * W, (v1 - v0) * H); }   // hide the modelled pink lip block
+  const bl = f.blush ?? ex.bl, lk = f.look || ex.look || [0, 0], blink = (f.blink || 0) > 0.5, brows = f.brows || ex.b;
+  if (bl > 0) for (const u of [0.16, 0.84]) { const [x, y] = P(u, cfg.eyes[0][1] + 0.13), rw = 11 * px, rh = 5.2 * px;      // big soft pink blush
+    const gr = g.createRadialGradient(x, y, 0, x, y, rw); gr.addColorStop(0, `rgba(240,110,125,${0.62 * bl})`); gr.addColorStop(0.65, `rgba(240,120,135,${0.42 * bl})`); gr.addColorStop(1, 'rgba(240,120,135,0)');
+    g.save(); g.translate(x, y); g.scale(1, rh / rw); g.translate(-x, -y); g.fillStyle = gr; g.beginPath(); g.arc(x, y, rw, 0, 6.2832); g.fill(); g.restore(); }
+  cfg.eyes.forEach(([u, v], i) => {
+    const side = u < 0.5 ? -1 : 1, [cx, cy] = P(u, v), rx = cfg.eyeW * W / 2, ry = cfg.eyeH * H / 2 * (ex.e === 'wide' ? 1.3 : 1), top = cy - ry, lidY = top + 2 * ry * ex.lid;
+    g.fillStyle = D; g.strokeStyle = D;
+    if (blink || ex.e === 'arc') {                                    // closed / happy arc
+      g.lineWidth = 2.6 * px; g.beginPath();
+      if (ex.e === 'arc' && !blink) { g.moveTo(cx - rx, cy + ry * 0.35); g.quadraticCurveTo(cx, cy - ry * 0.75, cx + rx, cy + ry * 0.35); } else { g.moveTo(cx - rx, cy - ry * 0.1); g.quadraticCurveTo(cx, cy + ry * 0.35, cx + rx, cy - ry * 0.1); }
+      g.stroke(); return; }
+    g.save(); g.beginPath(); g.rect(cx - rx - 2 * px, lidY, 2 * rx + 4 * px, 2 * ry + 4 * px); g.clip();   // only the part below the lid is visible
+    g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, 6.2832); g.fill();
+    const hx = cx - rx * 0.28 + lk[0] * rx * 0.25, hy = cy - ry * 0.12 + lk[1] * ry * 0.2;                      // white highlight dots
+    g.fillStyle = '#fff'; g.beginPath(); g.ellipse(hx, hy, rx * 0.26, ry * 0.2, 0, 0, 6.2832); g.fill();
+    g.beginPath(); g.ellipse(hx + rx * 0.5, hy + ry * 0.45, rx * 0.11, ry * 0.09, 0, 0, 6.2832); g.fill(); g.restore();
+    if (ex.lid > 0.02) { g.lineWidth = 2.8 * px; g.beginPath(); g.moveTo(cx - rx - px, lidY); g.lineTo(cx + rx + px, lidY); g.stroke();   // heavy lid line + outer lash flick
+      g.lineWidth = 2 * px; g.beginPath(); g.moveTo(cx + side * (rx + px), lidY); g.lineTo(cx + side * (rx + 3.2 * px), lidY - 1.8 * px); g.stroke(); }
+    const bw = rx * 1.2, by = top - ry * 0.55 + (brows === 'low' ? ry * 0.25 : brows === 'up' ? -ry * 0.5 : 0), ang = brows === 'angry' ? -side * 0.32 : brows === 'sad' ? side * 0.3 : 0;   // thin brow
+    g.save(); g.translate(cx, by); g.rotate(ang); g.fillStyle = '#3a2220'; g.fillRect(-bw / 2, -0.8 * px, bw, 1.6 * px); g.restore();
+  });
+  const [mx, my] = P(cfg.mouth[0], cfg.mouth[1]), o = f.open ?? 0, M = f.mouth || (o > 0.15 && ex.m !== 'open' ? 'talk' : ex.m), k = 1.7 * px;
+  g.fillStyle = D; g.strokeStyle = D; g.lineWidth = 1.7 * px;
+  if (M === 'talk' || M === 'open') { const w = (M === 'open' ? 9 : 6.5) * px, h = (2.4 + 6.5 * Math.max(o, 0.2)) * px; g.fillStyle = '#4a1418'; g.beginPath(); g.ellipse(mx, my + h * 0.2, w / 2, h / 2, 0, 0, 6.2832); g.fill(); g.fillStyle = '#e0707a'; g.beginPath(); g.ellipse(mx, my + h * 0.45, w * 0.3, h * 0.2, 0, 0, 6.2832); g.fill(); }
+  else if (M === 'o') { g.fillStyle = '#4a1418'; g.beginPath(); g.ellipse(mx, my, 2.2 * px, 2.8 * px, 0, 0, 6.2832); g.fill(); }
+  else if (M === 'smile') { g.beginPath(); g.moveTo(mx - 4.5 * px, my - px); g.quadraticCurveTo(mx, my + 3 * px, mx + 4.5 * px, my - px); g.stroke(); }
+  else if (M === 'smirk') { g.beginPath(); g.moveTo(mx - 3.5 * px, my + px * 0.5); g.lineTo(mx + 2 * px, my + px * 0.5); g.lineTo(mx + 4.5 * px, my - 1.2 * px); g.stroke(); }
+  else if (M === 'wavy') { g.beginPath(); g.moveTo(mx - 5 * px, my); g.quadraticCurveTo(mx - 2.5 * px, my - 2 * px, mx, my); g.quadraticCurveTo(mx + 2.5 * px, my + 2 * px, mx + 5 * px, my); g.stroke(); }
+  else if (M === 'frown') { g.beginPath(); g.moveTo(mx - 4.5 * px, my + px); g.quadraticCurveTo(mx, my - 2.2 * px, mx + 4.5 * px, my + px); g.stroke(); }
+  else { g.beginPath(); g.moveTo(mx - 3.6 * px, my); g.lineTo(mx - 1.2 * px, my - 0.5 * px); g.lineTo(mx + 1.2 * px, my - 0.5 * px); g.lineTo(mx + 3.6 * px, my); g.stroke(); }   // flat: tiny, slightly downturned line (cuek)
   F.t.needsUpdate = true;
 }
 
@@ -398,7 +446,7 @@ export async function loadChar(name, { scale = 1.75, rotY = 0, donor = null, src
       for (const [u] of cfg.eyes) for (const dx of [-0.012, 0, 0.012]) for (const dy of [-0.008, 0, 0.008]) z = Math.max(z, probe(cfg.x0 + (cfg.x1 - cfg.x0) * u + dx, ey + dy));
       C.lens = mk(cfg, 0.002, z); }
     else if (cfg.glasses) { C.lens = mk(cfg, 0.003, probe(cfg.x0 + (cfg.x1 - cfg.x0) * cfg.eyes[0][0], cfg.y1 - (cfg.y1 - cfg.y0) * cfg.eyes[0][1])); }
-    C.setFace = (f) => { if (cfg.beam) { drawBeamFace(C.face, cfg, f); return; } if (f.expr && cfg.exprStyle) { drawExprFace(C.face, cfg, f); return; } if (cfg.chibi) { drawChibiEyes(C.face, cfg, f, 'face'); drawChibiMouth(C.face, cfg, f); if (C.lens) drawChibiEyes(C.lens, cfg, f, 'marks'); return; } if (C.lens) { drawFace(C.face, { ...cfg, eyes: null }, f); drawFace(C.lens, cfg, { ...f, mouth: 'none' }); } else drawFace(C.face, cfg, f); if (C.screen) drawScreen(C.screen, f); };
+    C.setFace = (f) => { if (cfg.mawar) { drawMawarFace(C.face, cfg, f); return; } if (cfg.beam) { drawBeamFace(C.face, cfg, f); return; } if (f.expr && cfg.exprStyle) { drawExprFace(C.face, cfg, f); return; } if (cfg.chibi) { drawChibiEyes(C.face, cfg, f, 'face'); drawChibiMouth(C.face, cfg, f); if (C.lens) drawChibiEyes(C.lens, cfg, f, 'marks'); return; } if (C.lens) { drawFace(C.face, { ...cfg, eyes: null }, f); drawFace(C.lens, cfg, { ...f, mouth: 'none' }); } else drawFace(C.face, cfg, f); if (C.screen) drawScreen(C.screen, f); };
     C.setFace({});
   }
   return C;
