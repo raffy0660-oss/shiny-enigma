@@ -1,0 +1,496 @@
+{
+ "lines": [
+  {
+   "idx": 0,
+   "ts_naskah": "00:00",
+   "spk": "Ucup",
+   "narasi": false,
+   "sec": "PETUNJUK TERAKHIR",
+   "text": "Kak, tunggu! Ada kertas lagi!",
+   "start": 0.0,
+   "end": 2.1
+  },
+  {
+   "idx": 1,
+   "ts_naskah": "00:00",
+   "spk": "Satria",
+   "narasi": false,
+   "sec": "PETUNJUK TERAKHIR",
+   "text": "Hah? Mana?",
+   "start": 2.52,
+   "end": 3.08
+  },
+  {
+   "idx": 2,
+   "ts_naskah": "00:00",
+   "spk": "Ucup",
+   "narasi": false,
+   "sec": "PETUNJUK TERAKHIR",
+   "text": "Di dekat batu itu!",
+   "start": 3.52,
+   "end": 4.48
+  },
+  {
+   "idx": 3,
+   "ts_naskah": "00:00",
+   "spk": "Satria",
+   "narasi": true,
+   "sec": "PETUNJUK TERAKHIR",
+   "text": "Di dekat saluran air, kami menemukan secarik kertas tua yang hampir tertutup tanah. Jika suatu hari kalian menemukan tempat ini, ketahuilah bahwa air inilah yang membuat kami bisa bertahan hidup. Jangan biarkan tempat ini dilupakan.",
+   "start": 5.06,
+   "end": 19.42
+  },
+  {
+   "idx": 4,
+   "ts_naskah": "00:00",
+   "spk": "Ucup",
+   "narasi": false,
+   "sec": "PETUNJUK TERAKHIR",
+   "text": "Jadi, harta karunnya air?",
+   "start": 19.88,
+   "end": 22.06
+  },
+  {
+   "idx": 5,
+   "ts_naskah": "00:00",
+   "spk": "Reyhan",
+   "narasi": false,
+   "sec": "PETUNJUK TERAKHIR",
+   "text": "Lah, gue jauh-jauh ke sini cuma buat nyari air.",
+   "start": 22.42,
+   "end": 24.98
+  },
+  {
+   "idx": 6,
+   "ts_naskah": "00:00",
+   "spk": "Adit",
+   "narasi": false,
+   "sec": "PETUNJUK TERAKHIR",
+   "text": "Jangan terburu-buru menyimpulkan. Petunjuknya menyebut tempat asal air. Bisa jadi ada sesuatu yang lebih besar di ujung saluran ini.",
+   "start": 25.36,
+   "end": 32.86
+  },
+  {
+   "idx": 7,
+   "ts_naskah": "00:00",
+   "spk": "Mawar",
+   "narasi": false,
+   "sec": "PETUNJUK TERAKHIR",
+   "text": "Maksudnya tempat yang indah. Semacam taman rahasia.",
+   "start": 33.08,
+   "end": 36.34
+  },
+  {
+   "idx": 8,
+   "ts_naskah": "00:00",
+   "spk": "Satria",
+   "narasi": false,
+   "sec": "PETUNJUK TERAKHIR",
+   "text": "Satu-satunya cara buat tahu adalah terus mengikuti alirannya.",
+   "start": 36.76,
+   "end": 40.02
+  },
+  {
+   "idx": 9,
+   "ts_naskah": "00:00",
+   "spk": "Ucup",
+   "narasi": false,
+   "sec": "PETUNJUK TERAKHIR",
+   "text": "Ayo, Kak. Kita pasti bisa.",
+   "start": 40.3,
+   "end": 42.34
+  },
+  {
+   "idx": 10,
+   "ts_naskah": "00:42",
+   "spk": "Satria",
+   "narasi": true,
+   "sec": "PENEMUAN AIR TERJUN",
+   "text": "Kami terus berjalan mengikuti saluran air itu. Awalnya hanya terdengar suara air kecil. Tapi semakin jauh kami melangkah, suaranya semakin jelas, semakin deras. Sampai akhirnya...",
+   "start": 42.7,
+   "end": 54.46
+  },
+  {
+   "idx": 11,
+   "ts_naskah": "00:42",
+   "spk": "Ucup",
+   "narasi": false,
+   "sec": "PENEMUAN AIR TERJUN",
+   "text": "Wow. Kak, bagus banget.",
+   "start": 54.92,
+   "end": 58.14
+  },
+  {
+   "idx": 12,
+   "ts_naskah": "00:42",
+   "spk": "Satria",
+   "narasi": false,
+   "sec": "PENEMUAN AIR TERJUN",
+   "text": "Itu air terjun.",
+   "start": 58.14,
+   "end": 60.32
+  },
+  {
+   "idx": 13,
+   "ts_naskah": "00:42",
+   "spk": "Reyhan",
+   "narasi": false,
+   "sec": "PENEMUAN AIR TERJUN",
+   "text": "Woy, kita nemu air terjun.",
+   "start": 60.6,
+   "end": 62.48
+  },
+  {
+   "idx": 14,
+   "ts_naskah": "00:42",
+   "spk": "Adit",
+   "narasi": false,
+   "sec": "PENEMUAN AIR TERJUN",
+   "text": "Oke, aku akui. Tempat ini memang cantik banget.",
+   "start": 62.98,
+   "end": 67.46
+  },
+  {
+   "idx": 15,
+   "ts_naskah": "00:42",
+   "spk": "Satria",
+   "narasi": false,
+   "sec": "PENEMUAN AIR TERJUN",
+   "text": "Jadi selama ini aliran air tua itu memang mengarah ke sini. Pantesan petanya nunjukin tempat ini. Ternyata ini yang selama ini tersembunyi.",
+   "start": 67.46,
+   "end": 76.16
+  },
+  {
+   "idx": 16,
+   "ts_naskah": "00:42",
+   "spk": "Ucup",
+   "narasi": false,
+   "sec": "PENEMUAN AIR TERJUN",
+   "text": "Kak, lihat batu itu. Ada simbolnya.",
+   "start": 76.16,
+   "end": 79.08
+  },
+  {
+   "idx": 17,
+   "ts_naskah": "00:42",
+   "spk": "Adit",
+   "narasi": false,
+   "sec": "PENEMUAN AIR TERJUN",
+   "text": "Tiga garis bergelombang, sama persis seperti simbol di peta dan saluran air tadi. Berarti ini memang tempat yang kita cari.",
+   "start": 79.08,
+   "end": 87.16
+  },
+  {
+   "idx": 18,
+   "ts_naskah": "00:42",
+   "spk": "Reyhan",
+   "narasi": false,
+   "sec": "PENEMUAN AIR TERJUN",
+   "text": "Tapi mana emasnya?",
+   "start": 87.32,
+   "end": 89.3
+  },
+  {
+   "idx": 19,
+   "ts_naskah": "01:29",
+   "spk": "Satria",
+   "narasi": true,
+   "sec": "HARTA KARUN YANG SEBENARNYA",
+   "text": "Nah, itu dia pertanyaan yang dari tadi gue tunggu. Mungkin kalian masih berpikir harta karun harus berupa emas atau uang. Padahal petunjuknya dari awal sudah mengarah ke sumber air ini.",
+   "start": 89.6,
+   "end": 100.36
+  },
+  {
+   "idx": 20,
+   "ts_naskah": "01:29",
+   "spk": "Ucup",
+   "narasi": false,
+   "sec": "HARTA KARUN YANG SEBENARNYA",
+   "text": "Berarti kita berhasil nemuin harta karun, Kak?",
+   "start": 100.66,
+   "end": 103.5
+  },
+  {
+   "idx": 21,
+   "ts_naskah": "01:29",
+   "spk": "Satria",
+   "narasi": false,
+   "sec": "HARTA KARUN YANG SEBENARNYA",
+   "text": "Iya, Cup. Kita berhasil.",
+   "start": 103.8,
+   "end": 105.78
+  },
+  {
+   "idx": 22,
+   "ts_naskah": "01:29",
+   "spk": "Ucup",
+   "narasi": false,
+   "sec": "HARTA KARUN YANG SEBENARNYA",
+   "text": "Tapi kalau nggak bisa dibawa pulang, Kak?",
+   "start": 106.0,
+   "end": 106.52
+  },
+  {
+   "idx": 23,
+   "ts_naskah": "01:29",
+   "spk": "Satria",
+   "narasi": false,
+   "sec": "HARTA KARUN YANG SEBENARNYA",
+   "text": "Kalau nggak bisa dibawa pulang, minimal kita foto dulu. Biar ada bukti kalau kita nggak cuma nyasar.",
+   "start": 106.52,
+   "end": 111.68
+  },
+  {
+   "idx": 24,
+   "ts_naskah": "01:29",
+   "spk": "Satria",
+   "narasi": true,
+   "sec": "HARTA KARUN YANG SEBENARNYA",
+   "text": "Setelah perjalanan panjang dan segala kekacauan yang kami alami, akhirnya kami menemukan harta karun yang sebenarnya. Tapi sebelum pulang, ada satu hal yang belum kami putuskan: nama air terjun ini.",
+   "start": 111.68,
+   "end": 124.04
+  },
+  {
+   "idx": 25,
+   "ts_naskah": "02:04",
+   "spk": "Reyhan",
+   "narasi": false,
+   "sec": "MENENTUKAN NAMA AIR TERJUN",
+   "text": "Gampang, kita kasih nama Air Terjun Reyhan aja.",
+   "start": 124.4,
+   "end": 127.36
+  },
+  {
+   "idx": 26,
+   "ts_naskah": "02:04",
+   "spk": "Satria",
+   "narasi": false,
+   "sec": "MENENTUKAN NAMA AIR TERJUN",
+   "text": "Kenapa harus nama lu?",
+   "start": 127.68,
+   "end": 128.8
+  },
+  {
+   "idx": 27,
+   "ts_naskah": "02:04",
+   "spk": "Reyhan",
+   "narasi": false,
+   "sec": "MENENTUKAN NAMA AIR TERJUN",
+   "text": "Karena gue yang paling berjasa dalam perjalanan ini.",
+   "start": 129.02,
+   "end": 131.74
+  },
+  {
+   "idx": 28,
+   "ts_naskah": "02:04",
+   "spk": "Satria",
+   "narasi": false,
+   "sec": "MENENTUKAN NAMA AIR TERJUN",
+   "text": "Berjasa bikin kita nyasar, maksud lu?",
+   "start": 131.96,
+   "end": 134.0
+  },
+  {
+   "idx": 29,
+   "ts_naskah": "02:04",
+   "spk": "Reyhan",
+   "narasi": false,
+   "sec": "MENENTUKAN NAMA AIR TERJUN",
+   "text": "Itu namanya bagian dari petualangan.",
+   "start": 134.2,
+   "end": 136.2
+  },
+  {
+   "idx": 30,
+   "ts_naskah": "02:04",
+   "spk": "Mawar",
+   "narasi": false,
+   "sec": "MENENTUKAN NAMA AIR TERJUN",
+   "text": "Menurutku, Air Terjun Mawar jauh lebih cocok. Tempat secantik ini harus punya nama yang cantik juga.",
+   "start": 136.64,
+   "end": 143.26
+  },
+  {
+   "idx": 31,
+   "ts_naskah": "02:04",
+   "spk": "Adit",
+   "narasi": false,
+   "sec": "MENENTUKAN NAMA AIR TERJUN",
+   "text": "Kalian berdua, gimana kalau namanya Air Terjun Gujale? Nama yang khas, diambil dari nama kampung kita sendiri.",
+   "start": 143.26,
+   "end": 150.2
+  },
+  {
+   "idx": 32,
+   "ts_naskah": "02:04",
+   "spk": "Reyhan",
+   "narasi": false,
+   "sec": "MENENTUKAN NAMA AIR TERJUN",
+   "text": "Wih, Air Terjun Gujale. Keren juga, Dit.",
+   "start": 150.2,
+   "end": 153.46
+  },
+  {
+   "idx": 33,
+   "ts_naskah": "02:04",
+   "spk": "Satria",
+   "narasi": false,
+   "sec": "MENENTUKAN NAMA AIR TERJUN",
+   "text": "Aku setuju.",
+   "start": 153.46,
+   "end": 154.42
+  },
+  {
+   "idx": 34,
+   "ts_naskah": "02:04",
+   "spk": "Budi",
+   "narasi": false,
+   "sec": "MENENTUKAN NAMA AIR TERJUN",
+   "text": "Namanya gampang diingat.",
+   "start": 154.66,
+   "end": 155.96
+  },
+  {
+   "idx": 35,
+   "ts_naskah": "02:04",
+   "spk": "Reyhan",
+   "narasi": false,
+   "sec": "MENENTUKAN NAMA AIR TERJUN",
+   "text": "Yah, padahal nama gue udah bagus banget.",
+   "start": 155.96,
+   "end": 159.2
+  },
+  {
+   "idx": 36,
+   "ts_naskah": "02:04",
+   "spk": "Adit",
+   "narasi": false,
+   "sec": "MENENTUKAN NAMA AIR TERJUN",
+   "text": "Bagus buat nama orang, bukan nama air terjun.",
+   "start": 159.2,
+   "end": 162.14
+  },
+  {
+   "idx": 37,
+   "ts_naskah": "02:04",
+   "spk": "Satria",
+   "narasi": false,
+   "sec": "MENENTUKAN NAMA AIR TERJUN",
+   "text": "Oke, berarti kita sepakat. Mulai sekarang, tempat ini namanya Air Terjun Gujale.",
+   "start": 162.14,
+   "end": 167.54
+  },
+  {
+   "idx": 38,
+   "ts_naskah": "02:47",
+   "spk": "Satria",
+   "narasi": false,
+   "sec": "FOTO BERSAMA — ENDING",
+   "text": "Tapi sekarang kita foto dulu.",
+   "start": 167.54,
+   "end": 169.24
+  },
+  {
+   "idx": 39,
+   "ts_naskah": "02:47",
+   "spk": "Reyhan",
+   "narasi": false,
+   "sec": "FOTO BERSAMA — ENDING",
+   "text": "Nah, kalau urusan foto, gue paling siap.",
+   "start": 169.24,
+   "end": 171.94
+  },
+  {
+   "idx": 40,
+   "ts_naskah": "02:47",
+   "spk": "Mawar",
+   "narasi": false,
+   "sec": "FOTO BERSAMA — ENDING",
+   "text": "Tunggu, aku harus cari posisi paling bagus dulu.",
+   "start": 172.14,
+   "end": 175.26
+  },
+  {
+   "idx": 41,
+   "ts_naskah": "02:47",
+   "spk": "Adit",
+   "narasi": false,
+   "sec": "FOTO BERSAMA — ENDING",
+   "text": "Foto doang juga ribet.",
+   "start": 175.5,
+   "end": 177.04
+  },
+  {
+   "idx": 42,
+   "ts_naskah": "02:47",
+   "spk": "Budi",
+   "narasi": false,
+   "sec": "FOTO BERSAMA — ENDING",
+   "text": "Aku berdiri di tengah aja ya.",
+   "start": 177.22,
+   "end": 178.66
+  },
+  {
+   "idx": 43,
+   "ts_naskah": "02:47",
+   "spk": "Reyhan",
+   "narasi": false,
+   "sec": "FOTO BERSAMA — ENDING",
+   "text": "Kenapa harus di tengah?",
+   "start": 178.88,
+   "end": 180.0
+  },
+  {
+   "idx": 44,
+   "ts_naskah": "02:47",
+   "spk": "Budi",
+   "narasi": false,
+   "sec": "FOTO BERSAMA — ENDING",
+   "text": "Biar kelihatan semua orang.",
+   "start": 180.22,
+   "end": 181.56
+  },
+  {
+   "idx": 45,
+   "ts_naskah": "02:47",
+   "spk": "Ucup",
+   "narasi": false,
+   "sec": "FOTO BERSAMA — ENDING",
+   "text": "Kak Satria, aku mau sebelahan sama Kak.",
+   "start": 181.56,
+   "end": 184.92
+  },
+  {
+   "idx": 46,
+   "ts_naskah": "02:47",
+   "spk": "Satria",
+   "narasi": false,
+   "sec": "FOTO BERSAMA — ENDING",
+   "text": "Iya, sini. Semuanya kumpul. Tiga, dua, satu...",
+   "start": 185.04,
+   "end": 189.48
+  },
+  {
+   "idx": 47,
+   "ts_naskah": "AKHIR",
+   "spk": "Semua",
+   "narasi": false,
+   "sec": "FOTO BERSAMA — ENDING",
+   "text": "Cheese!",
+   "start": 190.82,
+   "end": 191.26
+  }
+ ],
+ "extras_vo_tanpa_naskah": [
+  {
+   "start": 13.96,
+   "end": 14.22,
+   "text": "lah"
+  },
+  {
+   "start": 190.02,
+   "end": 190.44,
+   "text": "semua"
+  }
+ ]
+}
