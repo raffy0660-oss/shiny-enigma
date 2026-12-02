@@ -17,3 +17,9 @@ Berlaku untuk semua staf. Menimpa storyboard bila bertabrakan.
 13. Air terjun: Irav suka hasil uji #1 (terutama sunset/sinar). Sekitar air terjun TIDAK boleh polos: harus terasa benar-benar di tengah hutan (pohon, semak, pakis, batu, akar, liana, kabut, burung/serangga halus bila perlu), air terjun di pusatnya.
 14. Waktu hari di rangkaian hutan: mulai PAGI (cahaya pagi dingin-lembut), pelan-pelan berubah menjadi SORE; saat tiba di air terjun, cahaya sore dibuat PEAK (golden hour terbaik: sinar tembus pepohonan dan kabut, tirai air menyala hangat, bayangan biru-lavender), paling indah tepat di air terjun. Transisi halus dan deterministik (fungsi dari t), tetap gaya Kacaurus tenang (lihat nomor 12).
 15. Bila ada layar grup WhatsApp di ep4 (belum ada di naskah/storyboard saat ini, tapi ep3 punya layar WA), nama kontak Mawar ditulis "Mawar My Bini 💕💕" (emoji love, dua buah). Pakai di semua tempat nama Mawar tampil di layar WA (daftar anggota, nama pengirim, bubble pesan).
+
+## Koreksi kamera Part 1 (Irav, 2 Des) — berlaku untuk SEMUA part
+16. Kamera Part 1 "seperti video dokumentasi, bukan sinematografi profesional". Ganti gaya: sinematik.
+17. Setiap kali SATU orang bicara, kamera closeup ke karakter yang bicara (potong/geser ke pembicara berikutnya mengikuti VO; wide hanya untuk establishing dan aksi kelompok).
+18. HOOK (awal): zoom perlahan ke setengah badan Satria yang mengangkat botol/peta (medium/waist-up, bukan wide).
+19. Saat dua orang berinteraksi/bicara, mereka HARUS saling berhadapan (badan + kepala menghadap lawan bicara). Bug nyata: Satria menghadap sebaliknya saat bicara dengan Ucup.
