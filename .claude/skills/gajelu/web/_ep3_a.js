@@ -22,7 +22,7 @@ const SRC = makeSource(sat);
 // readable body light (ep2 recipe): glossier cloth + warm fresnel rim; Budi stays matte
 for (const C of CAST) C.root.traverse((o) => { if (!o.isMesh || !o.material) return; for (const m of (Array.isArray(o.material) ? o.material : [o.material])) { if (!m.isMeshStandardMaterial) continue;
   const shiny = C !== budi && C !== amba; m.roughness = shiny ? 0.42 : 0.6; m.envMap = scene.environment; m.envMapIntensity = shiny ? 1.3 : 0.75;
-  m.onBeforeCompile = (sh) => { sh.uniforms.rimColor = { value: new THREE.Color('#ffe2c2') }; sh.uniforms.rimK = { value: shiny ? 0.95 : 0.3 }; sh.uniforms.rimP = { value: 2.3 };
+  m.onBeforeCompile = (sh) => { sh.uniforms.rimColor = { value: new THREE.Color('#ffe2c2') }; sh.uniforms.rimK = { value: (shiny ? 0.95 : 0.3) * globalThis.TUNE.rk }; sh.uniforms.rimP = { value: 2.3 };
     sh.fragmentShader = 'uniform vec3 rimColor; uniform float rimK; uniform float rimP;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>',
       '#include <emissivemap_fragment>\n float rimF = pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), rimP);\n totalEmissiveRadiance += rimColor * rimF * rimK;'); };
   m.customProgramCacheKey = () => 'gajelu-rim2'; m.needsUpdate = true; } });
@@ -81,14 +81,15 @@ scene.traverse((o) => { const m = o.material; if (m && m.isShaderMaterial && m.f
 WORLD.sun.color.set('#ffe2c2'); scene.fog.color.set('#ebdcc8'); scene.traverse((o) => { if (o.isHemisphereLight) o.groundColor.set('#a8927a'); });
 // ---- Kacaurus lighting recipe (docs/ANALISA_KACAURUS.md, Irav 1 Des): matte pastel grade (target brightness ~130, contrast ~119, saturation ~80, warm ~+28), blacks lifted to lavender-brown (p2 ~ .11-.25),
 //      whites soft (p98 ~ .66-.82), lavender shadows, soft halation, almost no vignette; a cool lavender RIM (#A9B4FF) always behind the subject (see RIM in camera()) ----
-grade.material.fragmentShader = grade.material.fragmentShader.replace('c = mix(vec3(l), c, 1.25);', 'float wm = clamp((c.r - c.b) / max(max(c.r, c.g), .001), 0., 1.); c = mix(vec3(l), c, mix(2.5, 1.3, wm));')   /* strong pastel colour, but warm/orange hues boosted least (Irav: not too orange) */.replace('vec3(1.05,1.0,.92)', 'vec3(1.03,1.0,.96)')
+const _q = (k, d) => (Q.get(k) !== null ? +Q.get(k) : d).toFixed(3); const TUNE = globalThis.TUNE = { sk: _q('sk', 0.55), hk: _q('hk', 0.6), hs: _q('hs', 1.0), ex: +_q('ex', 0.8), bs: +_q('bs', 0.14), bt: +_q('bt', 0.92), ri: +_q('ri', 0.8), rk: +_q('rk', 0.4), sun: +_q('sun', 1) };
+grade.material.fragmentShader = grade.material.fragmentShader.replace('c = mix(vec3(l), c, 1.25);', `float wm = clamp((c.r - c.b) / max(max(c.r, c.g), .001), 0., 1.); c = mix(vec3(l), c, 1. + (mix(2.5, 1.3, wm) - 1.) * ${TUNE.sk}); { vec3 hi = max(c - ${TUNE.hk}, 0.); c = min(c, vec3(${TUNE.hk})) + hi / (1. + hi * ${TUNE.hs}); }`)   /* strong pastel colour, but warm/orange hues boosted least (Irav: not too orange) */.replace('vec3(1.05,1.0,.92)', 'vec3(1.03,1.0,.96)')
   .replace('smoothstep(.5, 0., l) * .5', 'smoothstep(.55, 0., l) * .7')
   .replace('c = vec3(.065, .055, .07) + c * (vec3(.95) - vec3(.065, .055, .07));', 'c = vec3(.09, .078, .11) + c * (vec3(.81, .80, .785) - vec3(.09, .078, .11));')
   .replace('smoothstep(.38, .85, length(q)) * .42', 'smoothstep(.45, .95, length(q)) * .18');
-renderer.toneMappingExposure = 0.7;
-{ const bl = composer.passes.find((p) => p.constructor.name === 'UnrealBloomPass'); if (bl) { bl.strength = 0.32; bl.radius = 0.65; bl.threshold = 0.84; } }          // soft glow / halation on bright areas
+renderer.toneMappingExposure = TUNE.ex;
+{ const bl = composer.passes.find((p) => p.constructor.name === 'UnrealBloomPass'); if (bl) { bl.strength = TUNE.bs; bl.radius = 0.65; bl.threshold = TUNE.bt; } }          // soft glow / halation on bright areas
 scene.traverse((o) => { if (o.isDirectionalLight && o.color.getHex() === 0xa9b4ff) o.intensity = 0.2; });                                                      // the fixed world rim is replaced by a camera-following one
-const RIM = new THREE.DirectionalLight('#a9b4ff', 1.25); RIM.castShadow = false; scene.add(RIM, RIM.target);
+const RIM = new THREE.DirectionalLight('#a9b4ff', TUNE.ri); RIM.castShadow = false; scene.add(RIM, RIM.target);
 
 grade.uniforms.cool = { value: 0 };
 grade.material.fragmentShader = grade.material.fragmentShader.replace('uniform float time, flash, bw;', 'uniform float time, flash, bw, cool;').replace('c *= vec3(1.06, 1.0, .9);', 'c *= mix(vec3(1.025, 1.0, .955), vec3(.94, .98, 1.06), cool); c *= 1. - cool * .16;');
