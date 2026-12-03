@@ -24,14 +24,14 @@ scn({ id: 'p1_s07', t0: 109.62, t1: 134.24, indoor: false,
     const T0 = 109.62; WF.H.setGate(0); const door = 0.8 * (1 - ss(129.4, 130.6, t)); WF.H.setDoor(door);
     // the team: walks in from the right and stops by 111.6, then stays; each turns to the house (-z), faces toward the lens
     for (const n of Object.keys(CS)) { const C = CS[n], a = arr(n), b = tgtW(n), lin = cl((t - (T0 - 1.2 - PHS[n] * 0.4)) / 3.2), u = lin * lin * (3 - 2 * lin) * 0.3 + lin * 0.7, p = a.clone().lerp(b, u), mv = lin > 0 && lin < 1;
-      const yaw = mv ? lerpYaw(-PI / 2, PI, ss(0.8, 1, lin)) : orientAt(({ sat: 'SATRIA', adit: 'ADIT', rey: 'REYHAN', budi: 'BUDI', mawar: 'MAWAR', ucup: 'UCUP' })[n], t, posS7, PI + (n === 'sat' ? 0.15 : n === 'rey' ? -0.12 : 0), 0.4); place(C, p, yaw); if (mv) { play(C, 'walk', walkPhase(C, u * a.distanceTo(b) + PHS[n] * 1.5)); const kb = ss(0.86, 1, lin); if (kb > 0.01) play(C, 'standing_relax', t * 0.8 + PHS[n] * 4, { weight: kb }); } else play(C, 'standing_relax', t * 0.8 + PHS[n] * 4); }
+      const yaw = mv ? lerpYaw(-PI / 2, PI, ss(0.8, 1, lin)) : orientAt(({ sat: 'SATRIA', adit: 'ADIT', rey: 'REYHAN', budi: 'BUDI', mawar: 'MAWAR', ucup: 'UCUP' })[n], t, posS7, PI + (n === 'sat' ? 0.15 : n === 'rey' ? -0.12 : 0), 0.4); place(C, p, yaw); if (mv) { play(C, 'walk', walkPhase(C, u * a.distanceTo(b) + PHS[n] * 1.5)); const kb = ss(0.86, 1, lin); if (kb > 0.01) play(C, 'standing_relax', t * 0.8 + PHS[n] * 4, { weight: kb }); } else play(C, 'standing_relax', t * 0.8 + PHS[n] * 4); upright(C); }
     holdMap(adit, t, { show: false }); handMap(adit, 'L_', at(adit, 'Spine02', 0.3, 0.12, -0.05), { n: V3(0, 0, 1) }); handMap(adit, 'R_', at(adit, 'Spine02', 0.3, -0.12, -0.05), { n: V3(0, 0, 1) });
     // ---- the owner (amba): stands at the door, arms crossed; scolds with the finger 115.2-117.4; goes in at 128.4-129.6 and the door closes
-    const go = ss(128.3, 129.7, t); const op = OWN.clone().lerp(IN, go); place(amba, op, 0); play(amba, t > 115.1 && t < 117.6 ? 'angry_02' : 'standing_relax', t * 0.8);
+    const go = ss(128.3, 129.7, t); const op = OWN.clone().lerp(IN, go); place(amba, op, 0); play(amba, t > 115.1 && t < 117.6 ? 'angry_02' : 'standing_relax', t * 0.8); upright(amba);
     if (t < 115.1 || t > 117.6) { if (go < 0.5) armsCrossed(amba); } else hand(amba, 'R_', at(amba, 'Head', 0.5 + 0.05 * Math.sin(t * 9), -0.2, -0.1), { n: V3(0, 1, 0) });
     lookAtPoint(amba, WFW(-2, 1.3, 8.2), 0.5); amba.setFace({});
     // ---- gestures
-    const pu = pulse(112.7, 114.8, t); if (pu > 0.01) { leanSpine(adit, basis(adit).f, -0.08 * pu); tiltHead(adit, 0, -0.14 * pu, 0); }
+    const pu = pulse(112.7, 114.8, t); if (pu > 0.01) { tiltHead(adit, 0, -0.14 * pu, 0); }
     const rc = pulse(109.9, 112.0, t); if (rc > 0.01) tiltHead(rey, 0.2 * rc, 0.05, 0);
     const jump = pulse(115.2, 116.4, t); for (const n of ['sat', 'rey', 'budi', 'mawar', 'ucup']) { if (jump > 0.01) { CS[n].root.position.y += 0.06 * jump * Math.abs(Math.sin((t - 115.2) * 5)); CS[n].root.updateMatrixWorld(true); } }
     const ap = pulse(117.8, 119.9, t); if (ap > 0.01) { hand(sat, 'R_', at(sat, 'Spine02', 0.3, -0.05, 0.0), { n: V3(0, 1, 0) }); hand(sat, 'L_', at(sat, 'Spine02', 0.3, 0.05, 0.0), { n: V3(0, 1, 0) }); tiltHead(sat, 0, 0.18 * ap, 0); }   // "Maaf, Pak" hands together, bow

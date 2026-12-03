@@ -1,0 +1,7 @@
+// node tools/ep4/tilt.js ep4_p1.html "t,t,..."  -> per frame, for each cast member: tilt (deg from vertical) of Hip->Spine02 and Spine01->Spine02; max over times
+const { launch } = require('../../scripts/launch.js');
+(async () => { const [page, list] = process.argv.slice(2); const b = await launch(); const p = await b.newPage(); p.on('pageerror', (e) => console.log('PAGEERROR', e.message));
+  await p.goto(`http://127.0.0.1:${process.env.PORT || 8771}/${page}?w=270&h=480&t=0`); await p.waitForFunction(() => window.DONE === true, null, { timeout: 600000 });
+  const res = await p.evaluate((list) => { const out = {}; const C = { sat, ucup, rey, adit, budi, mawar }; const ang = (a, b) => { const d = wpos(b[0], b[1]).sub(wpos(a[0], a[1])); return Math.acos(Math.max(-1, Math.min(1, d.y / d.length()))) * 180 / Math.PI; };
+    for (const t of list.split(',').map(Number)) { window.pose(t); const r = {}; for (const [n, c] of Object.entries(C)) { if (!c.root.visible) continue; r[n] = [+ang([c, 'Hip'], [c, 'Spine02']).toFixed(1), +ang([c, 'Spine01'], [c, 'Spine02']).toFixed(1)]; } out[t] = r; } return out; }, list);
+  let mx = {}; for (const [t, r] of Object.entries(res)) { console.log(t, JSON.stringify(r)); for (const [n, v] of Object.entries(r)) mx[n] = Math.max(mx[n] || 0, v[0]); } console.log('MAX Hip->Spine02', JSON.stringify(mx)); await b.close(); })().catch((e) => { console.error('FAIL', e.message); process.exit(1); });

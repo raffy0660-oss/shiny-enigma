@@ -64,8 +64,9 @@ function cinYaw(name, j, posOf, base, bias) { const d = dlgSpan(j); if (!d) retu
 // body yaw of `name` at time t: faces the other person of the current line (body + head), blended back toward `base` (the camera side) by `bias`; changes smoothly around each line start
 function orientAt(name, t, posOf, base, bias = 0.2) { let j = 0; while (j + 1 < SPK.length && SPK[j + 1][0] - 0.25 <= t) j++;
   const k = ss(SPK[j][0] - 0.25, SPK[j][0] + 0.3, t), y1 = cinYaw(name, j, posOf, base, bias), y0 = j > 0 ? cinYaw(name, j - 1, posOf, base, bias) : base; return lerpYaw(y0, y1, k); }
-// torso twist toward a world point while the legs keep walking (heads still use lookAtPoint)
-function twistTo(C, p, k = 1, max = 0.7) { const { f } = basis(C), d = p.clone().sub(wpos(C, 'Hip')).setY(0).normalize(); let a = Math.atan2(d.x, d.z) - Math.atan2(f.x, f.z); a = Math.atan2(Math.sin(a), Math.cos(a)); a = Math.max(-max, Math.min(max, a)) * k;
+globalThis.UPRIGHT_LOOK = true; const upright = (C) => leanSpine(C, V3(1, 0, 0), 0); globalThis.upright = upright;      // upright(C): Spine01->Spine02 exactly vertical (removes the clip's own 5-9 deg slouch); call right after play(), before the hands      // Irav 3 Des butir 20: gaze = head yaw only (gjinteract lookAtPoint), body turns by yaw, never by lean/tilt
+// torso YAW toward a world point while the legs keep walking (upright: only rotation about the vertical axis). Difference < ~40 deg: head only (no twist); > ~55 deg: the whole upper body turns to full (smooth ramp). Call BEFORE lookAtPoint (the head sits on the twisted chest).
+function twistTo(C, p, k = 1, max = 0.7) { const { f } = basis(C), d = p.clone().sub(wpos(C, 'Hip')).setY(0).normalize(); let a = Math.atan2(d.x, d.z) - Math.atan2(f.x, f.z); a = Math.atan2(Math.sin(a), Math.cos(a)); a = Math.max(-1.3, Math.min(1.3, a)) * ss(0.7, 0.95, Math.abs(a)) * k;
   rotWorld(B(C, 'Spine01'), upV, a * 0.5); rotWorld(B(C, 'Spine02'), upV, a * 0.5); }
 
 // during a line the speaker and the addressee twist their torso toward each other (walking scenes: the legs keep going); `who` = map NAME -> character
@@ -102,7 +103,7 @@ function living(t, o = {}) {
   const sp = LVT.satria.clone();
   // ---- Satria: startle (15.9), small lean-back; steps in place otherwise
   const startle = pulse(15.86, 16.5, t) * (1 - ss(16.2, 16.6, t)) + 0; const back = 0.14 * (ss(15.86, 16.05, t) - ss(16.5, 17.2, t));
-  const sy = satYawAt(t); place(sat, sp.clone().addScaledVector(V3(Math.sin(sy), 0, Math.cos(sy)), -back), sy); play(sat, 'standing_relax', t * 0.8);
+  const sy = satYawAt(t); place(sat, sp.clone().addScaledVector(V3(Math.sin(sy), 0, Math.cos(sy)), -back), sy); play(sat, 'standing_relax', t * 0.8); upright(sat);
   const f = basis(sat).f;
   // bottle (art director's buildBottleMap) and hands
   const held = at(sat, 'Head', 0.34, -0.12, -0.14 + 0.025 * Math.sin(t * 1.3));      // right palm while he looks at the bottle
@@ -146,10 +147,11 @@ function living(t, o = {}) {
   const hop = (a, b, h) => (t > a && t < b ? Math.abs(Math.sin((t - a) / (b - a) * Math.PI * 2)) * h : 0);
   if (t < 10.8) { sitOn(ucup, LVT.stool, 0.3, t); const g = Math.sin(t * 0.8); lookAtPoint(ucup, V3(300 + 1.4, 1.0, -2.3), 0.3 + 0.2 * g); face(ucup, t, { expr: t > 2 && t < 4 ? 'bingung' : 'normal' }); }
   else { const w = pathWalk(ucup, LIV.walk, 10.8, 13.9, t, { yaw1: LIV.uYaw }); const hp = hop(23.5, 24.5, 0.12) + hop(28.3, 29.5, 0.16); if (hp) { ucup.root.position.y += hp; ucup.root.updateMatrixWorld(true); }
-    const lean = ss(13.4, 14.2, t) * (1 - ss(15.9, 16.4, t)) + 0.5 * pulse(17.9, 19.6, t); if (lean > 0 && !w.moving) leanSpine(ucup, basis(ucup).f, 0.1 * lean);
+    upright(ucup);
+    // (3 Des) no lean toward Satria: Ucup stands upright, his body yaw (pathWalk yaw1) + head look at Satria
     if (t >= 17.9 && t < 19.7) { const pk = pulse(18.0, 19.5, t); hand(ucup, 'R_', LIV.mc.clone().add(V3(0.0, 0.06 + 0.02 * Math.sin(t * 6), 0.0)).lerp(at(ucup, 'Hip', 0.3, -0.2, 0.3), 1 - pk), { n: V3(0, 1, 0) }); }
     if (t >= 23.5 && t < 24.6 || t >= 28.3 && t < 29.6) { const k = pulse(23.5, 24.5, t) + pulse(28.3, 29.5, t); for (const P of ['L_', 'R_']) hand(ucup, P, at(ucup, 'Head', 0.1, S_P(P) * 0.35, 0.2 * k)); }
-    if (t >= 32.2 && t < 35.5) { const k = pulse(32.2, 33.2, t) * (1 - ss(35.0, 35.5, t)); if (k > 0.01) { handsOnHips(ucup); leanSpine(ucup, basis(ucup).f, -0.12 * k); } }
+    if (t >= 32.2 && t < 35.5) { const k = pulse(32.2, 33.2, t) * (1 - ss(35.0, 35.5, t)); if (k > 0.01) { handsOnHips(ucup); } }
     if (t >= 38.15 && t < 38.9) { const k = pulse(38.15, 38.8, t); hand(ucup, 'R_', at(ucup, 'Head', 0.08, -0.12, 0.1).lerp(at(ucup, 'Hip', 0.2, -0.2, 0.2), 1 - k)); }
     { const gl = (t >= 12.6 && t < 14.0) || (t >= 18.0 && t < 18.9) ? 1 : 0; lookAtPoint(ucup, headOf(sat).add(V3(0, 0.3, 0)).lerp(LIV.mc, gl * 0.85), 0.85); }       // v3: chin a little up so the eyes show under the fringe       // Ucup looks at Satria (the map only for a glance while he points)
     const ex = t < 14.1 ? 'curiga' : t < 15.9 ? 'bingung' : t < 17.7 ? 'malu' : t < 19.9 ? 'bingung' : t < 23.5 ? 'senang' : t < 24.6 ? 'kaget' : t < 28.3 ? 'senang' : t < 29.7 ? 'ketawa' : t < 32.1 ? 'normal' : t < 35.5 ? 'sokkeren' : 'senang'; face(ucup, t, { expr: ex }); }
@@ -246,7 +248,7 @@ const SELFIE = { U: V3(-5.35, 0, -17.35), S: V3(-5.95, 0, -17.35), M: V3(-6.55, 
 function selfie(t) {
   const G = HERO.satria; if (G) G.setDoor(0); const k = ss(77.6, 78.1, t), sq = 1 + 0.02 * Math.sin(t * 9) * pulse(78.5, 79.4, t);
   const P = { ucup: SELFIE.U, sat: SELFIE.S, mawar: SELFIE.M, adit: SELFIE.A, rey: SELFIE.R, budi: SELFIE.Bd }, C = { ucup, sat, mawar, adit, rey, budi }, tilt = { ucup: -0.12, sat: 0.0, mawar: 0.2, adit: -0.08, rey: 0.1, budi: 0.15 };
-  for (const [n, c] of Object.entries(C)) { place(c, P[n], PI + (n === 'ucup' ? 0.15 : n === 'mawar' ? -0.15 : n === 'adit' ? 0.1 : n === 'budi' ? -0.1 : 0)); play(c, 'standing_relax', t * 0.8 + CAST.indexOf(c)); }
+  for (const [n, c] of Object.entries(C)) { place(c, P[n], PI + (n === 'ucup' ? 0.15 : n === 'mawar' ? -0.15 : n === 'adit' ? 0.1 : n === 'budi' ? -0.1 : 0)); play(c, 'standing_relax', t * 0.8 + CAST.indexOf(c)); upright(c); }
   // arms round each other's shoulders (bodies touch): Adit -> Reyhan, Budi -> Reyhan, Ucup -> Satria, Mawar -> Satria
   const sh = (c, side) => at(c, 'Spine02', 0.0, side * 0.3, 0.08);
   hand(adit, 'L_', sh(rey, -1).add(V3(0.0, 0.0, 0.0)), { n: V3(0, -1, 0) }); hand(budi, 'R_', sh(rey, 1), { n: V3(0, -1, 0) });
@@ -271,7 +273,7 @@ const YDP = { SATRIA: YD.S, UCUP: YD.U, REYHAN: YD.R, ADIT: YD.A, BUDI: YD.Bd, M
 function yardMeet(t) {
   const G = HERO.satria; if (G) G.setDoor(0);
   const ords = { SATRIA: sat, UCUP: ucup, REYHAN: rey, ADIT: adit, BUDI: budi, MAWAR: mawar }, base = { SATRIA: PI + 0.2, UCUP: PI + 0.6, REYHAN: PI + 0.25, ADIT: PI + 0.1, BUDI: PI - 0.1, MAWAR: PI - 0.6 };
-  for (const [n, C] of Object.entries(ords)) { const P = YDP[n]; place(C, P, n === 'SATRIA' ? lerpYaw(base[n], yawTo(P, V3(-6.0, 0, -17.2)), ss(80.2, 80.9, t)) : lerpYaw(base[n], yawTo(P, YD.S), 0.8 * ss(80.2, 81.0, t))); play(C, n === 'REYHAN' && t > 81.1 && t < 82.2 ? 'cheer' : 'standing_relax', n === 'REYHAN' && t > 81.1 ? Math.min(t - 81.1, 2.6) : t * 0.8 + CAST.indexOf(C) * 1.3, n === 'REYHAN' && t > 81.1 ? { loop: false } : {}); }
+  for (const [n, C] of Object.entries(ords)) { const P = YDP[n]; place(C, P, n === 'SATRIA' ? lerpYaw(base[n], yawTo(P, V3(-6.0, 0, -17.2)), ss(80.2, 80.9, t)) : lerpYaw(base[n], yawTo(P, YD.S), 0.8 * ss(80.2, 81.0, t))); play(C, n === 'REYHAN' && t > 81.1 && t < 82.2 ? 'cheer' : 'standing_relax', n === 'REYHAN' && t > 81.1 ? Math.min(t - 81.1, 2.6) : t * 0.8 + CAST.indexOf(C) * 1.3, n === 'REYHAN' && t > 81.1 ? { loop: false } : {}); if (!(n === 'REYHAN' && t > 81.1 && t < 82.2)) upright(C); }
   const sp_ = spkAt(t + 0.02);
   holdMap(sat, t, { show: true }); handMap(sat, 'R_', at(sat, 'Spine02', 0.3, -0.12, -0.05), { n: V3(0, 0, 1) }); handMap(sat, 'L_', at(sat, 'Spine02', 0.3, 0.12, -0.05), { n: V3(0, 0, 1) });
   const pt = pulse(83.0, 84.3, t); if (pt > 0.01) hand(sat, 'R_', at(sat, 'Spine02', 0.36, -0.1, 0.18 * pt), { n: V3(0, 0, 1) });
@@ -309,7 +311,7 @@ function clearing(t) {
   const u = ss(164.6, 182.0, t); SITE.setDig(t < 163 ? 0 : u); XMARK.visible = t > 143 && t < 166;
   const tree = BG.c.clone().add(V3(0, 5.5, 0));
   for (const n of Object.keys(CCAST)) { const C = CCAST[n], a = ARR[n], tp = clrPos(n), start = V3(BG.c.x + 5.5 + CLR[n].x * 0.2, 0, DP.z + 4.5 + CLR[n].z * 0.5 + (n === 'mawar' ? 1 : 0)), lin = cl((t - a[0]) / (a[1] - a[0])), e = lin * lin * (3 - 2 * lin) * 0.3 + lin * 0.7, p = start.clone().lerp(tp, e); p.y = gYb(p.x, p.z); const mv = lin > 0 && lin < 1;
-    const trav = yawFrom(start, tp); const yFin = DIGGER(n, t) ? lerpYaw(CLY[n], yawFrom(p, DP) , 0.45) : orientAt(CNAME[n], t, clPosByName, CLY[n], 0.45), yaw = t < a[0] ? trav : lerpYaw(trav, yFin, ss(0.78, 1, lin)); place(C, t < a[0] ? start : p, yaw); if (mv) { play(C, 'walk', walkPhase(C, e * start.distanceTo(tp) + ['sat', 'ucup', 'adit', 'rey', 'budi', 'mawar'].indexOf(n) * 0.5)); const kb = ss(0.86, 1, lin); if (kb > 0.01) play(C, 'standing_relax', t * 0.8 + ['sat', 'ucup', 'adit', 'rey', 'budi', 'mawar'].indexOf(n) * 1.3, { weight: kb }); } else play(C, 'standing_relax', t * 0.8 + ['sat', 'ucup', 'adit', 'rey', 'budi', 'mawar'].indexOf(n) * 1.3);
+    const trav = yawFrom(start, tp); const yFin = DIGGER(n, t) ? lerpYaw(CLY[n], yawFrom(p, DP) , 0.45) : orientAt(CNAME[n], t, clPosByName, CLY[n], 0.45), yaw = t < a[0] ? trav : lerpYaw(trav, yFin, ss(0.78, 1, lin)); place(C, t < a[0] ? start : p, yaw); if (mv) { play(C, 'walk', walkPhase(C, e * start.distanceTo(tp) + ['sat', 'ucup', 'adit', 'rey', 'budi', 'mawar'].indexOf(n) * 0.5)); const kb = ss(0.86, 1, lin); if (kb > 0.01) play(C, 'standing_relax', t * 0.8 + ['sat', 'ucup', 'adit', 'rey', 'budi', 'mawar'].indexOf(n) * 1.3, { weight: kb }); } else play(C, 'standing_relax', t * 0.8 + ['sat', 'ucup', 'adit', 'rey', 'budi', 'mawar'].indexOf(n) * 1.3); upright(C);
     if (t < 142.3) { if (t > 136.5) lookAtPoint(C, tree, 0.55); else lookAtPoint(C, tree, 0.3); } }
   // 134.2-142: nobody on screen before they walk in (they are placed far at the right edge until their start): hide the ones that have not started
   for (const n of Object.keys(CCAST)) if (t < ARR[n][0] - 0.01) CCAST[n].root.visible = CCAST[n].blob.visible = false;

@@ -135,7 +135,21 @@ export function staggerOffset(t, t0, dir, dist = 0.8, dur = 0.7) {
   return { off: dir.clone().multiplyScalar(dist * e + over), lean };
 }
 export function leanSpine(C, dirW, amount) { const sp = wpos(C, 'Spine01'); aim(C.bones.Spine01, C.bones.Spine02, sp.clone().add(UP).addScaledVector(dirW, amount)); }
-export function lookAtPoint(C, p, w = 0.8) { const n = wpos(C, 'NeckTwist01'), d = p.clone().sub(wpos(C, 'Head')).normalize(); aim(C.bones.NeckTwist01, C.bones.Head, n.clone().add(UP).addScaledVector(d, w)); }
+// Irav 3 Des (butir 20): turning to somebody never tilts the body. When globalThis.UPRIGHT_LOOK is set (ep4 and later) the gaze is a pure head/neck YAW
+// (clamped +-70 deg from the chest, which itself turns upright via root yaw / twistTo) plus a small nod; no roll, no sideways lean of the neck. Otherwise the old aim (ep1-ep3, iman).
+const HEAD_YAW_MAX = 70 * Math.PI / 180, HEAD_PITCH_MAX = 0.42, _fl = new WeakMap();
+const wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+function rotUp(bone, axis, ang) { if (Math.abs(ang) < 1e-5) return; bone.updateWorldMatrix(true, false); const bw = bone.getWorldQuaternion(new THREE.Quaternion()), pw = bone.parent.getWorldQuaternion(new THREE.Quaternion());
+  bone.quaternion.copy(pw.invert().multiply(new THREE.Quaternion().setFromAxisAngle(axis, ang).multiply(bw))); bone.updateWorldMatrix(false, true); }
+export function chestForward(C) { return wpos(C, 'L_Upperarm').sub(wpos(C, 'R_Upperarm')).cross(UP).setY(0).normalize(); }      // shoulder line x up = where the chest faces (follows body twist)
+function headForward(C) { let loc = _fl.get(C); const q = C.bones.Head.getWorldQuaternion(new THREE.Quaternion()); if (!loc) { loc = chestForward(C).applyQuaternion(q.clone().invert()); _fl.set(C, loc); } return loc.clone().applyQuaternion(q).normalize(); }
+export function lookAtPoint(C, p, w = 0.8) {
+  if (!globalThis.UPRIGHT_LOOK) { const n = wpos(C, 'NeckTwist01'), d = p.clone().sub(wpos(C, 'Head')).normalize(); aim(C.bones.NeckTwist01, C.bones.Head, n.clone().add(UP).addScaledVector(d, w)); return; }
+  const k = Math.min(1, w * 1.3), hp = wpos(C, 'Head'), d = p.clone().sub(hp), hd = Math.hypot(d.x, d.z); if (hd < 1e-4) return;
+  const chest = chestForward(C), cy = Math.atan2(chest.x, chest.z), want = cy + Math.max(-HEAD_YAW_MAX, Math.min(HEAD_YAW_MAX, wrapA(Math.atan2(d.x, d.z) - cy))) * k;
+  let hf = headForward(C), dy = wrapA(want - Math.atan2(hf.x, hf.z)); rotUp(C.bones.NeckTwist01, UP, dy * 0.4); rotUp(C.bones.Head, UP, dy * 0.6);
+  hf = headForward(C); const pitchNow = Math.asin(Math.max(-1, Math.min(1, hf.y))), pitchWant = Math.max(-HEAD_PITCH_MAX, Math.min(HEAD_PITCH_MAX, Math.atan2(d.y, hd))) * k, lat = UP.clone().cross(hf.clone().setY(0).normalize());
+  rotUp(C.bones.Head, lat, -(pitchWant - pitchNow)); }
 
 // ---- simple ballistic flight for a released prop (analytic, deterministic) ----------------------------------------------
 export function ballistic(p0, v0, t, groundY, bounce = 0.35) {

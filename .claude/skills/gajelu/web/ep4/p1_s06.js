@@ -19,20 +19,20 @@ scn({ id: 'p1_s06', t0: 84.42, t1: 109.62, indoor: false,
     { t0: 106.3, t1: 109.62, keys: () => ck(106.3, 109.62, 'c', 0, 3.0, -8.5, -17.0, 38, (t) => V3(xc(t) + 0.8, 1.0, -17.2)) },     // narration: from behind, the camera rises; full of confidence
   ],
   perform(t) {
-    const x = xc(t); for (const n of Object.keys(CASTS)) { const C = CASTS[n], p = pos(n, t); place(C, p, Math.PI / 2 + 0.06 * Math.sin(t * 0.8 + PH[n] * 7)); play(C, 'walk', walkPhase(C, p.x - (X0 + LANE[n][0]) + PH[n] * 2.0)); }
+    const x = xc(t); for (const n of Object.keys(CASTS)) { const C = CASTS[n], p = pos(n, t); place(C, p, Math.PI / 2 + 0.06 * Math.sin(t * 0.8 + PH[n] * 7)); play(C, 'walk', walkPhase(C, p.x - (X0 + LANE[n][0]) + PH[n] * 2.0)); upright(C); }
     const A = CASTS.adit; holdMap(A, t, { show: true });
     // arms: Adit holds the map with both hands; points east with the right hand at 86-88 and 98.5 (Betul sekali)
     const ptE = pulse(85.8, 88.6, t) + pulse(98.5, 99.6, t); handMap(adit, 'L_', at(adit, 'Spine02', 0.3, 0.12, -0.05), { n: V3(0, 0, 1) }); if (ptE > 0.01) pointAt(adit, 'R_', V3(x + 12, 1.3, -17)); else handMap(adit, 'R_', at(adit, 'Spine02', 0.3, -0.12, -0.05), { n: V3(0, 0, 1) });
     { const gl = pulse(93.0, 94.3, t); if (gl > 0.01) hand(adit, 'R_', at(adit, 'Head', 0.14, -0.05, -0.0).lerp(at(adit, 'Spine02', 0.3, -0.12, -0.05), 1 - gl), { n: V3(0, 0, 1) });      // gag: Adit pushes his glasses up while analysing
       const mh = pulse(103.2, 105.2, t); if (mh > 0.01) { hand(mawar, 'R_', at(mawar, 'Head', 0.02, -0.12, 0.14 + 0.02 * Math.sin(t * 6)).lerp(at(mawar, 'Hip', 0.2, -0.2, 0.3), 1 - mh)); tiltHead(mawar, 0.14 * mh, 0, 0); } }      // gag: Mawar fixes her hat while walking
     const pr = pulse(88.9, 91.3, t); if (pr > 0.01) { hand(rey, 'R_', at(rey, 'Hip', 0.35, -0.35, 0.5 * pr)); hand(rey, 'L_', at(rey, 'Hip', 0.35, 0.35, 0.5 * pr)); }
-    const pu = pulse(92.0, 95.0, t); if (pu > 0.01) { leanSpine(adit, basis(adit).f, -0.1 * pu); tiltHead(adit, 0, -0.14 * pu, 0); }
+    const pu = pulse(92.0, 95.0, t); if (pu > 0.01) { tiltHead(adit, 0, -0.14 * pu, 0); }
     const bq = pulse(95.4, 98.2, t); if (bq > 0.01) hand(budi, 'R_', at(budi, 'Head', 0.1, -0.08, 0.0).lerp(at(budi, 'Hip', 0.3, -0.2, 0.2), 1 - bq));
     const nd = pulse(99.6, 101.8, t); if (nd > 0.01) tiltHead(sat, 0, 0.1 * Math.sin((t - 99.6) * 6) * nd, 0);
+    twistPairs(t, { ADIT: adit, REYHAN: rey, BUDI: budi, SATRIA: sat, MAWAR: mawar, UCUP: ucup });
     // gaze: everyone to the speaker, otherwise ahead; Satria and Mawar glance at the lens now and then (faces)
     const who = { ADIT: adit, REYHAN: rey, BUDI: budi, SATRIA: sat, MAWAR: mawar, UCUP: ucup }[spkAt(t + 0.02)];
     { const dn = dlgNow(t + 0.02), NMS = { ADIT: adit, REYHAN: rey, BUDI: budi, SATRIA: sat, MAWAR: mawar, UCUP: ucup };
     for (const n of Object.keys(CASTS)) { const C = CASTS[n]; if (who && who !== C) lookAtPoint(C, headOf(who), 0.6); else if (dn && dn.lis && NMS[dn.lis]) lookAtPoint(C, headOf(NMS[dn.lis]), 0.6); else if (C !== adit) lookAtPoint(C, cam.position, 0.25 + 0.2 * Math.sin(t * 0.5 + PH[n] * 8)); } }
-    twistPairs(t, { ADIT: adit, REYHAN: rey, BUDI: budi, SATRIA: sat, MAWAR: mawar, UCUP: ucup });
     face(adit, t, { mouth: 'smile', brows: 'up' }); face(rey, t, { mouth: 'smile' }); face(sat, t, { expr: t > 102.3 ? 'determined' : t > 99.3 ? 'neutral' : 'happy' }); face(budi, t, { mouth: 'smile' }); face(ucup, t, { expr: 'senang' }); face(mawar, t, { expr: 'cuek' });
   } }); }
