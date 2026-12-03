@@ -120,11 +120,15 @@ export function installHands(C, { sides = ['L_', 'R_'] } = {}) {
   if (C.hands || (typeof location !== 'undefined' && /[?&]nohands/.test(location.search))) return C.hands || null; const meshes = []; C.model.traverse((o) => { if (o.isSkinnedMesh && o.visible !== false) meshes.push(o); }); if (!meshes.length) return null;
   const sd = {}; for (const P of sides) { const S = buildSide(C, P, meshes); if (S) sd[P] = S; }
   // buang segitiga yang SEMUA vertexnya berbobot tangan (blok lama hilang). Segitiga campuran (cincin pergelangan + jembatan lengan melar) tetap, supaya lengan tidak putus saat melar; ditutup pangkal telapak baru
-  let removed = 0, total = 0; for (const m of meshes) { const g = m.geometry, ix = g.index ? g.index.array : null, T = ix ? ix.length : g.attributes.position.count, keep = [];
+  let removed = 0, total = 0, shards = 0; for (const m of meshes) { const g = m.geometry, ix = g.index ? g.index.array : null, T = ix ? ix.length : g.attributes.position.count, keep = [];
     const flags = Object.values(sd).map((S) => S.per.find((p) => p.m === m).flag);
-    for (let k = 0; k < T; k += 3) { const a = ix ? ix[k] : k, b = ix ? ix[k + 1] : k + 1, c = ix ? ix[k + 2] : k + 2; let hit = false; for (const fl of flags) if (fl[a] && fl[b] && fl[c]) { hit = true; break; } if (hit) removed++; else keep.push(a, b, c); total++; }
+    for (let k = 0; k < T; k += 3) { const a = ix ? ix[k] : k, b = ix ? ix[k + 1] : k + 1, c = ix ? ix[k + 2] : k + 2; let hit = false; for (const fl of flags) if (fl[a] && fl[b] && fl[c]) { hit = true; break; } if (!hit && !globalThis.NOSHARD) { let any = false; for (const fl of flags) if (fl[a] || fl[b] || fl[c]) { any = true; break; }
+        if (any) { const pp = g.attributes.position, ax = pp.getX(a), ay = pp.getY(a), az = pp.getZ(a), e1x = pp.getX(b) - ax, e1y = pp.getY(b) - ay, e1z = pp.getZ(b) - az, e2x = pp.getX(c) - ax, e2y = pp.getY(c) - ay, e2z = pp.getZ(c) - az, e3x = e2x - e1x, e3y = e2y - e1y, e3z = e2z - e1z;
+          const l1 = Math.hypot(e1x, e1y, e1z), l2 = Math.hypot(e2x, e2y, e2z), l3 = Math.hypot(e3x, e3y, e3z), L = Math.max(l1, l2, l3), cr = Math.hypot(e1y * e2z - e1z * e2y, e1z * e2x - e1x * e2z, e1x * e2y - e1y * e2x), hgt = cr / (L || 1e-9);
+          if (L > 0.012 && L / (hgt || 1e-9) > 10) { hit = true; shards++; } } }   // 3 Des: serpihan runcing di cincin pergelangan (segitiga campuran tipis memanjang) dibuang
+      if (hit) removed++; else keep.push(a, b, c); total++; }
     g.setIndex(new THREE.BufferAttribute(g.attributes.position.count > 65535 ? new Uint32Array(keep) : new Uint16Array(keep), 1)); }
-  const hands = { sides: sd, removed, total, s: 1, reset() { for (const P in sd) applyPose(sd[P], expand(POSES.rileks, sd[P])); }, curl(P, a, thumb) { setHand(C, P, 'genggam-gagang', clamp(a, 0, 1)); },
+  const hands = { sides: sd, removed, total, shards, s: 1, reset() { for (const P in sd) applyPose(sd[P], expand(POSES.rileks, sd[P])); }, curl(P, a, thumb) { setHand(C, P, 'genggam-gagang', clamp(a, 0, 1)); },
     idle(t) { for (const P in sd) { const S = sd[P], ph = (P === 'L_' ? 0 : 1.7) + (C.name.length * 0.9), b = expand(POSES.rileks, S), k = 0.05 * Math.sin(t * 2.2 + ph), k2 = 0.04 * Math.sin(t * 1.6 + ph * 1.3);
       applyPose(S, { f: b.f.map((j, i) => [j[0] + k * (1 + i * 0.3), j[1] + k2 * (1 + i * 0.2), j[2] + k]), sp: b.sp, th: [b.th[0] + k2, b.th[1], b.th[2] + k, b.th[3]] }); } } };
   C.hands = hands; hands.reset(); return hands;

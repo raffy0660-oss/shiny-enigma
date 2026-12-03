@@ -1,0 +1,35 @@
+<!doctype html><html><body style="margin:0;background:#cfc8d0">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Uji aset model: modelfix.html?n=ucup,budi&close=1.1  -> per tokoh: 4 sudut (depan, 3/4, samping, belakang) pose diam + 4 pose animasi (kepala)
+import * as THREE from 'three'; import { loadChar, loadMotions, clipPose, resetPose } from './jrig.js';
+const Q = new URLSearchParams(location.search); globalThis.NOLOCK = Q.get('nolock') === '1'; globalThis.NOFIT = Q.get('nofit') === '1'; globalThis.NOBANGS = Q.get('nobangs') === '1'; if (Q.get('old') === '1') { globalThis.NOEARFIX = true; globalThis.OLDHAIR = true; }
+const names = (Q.get('n') || 'ucup').split(','), cd = +(Q.get('close') || 1), CW = 270, CH = 360, M = await loadMotions();
+const SC = { budi: 1.7, wati: 1.68, pakrt: 1.8, ucup: 1.38, amba: 1.7, masbakso: 1.7, budi2: 1.7 };
+const s = new THREE.Scene(); s.background = new THREE.Color('#cfc8d0'); s.add(new THREE.HemisphereLight('#fff', '#998', 2.2)); const d = new THREE.DirectionalLight('#fff', 1.6); d.position.set(1.5, 2, 3); s.add(d);
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(CW, CH); const cam = new THREE.PerspectiveCamera(28, CW / CH, 0.01, 20);
+const out = document.createElement('canvas'); out.width = CW * 4; out.height = CH * (Q.get('a') ? 1 : 2) * names.length; const g = out.getContext('2d'); g.font = 'bold 15px sans-serif';
+const ANG = (Q.get('a') || '0,40,90,180').split(',').map(Number), ANIM = [['walk', 0.15], ['walk', 0.6], ['look_around', 0.5], ['sing_01', 0.4]];
+let row = 0; globalThis.STAT = {};
+for (const n of names) {
+  const donor = ['satria', 'reyhan', 'adit', 'wowo', 'mawar'].includes(n) ? {} : { donor: 'satria', srcRotY: -Math.PI / 2 };
+  const C = await loadChar(n, { ...donor, scale: SC[n] || 1.7 }); s.add(C.root); { const { installHands } = await import('./gjhand.js'); globalThis.NOSHARD = Q.get('noshard') === '1'; installHands(C); }
+  if (Q.get('dbg') === '2') C.root.traverse((o) => { if (!o.isSkinnedMesh) return; const gg = o.geometry, bn = o.skeleton.bones.map((b) => b.name), si = gg.attributes.skinIndex, sw = gg.attributes.skinWeight, col = new Float32Array(gg.attributes.position.count * 3), ny = __NECK[n].neckY - (+(Q.get('dy') || 0.03));
+    for (let k = 0; k < col.length / 3; k++) { let b = 0; for (let c = 1; c < 4; c++) if (sw.getComponent(k, c) > sw.getComponent(k, b)) b = c; const nm = bn[si.getComponent(k, b)]; const bad = nm !== 'Head' && !/Neck|Spine|Waist|Hip|Thigh|Calf|Foot/.test(nm) && gg.attributes.position.getY(k) > ny && !/Hand/.test(nm); col.set(bad ? [1, 0, 1] : [1, 1, 1], k * 3); }
+    gg.setAttribute('color', new THREE.BufferAttribute(col, 3)); o.material = o.material.clone(); o.material.vertexColors = true; o.material.needsUpdate = true; });
+  if (Q.get('dbg') === '1') C.root.traverse((o) => { if (!o.isSkinnedMesh) return; const gg = o.geometry, bn = o.skeleton.bones.map((b) => b.name), si = gg.attributes.skinIndex, sw = gg.attributes.skinWeight, col = new Float32Array(gg.attributes.position.count * 3);
+    const CL = (nm, w) => nm === 'Head' ? [.75, .75, .8] : /Clavicle/.test(nm) ? [.1, .8, .2] : /Upperarm/.test(nm) ? [1, 1, 0] : /Forearm|Hand/.test(nm) ? [1, .5, 0] : /Neck/.test(nm) ? [0, 1, 1] : /Spine|Waist|Hip/.test(nm) ? [.6, .6, .6] : [1, 0, 1];
+    for (let k = 0; k < col.length / 3; k++) { let b = 0; for (let c = 1; c < 4; c++) if (sw.getComponent(k, c) > sw.getComponent(k, b)) b = c; const c3 = CL(bn[si.getComponent(k, b)]); col.set(c3, k * 3); }
+    gg.setAttribute('color', new THREE.BufferAttribute(col, 3)); o.material = new THREE.MeshBasicMaterial({ vertexColors: true }); });
+  for (let rr = 0; rr < (Q.get('a') ? 1 : 2); rr++) for (let i = 0; i < (Q.get('a') ? ANG.length : 4); i++) {
+    resetPose(C); let lab = '';
+    if (rr === 0) lab = 'pose diam ' + ANG[i] + 'deg'; else { const [m, u] = ANIM[i]; const clip = M.clips[m]; clipPose(C, M, m, clip.duration * u, { weight: 1 }); lab = m + ' ' + u; }
+    C.root.updateMatrixWorld(true);
+    const h = C.bones[Q.get('wrist') ? 'R_Hand' : 'Head'].getWorldPosition(new THREE.Vector3()), a = (rr === 0 ? ANG[i] : 35) * Math.PI / 180, D = 0.95 * cd * (SC[n] || 1.7) / 1.7;
+    cam.position.set(h.x + Math.sin(a) * D, h.y + 0.04 + (+(Q.get("ly")||0)), h.z + Math.cos(a) * D); cam.lookAt(h.x, h.y + 0.02 + (+(Q.get("ly")||0)), h.z); r.render(s, cam);
+    g.drawImage(r.domElement, i * CW, (row * (Q.get('a') ? 1 : 2) + rr) * CH); g.fillStyle = '#222'; g.fillText(n + ' ' + lab, i * CW + 6, (row * (Q.get('a') ? 1 : 2) + rr) * CH + 18);
+  }
+  globalThis.CH_ = globalThis.CH_ || {}; globalThis.CH_[n] = C; s.remove(C.root); row++;
+}
+window.OUT = out.toDataURL('image/jpeg', 0.9); window.DONE = true;
+</script></body></html>

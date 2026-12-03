@@ -688,6 +688,13 @@ export async function loadCharFromDonor(name, donorName, { rotY = 0, scale = 1.7
   for (const k of Object.keys(geo.attributes)) { const a = geo.attributes[k]; if (a.isInterleavedBufferAttribute || !(a.array instanceof Float32Array)) { const f = new Float32Array(a.count * a.itemSize); for (let i = 0; i < a.count; i++) for (let c = 0; c < a.itemSize; c++) f[i * a.itemSize + c] = a.getComponent(i, c); geo.setAttribute(k, new THREE.BufferAttribute(f, a.itemSize)); } }   // gltf-transform output (ep3: amba, masbakso) can be interleaved / quantized
   geo.applyMatrix4(tm.matrixWorld); geo.rotateY(rotY);
   geo.computeBoundingBox(); const bb = geo.boundingBox; geo.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2);
+  // 3 Des: poni Ucup diangkat ~3 cm (hanya vertex berwarna rambut di depan wajah, makin ke bawah makin naik) supaya mata terbaca; kulit tidak ikut. ?nobangs=1 mematikan.
+  if (name === 'ucup' && !globalThis.NOBANGS) { try { const img = tm.material.map && tm.material.map.image, uv = geo.attributes.uv; if (img && uv) { const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0); const D = cx.getImageData(0, 0, cv.width, cv.height).data, pp = geo.attributes.position, L = globalThis.BANGS_LIFT ?? 0.02; let nb = 0;
+    for (let k = 0; k < pp.count; k++) { const y = pp.getY(k), z = pp.getZ(k), x = pp.getX(k); if (z < 0.04 || Math.abs(x) > 0.2 || y < 0.57 || y > 0.74) continue;
+      const px = Math.min(cv.width - 1, Math.max(0, Math.floor(uv.getX(k) * cv.width))), py = Math.min(cv.height - 1, Math.max(0, Math.floor(uv.getY(k) * cv.height))), o = (py * cv.width + px) * 4, r = D[o], g2 = D[o + 1], b2 = D[o + 2];
+      if (r > 150 && g2 > 100) continue;   // kulit / aksesori terang: tidak digeser
+      const t = Math.min(1, Math.max(0, (0.74 - y) / 0.14)); pp.setY(k, y + L * t * t * (3 - 2 * t)); nb++; }
+    globalThis.__BANGS = nb; pp.needsUpdate = true; } } catch (e) { console.warn('bangs', e); } }
   // donor skeleton copy
   const donor = SkeletonUtils.clone(dg.scene); donor.updateMatrixWorld(true);
   let dsk = null; donor.traverse((o) => { if (o.isSkinnedMesh) dsk = o; });
@@ -720,6 +727,7 @@ export async function loadCharFromDonor(name, donorName, { rotY = 0, scale = 1.7
     // face width (ears included) measured at face level; the head lock only works inside it, shoulder tops beside the chin keep body weights
     for (let k = 0; k < N; k++) { const y = P3[k * 3 + 1]; if (y < headY + 0.03 * HH || y > headY + 0.09 * HH) continue; const dx = Math.abs(P3[k * 3] - HP.x), dz = Math.abs(P3[k * 3 + 2] - HP.z);
       if (dx < HEAD_R && dz < HEAD_R) { faceHW = Math.max(faceHW, dx); faceHZ = Math.max(faceHZ, dz); } } globalThis.__NECK = globalThis.__NECK || {}; globalThis.__NECK[name] = { headY, neckY, HH, HEAD_R, faceHW, faceHZ, HP: HP.toArray() }; }
+  const NECKLOW = neckY < headY - 0.005;   // hanya model yang punya leher sempit di bawah sendi kepala (Ucup, Budi, Pak RT); Wati/Amba/Masbakso/Budi2 lengannya setinggi sendi kepala, aturan ini menjadikan bahu 'sayap'
   const DBG = {}; globalThis.__WD[name] = DBG;
   for (let k = 0; k < N; k++) {
     const x = P3[k * 3], y = P3[k * 3 + 1], z = P3[k * 3 + 2];
@@ -742,10 +750,15 @@ export async function loadCharFromDonor(name, donorName, { rotY = 0, scale = 1.7
     // rigid head (29 Nov, Irav: "kepalanya meleyot"): everything above the neck base and inside the head's footprint follows the Head bone only,
     // with a short blend to the neck just below; big hair near the shoulders no longer gets dragged by the clavicle / upper-arm bones
     if (DBG && y > neckY - 0.1 && Math.abs(x - HP.x) > 0.12) { const key = segs[i0].n + '|' + (y > headY ? 'aboveJ' : y > neckY ? 'neckzone' : 'below') + '|' + (Math.abs(x - HP.x) > HEAD_R ? 'out' : 'in'); DBG[key] = (DBG[key] || 0) + 1; }
-    if (HEAD_I >= 0 && !globalThis.NOLOCK && (y > headY + 0.004 || (!ISARM[i0] && !ISARM[i1]))) { const hx = x - HP.x, hz = z - HP.z, inFoot = (Math.abs(hx) < faceHW * 1.02 && Math.abs(hz) < faceHZ * 1.05) || (y > headY + 0.03 * HH && !(ISARM[i0] && Math.abs(hx) > HEAD_R));
+    if (HEAD_I >= 0 && !globalThis.NOLOCK && (y > headY + 0.004 || (!ISARM[i0] && !ISARM[i1]))) { const hx = x - HP.x, hz = z - HP.z, inFoot = (Math.abs(hx) < faceHW * 1.02 && Math.abs(hz) < faceHZ * 1.05) || (y > headY + 0.03 * HH && (globalThis.OLDHAIR || !NECKLOW ? !(ISARM[i0] && Math.abs(hx) > HEAD_R) : true));   // 3 Des: rambut di atas sendi kepala TIDAK pernah ikut lengan (dulu pengecualian ISARM menarik jambul samping Ucup ke lengan = serpihan gelap panjang)
       const k1 = (y - (neckY - NECK_BAND)) / NECK_BAND;                 // 0 at the bottom of the band, 1 at the neck base
       if (inFoot && k1 >= 1) { si[k * 4] = HEAD_I; si[k * 4 + 1] = 0; si[k * 4 + 2] = 0; sw[k * 4] = 1; sw[k * 4 + 1] = 0; sw[k * 4 + 2] = 0; }
       else if (inFoot && k1 > 0 && NECK_I >= 0) { si[k * 4] = HEAD_I; si[k * 4 + 1] = NECK_I; si[k * 4 + 2] = 0; sw[k * 4] = k1; sw[k * 4 + 1] = 1 - k1; sw[k * 4 + 2] = 0; } }
+    // 3 Des (ear/side fix): telinga Budi dan jambul samping Ucup berbobot bahu/lengan (tertarik jadi 'duri' saat jalan). Semua vertex bukan-kepala di dalam silinder kepala
+    // (|x|,|z| < 1,1 x HEAD_R) di atas garis leher (neckY - 1 cm) dikunci ke Head, dengan rampa 2 cm ke bawah; tangan dan jari dikecualikan.
+    if (NECKLOW && HEAD_I >= 0 && !globalThis.NOLOCK && !globalThis.NOEARFIX && si[k * 4] !== HEAD_I && !/Hand|Finger|Thumb|Index|Middle|Ring|Pinky/.test(bones[si[k * 4]].name)) { const hx = x - HP.x, hz = z - HP.z, yL = neckY - 0.01;
+      if (((Math.abs(hx) < HEAD_R * 1.1 && Math.abs(hz) < HEAD_R * 1.1) || (y > headY - 0.01 && Math.abs(hx) < HEAD_R * 1.7 && Math.abs(hz) < HEAD_R * 1.7)) && y > yL - 0.02) { let kk = Math.min(1, (y - (yL - 0.02)) / 0.02); kk = kk * kk * (3 - 2 * kk); const o0 = si[k * 4], ow = Math.max(0, 1 - kk);
+        si[k * 4] = HEAD_I; sw[k * 4] = kk; si[k * 4 + 1] = o0; sw[k * 4 + 1] = ow; si[k * 4 + 2] = 0; sw[k * 4 + 2] = 0; si[k * 4 + 3] = 0; sw[k * 4 + 3] = 0; } }
   }
   // mesh islands (ears, hair tufts, hat parts) that mostly follow the head become fully rigid with it, so no lobe is left hanging on a shoulder
   if (HEAD_I >= 0 && !globalThis.NOLOCK) { const par = new Int32Array(N); for (let k = 0; k < N; k++) par[k] = k;
