@@ -1,0 +1,9 @@
+mus_parallel.mp3: "Parallel Universe" by Andrewkn is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.
+mus_docu.mp3 (music, 29.6-141 s of the film; CREDIT REQUIRED in the video description): "Cinematic Documentary Ambient" by UNIVERSFIELD is licensed under CC BY 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/4.0/.
+rain_win_a.mp3: "Rain, window, hotel, 08.mp3" by TRP is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.
+rain_win_b.mp3: "Rain Window Closed" by dggrunzweig is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.
+rain_win_open.mp3: "Rain Window Open" by dggrunzweig is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.
+Used from earlier episodes (credit lines in sfx4/credits.txt): birds_morning.mp3 (WavJunction.com, CC0), bottle_grab.mp3 (MichaelGillighan, CC0). sfx3/gen/fs_tile.mp3 is the CC0 tile-steps take already used in ep3/ep4.
+gen_es/*.wav (3 Des): earshot 1.0.0 `make` (scissors/cut + scissors/snip, paper/crumple, slide/sweep, drip/drop, tap/soft, thump/soft: new takes of public-domain recordings, free to use without credit). gen_es rain_* made but not used in the mix.
+amb_room.wav, amb_wind.wav, es_knock*.wav, es_rub*.wav, paper*.wav, cloth*.wav: earshot / generated in earlier episodes (sfx3/gen, sfx4/gen), no credit needed.
+NOTE for the video description (CC BY 4.0): "Cinematic Documentary Ambient" by UNIVERSFIELD (Freesound, https://freesound.org/people/UNIVERSFIELD/), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).

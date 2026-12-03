@@ -1,0 +1,13 @@
+{"sounds":[
+{"name":"scissors","want":"scissors cutting paper, one snip","n":4},
+{"name":"cardboard_snap","want":"a cardboard piece snapping and bending"},
+{"name":"glue_squeeze","want":"squeezing a plastic bottle, soft"},
+{"name":"glue_spread","want":"wet paste spreading on paper"},
+{"name":"chair","want":"a chair scraping on a floor"},
+{"name":"bag","want":"a backpack being set down on a desk"},
+{"name":"wipe","want":"wiping a table with a cloth"},
+{"name":"cardboard_tap","want":"a light tap on cardboard"},
+{"name":"wood_set","want":"setting a small wooden object on a table"},
+{"name":"drips","want":"water dripping from a gutter, slow"},
+{"name":"rain_roof","want":"rain on a tin roof, soft, 20 seconds, no loop","dur":20}
+]}
