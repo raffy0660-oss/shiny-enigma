@@ -8,9 +8,9 @@ scn({ id: 'p1_s02', t0: 14.04, t1: 29.64, indoor: true,
     CU('ucup', 17.84, 19.86, { hf0: 1.29, hf1: 1.17, ang: 0.5 }),                                                                 // "Kakak lagi gambar harta karun?"
     CU('sat', 19.86, 21.5, { hf0: 1.33, hf1: 1.21, ang: 0.4, flip: true }),                                                       // "Bukan gambar biasa."
     INS(21.5, 23.42, [mc.clone().add(V3(0.6, 0.85, 1.25)), mc.clone().add(V3(0, 0.03, 0)), 30], [mc.clone().add(V3(0.42, 0.68, 0.98)), mc.clone().add(V3(0, 0.03, 0)), 30]),     // insert: the map "Ini peta harta karun"
-    CU('ucup', 23.42, 24.54, { hf0: 1.56, hf1: 1.44, ang: 0.4 }),                                                                 // "Harta karun?" (jumps)
+    CU('ucup', 23.42, 24.54, { hf0: 1.56, hf1: 1.56, ang: 0.4 }),                                                                 // "Harta karun?" (jumps)
     CU('sat', 24.54, 26.0, { hf0: 1.33, hf1: 1.25, ang: 0.5 }),                                                                    // "Iya, dan kayaknya ..."
     INS(26.0, 28.2, [mc.clone().add(V3(-0.55, 0.75, 1.05)), mc.clone().add(V3(0, 0.06, 0.08)), 30], [mc.clone().add(V3(-0.4, 0.6, 0.85)), mc.clone().add(V3(0, 0.06, 0.08)), 30]),   // insert: his finger on the place "lokasinya"
-    CU('ucup', 28.2, 29.64, { hf0: 1.56, hf1: 1.44, ang: 0.4, flip: true }),                                                      // "Aku ikut!" (jump)
+    CU('ucup', 28.2, 29.64, { hf0: 1.56, hf1: 1.56, ang: 0.4, flip: true }),                                                      // "Aku ikut!" (jump)
   ],
   perform(t) { living(t); } }); }

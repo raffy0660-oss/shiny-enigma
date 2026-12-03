@@ -9,14 +9,14 @@ scn({ id: 'p1_s04', t0: 38.96, t1: 75.18, indoor: true,
     CU('sat', 45.2, 47.6, { hf0: 1.36, hf1: 1.25, ang: 0.4 }),                                                                    // "Oi, temen-temen! Gue punya sesuatu."
     CU('sat', 47.6, 48.8, { hf0: 0.95, hf1: 0.85, ang: 0.3, chest: true, noTop: true, fy: 0.5, off: V3(0.0, -0.18, 0), dy: 0.1 }),   // insert: thumb on the phone
     CU('sat', 48.8, 52.7, { hf0: 1.25, hf1: 1.25, ang: 0.4 }),                                                                     // [WA full-frame: his message, Reyhan types, "Harta karun? Gue siap!..."]
-    CU('sat', 52.7, 53.9, { hf0: 1.29, hf1: 1.17, ang: 0.45, flip: true }),                                                       // reads, grins
+    CU('sat', 52.7, 53.9, { hf0: 1.29, hf1: 1.29, ang: 0.45, flip: true }),                                                       // reads, grins
     CU('sat', 53.9, 58.0, { hf0: 1.25, hf1: 1.25, ang: 0.45, flip: true }),                                                        // [WA: Adit's analysis]
-    CU('sat', 58.0, 60.0, { hf0: 1.33, hf1: 1.17, ang: 0.4 }),                                                                     // deadpan at Adit's lecture
+    CU('sat', 58.0, 60.0, { hf0: 1.33, hf1: 1.33, ang: 0.4 }),                                                                     // deadpan at Adit's lecture
     CU('sat', 60.0, 63.4, { hf0: 1.17, hf1: 1.17, ang: 0.4 }),                                                                     // [WA: Budi "boleh langsung dibagi"]
-    CU('sat', 63.4, 64.9, { hf0: 1.40, hf1: 1.26, ang: 0.45, flip: true }),                                                       // narration: "Belum juga berangkat, Budi udah mikirin pembagian." (sighs)
+    CU('sat', 63.4, 64.9, { hf0: 1.40, hf1: 1.40, ang: 0.45, flip: true }),                                                       // narration: "Belum juga berangkat, Budi udah mikirin pembagian." (sighs)
     CU('sat', 64.9, 66.75, { hf0: 1.17, hf1: 1.17, ang: 0.45, flip: true }),                                                       // [WA: he types the reply]
     CU('sat', 66.75, 68.5, { hf0: 1.29, hf1: 1.17, ang: 0.4 }),                                                                   // "Pokoknya besok kumpul, jangan ada yang telat."
     CU('sat', 68.5, 72.7, { hf0: 1.25, hf1: 1.25, ang: 0.4 }),                                                                     // [WA: "Mawar My Bini" answers]
-    CU('sat', 72.7, 75.18, { hf0: 1.33, hf1: 1.17, ang: 0.45, flip: true }),                                                       // his reaction to the long message
+    CU('sat', 72.7, 75.18, { hf0: 1.33, hf1: 1.33, ang: 0.45, flip: true }),                                                       // his reaction to the long message
   ],
   perform(t) { wa(t); } }); }

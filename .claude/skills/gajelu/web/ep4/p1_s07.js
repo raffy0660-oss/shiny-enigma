@@ -7,9 +7,10 @@
   const posS7 = (nm) => ({ SATRIA: tgtW('sat'), ADIT: tgtW('adit'), REYHAN: tgtW('rey'), BUDI: tgtW('budi'), MAWAR: tgtW('mawar'), UCUP: tgtW('ucup'), 'PEMILIK RUMAH': OWN })[nm];
 scn({ id: 'p1_s07', t0: 109.62, t1: 134.24, indoor: false,
   segs: [
-    CU('rey', 109.62, 112.55, { move: true, hf0: 1.52, hf1: 1.36, ang: 0.5, pref: NZ }),                                                   // "Dit, kok kita malah sampai depan rumah orang?" (he walks in and stops; the house is behind the lens)
+    { t0: 109.62, t1: 111.5, keys: [K(109.62, H(1.2, 1.5, 2.9), H(-2.0, 1.1, 8.3), 42, 'inout'), K(111.5, H(1.0, 1.5, 3.0), H(-2.0, 1.1, 8.3), 40)] },                                  // establishing: the team arrives and stops awkwardly in front of the house (Reyhan: "Dit, kok kita malah ...")
+    CU('rey', 111.5, 112.55, { hf0: 1.52, hf1: 1.45, ang: 0.4, pref: NZ }),                                                                                       // ... "sampai depan rumah orang?"
     CU('adit', 112.55, 115.1, { hf0: 1.40, hf1: 1.29, ang: 0.45, pref: NZ }),                                                               // "Ini mungkin jalur alternatif."
-    CU('amba', 115.1, 116.55, { hf0: 1.64, hf1: 1.48, ang: 0.35, pref: V3(0, 0, 1), dy: -0.45, fy: 0.38 }),                                  // "Woy! Kalian mau ngapain ..." the owner, low angle, from the team's side
+    CU('amba', 115.1, 116.55, { hf0: 1.64, hf1: 1.48, ang: 0.35, pref: V3(0, 0, 1), dy: -0.2, fy: 0.38 }),                                  // "Woy! Kalian mau ngapain ..." the owner, low angle, from the team's side
     CU('sat', 116.55, 120.1, { hf0: 1.40, hf1: 1.21, ang: 0.45, pref: NZ }),                                                                // Satria's shock, then "Maaf, Pak, kami cuma lagi nyari jalan."
     CU('rey', 120.1, 122.3, { hf0: 1.44, hf1: 1.33, ang: 0.5, pref: NZ, flip: true }),                                                      // "Iya, Pak, kami nyari harta karun."
     CU('sat', 122.3, 124.45, { hf0: 1.36, hf1: 1.25, ang: 0.5, pref: NZ, flip: true }),                                                     // "Reyhan! Nggak usah diumbar semuanya!"

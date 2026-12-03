@@ -1,7 +1,7 @@
 
 // ================= EP4 frame loop + QA =================
 let CUR = null; const STATE = { flash: 0, black: 0, whip: 0, full: null };
-window.EP4_SCENES = SCENES; Object.assign(globalThis, { sat, ucup, rey, adit, budi, mawar, amba, LV, BER, BB, MAPH, SITE, WF, LVD, SHOVELS, XMARK, DIG, BG, cam, wpos, THREE_: THREE, TUNE, PARTS });
+window.EP4_SCENES = SCENES; Object.assign(globalThis, { dof, sat, ucup, rey, adit, budi, mawar, amba, LV, BER, BB, MAPH, SITE, WF, LVD, SHOVELS, XMARK, DIG, BG, cam, wpos, THREE_: THREE, TUNE, PARTS });
 window.DURATION = DURATION;
 function stage(t) { hideAll(); OVER.length = 0; for (const f of RESETS) f(); STATE.flash = STATE.black = STATE.whip = 0; STATE.full = null;
   const S = sceneAt(t); if (S !== CUR) { CUR = S; if (S.setup) S.setup(); } const c = camera(t, S); mood(t, S, c); return { S, c }; }

@@ -1,5 +1,6 @@
 
 // ================= EP4 shared: scene registry, speakers (data from audio4), captions (narration white, dialogue = clothes colour), camera, mood (TUNE), overlay, ending, actor helpers =================
+const GC = await import('./gjcam.js');
 const SCENES = [];
 const scn = (o) => { SCENES.push(o); return o; };
 const sceneAt = (t) => { let s = SCENES[0]; for (const x of SCENES) if (x.t0 <= t + 1e-6) s = x; return s; };
@@ -29,6 +30,7 @@ const shk = (t, a, f = 1) => V3(Math.sin(t * 17 * f) * a + Math.sin(t * 29 * f +
 function camera(t, S) {
   const sg = segAt(S, t); const keys = typeof sg.keys === 'function' ? (sg._k = sg._k || sg.keys()) : sg.keys;
   const c = applyCamera(cam, keys, t);
+  if (sg.fx && sg.fx.length) { let st = GC.state({ pos: cam.position.clone(), tgt: c.tgt.clone(), fov: cam.fov }); for (const L of sg.fx) st = L(st, t) || st; GC.apply(cam, st); }       // accents (gjcam.js): jolt / snap-zoom on emphatic words, pure functions of t
   if (Q.get('cam')) { const v = Q.get('cam').split(',').map(Number); cam.position.set(v[0], v[1], v[2]); cam.lookAt(v[3], v[4], v[5]); cam.fov = v[6] || 45; cam.updateProjectionMatrix(); }
   const sa = sg.shake ? sg.shake(t) : 0; if (sa) { const o = shk(t, sa); cam.position.add(o); cam.rotateZ(o.y * 0.6); }
   const d = cam.position.distanceTo(c.tgt);

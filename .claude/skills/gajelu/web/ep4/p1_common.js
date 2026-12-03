@@ -16,37 +16,44 @@ function obsNear(c, R = 11) { if (!OBSL) { OBSL = []; const skip = new Set(); fo
       if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const bs = o.geometry.boundingSphere, sc = Math.max(o.matrixWorld.getMaxScaleOnAxis(), 1e-3); if (bs.radius * sc > 25) return; OBSL.push({ o, c: bs.center.clone().applyMatrix4(o.matrixWorld), r: bs.radius * sc }); }); }
   return OBSL.filter((e) => e.c.distanceTo(c) < R + e.r).map((e) => e.o); }
 const visO = (o) => { for (let p = o; p; p = p.parent) if (p.visible === false) return false; return true; };
+const DIR6 = [V3(1, 0, 0), V3(-1, 0, 0), V3(0, 1, 0), V3(0, -1, 0), V3(0, 0, 1), V3(0, 0, -1)];
+function lensTight(c, list) { for (const d of DIR6) { RCN.set(c, d); RCN.far = 0.45; for (const h of RCN.intersectObjects(list, false)) if (visO(h.object)) return true; } return false; }       // camera too close to a wall/prop
 function lensBlocked(c, fc, list) { const d = fc.clone().sub(c), L = d.length(); RCN.set(c, d.normalize()); RCN.far = L - 0.25; for (const h of RCN.intersectObjects(list, false)) if (visO(h.object)) return true; return false; }
 const segDist = (a, b, p) => { const ab = b.clone().sub(a), u = Math.max(0, Math.min(1, p.clone().sub(a).dot(ab) / ab.lengthSq())); return a.clone().addScaledVector(ab, u).distanceTo(p); };
 function cu(S, C, t0, t1, o = {}) {
-  const { hf0 = 1.8, hf1 = hf0 * 0.88, fov = 28, ang = 0.5, dy = (C === sat || C === amba ? -0.12 : -0.03), fy = 0.36, move = false, pref = V3(0, 0, 1), yaw = null, off = null, chest = false, flip = false, noTop = false } = o;
-  const n = move ? Math.max(2, Math.round((t1 - t0) / 1.2)) : 1, tan = Math.tan(fov * Math.PI / 360), samples = [];
+  const { hf0 = 1.8, hf1 = hf0 * 0.88, fov = 28, ang = 0.5, dy = (C === sat || C === amba ? -0.12 : C === ucup ? -0.12 : C === budi ? -0.05 : -0.03), fy = 0.36, move = false, pref = V3(0, 0, 1), yaw = null, off = null, chest = false, flip = false, noTop = false } = o;
+  const n = move ? Math.max(2, Math.round((t1 - t0) / 2.0)) : 2, tan = Math.tan(fov * Math.PI / 360), samples = [];
   for (let i = 0; i <= n; i++) { const u = i / n, t = t0 + (t1 - t0) * u, r = cinSamp(S, t, C), hf = lerpN(hf0, hf1, u), fyy = chest ? r.chest.y : r.h.y + (FACEOFF.get(C) ?? CIN_FACE) + (off ? off.y : 0);
-    samples.push({ t, r, hf, fyy, f0: yaw === null ? r.f.clone() : V3(Math.sin(yaw), 0, Math.cos(yaw)), fc: V3(r.h.x + (off ? off.x : 0), fyy, r.h.z + (off ? off.z : 0)), dist: hf / (2 * tan) }); }
+    samples.push({ t, r, hf, fyy, f0: yaw === null ? r.f.clone() : V3(Math.sin(yaw), 0, Math.cos(yaw)), fc: V3(r.h.x + (off ? off.x : 0), fyy, r.h.z + (off ? off.z : 0)), dist: (move ? hf : Math.max(hf0, hf1)) / (2 * tan) }); }
   // the camera sits in front of the subject at `ang` (3/4 view); the side is chosen toward `pref`, and the angle is widened until no other character blocks the lens (over-the-shoulder at most)
   const cands = []; for (const k of [1, 1.35, 0.7, 1.75, 2.2, 0.45]) { const a = ang * k; if (a > 1.25) continue; const sgn = [1, -1]; sgn.sort((x, y) => { const dx = samples[0].f0.clone().applyAxisAngle(upV, x * a).dot(pref), dy_ = samples[0].f0.clone().applyAxisAngle(upV, y * a).dot(pref); return (dy_ - dx) * (flip ? -1 : 1); }); for (const sg of sgn) cands.push(sg * a); }
   const camAt = (sm, a, dyy) => { const d = sm.f0.clone().applyAxisAngle(upV, a); return V3(sm.fc.x + d.x * sm.dist, sm.fyy + dyy, sm.fc.z + d.z * sm.dist); };
-  const clear = (a, dyy) => { let m = 9; for (const sm of samples) { const c = camAt(sm, a, dyy), near = obsNear(sm.fc), dirv = sm.fc.clone().sub(c).setY(0).normalize(), rt = V3().crossVectors(upV, dirv).normalize(), hw = sm.hf * 0.5625 * 0.5, hh = sm.hf * 0.5;
-      for (const [ux, uy] of [[0, 0], [-1, 0], [1, 0], [-1, 0.6], [1, 0.6], [-1, -0.6], [1, -0.6]]) { const tp = sm.fc.clone().addScaledVector(rt, ux * hw).add(V3(0, uy * hh, 0)); if (lensBlocked(c, tp, near)) return -1; }      // nothing of the set stands inside the frame between the lens and the subject
+  const clear = (a, dyy) => { let m = 9; for (const sm of samples) { const c = camAt(sm, a, dyy), near = obsNear(sm.fc); if (lensTight(c, near)) return -1; const dirv = sm.fc.clone().sub(c).setY(0).normalize(), rt = V3().crossVectors(upV, dirv).normalize(), hw = sm.hf * 0.5625 * 0.5, hh = sm.hf * 0.5;
+      for (const [ux, uy] of [[0, 0], [-1, 0], [1, 0], [-1, 0.6], [1, 0.6], [0, 0.6], [0, -0.25]]) { const tp = sm.fc.clone().addScaledVector(rt, ux * hw).add(V3(0, uy * hh, 0)); if (lensBlocked(c, tp, near)) return -1; }      // nothing of the set stands inside the frame between the lens and the subject
       for (const q of sm.r.others) for (const pt of [q.h, q.chest]) { const d = segDist(c, sm.fc, pt) - (pt === q.h ? 0.45 : 0.34); m = Math.min(m, d); const dc = c.distanceTo(pt) - 0.8; m = Math.min(m, dc); } } return m; };
   let best = cands[0], bdy = dy, bm = -9; search: for (const dyy of [dy, dy + 0.3, dy + 0.6]) for (const a of cands) { const m = clear(a, dyy); if (m > 0.02) { best = a; bdy = dyy; bm = m; break search; } if (m > bm) { bm = m; best = a; bdy = dyy; } }
-  const ks = samples.map((sm) => { const c = camAt(sm, best, bdy), fyE = noTop ? fy : Math.max(fy, (HTOP.get(C) + 0.07 - (FACEOFF.get(C) ?? CIN_FACE)) / sm.hf);
-    return { t: sm.t, pos: c.toArray(), tgt: [sm.fc.x, sm.fyy - (0.5 - fyE) * sm.hf, sm.fc.z], fov, ease: move ? 'flow' : 'inout' }; });
+  const bs = samples[1];        // a static shot keeps ONE lens position (the middle of the shot); only the slow zoom changes
+  const ks = samples.filter((sm, i) => move || i !== 1).map((sm0) => { const sm = move ? sm0 : { ...bs, hf: sm0.hf, t: sm0.t }, c = camAt(sm, best, bdy), hm = move ? sm.hf : Math.min(hf0, hf1), fyE = noTop ? fy : Math.max(fy, (HTOP.get(C) + 0.07 - (FACEOFF.get(C) ?? CIN_FACE)) / hm), hT = move ? sm.hf : Math.sqrt(hf0 * hf1);
+    const fv = move ? fov : 2 * Math.atan(sm.hf / (2 * sm.dist)) * 180 / Math.PI;                       // static lens position, the push-in is a slow zoom (K: push-in is a zoom 118/397; no parallax, no tilt)
+    return { t: sm.t, pos: c.toArray(), tgt: [sm.fc.x, sm.fyy - (0.5 - fyE) * hT, sm.fc.z], fov: fv, ease: move ? 'flow' : 'inout' }; });
   cu.log = cu.log || []; cu.log.push({ id: S.id, who: C.name, t0, t1, ang: +best.toFixed(2), dy: +bdy.toFixed(2), clear: +bm.toFixed(2) });
   return ks; }
-globalThis.cu = cu; globalThis.cinSamp = cinSamp;
+Object.assign(globalThis, { obsNear, lensTight, lensBlocked });
+globalThis.cu = cu; globalThis.cinSamp = cinSamp; globalThis.WA4_WIN_ = () => WA4_WIN;
 // segment helpers: who = 'sat' | 'ucup' | ... ; DOF is shallow in close-ups (dof/maxblur are read by camera())
 const CINW = { sat, ucup, rey, adit, budi, mawar, amba };
-const CU = (who, t0, t1, o0 = {}) => { const k = who === 'sat' && !o0.chest ? 1.12 : 1, o = { ...o0, hf0: (o0.hf0 ?? 1.5) * k, hf1: o0.hf1 !== undefined ? o0.hf1 * k : undefined }; return ({ t0, t1, keys: () => cu(sceneAt(t0 + 0.01), CINW[who], t0, t1, o), dof: o.dof ?? 0.0055, maxblur: o.maxblur ?? 0.0105, focusOn: 'tgt'  }); };
+// accents on emphatic words (gjcam jolt, K measures 2.4/min): startle, shouts, the punchline gets a snap-zoom
+const SNAPT = 133.36, JOLTS = [16.32, 28.3, 38.2, 115.2, 122.38, SNAPT, 142.3, 181.66];
+const CU = (who, t0, t1, o0 = {}) => { const k = who === 'sat' && !o0.chest ? 1.12 : 1, o = { ...o0, hf0: (o0.hf0 ?? 1.5) * k, hf1: o0.hf1 !== undefined ? o0.hf1 * k : undefined }; return ({ kind: o.chest ? 'ins' : 'cu', t0, t1, fx: JOLTS.filter((j) => j > t0 + 0.05 && j < t1 - 0.25).map((j) => (j === SNAPT ? GC.snapZoom({ t0: j, dur: 0.44, to: 1.2, ease: 'sineInOut' }) : GC.jolt({ t0: j, zoom: 1.055, f: 2, k: 7 }))), keys: () => cu(sceneAt(t0 + 0.01), CINW[who], t0, t1, o), dof: o.dof ?? 0.0055, maxblur: o.maxblur ?? 0.0105, focusOn: 'tgt'  }); };
 // insert / wide with explicit points: INS(t0,t1,[pos0,tgt0,fov0],[pos1,tgt1,fov1]) (vectors or arrays)
-const INS = (t0, t1, a, b = a, o = {}) => ({ t0, t1, keys: [K(t0, a[0], a[1], a[2] ?? 28, 'inout'), K(t1, b[0], b[1], b[2] ?? a[2] ?? 28, 'inout')], dof: o.dof ?? 0.004, maxblur: o.maxblur ?? 0.008 });
+const INS = (t0, t1, a, b = a, o = {}) => ({ kind: 'ins', t0, t1, keys: [K(t0, a[0], a[1], a[2] ?? 28, 'inout'), K(t1, a[0], a[1], (b[2] ?? a[2] ?? 28) * 0.93, 'inout')], dof: o.dof ?? 0.004, maxblur: o.maxblur ?? 0.008 });
 // ---- who talks to whom (data: audio4/partN_spk.json): the addressee of a line = previous speaker (<=1.2 s) else next speaker; everybody else listens to the speaker ----
 function dlgSpan(j) { const s = SPK[j]; if (!s || s[2] === 'NARASI') return null; const p = SPK[j - 1], n = SPK[j + 1]; let lis = null;
   if (p && p[2] !== 'NARASI' && p[2] !== s[2] && s[0] - p[1] < 1.2) lis = p[2]; else if (n && n[2] !== 'NARASI' && n[2] !== s[2] && n[0] - s[1] < 1.2) lis = n[2];
   return { spk: s[2], lis }; }
 function cinYaw(name, j, posOf, base, bias) { const d = dlgSpan(j); if (!d) return base; let tgt = null;
   if (d.spk === name) tgt = d.lis; else if (d.lis === name) tgt = d.spk; else tgt = d.spk;                   // speaker -> addressee, addressee -> speaker, bystanders -> speaker
-  if (!tgt || tgt === name) return base; const a = posOf(name), b = posOf(tgt); if (!a || !b) return base; return lerpYaw(yawFrom(a, b), base, bias); }
+  if (!tgt || tgt === name) return base; const a = posOf(name), b = posOf(tgt); if (!a || !b) return base; return lerpYaw(yawFrom(a, b), base, name === 'BUDI' || name === 'UCUP' ? Math.max(bias, 0.8) : bias); }       // hair hides Budi's / Ucup's face from the side: they stay mostly frontal
 // body yaw of `name` at time t: faces the other person of the current line (body + head), blended back toward `base` (the camera side) by `bias`; changes smoothly around each line start
 function orientAt(name, t, posOf, base, bias = 0.2) { let j = 0; while (j + 1 < SPK.length && SPK[j + 1][0] - 0.25 <= t) j++;
   const k = ss(SPK[j][0] - 0.25, SPK[j][0] + 0.3, t), y1 = cinYaw(name, j, posOf, base, bias), y0 = j > 0 ? cinYaw(name, j - 1, posOf, base, bias) : base; return lerpYaw(y0, y1, k); }
@@ -66,8 +73,8 @@ function twistPairs(t, who, k = 1) { let j = 0; while (j + 1 < SPK.length && SPK
 const hand = (C, P, target, o = {}) => reachPalm(C, P, target, { stretch: true, ...o });
 const ML_ = MAPH.info.length, MW_ = MAPH.info.width;
 const LIV = { T: LVT.table, top: LVT.top, bt: LVT.bottle.clone(), mc: LVT.mapAnchor.clone().add(V3(0, 0.003, -ML_ / 2)), anchor: LVT.mapAnchor.clone(), cork: LVT.bottle.clone().add(V3(0, 0, 0.3)),
-  uStart: LVT.stool.clone().setY(0), uHome: LVW(-0.02, 0, -0.5), uYaw: -1.3, satYaw: 0, satTurn: 1.3 };      // v2: after 14 s Satria (yaw +1.3 = toward +x) and Ucup (yaw -1.3 = toward -x) stand FACE TO FACE, both 3/4 to the lens
-LIV.walk = [LIV.uStart, LVW(-2.45, 0, 0.95), LVW(-0.02, 0, 1.0), LVW(-0.02, 0, 0.2), LIV.uHome];
+  uStart: LVT.stool.clone().setY(0), uHome: LVW(0.5, 0, -0.5), uYaw: -0.85, satYaw: 0, satTurn: 1.0 };      // v2: after 14 s Satria (yaw +1.3 = toward +x) and Ucup (yaw -1.3 = toward -x) stand FACE TO FACE, both 3/4 to the lens
+LIV.walk = [LIV.uStart, LVW(-2.45, 0, 0.95), LVW(0.5, 0, 1.0), LVW(0.5, 0, 0.2), LIV.uHome];
 const satYawAt = (t) => lerpYaw(LIV.satYaw, LIV.satTurn, ss(13.0, 14.3, t));
 const _q1 = new THREE.Quaternion(), _p1 = V3();
 // the map lives inside the bottle (slot) until the roll is pulled out, then it is a free object on the table; poses are recomputed from t every frame (no state)

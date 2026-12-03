@@ -11,7 +11,7 @@ scn({ id: 'p1_s05', t0: 75.18, t1: 80.2, indoor: true,
 scn({ id: 'p1_s05b', t0: 80.2, t1: 84.42, indoor: false,
   segs: [
     CU('sat', 80.2, 82.1, { hf0: 1.40, hf1: 1.26, ang: 0.5 }),                                                          // "Oke, semuanya udah siap?"
-    CU('rey', 82.1, 83.1, { hf0: 1.45, hf1: 1.35, ang: 0.5, pref: nz }),                                                         // the team answers (Reyhan cheers, from Satria's side)
+    CU('rey', 82.1, 83.1, { hf0: 1.45, hf1: 1.45, ang: 0.5, pref: nz }),                                                         // the team answers (Reyhan cheers, from Satria's side)
     CU('sat', 83.1, 84.42, { hf0: 1.3, hf1: 1.1, ang: 0.5, chest: true, noTop: true, fy: 0.5, dy: 0.05 }),             // the map held up: "lokasi pertama yang ada di peta"
   ],
   perform(t) { yardMeet(t); } }); }

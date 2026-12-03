@@ -1,6 +1,6 @@
 // ================= P1 S6 ADIT'S CONFIDENT DIRECTION (84.42 - 109.62): jalan kampung (Gang Mawar), kelompok berjalan ke timur mengikuti Adit yang membaca peta. v2: one speaker = one close-up with the camera walking backwards ahead of the group (faces visible), speaker and listener twist toward each other. =================
 { const T0 = 84.42, X0 = -8.2, V = 0.92, xc = (t) => X0 + V * (t - T0);                       // group centre walks east at ~1 m/s
-  const LANE = { adit: [0.0, -17.2], rey: [-1.1, -18.3], sat: [-1.5, -16.8], budi: [-2.5, -17.6], ucup: [-2.1, -17.0], mawar: [-3.3, -18.0] };
+  const LANE = { adit: [0.0, -17.2], rey: [-1.3, -18.8], sat: [-1.4, -16.8], budi: [-3.0, -19.6], ucup: [-3.0, -15.5], mawar: [-4.4, -17.3] };      // v2: a V behind Adit so every face has a clear line to a lens ahead of the group
   const CASTS = { adit, rey, sat, budi, ucup, mawar }, PH = { adit: 0, rey: 0.4, sat: 0.9, budi: 0.2, ucup: 0.65, mawar: 0.1 };
   const pos = (n, t) => V3(xc(t) + LANE[n][0] + 0.12 * Math.sin(t * 0.7 + PH[n] * 9), 0, LANE[n][1] + 0.1 * Math.sin(t * 0.45 + PH[n] * 5));
   const PE = V3(1, 0, -0.5), gc = (t, dz = 0) => V3(xc(t) - 1.4, 1.1, -17.2 + dz);

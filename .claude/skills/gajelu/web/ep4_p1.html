@@ -302,6 +302,7 @@ function blobUnder(C, base = 0.006, k = 0.55) { C.root.updateMatrixWorld(true); 
   C.blob.position.set((a.x + b.x) / 2, base, (a.z + b.z) / 2 + 0.02); const s = k * (1 - Math.min(0.6, h * 2.5)); C.blob.scale.set(s * 1.1, s * 0.75, 1); C.blob.material.opacity = 1 - Math.min(0.7, h * 3); }
 
 // ================= EP4 shared: scene registry, speakers (data from audio4), captions (narration white, dialogue = clothes colour), camera, mood (TUNE), overlay, ending, actor helpers =================
+const GC = await import('./gjcam.js');
 const SCENES = [];
 const scn = (o) => { SCENES.push(o); return o; };
 const sceneAt = (t) => { let s = SCENES[0]; for (const x of SCENES) if (x.t0 <= t + 1e-6) s = x; return s; };
@@ -331,6 +332,7 @@ const shk = (t, a, f = 1) => V3(Math.sin(t * 17 * f) * a + Math.sin(t * 29 * f +
 function camera(t, S) {
   const sg = segAt(S, t); const keys = typeof sg.keys === 'function' ? (sg._k = sg._k || sg.keys()) : sg.keys;
   const c = applyCamera(cam, keys, t);
+  if (sg.fx && sg.fx.length) { let st = GC.state({ pos: cam.position.clone(), tgt: c.tgt.clone(), fov: cam.fov }); for (const L of sg.fx) st = L(st, t) || st; GC.apply(cam, st); }       // accents (gjcam.js): jolt / snap-zoom on emphatic words, pure functions of t
   if (Q.get('cam')) { const v = Q.get('cam').split(',').map(Number); cam.position.set(v[0], v[1], v[2]); cam.lookAt(v[3], v[4], v[5]); cam.fov = v[6] || 45; cam.updateProjectionMatrix(); }
   const sa = sg.shake ? sg.shake(t) : 0; if (sa) { const o = shk(t, sa); cam.position.add(o); cam.rotateZ(o.y * 0.6); }
   const d = cam.position.distanceTo(c.tgt);
@@ -475,37 +477,44 @@ function obsNear(c, R = 11) { if (!OBSL) { OBSL = []; const skip = new Set(); fo
       if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const bs = o.geometry.boundingSphere, sc = Math.max(o.matrixWorld.getMaxScaleOnAxis(), 1e-3); if (bs.radius * sc > 25) return; OBSL.push({ o, c: bs.center.clone().applyMatrix4(o.matrixWorld), r: bs.radius * sc }); }); }
   return OBSL.filter((e) => e.c.distanceTo(c) < R + e.r).map((e) => e.o); }
 const visO = (o) => { for (let p = o; p; p = p.parent) if (p.visible === false) return false; return true; };
+const DIR6 = [V3(1, 0, 0), V3(-1, 0, 0), V3(0, 1, 0), V3(0, -1, 0), V3(0, 0, 1), V3(0, 0, -1)];
+function lensTight(c, list) { for (const d of DIR6) { RCN.set(c, d); RCN.far = 0.45; for (const h of RCN.intersectObjects(list, false)) if (visO(h.object)) return true; } return false; }       // camera too close to a wall/prop
 function lensBlocked(c, fc, list) { const d = fc.clone().sub(c), L = d.length(); RCN.set(c, d.normalize()); RCN.far = L - 0.25; for (const h of RCN.intersectObjects(list, false)) if (visO(h.object)) return true; return false; }
 const segDist = (a, b, p) => { const ab = b.clone().sub(a), u = Math.max(0, Math.min(1, p.clone().sub(a).dot(ab) / ab.lengthSq())); return a.clone().addScaledVector(ab, u).distanceTo(p); };
 function cu(S, C, t0, t1, o = {}) {
-  const { hf0 = 1.8, hf1 = hf0 * 0.88, fov = 28, ang = 0.5, dy = (C === sat || C === amba ? -0.12 : -0.03), fy = 0.36, move = false, pref = V3(0, 0, 1), yaw = null, off = null, chest = false, flip = false, noTop = false } = o;
-  const n = move ? Math.max(2, Math.round((t1 - t0) / 1.2)) : 1, tan = Math.tan(fov * Math.PI / 360), samples = [];
+  const { hf0 = 1.8, hf1 = hf0 * 0.88, fov = 28, ang = 0.5, dy = (C === sat || C === amba ? -0.12 : C === ucup ? -0.12 : C === budi ? -0.05 : -0.03), fy = 0.36, move = false, pref = V3(0, 0, 1), yaw = null, off = null, chest = false, flip = false, noTop = false } = o;
+  const n = move ? Math.max(2, Math.round((t1 - t0) / 2.0)) : 2, tan = Math.tan(fov * Math.PI / 360), samples = [];
   for (let i = 0; i <= n; i++) { const u = i / n, t = t0 + (t1 - t0) * u, r = cinSamp(S, t, C), hf = lerpN(hf0, hf1, u), fyy = chest ? r.chest.y : r.h.y + (FACEOFF.get(C) ?? CIN_FACE) + (off ? off.y : 0);
-    samples.push({ t, r, hf, fyy, f0: yaw === null ? r.f.clone() : V3(Math.sin(yaw), 0, Math.cos(yaw)), fc: V3(r.h.x + (off ? off.x : 0), fyy, r.h.z + (off ? off.z : 0)), dist: hf / (2 * tan) }); }
+    samples.push({ t, r, hf, fyy, f0: yaw === null ? r.f.clone() : V3(Math.sin(yaw), 0, Math.cos(yaw)), fc: V3(r.h.x + (off ? off.x : 0), fyy, r.h.z + (off ? off.z : 0)), dist: (move ? hf : Math.max(hf0, hf1)) / (2 * tan) }); }
   // the camera sits in front of the subject at `ang` (3/4 view); the side is chosen toward `pref`, and the angle is widened until no other character blocks the lens (over-the-shoulder at most)
   const cands = []; for (const k of [1, 1.35, 0.7, 1.75, 2.2, 0.45]) { const a = ang * k; if (a > 1.25) continue; const sgn = [1, -1]; sgn.sort((x, y) => { const dx = samples[0].f0.clone().applyAxisAngle(upV, x * a).dot(pref), dy_ = samples[0].f0.clone().applyAxisAngle(upV, y * a).dot(pref); return (dy_ - dx) * (flip ? -1 : 1); }); for (const sg of sgn) cands.push(sg * a); }
   const camAt = (sm, a, dyy) => { const d = sm.f0.clone().applyAxisAngle(upV, a); return V3(sm.fc.x + d.x * sm.dist, sm.fyy + dyy, sm.fc.z + d.z * sm.dist); };
-  const clear = (a, dyy) => { let m = 9; for (const sm of samples) { const c = camAt(sm, a, dyy), near = obsNear(sm.fc), dirv = sm.fc.clone().sub(c).setY(0).normalize(), rt = V3().crossVectors(upV, dirv).normalize(), hw = sm.hf * 0.5625 * 0.5, hh = sm.hf * 0.5;
-      for (const [ux, uy] of [[0, 0], [-1, 0], [1, 0], [-1, 0.6], [1, 0.6], [-1, -0.6], [1, -0.6]]) { const tp = sm.fc.clone().addScaledVector(rt, ux * hw).add(V3(0, uy * hh, 0)); if (lensBlocked(c, tp, near)) return -1; }      // nothing of the set stands inside the frame between the lens and the subject
+  const clear = (a, dyy) => { let m = 9; for (const sm of samples) { const c = camAt(sm, a, dyy), near = obsNear(sm.fc); if (lensTight(c, near)) return -1; const dirv = sm.fc.clone().sub(c).setY(0).normalize(), rt = V3().crossVectors(upV, dirv).normalize(), hw = sm.hf * 0.5625 * 0.5, hh = sm.hf * 0.5;
+      for (const [ux, uy] of [[0, 0], [-1, 0], [1, 0], [-1, 0.6], [1, 0.6], [0, 0.6], [0, -0.25]]) { const tp = sm.fc.clone().addScaledVector(rt, ux * hw).add(V3(0, uy * hh, 0)); if (lensBlocked(c, tp, near)) return -1; }      // nothing of the set stands inside the frame between the lens and the subject
       for (const q of sm.r.others) for (const pt of [q.h, q.chest]) { const d = segDist(c, sm.fc, pt) - (pt === q.h ? 0.45 : 0.34); m = Math.min(m, d); const dc = c.distanceTo(pt) - 0.8; m = Math.min(m, dc); } } return m; };
   let best = cands[0], bdy = dy, bm = -9; search: for (const dyy of [dy, dy + 0.3, dy + 0.6]) for (const a of cands) { const m = clear(a, dyy); if (m > 0.02) { best = a; bdy = dyy; bm = m; break search; } if (m > bm) { bm = m; best = a; bdy = dyy; } }
-  const ks = samples.map((sm) => { const c = camAt(sm, best, bdy), fyE = noTop ? fy : Math.max(fy, (HTOP.get(C) + 0.07 - (FACEOFF.get(C) ?? CIN_FACE)) / sm.hf);
-    return { t: sm.t, pos: c.toArray(), tgt: [sm.fc.x, sm.fyy - (0.5 - fyE) * sm.hf, sm.fc.z], fov, ease: move ? 'flow' : 'inout' }; });
+  const bs = samples[1];        // a static shot keeps ONE lens position (the middle of the shot); only the slow zoom changes
+  const ks = samples.filter((sm, i) => move || i !== 1).map((sm0) => { const sm = move ? sm0 : { ...bs, hf: sm0.hf, t: sm0.t }, c = camAt(sm, best, bdy), hm = move ? sm.hf : Math.min(hf0, hf1), fyE = noTop ? fy : Math.max(fy, (HTOP.get(C) + 0.07 - (FACEOFF.get(C) ?? CIN_FACE)) / hm), hT = move ? sm.hf : Math.sqrt(hf0 * hf1);
+    const fv = move ? fov : 2 * Math.atan(sm.hf / (2 * sm.dist)) * 180 / Math.PI;                       // static lens position, the push-in is a slow zoom (K: push-in is a zoom 118/397; no parallax, no tilt)
+    return { t: sm.t, pos: c.toArray(), tgt: [sm.fc.x, sm.fyy - (0.5 - fyE) * hT, sm.fc.z], fov: fv, ease: move ? 'flow' : 'inout' }; });
   cu.log = cu.log || []; cu.log.push({ id: S.id, who: C.name, t0, t1, ang: +best.toFixed(2), dy: +bdy.toFixed(2), clear: +bm.toFixed(2) });
   return ks; }
-globalThis.cu = cu; globalThis.cinSamp = cinSamp;
+Object.assign(globalThis, { obsNear, lensTight, lensBlocked });
+globalThis.cu = cu; globalThis.cinSamp = cinSamp; globalThis.WA4_WIN_ = () => WA4_WIN;
 // segment helpers: who = 'sat' | 'ucup' | ... ; DOF is shallow in close-ups (dof/maxblur are read by camera())
 const CINW = { sat, ucup, rey, adit, budi, mawar, amba };
-const CU = (who, t0, t1, o0 = {}) => { const k = who === 'sat' && !o0.chest ? 1.12 : 1, o = { ...o0, hf0: (o0.hf0 ?? 1.5) * k, hf1: o0.hf1 !== undefined ? o0.hf1 * k : undefined }; return ({ t0, t1, keys: () => cu(sceneAt(t0 + 0.01), CINW[who], t0, t1, o), dof: o.dof ?? 0.0055, maxblur: o.maxblur ?? 0.0105, focusOn: 'tgt'  }); };
+// accents on emphatic words (gjcam jolt, K measures 2.4/min): startle, shouts, the punchline gets a snap-zoom
+const SNAPT = 133.36, JOLTS = [16.32, 28.3, 38.2, 115.2, 122.38, SNAPT, 142.3, 181.66];
+const CU = (who, t0, t1, o0 = {}) => { const k = who === 'sat' && !o0.chest ? 1.12 : 1, o = { ...o0, hf0: (o0.hf0 ?? 1.5) * k, hf1: o0.hf1 !== undefined ? o0.hf1 * k : undefined }; return ({ kind: o.chest ? 'ins' : 'cu', t0, t1, fx: JOLTS.filter((j) => j > t0 + 0.05 && j < t1 - 0.25).map((j) => (j === SNAPT ? GC.snapZoom({ t0: j, dur: 0.44, to: 1.2, ease: 'sineInOut' }) : GC.jolt({ t0: j, zoom: 1.055, f: 2, k: 7 }))), keys: () => cu(sceneAt(t0 + 0.01), CINW[who], t0, t1, o), dof: o.dof ?? 0.0055, maxblur: o.maxblur ?? 0.0105, focusOn: 'tgt'  }); };
 // insert / wide with explicit points: INS(t0,t1,[pos0,tgt0,fov0],[pos1,tgt1,fov1]) (vectors or arrays)
-const INS = (t0, t1, a, b = a, o = {}) => ({ t0, t1, keys: [K(t0, a[0], a[1], a[2] ?? 28, 'inout'), K(t1, b[0], b[1], b[2] ?? a[2] ?? 28, 'inout')], dof: o.dof ?? 0.004, maxblur: o.maxblur ?? 0.008 });
+const INS = (t0, t1, a, b = a, o = {}) => ({ kind: 'ins', t0, t1, keys: [K(t0, a[0], a[1], a[2] ?? 28, 'inout'), K(t1, a[0], a[1], (b[2] ?? a[2] ?? 28) * 0.93, 'inout')], dof: o.dof ?? 0.004, maxblur: o.maxblur ?? 0.008 });
 // ---- who talks to whom (data: audio4/partN_spk.json): the addressee of a line = previous speaker (<=1.2 s) else next speaker; everybody else listens to the speaker ----
 function dlgSpan(j) { const s = SPK[j]; if (!s || s[2] === 'NARASI') return null; const p = SPK[j - 1], n = SPK[j + 1]; let lis = null;
   if (p && p[2] !== 'NARASI' && p[2] !== s[2] && s[0] - p[1] < 1.2) lis = p[2]; else if (n && n[2] !== 'NARASI' && n[2] !== s[2] && n[0] - s[1] < 1.2) lis = n[2];
   return { spk: s[2], lis }; }
 function cinYaw(name, j, posOf, base, bias) { const d = dlgSpan(j); if (!d) return base; let tgt = null;
   if (d.spk === name) tgt = d.lis; else if (d.lis === name) tgt = d.spk; else tgt = d.spk;                   // speaker -> addressee, addressee -> speaker, bystanders -> speaker
-  if (!tgt || tgt === name) return base; const a = posOf(name), b = posOf(tgt); if (!a || !b) return base; return lerpYaw(yawFrom(a, b), base, bias); }
+  if (!tgt || tgt === name) return base; const a = posOf(name), b = posOf(tgt); if (!a || !b) return base; return lerpYaw(yawFrom(a, b), base, name === 'BUDI' || name === 'UCUP' ? Math.max(bias, 0.8) : bias); }       // hair hides Budi's / Ucup's face from the side: they stay mostly frontal
 // body yaw of `name` at time t: faces the other person of the current line (body + head), blended back toward `base` (the camera side) by `bias`; changes smoothly around each line start
 function orientAt(name, t, posOf, base, bias = 0.2) { let j = 0; while (j + 1 < SPK.length && SPK[j + 1][0] - 0.25 <= t) j++;
   const k = ss(SPK[j][0] - 0.25, SPK[j][0] + 0.3, t), y1 = cinYaw(name, j, posOf, base, bias), y0 = j > 0 ? cinYaw(name, j - 1, posOf, base, bias) : base; return lerpYaw(y0, y1, k); }
@@ -525,8 +534,8 @@ function twistPairs(t, who, k = 1) { let j = 0; while (j + 1 < SPK.length && SPK
 const hand = (C, P, target, o = {}) => reachPalm(C, P, target, { stretch: true, ...o });
 const ML_ = MAPH.info.length, MW_ = MAPH.info.width;
 const LIV = { T: LVT.table, top: LVT.top, bt: LVT.bottle.clone(), mc: LVT.mapAnchor.clone().add(V3(0, 0.003, -ML_ / 2)), anchor: LVT.mapAnchor.clone(), cork: LVT.bottle.clone().add(V3(0, 0, 0.3)),
-  uStart: LVT.stool.clone().setY(0), uHome: LVW(-0.02, 0, -0.5), uYaw: -1.3, satYaw: 0, satTurn: 1.3 };      // v2: after 14 s Satria (yaw +1.3 = toward +x) and Ucup (yaw -1.3 = toward -x) stand FACE TO FACE, both 3/4 to the lens
-LIV.walk = [LIV.uStart, LVW(-2.45, 0, 0.95), LVW(-0.02, 0, 1.0), LVW(-0.02, 0, 0.2), LIV.uHome];
+  uStart: LVT.stool.clone().setY(0), uHome: LVW(0.5, 0, -0.5), uYaw: -0.85, satYaw: 0, satTurn: 1.0 };      // v2: after 14 s Satria (yaw +1.3 = toward +x) and Ucup (yaw -1.3 = toward -x) stand FACE TO FACE, both 3/4 to the lens
+LIV.walk = [LIV.uStart, LVW(-2.45, 0, 0.95), LVW(0.5, 0, 1.0), LVW(0.5, 0, 0.2), LIV.uHome];
 const satYawAt = (t) => lerpYaw(LIV.satYaw, LIV.satTurn, ss(13.0, 14.3, t));
 const _q1 = new THREE.Quaternion(), _p1 = V3();
 // the map lives inside the bottle (slot) until the roll is pulled out, then it is a free object on the table; poses are recomputed from t every frame (no state)
@@ -774,7 +783,7 @@ function clearing(t) {
 { const LX = 300, bt = LIV.bt, mc = LIV.mc;
 scn({ id: 'p1_s01', t0: 0, t1: 14.04, indoor: true,
   segs: [
-    CU('sat', 0, 4.9, { hf0: 1.91, hf1: 1.17, ang: 0.2, fy: 0.4, dy: 0.0, dof: 0.0035, maxblur: 0.0075 }),                                                                   // HOOK 0-4.9: slow zoom to waist-up, he lifts the bottle, lowers it, grips the cork
+    CU('sat', 0, 4.9, { hf0: 1.56, hf1: 1.16, ang: 0.2, fy: 0.4, dy: 0.0, dof: 0.0035, maxblur: 0.0075 }),                                                                   // HOOK 0-4.9: slow zoom to waist-up, he lifts the bottle, lowers it, grips the cork
     INS(4.9, 5.98, [V3(LX - 0.55, TBH + 0.7, 1.55), V3(bt.x + 0.02, TBH + 0.1, bt.z + 0.22), 28], [V3(LX - 0.7, TBH + 0.62, 1.4), V3(bt.x, TBH + 0.12, bt.z + 0.24), 28]),                 // insert: hands on the cork (pop 5.78)
     INS(5.98, 7.99, [V3(LX - 2.0, TBH + 0.95, 1.5), V3(bt.x - 0.05, TBH + 0.1, bt.z + 0.1), 28], [V3(LX - 1.85, TBH + 0.9, 1.3), V3(bt.x - 0.08, TBH + 0.05, bt.z + 0.05), 28]),         // insert: the roll slides out and starts to open
     { t0: 7.99, t1: 11.6, keys: [K(7.99, V3(LX - 1.25, 2.3, 1.15), V3(LX - 1.25, 0.76, 0.17), 30, 'inout'), K(11.6, V3(LX - 1.25, 2.1, 1.05), V3(LX - 1.25, 0.76, 0.17), 30)], dof: 0.002, maxblur: 0.005 },   // overhead: the full map held >= 3 s
@@ -792,10 +801,10 @@ scn({ id: 'p1_s02', t0: 14.04, t1: 29.64, indoor: true,
     CU('ucup', 17.84, 19.86, { hf0: 1.29, hf1: 1.17, ang: 0.5 }),                                                                 // "Kakak lagi gambar harta karun?"
     CU('sat', 19.86, 21.5, { hf0: 1.33, hf1: 1.21, ang: 0.4, flip: true }),                                                       // "Bukan gambar biasa."
     INS(21.5, 23.42, [mc.clone().add(V3(0.6, 0.85, 1.25)), mc.clone().add(V3(0, 0.03, 0)), 30], [mc.clone().add(V3(0.42, 0.68, 0.98)), mc.clone().add(V3(0, 0.03, 0)), 30]),     // insert: the map "Ini peta harta karun"
-    CU('ucup', 23.42, 24.54, { hf0: 1.56, hf1: 1.44, ang: 0.4 }),                                                                 // "Harta karun?" (jumps)
+    CU('ucup', 23.42, 24.54, { hf0: 1.56, hf1: 1.56, ang: 0.4 }),                                                                 // "Harta karun?" (jumps)
     CU('sat', 24.54, 26.0, { hf0: 1.33, hf1: 1.25, ang: 0.5 }),                                                                    // "Iya, dan kayaknya ..."
     INS(26.0, 28.2, [mc.clone().add(V3(-0.55, 0.75, 1.05)), mc.clone().add(V3(0, 0.06, 0.08)), 30], [mc.clone().add(V3(-0.4, 0.6, 0.85)), mc.clone().add(V3(0, 0.06, 0.08)), 30]),   // insert: his finger on the place "lokasinya"
-    CU('ucup', 28.2, 29.64, { hf0: 1.56, hf1: 1.44, ang: 0.4, flip: true }),                                                      // "Aku ikut!" (jump)
+    CU('ucup', 28.2, 29.64, { hf0: 1.56, hf1: 1.56, ang: 0.4, flip: true }),                                                      // "Aku ikut!" (jump)
   ],
   perform(t) { living(t); } }); }
 // ================= P1 S3 UCUP JOINS THE ADVENTURE (29.64 - 38.96): Satria menguji ("kuat jalan jauh?"), Ucup membusungkan dada, "Ya udah", "Siap!" (hormat). =================
@@ -806,7 +815,7 @@ scn({ id: 'p1_s03', t0: 29.64, t1: 38.96, indoor: true,
     CU('ucup', 31.88, 33.7, { hf0: 1.64, hf1: 1.48, ang: 0.45 }),                                                                  // Ucup puffs his chest (medium close-up)
     CU('ucup', 33.7, 35.46, { hf0: 1.48, hf1: 1.36, ang: 0.4, flip: true }),
     CU('sat', 35.46, 38.08, { hf0: 1.33, hf1: 1.21, ang: 0.4, flip: true }),                                                      // "Ya udah, ..." (nods)
-    CU('ucup', 38.08, 38.96, { hf0: 1.56, hf1: 1.48, ang: 0.45 }),                                                                 // "Siap!" (salute)
+    CU('ucup', 38.08, 38.96, { hf0: 1.56, hf1: 1.56, ang: 0.45 }),                                                                 // "Siap!" (salute)
   ],
   perform(t) { living(t); } }); }
 // ================= P1 S4 GRUP WHATSAPP (38.96 - 75.18): Irav 2 Des. Satria di rumah (kamar tamu, dingklik) memegang HP. Teman-teman HANYA menjawab di grup chat. =================
@@ -820,15 +829,15 @@ scn({ id: 'p1_s04', t0: 38.96, t1: 75.18, indoor: true,
     CU('sat', 45.2, 47.6, { hf0: 1.36, hf1: 1.25, ang: 0.4 }),                                                                    // "Oi, temen-temen! Gue punya sesuatu."
     CU('sat', 47.6, 48.8, { hf0: 0.95, hf1: 0.85, ang: 0.3, chest: true, noTop: true, fy: 0.5, off: V3(0.0, -0.18, 0), dy: 0.1 }),   // insert: thumb on the phone
     CU('sat', 48.8, 52.7, { hf0: 1.25, hf1: 1.25, ang: 0.4 }),                                                                     // [WA full-frame: his message, Reyhan types, "Harta karun? Gue siap!..."]
-    CU('sat', 52.7, 53.9, { hf0: 1.29, hf1: 1.17, ang: 0.45, flip: true }),                                                       // reads, grins
+    CU('sat', 52.7, 53.9, { hf0: 1.29, hf1: 1.29, ang: 0.45, flip: true }),                                                       // reads, grins
     CU('sat', 53.9, 58.0, { hf0: 1.25, hf1: 1.25, ang: 0.45, flip: true }),                                                        // [WA: Adit's analysis]
-    CU('sat', 58.0, 60.0, { hf0: 1.33, hf1: 1.17, ang: 0.4 }),                                                                     // deadpan at Adit's lecture
+    CU('sat', 58.0, 60.0, { hf0: 1.33, hf1: 1.33, ang: 0.4 }),                                                                     // deadpan at Adit's lecture
     CU('sat', 60.0, 63.4, { hf0: 1.17, hf1: 1.17, ang: 0.4 }),                                                                     // [WA: Budi "boleh langsung dibagi"]
-    CU('sat', 63.4, 64.9, { hf0: 1.40, hf1: 1.26, ang: 0.45, flip: true }),                                                       // narration: "Belum juga berangkat, Budi udah mikirin pembagian." (sighs)
+    CU('sat', 63.4, 64.9, { hf0: 1.40, hf1: 1.40, ang: 0.45, flip: true }),                                                       // narration: "Belum juga berangkat, Budi udah mikirin pembagian." (sighs)
     CU('sat', 64.9, 66.75, { hf0: 1.17, hf1: 1.17, ang: 0.45, flip: true }),                                                       // [WA: he types the reply]
     CU('sat', 66.75, 68.5, { hf0: 1.29, hf1: 1.17, ang: 0.4 }),                                                                   // "Pokoknya besok kumpul, jangan ada yang telat."
     CU('sat', 68.5, 72.7, { hf0: 1.25, hf1: 1.25, ang: 0.4 }),                                                                     // [WA: "Mawar My Bini" answers]
-    CU('sat', 72.7, 75.18, { hf0: 1.33, hf1: 1.17, ang: 0.45, flip: true }),                                                       // his reaction to the long message
+    CU('sat', 72.7, 75.18, { hf0: 1.33, hf1: 1.33, ang: 0.45, flip: true }),                                                       // his reaction to the long message
   ],
   perform(t) { wa(t); } }); }
 // ================= P1 S5 TIM LENGKAP (75.18 - 80.2): narasi "Akhirnya, lengkap sudah tim pencari harta karun paling nggak meyakinkan di Kampung Gajelu." Satria tersenyum pasrah (masih di rumah, memegang HP). =================
@@ -844,13 +853,13 @@ scn({ id: 'p1_s05', t0: 75.18, t1: 80.2, indoor: true,
 scn({ id: 'p1_s05b', t0: 80.2, t1: 84.42, indoor: false,
   segs: [
     CU('sat', 80.2, 82.1, { hf0: 1.40, hf1: 1.26, ang: 0.5 }),                                                          // "Oke, semuanya udah siap?"
-    CU('rey', 82.1, 83.1, { hf0: 1.45, hf1: 1.35, ang: 0.5, pref: nz }),                                                         // the team answers (Reyhan cheers, from Satria's side)
+    CU('rey', 82.1, 83.1, { hf0: 1.45, hf1: 1.45, ang: 0.5, pref: nz }),                                                         // the team answers (Reyhan cheers, from Satria's side)
     CU('sat', 83.1, 84.42, { hf0: 1.3, hf1: 1.1, ang: 0.5, chest: true, noTop: true, fy: 0.5, dy: 0.05 }),             // the map held up: "lokasi pertama yang ada di peta"
   ],
   perform(t) { yardMeet(t); } }); }
 // ================= P1 S6 ADIT'S CONFIDENT DIRECTION (84.42 - 109.62): jalan kampung (Gang Mawar), kelompok berjalan ke timur mengikuti Adit yang membaca peta. v2: one speaker = one close-up with the camera walking backwards ahead of the group (faces visible), speaker and listener twist toward each other. =================
 { const T0 = 84.42, X0 = -8.2, V = 0.92, xc = (t) => X0 + V * (t - T0);                       // group centre walks east at ~1 m/s
-  const LANE = { adit: [0.0, -17.2], rey: [-1.1, -18.3], sat: [-1.5, -16.8], budi: [-2.5, -17.6], ucup: [-2.1, -17.0], mawar: [-3.3, -18.0] };
+  const LANE = { adit: [0.0, -17.2], rey: [-1.3, -18.8], sat: [-1.4, -16.8], budi: [-3.0, -19.6], ucup: [-3.0, -15.5], mawar: [-4.4, -17.3] };      // v2: a V behind Adit so every face has a clear line to a lens ahead of the group
   const CASTS = { adit, rey, sat, budi, ucup, mawar }, PH = { adit: 0, rey: 0.4, sat: 0.9, budi: 0.2, ucup: 0.65, mawar: 0.1 };
   const pos = (n, t) => V3(xc(t) + LANE[n][0] + 0.12 * Math.sin(t * 0.7 + PH[n] * 9), 0, LANE[n][1] + 0.1 * Math.sin(t * 0.45 + PH[n] * 5));
   const PE = V3(1, 0, -0.5), gc = (t, dz = 0) => V3(xc(t) - 1.4, 1.1, -17.2 + dz);
@@ -893,9 +902,10 @@ scn({ id: 'p1_s06', t0: 84.42, t1: 109.62, indoor: false,
   const posS7 = (nm) => ({ SATRIA: tgtW('sat'), ADIT: tgtW('adit'), REYHAN: tgtW('rey'), BUDI: tgtW('budi'), MAWAR: tgtW('mawar'), UCUP: tgtW('ucup'), 'PEMILIK RUMAH': OWN })[nm];
 scn({ id: 'p1_s07', t0: 109.62, t1: 134.24, indoor: false,
   segs: [
-    CU('rey', 109.62, 112.55, { move: true, hf0: 1.52, hf1: 1.36, ang: 0.5, pref: NZ }),                                                   // "Dit, kok kita malah sampai depan rumah orang?" (he walks in and stops; the house is behind the lens)
+    { t0: 109.62, t1: 111.5, keys: [K(109.62, H(1.2, 1.5, 2.9), H(-2.0, 1.1, 8.3), 42, 'inout'), K(111.5, H(1.0, 1.5, 3.0), H(-2.0, 1.1, 8.3), 40)] },                                  // establishing: the team arrives and stops awkwardly in front of the house (Reyhan: "Dit, kok kita malah ...")
+    CU('rey', 111.5, 112.55, { hf0: 1.52, hf1: 1.45, ang: 0.4, pref: NZ }),                                                                                       // ... "sampai depan rumah orang?"
     CU('adit', 112.55, 115.1, { hf0: 1.40, hf1: 1.29, ang: 0.45, pref: NZ }),                                                               // "Ini mungkin jalur alternatif."
-    CU('amba', 115.1, 116.55, { hf0: 1.64, hf1: 1.48, ang: 0.35, pref: V3(0, 0, 1), dy: -0.45, fy: 0.38 }),                                  // "Woy! Kalian mau ngapain ..." the owner, low angle, from the team's side
+    CU('amba', 115.1, 116.55, { hf0: 1.64, hf1: 1.48, ang: 0.35, pref: V3(0, 0, 1), dy: -0.2, fy: 0.38 }),                                  // "Woy! Kalian mau ngapain ..." the owner, low angle, from the team's side
     CU('sat', 116.55, 120.1, { hf0: 1.40, hf1: 1.21, ang: 0.45, pref: NZ }),                                                                // Satria's shock, then "Maaf, Pak, kami cuma lagi nyari jalan."
     CU('rey', 120.1, 122.3, { hf0: 1.44, hf1: 1.33, ang: 0.5, pref: NZ, flip: true }),                                                      // "Iya, Pak, kami nyari harta karun."
     CU('sat', 122.3, 124.45, { hf0: 1.36, hf1: 1.25, ang: 0.5, pref: NZ, flip: true }),                                                     // "Reyhan! Nggak usah diumbar semuanya!"
@@ -953,10 +963,10 @@ scn({ id: 'p1_s09', t0: 145.0, t1: 176.4, indoor: false, light: { fog: '#cfd0dc'
     CU('mawar', 154.3, 157.6, { hf0: 1.48, hf1: 1.36, ang: 0.45 }),                                                                 // "Ih, jangan asal gali. Tanahnya kotor banget."
     { t0: 157.6, t1: 159.4, keys: () => { const m = mp(); return [K(157.6, V3(m.x + 0.9, 0.5, m.z + 1.6), V3(m.x, 0.2, m.z), 28, 'inout'), K(159.4, V3(m.x + 0.75, 0.42, m.z + 1.4), V3(m.x, 0.2, m.z), 28)]; }, dof: 0.004, maxblur: 0.008 },   // insert: her shoes ("Sepatu aku bisa rusak")
     CU('sat', 159.4, 162.85, { hf0: 1.44, hf1: 1.29, ang: 0.45 }),                                                                 // "Ya terus mau gimana? Masa hartanya kita tunggu keluar sendiri?"
-    CU('ucup', 162.85, 164.35, { hf0: 1.56, hf1: 1.48, ang: 0.4 }),                                                                  // "Aku bantu gali, Kak." (jumps with the shovel)
+    CU('ucup', 162.85, 164.35, { hf0: 1.56, hf1: 1.56, ang: 0.4 }),                                                                  // "Aku bantu gali, Kak." (jumps with the shovel)
     CU('sat', 164.35, 166.25, { hf0: 1.44, hf1: 1.33, ang: 0.45, flip: true }),                                                     // "Nah, itu baru semangat."
-    CU('rey', 166.25, 167.7, { hf0: 1.48, hf1: 1.36, ang: 0.5 }),                                                                   // "Tenang, serahkan urusan menggali ..."
-    INS(167.7, 169.85, [V3(D.x + 1.5, 0.9, D.z + 2.1), V3(D.x - 0.1, 0.15, D.z - 0.05), 30], [V3(D.x + 1.2, 0.75, D.z + 1.7), V3(D.x - 0.1, 0.1, D.z - 0.05), 30]),     // insert: the shovels bite the soil
+    CU('rey', 166.25, 167.7, { hf0: 1.48, hf1: 1.48, ang: 0.5 }),                                                                   // "Tenang, serahkan urusan menggali ..."
+    INS(167.7, 169.85, [V3(D.x + 0.5, 2.5, D.z + 1.9), V3(D.x - 0.1, 0.0, D.z - 0.05), 30], [V3(D.x + 0.4, 2.2, D.z + 1.6), V3(D.x - 0.1, 0.0, D.z - 0.05), 30]),     // insert: the shovels bite the soil
     CU('adit', 169.85, 173.15, { hf0: 1.52, hf1: 1.36, ang: 0.45, flip: true }),                                                   // "Menggali itu butuh teknik, bukan asal mengayunkan tangan."
     CU('rey', 173.15, 176.4, { hf0: 1.56, hf1: 1.40, ang: 0.5, flip: true }),                                                        // "Ya udah, Profesor, coba tunjukin tekniknya."
   ],
@@ -967,9 +977,9 @@ scn({ id: 'p1_s09', t0: 145.0, t1: 176.4, indoor: false, light: { fog: '#cfd0dc'
 scn({ id: 'p1_s10', t0: 176.4, t1: 189.3, indoor: false, light: { fog: '#cfd0dc', sun: 0.85, cool: 0.1, sat: 0.7 },
   segs: [
     { t0: 176.4, t1: 179.0, keys: [K(176.4, V3(D.x + 1.1, 1.5, D.z + 6.8), V3(D.x - 0.4, 1.0, D.z + 0.3), 38, 'inout'), K(179.0, V3(D.x + 1.05, 1.45, D.z + 6.5), V3(D.x - 0.35, 0.95, D.z + 0.25), 38)] },                  // group wide: they dig (action)
-    { t0: 179.0, t1: 181.55, keys: [K(179.0, V3(D.x - 1.5, 0.7, D.z + 2.4), V3(D.x - 0.1, 0.25, D.z - 0.05), 28, 'inout'), K(181.55, V3(D.x - 1.15, 0.6, D.z + 2.0), V3(D.x - 0.1, 0.1, D.z - 0.05), 28)], dof: 0.004, maxblur: 0.008 },   // insert: the shovel in the pit, the iron shows
+    INS(179.0, 181.55, [V3(D.x - 1.5, 0.7, D.z + 2.4), V3(D.x - 0.1, 0.2, D.z - 0.05), 28]),                                                       // insert: the shovel in the pit, the iron shows
     CU('budi', 181.55, 183.0, { hf0: 1.40, hf1: 1.29, ang: 0.45 }),                                                                                                       // "Woy, ada besi!"
-    CU('rey', 183.0, 184.8, { hf0: 1.44, hf1: 1.33, ang: 0.5 }),                                                                                                          // "Lah, kirain emas, ..." (slumps)
+    CU('rey', 183.0, 184.8, { hf0: 1.44, hf1: 1.44, ang: 0.5 }),                                                                                                          // "Lah, kirain emas, ..." (slumps)
     { t0: 184.8, t1: 185.96, keys: [K(184.8, V3(D.x + 0.3, 2.5, D.z + 1.9), V3(D.x - 0.05, -0.35, D.z + 0.05), 32, 'inout'), K(185.96, V3(D.x + 0.25, 2.35, D.z + 1.7), V3(D.x - 0.05, -0.35, D.z + 0.05), 32)], dof: 0.002, maxblur: 0.005 },   // detail: the rusty pipe "... ternyata pipa."
     { t0: 185.96, t1: 189.3, keys: [K(185.96, V3(D.x + 0.8, 1.5, D.z + 6.4), V3(D.x - 0.2, 0.95, D.z + 0.2), 38, 'inout'), K(189.3, V3(D.x + 0.7, 1.45, D.z + 6.0), V3(D.x - 0.2, 0.95, D.z + 0.2), 38)] },             // everyone round the pipe, held under BERSAMBUNG
   ],
@@ -977,7 +987,7 @@ scn({ id: 'p1_s10', t0: 176.4, t1: 189.3, indoor: false, light: { fog: '#cfd0dc'
 
 // ================= EP4 frame loop + QA =================
 let CUR = null; const STATE = { flash: 0, black: 0, whip: 0, full: null };
-window.EP4_SCENES = SCENES; Object.assign(globalThis, { sat, ucup, rey, adit, budi, mawar, amba, LV, BER, BB, MAPH, SITE, WF, LVD, SHOVELS, XMARK, DIG, BG, cam, wpos, THREE_: THREE, TUNE, PARTS });
+window.EP4_SCENES = SCENES; Object.assign(globalThis, { dof, sat, ucup, rey, adit, budi, mawar, amba, LV, BER, BB, MAPH, SITE, WF, LVD, SHOVELS, XMARK, DIG, BG, cam, wpos, THREE_: THREE, TUNE, PARTS });
 window.DURATION = DURATION;
 function stage(t) { hideAll(); OVER.length = 0; for (const f of RESETS) f(); STATE.flash = STATE.black = STATE.whip = 0; STATE.full = null;
   const S = sceneAt(t); if (S !== CUR) { CUR = S; if (S.setup) S.setup(); } const c = camera(t, S); mood(t, S, c); return { S, c }; }
