@@ -352,3 +352,17 @@ Musik (usulan dari catatan storyboard): 0,5 lembut ambient masuk | 15,66-26,5 se
 2. VO hampir tanpa jeda napas (terpanjang 0,52 s; sebelum "Mereka bertekad..." 0,39 s). Biarkan, atau minta Siti rekam ulang dengan jeda (mis. 0,8 s sebelum "Iman menjadi pondasi" 108,7 dan 1-2 s sebelum kalimat penutup)? Rekaman ulang menggeser semua waktu di dokumen ini.
 3. Label nama guru di layar: "BU TUHA" atau "GURU PAI" (naskah hanya menulis "Guru")? Dan para siswa berdiri semua (asumsi saya) atau duduk di meja?
 
+
+## 11. Jeda VO (animator, 3 Des 2026) dan peta waktu video
+
+Keputusan Irav no. 10: VO tetap utuh (tidak dipotong, tidak dipercepat), jeda hening disisipkan di batas kalimat. Dipakai **5 jeda, total 5,0 s** (batas 3-5 tempat, 0,5-1,5 s; 1,0 + 1,2 + 1,0 + 0,8 + 1,0). Ambience/musik tetap berjalan di jeda (tim suara). Kode: `JEDA` di `web/_iman_b.js`; `window.JEDA`, `window.V(tVO)`, `window.voT(tVideo)` tersedia di halaman.
+
+| No | Pos VO asli (s) | Panjang | Jeda di waktu video (mulai - selesai) | Alasan visual | Shot yang menahan |
+|---|---|---|---|---|---|
+| J1 | 26,49 (antara L09 dan L10) | 1,0 | 26,49 - 27,49 | senyum Erlangga memudar, ia belum sadar salah (storyboard S04 shot 2) | shot 12 (CU Erlangga) diperpanjang |
+| J2 | 59,47 (antara L17 dan L18) | 1,2 | 60,47 - 61,67 | semua hening, Erlangga terdiam lalu memutuskan | shot 26 mulai di awal jeda |
+| J3 | 94,62 (antara L27 dan L28) | 1,0 | 96,82 - 97,82 | maket selesai, kamera tahan di hasil, cahaya menghangat | shot 43 mulai di awal jeda |
+| J4 | 108,60 (antara L31 dan L32) | 0,8 | 111,80 - 112,60 | Bu Tuha menatap maket sebelum "Iman menjadi pondasi" | shot 50 mulai di awal jeda |
+| J5 | 128,43 (antara L34 dan L35) | 1,0 | 132,43 - 133,43 | sinar matahari di maket sebelum kalimat penutup | shot 56 diperpanjang |
+
+Peta: `t_video = t_vo + jumlah panjang jeda dengan pos <= t_vo` (kata yang mulai tepat di pos jeda diputar SETELAH jeda; untuk bagian sebelum jeda berlaku jeda sebelumnya saja). Mulai ulang VO di video: 27,49 / 61,67 / 97,82 / 112,60 / 133,43 (= pos VO + total jeda sampai dan termasuk jeda itu). Kalimat penutup 128,52-132,10 -> video 133,52-137,10; VO berakhir 132,44 -> video 137,44. Ekor teks 4,5 s: 137,44-141,94 ("IMAN . ISLAM . IHSAN" +0,3 s, kalimat +1,5 s, fade hitam 0,8 s terakhir). **Durasi film (tanpa intro 15,5 s) = 141,94 s = 3406 frame @24 fps.** Audio/caption/lip-sync memakai `voT(t)`: selama jeda mulut diam dan caption mati. Berkas data VO tetap `iman/audio/*.json` (waktu VO), salinan untuk halaman: `web/audio_iman/`.
