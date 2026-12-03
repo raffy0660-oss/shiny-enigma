@@ -25,7 +25,8 @@ scn({ id: 'p1_s07', t0: 109.62, t1: 134.24, indoor: false,
     // the team: walks in from the right and stops by 111.6, then stays; each turns to the house (-z), faces toward the lens
     for (const n of Object.keys(CS)) { const C = CS[n], a = arr(n), b = tgtW(n), lin = cl((t - (T0 - 1.2 - PHS[n] * 0.4)) / 3.2), u = lin * lin * (3 - 2 * lin) * 0.3 + lin * 0.7, p = a.clone().lerp(b, u), mv = lin > 0 && lin < 1;
       const yaw = mv ? lerpYaw(-PI / 2, PI, ss(0.8, 1, lin)) : orientAt(({ sat: 'SATRIA', adit: 'ADIT', rey: 'REYHAN', budi: 'BUDI', mawar: 'MAWAR', ucup: 'UCUP' })[n], t, posS7, PI + (n === 'sat' ? 0.15 : n === 'rey' ? -0.12 : 0), 0.4); place(C, p, yaw); if (mv) { play(C, 'walk', walkPhase(C, u * a.distanceTo(b) + PHS[n] * 1.5)); const kb = ss(0.86, 1, lin); if (kb > 0.01) play(C, 'standing_relax', t * 0.8 + PHS[n] * 4, { weight: kb }); } else play(C, 'standing_relax', t * 0.8 + PHS[n] * 4); upright(C); }
-    holdMap(adit, t, { show: false }); handMap(adit, 'L_', at(adit, 'Spine02', 0.3, 0.12, -0.05), { n: V3(0, 0, 1) }); handMap(adit, 'R_', at(adit, 'Spine02', 0.3, -0.12, -0.05), { n: V3(0, 0, 1) });
+    { const gs0 = pulse(126.8, 128.8, t); if (gs0 > 0.01) shrug(adit, 0.6 * gs0); }      // v6: shrug BEFORE the map grip (a shrug after the IK pulled the right hand 50-90 cm off the map)
+    const tw = pulse(133.4, 134.1, t), MG7 = mapGrip(adit, t, { show: false, free: tw > 0.01 ? ['R_'] : [] });
     // ---- the owner (amba): stands at the door, arms crossed; scolds with the finger 115.2-117.4; goes in at 128.4-129.6 and the door closes
     const go = ss(128.3, 129.7, t); const op = OWN.clone().lerp(IN, go); place(amba, op, 0); play(amba, t > 115.1 && t < 117.6 ? 'angry_02' : 'standing_relax', t * 0.8); upright(amba);
     if (t < 115.1 || t > 117.6) { if (go < 0.5) armsCrossed(amba); } else hand(amba, 'R_', at(amba, 'Head', 0.5 + 0.05 * Math.sin(t * 9), -0.2, -0.1), { n: V3(0, 1, 0) });
@@ -38,9 +39,8 @@ scn({ id: 'p1_s07', t0: 109.62, t1: 134.24, indoor: false,
     const bl = pulse(120.3, 122.0, t); if (bl > 0.01) { hand(rey, 'R_', at(rey, 'Head', 0.2, -0.1, -0.1).lerp(at(rey, 'Hip', 0.3, -0.2, 0.2), 1 - bl)); }
     const sc = pulse(122.4, 124.2, t); if (sc > 0.01) { hand(sat, 'R_', at(sat, 'Head', 0.12, -0.05, -0.02).lerp(at(sat, 'Hip', 0.3, -0.1, 0.4), 1 - sc)); shrug(rey, 0.5 * sc); }
     const bu = pulse(124.7, 126.4, t); if (bu > 0.01) tiltHead(budi, 0.15 * bu, 0, 0.1 * bu);
-    const gs = pulse(126.8, 128.8, t); if (gs > 0.01) { shrug(adit, 0.6 * gs); }
     const nj = pulse(131.4, 133.2, t); if (nj > 0.01) hand(rey, 'L_', at(rey, 'Hip', 0.3, 0.35, 0.45 * nj));
-    const tw = pulse(133.4, 134.1, t); if (tw > 0.01) hand(adit, 'R_', at(adit, 'Head', 0.1, -0.12, 0.2 * tw + 0.1));
+    if (tw > 0.01) hand(adit, 'R_', MG7.eR.clone().lerp(at(adit, 'Head', 0.1, -0.12, 0.3), tw));
     // ---- gaze: house/owner first, then the speaker, Satria/Mawar glance at the lens
     const who = { ADIT: adit, REYHAN: rey, BUDI: budi, SATRIA: sat, MAWAR: mawar, UCUP: ucup }[spkAt(t + 0.02)], spkOwner = spkAt(t + 0.02) === 'PEMILIK RUMAH';
     { const dn = dlgNow(t + 0.02), NMS = { ADIT: adit, REYHAN: rey, BUDI: budi, SATRIA: sat, MAWAR: mawar, UCUP: ucup, 'PEMILIK RUMAH': amba };

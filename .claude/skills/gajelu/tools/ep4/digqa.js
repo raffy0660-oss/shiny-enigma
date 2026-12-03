@@ -1,0 +1,12 @@
+// node tools/ep4/digqa.js ep4_p1.html t0 t1 step  -> per digger: max arm stretch ratio (shoulder->palm / arm length), min blade-to-leg distance (m, press foot excluded while it stands on the blade), max foot slide, root drift
+const { launch } = require('../../scripts/launch.js');
+(async () => { const [page, a, b, st] = process.argv.slice(2); const br = await launch(); const p = await br.newPage(); p.on('pageerror', (e) => console.log('PAGEERROR', e.message));
+  await p.goto(`http://127.0.0.1:${process.env.PORT || 8771}/${page}?w=270&h=480&t=0`); await p.waitForFunction(() => window.DONE === true, null, { timeout: 600000 });
+  const res = await p.evaluate(([a, b, st]) => { const out = {}; const D = { sat: [sat, 0], ucup: [ucup, 1], rey: [rey, 2] }; const prev = {};
+    for (let t = a; t <= b + 1e-6; t += st) { window.pose(t); for (const [n, [C, i]] of Object.entries(D)) { const S = SHOVELS[i], r = out[n] || (out[n] = { st: 0, bl: 9, sl: 0 }); if (t < ({ sat: 165.5, ucup: 166.0, rey: 177.6 })[n]) { prev[n] = null; continue; }
+      for (const P of ['L_', 'R_']) { const sh = wpos(C, P + 'Upperarm'), pa = wpos(C, P + 'Palm'); { const v = sh.distanceTo(pa) / C.col.armL; if (v > r.st) { r.st = v; r.stT = +t.toFixed(2); r.stP = P; r.stD = +sh.distanceTo(pa).toFixed(2); } } }
+      const pts = [[0, 0.03, 0.03], [0, 0.14, 0.03], [0, 0.25, 0.03], [0.1, 0.2, 0.03], [-0.1, 0.2, 0.03]].map((q) => S.group.localToWorld(new THREE_.Vector3(...q)));
+      const ds0 = 0; const ds = globalThis.DIGSTATE && globalThis.DIGSTATE[n], feet = ['L_Foot', 'R_Foot', 'L_Calf', 'R_Calf'].filter((k) => !(ds && ds.pressW > 0.05 && k.startsWith(ds.press))).map((k) => wpos(C, k)); for (const f of feet) for (const q of pts) { const d = f.distanceTo(q); if (d < r.bl) { r.bl = d; r.blT = +t.toFixed(2); } }
+      const L = wpos(C, 'L_Sole'), R = wpos(C, 'R_Sole'), pv = prev[n]; if (pv) { for (const [c, o] of [[L, pv.L], [R, pv.R]]) if (c.y < 0.04 + Math.min(L.y, R.y) && o.y < 0.04 + Math.min(pv.L.y, pv.R.y)) { const v = Math.hypot(c.x - o.x, c.z - o.z) / st; if (v > r.sl) { r.sl = v; r.slT = +t.toFixed(2); } if (v > 0.5 && t > ({ sat: 165.5, ucup: 166.0, rey: 177.6 })[n] && !(ds && ds.pressW > 0.02)) (r.big ||= []).push(+t.toFixed(2)); } } prev[n] = { L: L.clone(), R: R.clone() }; } }
+    return out; }, [+a, +b, +st]);
+  console.log(JSON.stringify(res)); await br.close(); })().catch((e) => { console.error('FAIL', e.message); process.exit(1); });
