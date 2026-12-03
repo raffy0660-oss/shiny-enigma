@@ -131,7 +131,7 @@ function walkTo(C, from, to, t0, t1, t, { yaw0 = null, yaw1 = null, rate = 1.15,
   const lin = cl((t - t0) / (t1 - t0)), u = lin * lin * (3 - 2 * lin) * 0.3 + lin * 0.7, P = from.clone().lerp(to, u), travel = yawFrom(from, to);
   let yaw = yaw0 === null ? travel : lerpYaw(yaw0, travel, ss(t0, t0 + 0.3, t)); if (yaw1 !== null) yaw = lerpYaw(yaw, yaw1, ss(t1 - 0.35, t1, t));
   place(C, P, yaw); const moving = t > t0 && t < t1;
-  if (moving) play(C, 'walk', u * from.distanceTo(to) / walkVf(C) * WALKK + 0.3); else play(C, idle, t * 0.8 + CAST.indexOf(C));
+  if (moving) play(C, 'walk', walkPhase(C, u * from.distanceTo(to) + 0.4)); else play(C, idle, t * 0.8 + CAST.indexOf(C));
   return { u, moving, P, yaw }; }
 function pathWalk(C, pts, t0, t1, t, { yaw1 = null, rate = 1.15, idle = 'standing_relax' } = {}) {
   const L = []; let tot = 0; for (let i = 1; i < pts.length; i++) { const d = pts[i].distanceTo(pts[i - 1]); L.push(d); tot += d; }
@@ -139,7 +139,7 @@ function pathWalk(C, pts, t0, t1, t, { yaw1 = null, rate = 1.15, idle = 'standin
   const P = pts[i].clone().lerp(pts[i + 1], Math.min(1, s / L[i])), dir = pts[i + 1].clone().sub(pts[i]); let yaw = Math.atan2(dir.x, dir.z);
   const nx = pts[Math.min(pts.length - 1, i + 2)].clone().sub(pts[i + 1]); if (nx.lengthSq() > 1e-6) yaw = lerpYaw(yaw, Math.atan2(nx.x, nx.z), ss(L[i] - 0.35, L[i], s));
   if (yaw1 !== null) yaw = lerpYaw(yaw, yaw1, ss(t1 - 0.35, t1, t));
-  place(C, P, yaw); const moving = t > t0 && t < t1; if (moving) play(C, 'walk', u / walkVf(C) * WALKK + 0.3); else play(C, idle, t * 0.8 + CAST.indexOf(C)); return { P, moving, yaw }; }       // stride phase = distance walked / planted-foot speed of the clip: no foot sliding
+  place(C, P, yaw); const moving = t > t0 && t < t1; if (moving) { play(C, 'walk', walkPhase(C, u + 0.4)); const kb = Math.max(ss(t1 - 0.3, t1, t), 1 - ss(t0, t0 + 0.25, t)); if (kb > 0.01) play(C, idle, t * 0.8 + CAST.indexOf(C), { weight: kb }); } else play(C, idle, t * 0.8 + CAST.indexOf(C)); return { P, moving, yaw }; }       // stride phase = distance walked / planted-foot speed of the clip: no foot sliding
 // idle standing with life: relax clip, offset per character, optional look-at
 function idle(C, P, yaw, t, { lookAt = null, clip = 'standing_relax', w = 0.7 } = {}) { place(C, P, yaw); play(C, clip, t * 0.8 + CAST.indexOf(C) * 1.3); if (lookAt) lookAtPoint(C, lookAt, w); }
 const { lookAtPoint, leanSpine } = await import('./gjinteract.js');
@@ -179,3 +179,20 @@ function groundFix(C, full = true) { if (!C.root.visible || (C.blob && !C.blob.v
   const g = GROUNDH(C.root.position.x, C.root.position.z), low = soleLow(C) - g; let dy = 0;
   if (low < 0) dy = Math.min(0.3, -low); else if (full) dy = -Math.min(0.35, low); else if (low < 0.06) dy = -low * (1 - ss(0.015, 0.06, low));           // sunk: lift; floating a little: set down; a real jump (> 6 cm) is left alone
   if (Math.abs(dy) > 1e-4) { C.root.position.y += dy; C.root.updateMatrixWorld(true); if (C.blob) C.blob.position.y = C.root.position.y + 0.006; } }
+
+// foot-locked stride: for each character a table of "ground distance covered by the planted foot" over one walk cycle (measured from the clip, root frame, the lower sole of every step).
+// walkPhase(C, S) = clip time at which the planted foot has moved back exactly S metres: root distance S and the stance foot stay locked, in every frame (no sliding by construction)
+const WTAB = new Map();
+function walkTab(C) { if (WTAB.has(C)) return WTAB.get(C);
+  const clip = MOTIONS.clips.walk, D = clip.duration, N = Math.max(48, Math.round(D * 60)), dt = D / N, rp = C.root.position.clone(), rr = C.root.rotation.clone(); C.root.position.set(0, 0, 0); C.root.rotation.set(0, 0, 0);
+  const cum = [0]; let pL = null, pR = null, pLow = null;
+  for (let k = 0; k <= N; k++) { resetPose(C); clipPose(C, MOTIONS, 'walk', k * dt, {}); C.root.updateMatrixWorld(true); const L = wpos(C, 'L_Sole'), R = wpos(C, 'R_Sole'), low = L.y <= R.y ? 'L' : 'R';
+    if (k > 0) { const cur = low === 'L' ? L : R, prev = low === 'L' ? pL : pR, d = pLow === low ? -(cur.z - prev.z) : 0; cum.push(cum[k - 1] + Math.max(0, d)); } pL = L.clone(); pR = R.clone(); pLow = low; }
+  resetPose(C); C.root.position.copy(rp); C.root.rotation.copy(rr); C.root.updateMatrixWorld(true);
+  const len = Math.max(0.25, cum[N]), W = Math.round(N / 10), ext = (k) => { const m = Math.floor(k / N); return cum[k - m * N] + m * len; }, sm = [];
+  for (let k = 0; k <= N; k++) { let a = 0; for (let j = -W; j <= W; j++) a += ext(k + j); sm.push(0.12 * (a / (2 * W + 1)) + 0.88 * cum[k]); }       // smoothed + a bit of constant rate: the exact table has flat stretches (phase would jump)
+  for (let k = 1; k <= N; k++) sm[k] = Math.max(sm[k], sm[k - 1] + 1e-5); const off = sm[0]; for (let k = 0; k <= N; k++) sm[k] -= off; const sc = len / sm[N]; for (let k = 0; k <= N; k++) sm[k] *= sc;
+  const T = { cum: sm, D, N, dt, len }; WTAB.set(C, T); return T; }
+function walkPhase(C, S) { const T = walkTab(C), q = Math.max(0, S) / T.len, n = Math.floor(q), r = (q - n) * T.len; let lo = 0, hi = T.N; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (T.cum[m] <= r) lo = m; else hi = m; }
+  const span = Math.max(1e-6, T.cum[lo + 1] - T.cum[lo]); return n * T.D + (lo + Math.min(1, (r - T.cum[lo]) / span)) * T.dt; }
+globalThis.walkPhase = walkPhase; globalThis.walkTab = walkTab;

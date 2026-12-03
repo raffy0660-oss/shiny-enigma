@@ -2,7 +2,7 @@
 { const Z0 = 8.0, FR = { sat: [-0.4, Z0], adit: [-1.6, Z0 + 0.2], rey: [-2.8, Z0], budi: [-3.8, Z0 + 1.0], mawar: [-5.0, Z0 + 0.8], ucup: [0.8, Z0 + 0.9] };
   const CS = { sat, adit, rey, budi, mawar, ucup }, PHS = { sat: 0.9, adit: 0, rey: 0.4, budi: 0.2, mawar: 0.1, ucup: 0.65 };
   const OWN = WARGA_SPOT.clone(), IN = WF.group.localToWorld(V3(WF.ownerSpot.x, 0.16, 0.9));
-  const tgtW = (n) => WFW(FR[n][0], 0, FR[n][1]), arr = (n) => WFW(FR[n][0] + 7.5 + PHS[n] * 2, 0, FR[n][1] - 0.2 * (PHS[n] > 0.5 ? -1 : 1));
+  const tgtW = (n) => WFW(FR[n][0], 0, FR[n][1]), arr = (n) => WFW(FR[n][0] + 4.0 + PHS[n] * 1.2, 0, FR[n][1] - 0.2 * (PHS[n] > 0.5 ? -1 : 1));
   const H = (x, y, z) => WFW(x, y, z), NZ = V3(0, 0, -1);
   const posS7 = (nm) => ({ SATRIA: tgtW('sat'), ADIT: tgtW('adit'), REYHAN: tgtW('rey'), BUDI: tgtW('budi'), MAWAR: tgtW('mawar'), UCUP: tgtW('ucup'), 'PEMILIK RUMAH': OWN })[nm];
 scn({ id: 'p1_s07', t0: 109.62, t1: 134.24, indoor: false,
@@ -24,7 +24,7 @@ scn({ id: 'p1_s07', t0: 109.62, t1: 134.24, indoor: false,
     const T0 = 109.62; WF.H.setGate(0); const door = 0.8 * (1 - ss(129.4, 130.6, t)); WF.H.setDoor(door);
     // the team: walks in from the right and stops by 111.6, then stays; each turns to the house (-z), faces toward the lens
     for (const n of Object.keys(CS)) { const C = CS[n], a = arr(n), b = tgtW(n), lin = cl((t - (T0 - 1.2 - PHS[n] * 0.4)) / 3.2), u = lin * lin * (3 - 2 * lin) * 0.3 + lin * 0.7, p = a.clone().lerp(b, u), mv = lin > 0 && lin < 1;
-      const yaw = mv ? lerpYaw(-PI / 2, PI, ss(0.8, 1, lin)) : orientAt(({ sat: 'SATRIA', adit: 'ADIT', rey: 'REYHAN', budi: 'BUDI', mawar: 'MAWAR', ucup: 'UCUP' })[n], t, posS7, PI + (n === 'sat' ? 0.15 : n === 'rey' ? -0.12 : 0), 0.4); place(C, p, yaw); if (mv) play(C, 'walk', u * a.distanceTo(b) / walkVf(C) * WALKK + PHS[n] * 3); else play(C, 'standing_relax', t * 0.8 + PHS[n] * 4); }
+      const yaw = mv ? lerpYaw(-PI / 2, PI, ss(0.8, 1, lin)) : orientAt(({ sat: 'SATRIA', adit: 'ADIT', rey: 'REYHAN', budi: 'BUDI', mawar: 'MAWAR', ucup: 'UCUP' })[n], t, posS7, PI + (n === 'sat' ? 0.15 : n === 'rey' ? -0.12 : 0), 0.4); place(C, p, yaw); if (mv) { play(C, 'walk', walkPhase(C, u * a.distanceTo(b) + PHS[n] * 1.5)); const kb = ss(0.86, 1, lin); if (kb > 0.01) play(C, 'standing_relax', t * 0.8 + PHS[n] * 4, { weight: kb }); } else play(C, 'standing_relax', t * 0.8 + PHS[n] * 4); }
     holdMap(adit, t, { show: false }); hand(adit, 'L_', at(adit, 'Spine02', 0.3, 0.12, -0.05), { n: V3(0, 0, 1) }); hand(adit, 'R_', at(adit, 'Spine02', 0.3, -0.12, -0.05), { n: V3(0, 0, 1) });
     // ---- the owner (amba): stands at the door, arms crossed; scolds with the finger 115.2-117.4; goes in at 128.4-129.6 and the door closes
     const go = ss(128.3, 129.7, t); const op = OWN.clone().lerp(IN, go); place(amba, op, 0); play(amba, t > 115.1 && t < 117.6 ? 'angry_02' : 'standing_relax', t * 0.8);

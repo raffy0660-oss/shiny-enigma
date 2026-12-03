@@ -19,7 +19,7 @@ scn({ id: 'p1_s06', t0: 84.42, t1: 109.62, indoor: false,
     { t0: 106.3, t1: 109.62, keys: () => ck(106.3, 109.62, 'c', 0, 3.0, -8.5, -17.0, 38, (t) => V3(xc(t) + 0.8, 1.0, -17.2)) },     // narration: from behind, the camera rises; full of confidence
   ],
   perform(t) {
-    const x = xc(t); for (const n of Object.keys(CASTS)) { const C = CASTS[n], p = pos(n, t); place(C, p, Math.PI / 2 + 0.06 * Math.sin(t * 0.8 + PH[n] * 7)); play(C, 'walk', (t - T0) * V / walkVf(C) * WALKK + PH[n] * 3.1); }
+    const x = xc(t); for (const n of Object.keys(CASTS)) { const C = CASTS[n], p = pos(n, t); place(C, p, Math.PI / 2 + 0.06 * Math.sin(t * 0.8 + PH[n] * 7)); play(C, 'walk', walkPhase(C, p.x - (X0 + LANE[n][0]) + PH[n] * 2.0)); }
     const A = CASTS.adit; holdMap(A, t, { show: true });
     // arms: Adit holds the map with both hands; points east with the right hand at 86-88 and 98.5 (Betul sekali)
     const ptE = pulse(85.8, 88.6, t) + pulse(98.5, 99.6, t); hand(adit, 'L_', at(adit, 'Spine02', 0.3, 0.12, -0.05), { n: V3(0, 0, 1) }); if (ptE > 0.01) pointAt(adit, 'R_', V3(x + 12, 1.3, -17)); else hand(adit, 'R_', at(adit, 'Spine02', 0.3, -0.12, -0.05), { n: V3(0, 0, 1) });

@@ -25,7 +25,7 @@ function lensTight(c, list) { for (const d of DIR6) { RCN.set(c, d); RCN.far = 0
 function lensBlocked(c, fc, list) { const d = fc.clone().sub(c), L = d.length(); RCN.set(c, d.normalize()); RCN.far = L - 0.25; for (const h of RCN.intersectObjects(list, false)) if (visO(h.object)) return true; return false; }
 const segDist = (a, b, p) => { const ab = b.clone().sub(a), u = Math.max(0, Math.min(1, p.clone().sub(a).dot(ab) / ab.lengthSq())); return a.clone().addScaledVector(ab, u).distanceTo(p); };
 function cu(S, C, t0, t1, o = {}) {
-  const { hf0 = 1.8, hf1 = hf0 * 0.88, fov = 28, ang = 0.5, dy = (C === sat || C === amba ? -0.12 : C === ucup ? -0.12 : C === budi ? -0.05 : -0.03), fy = 0.36, move = false, pref = V3(0, 0, 1), yaw = null, off = null, chest = false, flip = false, noTop = false } = o;
+  const { hf0 = 1.8, hf1 = hf0 * 0.88, fov = 28, ang = 0.5, dy = (C === sat || C === amba ? -0.12 : C === ucup ? -0.2 : C === budi ? -0.05 : -0.03), fy = 0.36, move = false, pref = V3(0, 0, 1), yaw = null, off = null, chest = false, flip = false, noTop = false } = o;
   const n = move ? Math.max(2, Math.round((t1 - t0) / 2.0)) : 2, tan = Math.tan(fov * Math.PI / 360), samples = [];
   for (let i = 0; i <= n; i++) { const u = i / n, t = t0 + (t1 - t0) * u, r = cinSamp(S, t, C), hf = lerpN(hf0, hf1, u), fyy = chest ? r.chest.y : r.h.y + (FACEOFF.get(C) ?? CIN_FACE) + (off ? off.y : 0);
     samples.push({ t, r, hf, fyy, f0: yaw === null ? (r.fh || r.f).clone() : V3(Math.sin(yaw), 0, Math.cos(yaw)), fc: V3(r.h.x + (off ? off.x : 0), fyy, r.h.z + (off ? off.z : 0)), dist: (move ? hf : Math.max(hf0, hf1)) / (2 * tan) }); }
@@ -150,7 +150,7 @@ function living(t, o = {}) {
     if (t >= 23.5 && t < 24.6 || t >= 28.3 && t < 29.6) { const k = pulse(23.5, 24.5, t) + pulse(28.3, 29.5, t); for (const P of ['L_', 'R_']) hand(ucup, P, at(ucup, 'Head', 0.1, S_P(P) * 0.35, 0.2 * k)); }
     if (t >= 32.2 && t < 35.5) { const k = pulse(32.2, 33.2, t) * (1 - ss(35.0, 35.5, t)); if (k > 0.01) { handsOnHips(ucup); leanSpine(ucup, basis(ucup).f, -0.12 * k); } }
     if (t >= 38.15 && t < 38.9) { const k = pulse(38.15, 38.8, t); hand(ucup, 'R_', at(ucup, 'Head', 0.08, -0.12, 0.1).lerp(at(ucup, 'Hip', 0.2, -0.2, 0.2), 1 - k)); }
-    { const gl = (t >= 12.6 && t < 14.0) || (t >= 18.0 && t < 18.9) ? 1 : 0; lookAtPoint(ucup, headOf(sat).lerp(LIV.mc, gl * 0.85), 0.8); }       // Ucup looks at Satria (the map only for a glance while he points)
+    { const gl = (t >= 12.6 && t < 14.0) || (t >= 18.0 && t < 18.9) ? 1 : 0; lookAtPoint(ucup, headOf(sat).add(V3(0, 0.3, 0)).lerp(LIV.mc, gl * 0.85), 0.85); }       // v3: chin a little up so the eyes show under the fringe       // Ucup looks at Satria (the map only for a glance while he points)
     const ex = t < 14.1 ? 'curiga' : t < 15.9 ? 'bingung' : t < 17.7 ? 'malu' : t < 19.9 ? 'bingung' : t < 23.5 ? 'senang' : t < 24.6 ? 'kaget' : t < 28.3 ? 'senang' : t < 29.7 ? 'ketawa' : t < 32.1 ? 'normal' : t < 35.5 ? 'sokkeren' : 'senang'; face(ucup, t, { expr: ex }); }
   if (o.after) o.after(t);
 }
@@ -288,6 +288,7 @@ const CCAST = { sat, ucup, adit, rey, budi, mawar }, CNAME = { sat: 'SATRIA', uc
 const clPosByName = (nm) => { const k = Object.keys(CNAME).find((x) => CNAME[x] === nm); return k ? DP.clone().add(CLR[k]) : null; };
 const DIGGER = (n, t) => t >= 164.4 && (n === 'sat' || n === 'ucup' || (n === 'rey' && t >= 176.3));
 const ARR = { sat: [136.1, 141.0], ucup: [136.5, 141.2], adit: [135.9, 140.7], rey: [136.3, 141.1], budi: [137.0, 141.7], mawar: [137.3, 142.1] };
+function gripTool(C, P, world, curl = 0.92) { const l = basis(C).l.clone(); hand(C, P, world, { n: P === 'R_' ? l : l.negate(), stretch: true }); try { gripCurl(C, P, curl); } catch (e) {} }      // two-hand tools (shovel, hoe): the palm faces the handle (right palm toward the left, left palm toward the right), fingers close round it
 function shovelPose(g, tip, h, spin = 0) { g.visible = true; g.position.copy(tip); g.quaternion.setFromUnitVectors(V3(0, 1, 0), h.clone().normalize()); g.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(V3(0, 1, 0), spin)); g.updateMatrixWorld(true); }
 // one digging stroke cycle (period 1.5 s): lift (back) -> plunge into the pit -> lever -> toss to the mound (-x side)
 function dig(C, S, t, ph, depth) {
@@ -297,17 +298,17 @@ function dig(C, S, t, ph, depth) {
   const ang = 0.35 + 0.55 * (1 - plunge) * (p < 0.55 || p > 0.9 ? 1 : 0.4), h = toPit.clone().multiplyScalar(-Math.sin(ang)).add(V3(0, Math.cos(ang), 0));
   shovelPose(S.group, tip, h, Math.atan2(toPit.x, toPit.z));
   const A = S.group.localToWorld(S.palmA.clone()), Bp = S.group.localToWorld(S.palmB.clone());
-  hand(C, 'R_', A, { n: V3(0, 1, 0), stretch: true }); hand(C, 'L_', Bp, { n: V3(0, 1, 0), stretch: true });
+  gripTool(C, 'R_', A); gripTool(C, 'L_', Bp);
   leanSpine(C, f, 0.12 * plunge + 0.06 * lift - 0.04); }
 function stuck(C, S) {       // the shovel stands in the ground beside the pit, the hands rest on the handle
   const toPit = DP.clone().sub(C.root.position).setY(0).normalize(), tip = C.root.position.clone().addScaledVector(toPit, 0.45).add(V3(0, 0.0, 0)); tip.y = gYb(tip.x, tip.z);
   shovelPose(S.group, tip, V3(-toPit.x * 0.1, 1, -toPit.z * 0.1), Math.atan2(toPit.x, toPit.z)); const A = S.group.localToWorld(S.palmA.clone());
-  hand(C, 'R_', A, { n: V3(0, 1, 0) }); hand(C, 'L_', A.clone().add(V3(0, 0.02, 0)), { n: V3(0, 1, 0) }); }
+  gripTool(C, 'R_', A); gripTool(C, 'L_', S.group.localToWorld(S.palmB.clone())); }
 function clearing(t) {
   const u = ss(164.6, 182.0, t); SITE.setDig(t < 163 ? 0 : u); XMARK.visible = t > 143 && t < 166;
   const tree = BG.c.clone().add(V3(0, 5.5, 0));
-  for (const n of Object.keys(CCAST)) { const C = CCAST[n], a = ARR[n], tp = clrPos(n), start = V3(BG.c.x + 9.5 + CLR[n].x * 0.2, 0, DP.z + 4.5 + CLR[n].z * 0.5 + (n === 'mawar' ? 1 : 0)), lin = cl((t - a[0]) / (a[1] - a[0])), e = lin * lin * (3 - 2 * lin) * 0.3 + lin * 0.7, p = start.clone().lerp(tp, e); p.y = gYb(p.x, p.z); const mv = lin > 0 && lin < 1;
-    const trav = yawFrom(start, tp); const yFin = DIGGER(n, t) ? lerpYaw(CLY[n], yawFrom(p, DP) , 0.45) : orientAt(CNAME[n], t, clPosByName, CLY[n], 0.45), yaw = t < a[0] ? trav : lerpYaw(trav, yFin, ss(0.78, 1, lin)); place(C, t < a[0] ? start : p, yaw); if (mv) play(C, 'walk', e * start.distanceTo(tp) / walkVf(C) * WALKK + ['sat', 'ucup', 'adit', 'rey', 'budi', 'mawar'].indexOf(n) * 0.7); else play(C, 'standing_relax', t * 0.8 + ['sat', 'ucup', 'adit', 'rey', 'budi', 'mawar'].indexOf(n) * 1.3);
+  for (const n of Object.keys(CCAST)) { const C = CCAST[n], a = ARR[n], tp = clrPos(n), start = V3(BG.c.x + 5.5 + CLR[n].x * 0.2, 0, DP.z + 4.5 + CLR[n].z * 0.5 + (n === 'mawar' ? 1 : 0)), lin = cl((t - a[0]) / (a[1] - a[0])), e = lin * lin * (3 - 2 * lin) * 0.3 + lin * 0.7, p = start.clone().lerp(tp, e); p.y = gYb(p.x, p.z); const mv = lin > 0 && lin < 1;
+    const trav = yawFrom(start, tp); const yFin = DIGGER(n, t) ? lerpYaw(CLY[n], yawFrom(p, DP) , 0.45) : orientAt(CNAME[n], t, clPosByName, CLY[n], 0.45), yaw = t < a[0] ? trav : lerpYaw(trav, yFin, ss(0.78, 1, lin)); place(C, t < a[0] ? start : p, yaw); if (mv) { play(C, 'walk', walkPhase(C, e * start.distanceTo(tp) + ['sat', 'ucup', 'adit', 'rey', 'budi', 'mawar'].indexOf(n) * 0.5)); const kb = ss(0.86, 1, lin); if (kb > 0.01) play(C, 'standing_relax', t * 0.8 + ['sat', 'ucup', 'adit', 'rey', 'budi', 'mawar'].indexOf(n) * 1.3, { weight: kb }); } else play(C, 'standing_relax', t * 0.8 + ['sat', 'ucup', 'adit', 'rey', 'budi', 'mawar'].indexOf(n) * 1.3);
     if (t < 142.3) { if (t > 136.5) lookAtPoint(C, tree, 0.55); else lookAtPoint(C, tree, 0.3); } }
   // 134.2-142: nobody on screen before they walk in (they are placed far at the right edge until their start): hide the ones that have not started
   for (const n of Object.keys(CCAST)) if (t < ARR[n][0] - 0.01) CCAST[n].root.visible = CCAST[n].blob.visible = false;
@@ -331,9 +332,9 @@ function clearing(t) {
   SHOVELS.forEach((S, i) => { if (!have[i]) { S.group.visible = t < 183 || i === 2; shovelPose(S.group, rest[i], V3(0.3 * (i - 1), 1, 0.25), i); } });
   if (t < 162.8 || t >= 186.5) SHOVELS.forEach((S, i) => { S.group.visible = t < 162.8; });
   const depth = SITE ? u : 0;
-  if (have[0]) { if (t < 164.5) { shovelPose(SHOVELS[0].group, clrPos('ucup').add(V3(0.2, 1.3, 0.1)), V3(-0.15, -1, 0.1), 0.3); /* gag: Ucup carries the shovel UPSIDE DOWN (blade up), proud */ hand(ucup, 'R_', SHOVELS[0].group.localToWorld(SHOVELS[0].palmA.clone()), { n: V3(0, 1, 0) }); hand(ucup, 'L_', SHOVELS[0].group.localToWorld(SHOVELS[0].palmB.clone()), { n: V3(0, 1, 0) }); const jump = pulse(163.0, 164.1, t); ucup.root.position.y += 0.08 * jump * Math.abs(Math.sin((t - 163) * 6)); ucup.root.updateMatrixWorld(true); } else if (digOn) dig(ucup, SHOVELS[0], t, 0.0, depth); else stuck(ucup, SHOVELS[0]); }
+  if (have[0]) { if (t < 164.5) { shovelPose(SHOVELS[0].group, clrPos('ucup').add(V3(0.2, 1.3, 0.1)), V3(-0.15, -1, 0.1), 0.3); /* gag: Ucup carries the shovel UPSIDE DOWN (blade up), proud */ gripTool(ucup, 'R_', SHOVELS[0].group.localToWorld(SHOVELS[0].palmA.clone())); gripTool(ucup, 'L_', SHOVELS[0].group.localToWorld(SHOVELS[0].palmB.clone())); const jump = pulse(163.0, 164.1, t); ucup.root.position.y += 0.08 * jump * Math.abs(Math.sin((t - 163) * 6)); ucup.root.updateMatrixWorld(true); } else if (digOn) dig(ucup, SHOVELS[0], t, 0.0, depth); else stuck(ucup, SHOVELS[0]); }
   if (have[1]) { if (digOn) dig(sat, SHOVELS[1], t, 0.45, depth); else stuck(sat, SHOVELS[1]); }
-  if (t >= 166.3 && t < 176.4) { const rr = SHOVELS[2]; shovelPose(rr.group, clrPos('rey').add(V3(0.3, 0, 0.1)), V3(0.25, 1, 0.1), -0.4); const ps = pulse(166.6, 169.6, t); hand(rey, 'R_', rr.group.localToWorld(rr.palmA.clone()), { n: V3(0, 1, 0) }); hand(rey, 'L_', at(rey, 'Hip', 0.2, 0.3, 0.1 + 0.3 * ps)); leanSpine(rey, basis(rey).f, -0.14 * ps); tiltHead(rey, 0, -0.16 * ps, 0); }
+  if (t >= 166.3 && t < 176.4) { const rr = SHOVELS[2]; shovelPose(rr.group, clrPos('rey').add(V3(0.3, 0, 0.1)), V3(0.25, 1, 0.1), -0.4); const ps = pulse(166.6, 169.6, t); gripTool(rey, 'R_', rr.group.localToWorld(rr.palmA.clone())); hand(rey, 'L_', at(rey, 'Hip', 0.2, 0.3, 0.1 + 0.3 * ps)); leanSpine(rey, basis(rey).f, -0.14 * ps); tiltHead(rey, 0, -0.16 * ps, 0); }
   if (t >= 176.4) { SHOVELS[2].group.visible = true; if (digOn) dig(rey, SHOVELS[2], t, 0.2, depth); else stuck(rey, SHOVELS[2]); }
   // Adit's lecture (169.9-173.2): miming a stroke with both hands, then pushes his glasses; Mawar stays out
   { const lc = pulse(169.9, 173.2, t); if (lc > 0.01) { hand(adit, 'R_', at(adit, 'Hip', 0.35, -0.2, 0.55 + 0.2 * Math.sin((t - 169.9) * 3) * lc)); hand(adit, 'L_', at(adit, 'Hip', 0.3, 0.15, 0.35)); tiltHead(adit, 0, -0.1 * lc, 0); }
