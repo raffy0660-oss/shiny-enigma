@@ -9,6 +9,8 @@ const donor = { donor: 'satria', srcRotY: -Math.PI / 2 };
 const [adit, rey, sat, wowo] = [await loadChar('adit'), await loadChar('reyhan', { rotY: -Math.PI / 2 }), await loadChar('satria'), await loadChar('wowo', { scale: 1.95 })];
 const [budi, wati, pakrt, ucup] = [await loadChar('budi', donor), await loadChar('wati', { ...donor, scale: 1.68 }), await loadChar('pakrt', { ...donor, scale: 1.8 }), await loadChar('ucup', { ...donor, scale: 1.38 })];
 const CAST = [adit, rey, sat, wowo, budi, wati, pakrt, ucup];
+{ const { installHands } = await import('./gjhand.js'); for (const C of CAST) installHands(C); }      // tangan voxel berjari (3 Des, gjhand.js); ?nohands=1 mematikan
+
 for (const C of CAST) { scene.add(C.root); scene.add(C.blob); }
 const SRC = makeSource(sat);
 const EP2 = Q.get('ep') === '2';

@@ -17,6 +17,8 @@ const { reachPalm, reachWeighted, resetStretch, buildCollider, placeInPalm, grip
 const sat = await loadChar('satria'), adit = await loadChar('adit'), rey = await loadChar('reyhan', { rotY: -Math.PI / 2 }), budi = await loadChar('budi', donor);
 const pakrt = await loadChar('pakrt', { ...donor, scale: 1.8 }), wowo = await loadChar('wowo', { scale: 1.95 }), mas = await loadChar('masbakso', { ...donor, scale: 1.62 }), amba = await loadChar('amba', { ...donor, scale: 1.8 });
 const CAST = [sat, adit, rey, budi, pakrt, wowo, mas, amba];
+{ const { installHands } = await import('./gjhand.js'); for (const C of CAST) installHands(C); }      // tangan voxel berjari (3 Des, gjhand.js); ?nohands=1 mematikan
+
 for (const C of CAST) { scene.add(C.root); scene.add(C.blob); C.root.visible = C.blob.visible = false; }
 const SRC = makeSource(sat);
 // readable body light (ep2 recipe): glossier cloth + warm fresnel rim; Budi stays matte

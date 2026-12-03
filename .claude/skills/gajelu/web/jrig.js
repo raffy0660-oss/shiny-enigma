@@ -532,7 +532,7 @@ export async function loadChar(name, { scale = 1.75, rotY = 0, donor = null, src
 }
 
 // ---------------- posing helpers ----------------
-export function resetPose(C) { for (const [n, b] of Object.entries(C.bones)) b.quaternion.copy(C.rest[n]); if (C.restHip) C.bones.Hip.position.copy(C.restHip); }
+export function resetPose(C) { for (const [n, b] of Object.entries(C.bones)) b.quaternion.copy(C.rest[n]); if (C.restHip) C.bones.Hip.position.copy(C.restHip); if (C.hands) C.hands.reset(); }   // tangan voxel (gjhand.js): jari kembali ke rileks
 const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _a = V(), _b = V();
 // rotate `bone` so that the direction bone->child points at world target
 export function aim(bone, child, target, weight = 1) {
@@ -606,6 +606,7 @@ export function clipPose(C, src, name, t, { weight = 1, inPlace = true, loop = t
       b.position.copy(restHip).addScaledVector(off, weight);
     }
   }
+  if (C.hands && C.hands.idle) C.hands.idle(t);      // jari rileks bernapas halus selama klip (setHand sesudahnya menimpa)
   return root;
 }
 

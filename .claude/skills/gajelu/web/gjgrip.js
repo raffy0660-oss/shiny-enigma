@@ -10,6 +10,7 @@
 //  Preset: gunting, botol_lem, karton, kecil (dijepit), tas (selempang di bahu + tangan di tali), tunjuk, lap, penghapus.
 import * as THREE from 'three';
 import { palmFrame, reachPalm, gripCurl, V } from './gjinteract.js';
+import { setHand } from './gjhand.js';       // hanya berpengaruh bila karakter punya C.hands (installHands); film Iman tidak memanggilnya
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion();
 const axis = (s, F) => { const sg = s.startsWith('-') ? -1 : 1, k = s.replace('-', ''); return F[k].clone().multiplyScalar(sg); };
 // gp: titik genggam (lokal benda). map: [[arahBenda, 'f'|'n'|'z'|'-f'..], [arahBenda2, ..]]. off: [sepanjang f, sepanjang n, melintang z] dari socket telapak, curl: tutupan jari
@@ -35,14 +36,15 @@ export function holdProp(C, P, obj, preset = 'kecil', { off = null, curl = null,
   const o = off || pr.off, gpW = F.pos.clone().addScaledVector(F.f, o[0]).addScaledVector(F.n, o[1]).addScaledVector(F.z, o[2]);
   obj.removeFromParent(); obj.scale.setScalar(scale); obj.quaternion.copy(q); obj.position.copy(gpW).sub(V(...pr.gp).multiplyScalar(scale).applyQuaternion(q)); obj.updateMatrixWorld(true);
   const parent = C.root.parent || C.root; parent.add(obj); obj.updateMatrixWorld(true); sock.attach(obj);        // attach menjaga transformasi dunia (skala benda tetap ukuran nyata)
-  obj.userData.heldBy = { C, P }; const cv = curl ?? pr.curl; obj.userData.curl = cv; return obj;
+  obj.userData.heldBy = { C, P }; obj.userData.presetName = typeof preset === 'string' ? preset : null; const cv = curl ?? pr.curl; obj.userData.curl = cv; return obj;
 }
 // panggil tiap frame SETELAH pose tulang: menutup jari (tidak mengubah benda: benda sudah anak socket telapak)
-export function applyCurl(C, P, obj) { try { gripCurl(C, P, obj?.userData?.curl ?? 0.7); } catch (e) { /* rig tanpa jari */ } }
+const HAND_OF = { gunting: ['genggam-gagang', 0.012], botol_lem: ['genggam-botol', 0.02], karton: ['pinch'], kecil: ['pegang-tutup'], tas: ['genggam-gagang', 0.012], penghapus: ['genggam-botol', 0.03] };
+export function applyCurl(C, P, obj) { if (C.hands) { const h = HAND_OF[obj?.userData?.presetName]; if (h) { setHand(C, P, h[0], 1, { r: h[1] }); return; } } try { gripCurl(C, P, obj?.userData?.curl ?? 0.7); } catch (e) { /* rig tanpa jari */ } }
 export function releaseProp(obj, parent) { obj.updateMatrixWorld(true); parent.attach(obj); delete obj.userData.heldBy; return obj; }
 // ---- tangan mengejar benda ----
 export function gripTool(C, P, world, { toward = null, curl = 0.9, roll = null } = {}) {
-  const f = toward ? toward.clone().sub(world).normalize() : null; const err = reachPalm(C, P, world, { n: f, f: roll || undefined, stretch: true }); try { gripCurl(C, P, curl); } catch (e) {} return err;
+  const f = toward ? toward.clone().sub(world).normalize() : null; const err = reachPalm(C, P, world, { n: f, f: roll || undefined, stretch: true }); if (C.hands) setHand(C, P, 'genggam-gagang', 1, { r: 0.02 }); else try { gripCurl(C, P, curl); } catch (e) {} return err;
 }
 export function holdTwo(C, obj, [la, lb], { curl = 0.9, towardCenter = true } = {}) {
   obj.updateMatrixWorld(true); const wa = obj.localToWorld(V(...la)), wb = obj.localToWorld(V(...lb)), mid = wa.clone().add(wb).multiplyScalar(0.5);

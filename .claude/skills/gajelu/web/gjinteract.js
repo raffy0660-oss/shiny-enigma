@@ -17,7 +17,8 @@ const UP = V(0, 1, 0), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion()
 // all donor-rigged characters share Satria's skeleton, so they share these values.
 const SAT = { L: { n: [-0.23, -0.011, 0.973], f: [0.02, 1, 0.016] }, R: { n: [-0.54, -0.006, 0.841], f: [0.015, 1, 0.017] } };
 export const PALM = { satria: SAT, pakrt: SAT, budi: SAT, wati: SAT, ucup: SAT, reyhan: SAT, wowo: SAT, adit: SAT };
-const axes = (C, P) => (PALM[C.name] || PALM[C.base?.name] || SAT)[P[0]];
+// SAT.n = punggung tangan (diukur 3 Des di pose-T: telapak ke bawah, ibu jari ke depan, n = +y). Tangan voxel (C.hands) memakai n = muka TELAPAK sebenarnya, jadi dibalik; blok lama simetris sehingga tak terlihat.
+const axes = (C, P) => { const a = (PALM[C.name] || PALM[C.base?.name] || SAT)[P[0]]; return C.hands ? { f: a.f, n: a.n.map((x) => -x) } : a; };
 
 export function basisOf(C) { const f = V(0, 0, 1).applyQuaternion(C.root.getWorldQuaternion(_q)).setY(0).normalize(); return { f, l: UP.clone().cross(f).normalize(), u: UP }; }
 
@@ -69,6 +70,7 @@ function rotBoneWorld(b, axis, ang) {
   b.quaternion.copy(pw.multiply(qr.multiply(qw))); b.updateMatrixWorld(true);
 }
 export function gripCurl(C, P, amount, thumb = 0.5) {
+  if (C.hands) { if (amount > 0.001) C.hands.curl(P, amount, thumb); return; }       // tangan voxel berjari (gjhand.js)
   if (amount <= 0.001 || !C.bones[P + 'Index1']) return;
   const F = palmFrame(C, P), axis = F.f.clone().cross(F.n).normalize();
   for (const [name, k] of [['Index', 1], ['Mid', 1.05], ['Ring', 1.0], ['Pinky', 0.9]]) for (const [j, a] of [[1, 0.75], [2, 0.95], [3, 0.7]]) { const b = C.bones[P + name + j]; if (b) rotBoneWorld(b, axis, amount * k * a); }

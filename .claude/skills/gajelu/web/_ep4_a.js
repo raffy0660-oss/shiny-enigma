@@ -51,6 +51,8 @@ const sat = await loadChar('satria'), ucup = await loadChar('ucup', { ...donor, 
 const mawar = await loadChar('mawar', { scale: 1.65 }), amba = await loadChar('amba', { ...donor, scale: 1.8 });      // amba = PEMILIK RUMAH (caption label is a role, never "PAK AMBA")
 if (!amba.setFace) amba.setFace = () => {};
 const CAST = [sat, ucup, rey, adit, budi, mawar, amba];
+const { installHands, setHand, setHandMix, handAnim, pinchPoint, tipWorld } = await import('./gjhand.js'); for (const C of CAST) installHands(C);      // tangan voxel berjari (3 Des, gjhand.js); ?nohands=1 mematikan
+
 for (const C of CAST) { scene.add(C.root); scene.add(C.blob); C.root.visible = C.blob.visible = false; }
 const SRC = makeSource(sat);
 const RIMU = [];          // live-tunable uniforms of the body shader

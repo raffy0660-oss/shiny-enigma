@@ -1,0 +1,18 @@
+<!doctype html><html><body style="margin:0;background:#cfc8d0">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'; import { loadChar, resetPose } from './jrig.js'; import { gripCurl, buildCollider } from './gjinteract.js';
+const Q = new URLSearchParams(location.search), names = (Q.get('n') || 'satria,reyhan,adit,wowo,mawar,ucup,budi,amba,wati,pakrt').split(',');
+const DON = { donor: 'satria', srcRotY: -Math.PI / 2 }; const CFG = { satria: {}, reyhan: { rotY: -Math.PI / 2 }, adit: {}, wowo: { scale: 1.95 }, mawar: { scale: 1.65 }, ucup: { ...DON, scale: 1.38 }, budi: DON, budi2: DON, amba: { ...DON, scale: 1.8 }, wati: { ...DON, scale: 1.68 }, pakrt: { ...DON, scale: 1.8 } };
+const s = new THREE.Scene(); s.background = new THREE.Color('#cfc8d0'); s.add(new THREE.HemisphereLight('#fff', '#998', 2.4)); const d = new THREE.DirectionalLight('#fff', 1.3); d.position.set(0.5, 1, 3); s.add(d);
+const S = 300, r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(S, S);
+const out = document.createElement('canvas'); out.width = S * names.length; out.height = S * 2; const g = out.getContext('2d');
+const cam = new THREE.PerspectiveCamera(30, 1, 0.01, 20);
+for (let i = 0; i < names.length; i++) { const C = await loadChar(names[i], CFG[names[i]] || {}); s.add(C.root); buildCollider(C);
+  for (let row = 0; row < 2; row++) { resetPose(C); C.root.updateMatrixWorld(true); if (row === 1) { gripCurl(C, 'R_', 1.2); }
+    // lengan pose turun-santai dari T-pose: kamera di sisi luar telapak kanan
+    const hp = C.bones.R_Palm.getWorldPosition(new THREE.Vector3()); cam.position.copy(hp).add(new THREE.Vector3(0.1, 0.35, 0.45)); cam.lookAt(hp); r.render(s, cam);
+    g.drawImage(r.domElement, i * S, row * S); g.fillStyle = '#222'; g.font = 'bold 16px sans-serif'; g.fillText(names[i] + (row ? ' gripCurl 1.2' : ' bind'), i * S + 6, row * S + 18); }
+  s.remove(C.root); }
+window.OUT = out.toDataURL('image/jpeg', 0.9); window.DONE = true;
+</script></body></html>

@@ -1,0 +1,31 @@
+<!doctype html><html><body style="margin:0;background:#cfc8d0">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Diagnosis tangan (3 Des): per karakter, bobot kulit jari vs telapak, jumlah pulau mesh tangan, jumlah "jari" pada penampang. tangan_diag.html?n=satria,ucup,...
+import * as THREE from 'three'; import { loadChar, resetPose } from './jrig.js';
+const Q = new URLSearchParams(location.search), names = (Q.get('n') || 'satria,reyhan,adit,wowo,mawar,ucup,budi,amba,wati,pakrt').split(',');
+const DON = { donor: 'satria', srcRotY: -Math.PI / 2 }; const CFG = { satria: {}, reyhan: { rotY: -Math.PI / 2 }, adit: {}, wowo: { scale: 1.95 }, mawar: { scale: 1.65 }, ucup: { ...DON, scale: 1.38 }, budi: DON, budi2: DON, amba: { ...DON, scale: 1.8 }, wati: { ...DON, scale: 1.68 }, pakrt: { ...DON, scale: 1.8 }, masbakso: { ...DON, scale: 1.62 } };
+const res = {}, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+for (const n of names) {
+  const C = await loadChar(n, CFG[n] || {}); C.root.updateMatrixWorld(true); const sk = C.skinned, geo = sk.geometry, si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight, B = sk.skeleton.bones, N = si.count;
+  const cls = (bn) => /^[LR]_(Thumb|Index|Middle|Ring|Pinky|Finger)/.test(bn) ? 'jari' : /^[LR]_Hand$/.test(bn) ? 'telapak' : null;
+  const o = { skinned: !!sk, tris: (geo.index ? geo.index.count : N) / 3, bones: B.length, fingerBones: B.filter((b) => cls(b.name) === 'jari').map((b) => b.name).length, verts: N, jariVert: 0, telapakVert: 0, wJari: 0, wTelapak: 0 };
+  const v = V(), side = { L: [], R: [] };
+  for (let i = 0; i < N; i++) { let bi = 0, bw = -1; for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w > bw) { bw = w; bi = si.getComponent(i, k); } }
+    const c = cls(B[bi].name); if (c === 'jari') o.jariVert++; if (c === 'telapak') o.telapakVert++;
+    for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k), cc = cls(B[si.getComponent(i, k)].name); if (cc === 'jari') o.wJari += w; if (cc === 'telapak') o.wTelapak += w; }
+    if (c) { sk.getVertexPosition(i, v); sk.applyBoneTransform(i, v); v.applyMatrix4(sk.matrixWorld); side[B[bi].name[0]].push(v.clone()); } }
+  // hand box + island count + finger slices (R side)
+  const hand = {}; for (const s of ['L', 'R']) { const pts = side[s]; if (pts.length < 10) { hand[s] = { n: pts.length }; continue; }
+    const bb = new THREE.Box3().setFromPoints(pts), sz = bb.getSize(V()); const wrist = C.bones[s + '_Hand'].getWorldPosition(V()); const far = pts.reduce((a, p) => (p.distanceTo(wrist) > a.distanceTo(wrist) ? p : a), pts[0]);
+    const dir = far.clone().sub(wrist).normalize(), len = pts.reduce((m, p) => Math.max(m, p.clone().sub(wrist).dot(dir)), 0);
+    // penampang pada 80% panjang: berapa kluster di sumbu lintang (celah > 0.25 * lebar rata-rata)?
+    const sl = pts.filter((p) => { const t = p.clone().sub(wrist).dot(dir); return t > len * 0.78 && t < len * 0.92; });
+    const lat = V().crossVectors(dir, V(0, 0, 1)); if (lat.lengthSq() < 0.1) lat.crossVectors(dir, V(0, 1, 0)); lat.normalize(); const vals = sl.map((p) => p.dot(lat)).sort((a, b) => a - b); let cl = vals.length ? 1 : 0, gap = 0; for (let i = 1; i < vals.length; i++) { const g = vals[i] - vals[i - 1]; if (g > 0.004) { cl++; gap = Math.max(gap, g); } }
+    hand[s] = { n: pts.length, size_cm: [sz.x, sz.y, sz.z].map((x) => +(x * 100).toFixed(1)), len_cm: +(len * 100).toFixed(1), clusterJariDiPenampang: cl, celahMaks_cm: +(gap * 100).toFixed(2) }; }
+  o.hand = hand; res[n] = o;
+  // ini hanya geometri; satu pose acak untuk cek gripCurl sekarang (rotasi jari tidak menggerakkan vertex kalau bobotnya 0)
+  C.root.removeFromParent();
+}
+window.RES = res; window.DONE = true;
+</script></body></html>

@@ -223,7 +223,7 @@ function trk(t) {
   const who = speaker(t), px = (a, b) => t >= a && t < b;
   const F = (C) => basis(C).f;
   // ---- the map: Adit leads with it (47.6-82.4) and compares it with the symbol (114.2-117.8)
-  if (t < 82.4 || px(114.2, 117.8)) { holdMap(adit, t, { show: true }); MAPH.group.scale.setScalar(0.5); hand(adit, 'L_', at(adit, 'Spine02', 0.3, 0.12, -0.05), { n: V3(0, 0, 1) }); const pt = pulse(50.8, 53.6, t) * (t < 53 ? 1 : 0) + pulse(54.0, 56.4, t); if (pt > 0.01 && t < 60) pointAt(adit, 'R_', rW(Sg(t) + 12, 0).add(V3(0, 1.2, 0))); else hand(adit, 'R_', at(adit, 'Spine02', 0.3, -0.12, -0.05), { n: V3(0, 0, 1) }); }
+  if (t < 82.4 || px(114.2, 117.8)) { holdMap(adit, t, { show: true }); MAPH.group.scale.setScalar(0.5); handMap(adit, 'L_', at(adit, 'Spine02', 0.3, 0.12, -0.05), { n: V3(0, 0, 1) }); const pt = pulse(50.8, 53.6, t) * (t < 53 ? 1 : 0) + pulse(54.0, 56.4, t); if (pt > 0.01 && t < 60) pointAt(adit, 'R_', rW(Sg(t) + 12, 0).add(V3(0, 1.2, 0))); else handMap(adit, 'R_', at(adit, 'Spine02', 0.3, -0.12, -0.05), { n: V3(0, 0, 1) }); }
   // ---- S4 47.6-59: leaving the clearing: Satria points at the way, Reyhan stretches, Mawar checks her shoes
   { const sw = pulse(49.8, 52.0, t); if (sw > 0.01) pointAt(sat, 'R_', rW(Sg(t) + 12, 0.5).add(V3(0, 1.0, 0)));
     const nr = pulse(56.2, 58.6, t); if (nr > 0.01) { hand(sat, 'R_', at(sat, 'Hip', 0.3, -0.25, 0.4).lerp(at(sat, 'Spine02', 0.5, -0.15, 0.15), nr), { n: V3(0, 1, 0) }); }

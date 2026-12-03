@@ -77,7 +77,8 @@ function twistPairs(t, who, k = 1) { let j = 0; while (j + 1 < SPK.length && SPK
 // Irav (2 Des): no gudang. Satria is already at home, puzzled, lifts the bottle with the map and looks at it, then opens it. Ucup is in the frame from the first second (on a stool, bored),
 // walks over while the map is on the table, and is at Satria's side at 14.1 ("Kak, itu apa, Kak?").
 // Coordinates: living room local (x -3.5..3.5, z -2.5..2.5, camera side +z). Satria stands BEHIND the table (z = -0.62) facing +z (the lens); +x = his left = the right of the frame.
-const hand = (C, P, target, o = {}) => reachPalm(C, P, target, { stretch: true, ...o }); globalThis.hand = hand; globalThis.gripCurl = gripCurl;
+const hand = (C, P, target, o = {}) => reachPalm(C, P, target, { stretch: true, ...o }); globalThis.hand = hand;
+const handMap = (C, P, target, o = {}) => { const e = hand(C, P, target, o); setHand(C, P, 'pinch', 1); return e; };      // tangan menjepit tepi peta/kertas: ibu jari + telunjuk, jari lain menekuk (3 Des) globalThis.gripCurl = gripCurl;
 const ML_ = MAPH.info.length, MW_ = MAPH.info.width;
 const LIV = { T: LVT.table, top: LVT.top, bt: LVT.bottle.clone(), mc: LVT.mapAnchor.clone().add(V3(0, 0.003, -ML_ / 2)), anchor: LVT.mapAnchor.clone(), cork: LVT.bottle.clone().add(V3(0, 0, 0.3)),
   uStart: LVT.stool.clone().setY(0), uHome: LVW(0.5, 0, -0.5), uYaw: -0.85, satYaw: 0, satTurn: 1.0 };      // v2: after 14 s Satria (yaw +1.3 = toward +x) and Ucup (yaw -1.3 = toward -x) stand FACE TO FACE, both 3/4 to the lens
@@ -157,8 +158,8 @@ function living(t, o = {}) {
 
 
 // ONE grip helper for everything held in a hand (Irav 3 Des, D): the prop is placed on the palm socket EVERY frame after the arm IK (no lag), the fingers close round it (rigs with finger bones), never parented loosely in world space
-function holdProp(C, P, obj, { off = V3(0, 0, 0), face = null, curl = 0.7, scale = null } = {}) {
-  const palm = wpos(C, P + 'Palm'); obj.visible = true; obj.position.copy(palm).add(off); if (face) obj.lookAt(face); if (scale) obj.scale.setScalar(scale); try { gripCurl(C, P, curl); } catch (e) {} return obj; }
+function holdProp(C, P, obj, { off = V3(0, 0, 0), face = null, curl = 0.7, scale = null, pose = null, r = null } = {}) {
+  const palm = wpos(C, P + 'Palm'); obj.visible = true; obj.position.copy(palm).add(off); if (face) obj.lookAt(face); if (scale) obj.scale.setScalar(scale); if (C.hands && pose) { setHand(C, P, pose, 1, { r }); return obj; } try { gripCurl(C, P, curl); } catch (e) {} return obj; }
 // ================= WHATSAPP GROUP (38.96-80.0, Irav 2 Des): Satria at home (kamar tamu, on the stool) with the phone; the friends only answer in the chat =================
 const WA4 = { title: 'GajeLu Gang', members: 'Satria, Budi Tubles, Reyhan WhatsApp, Adit Kalkulus, Mawar My Bini \u{1F495}\u{1F495}' };
 const WA4_MSGS = [     // t = start of the line in the VO (the bubble pops up exactly there); type = [start, end] of Satria typing in the input box
@@ -272,7 +273,7 @@ function yardMeet(t) {
   const ords = { SATRIA: sat, UCUP: ucup, REYHAN: rey, ADIT: adit, BUDI: budi, MAWAR: mawar }, base = { SATRIA: PI + 0.2, UCUP: PI + 0.6, REYHAN: PI + 0.25, ADIT: PI + 0.1, BUDI: PI - 0.1, MAWAR: PI - 0.6 };
   for (const [n, C] of Object.entries(ords)) { const P = YDP[n]; place(C, P, n === 'SATRIA' ? lerpYaw(base[n], yawTo(P, V3(-6.0, 0, -17.2)), ss(80.2, 80.9, t)) : lerpYaw(base[n], yawTo(P, YD.S), 0.8 * ss(80.2, 81.0, t))); play(C, n === 'REYHAN' && t > 81.1 && t < 82.2 ? 'cheer' : 'standing_relax', n === 'REYHAN' && t > 81.1 ? Math.min(t - 81.1, 2.6) : t * 0.8 + CAST.indexOf(C) * 1.3, n === 'REYHAN' && t > 81.1 ? { loop: false } : {}); }
   const sp_ = spkAt(t + 0.02);
-  holdMap(sat, t, { show: true }); hand(sat, 'R_', at(sat, 'Spine02', 0.3, -0.12, -0.05), { n: V3(0, 0, 1) }); hand(sat, 'L_', at(sat, 'Spine02', 0.3, 0.12, -0.05), { n: V3(0, 0, 1) });
+  holdMap(sat, t, { show: true }); handMap(sat, 'R_', at(sat, 'Spine02', 0.3, -0.12, -0.05), { n: V3(0, 0, 1) }); handMap(sat, 'L_', at(sat, 'Spine02', 0.3, 0.12, -0.05), { n: V3(0, 0, 1) });
   const pt = pulse(83.0, 84.3, t); if (pt > 0.01) hand(sat, 'R_', at(sat, 'Spine02', 0.36, -0.1, 0.18 * pt), { n: V3(0, 0, 1) });
   for (const [n, C] of Object.entries(ords)) { if (n === 'SATRIA') lookAtPoint(sat, t < 82.2 ? V3(-6.6, 1.0, -17.4).lerp(headOf(ucup), 0.4) : cam.position, 0.6); else lookAtPoint(C, headOf(sat), 0.6); }
   const nod = pulse(81.2, 82.2, t); for (const C of [ucup, rey, budi]) if (nod > 0.01) tiltHead(C, 0, 0.12 * Math.sin((t - 81.2) * 8) * nod, 0);
@@ -288,7 +289,7 @@ const CCAST = { sat, ucup, adit, rey, budi, mawar }, CNAME = { sat: 'SATRIA', uc
 const clPosByName = (nm) => { const k = Object.keys(CNAME).find((x) => CNAME[x] === nm); return k ? DP.clone().add(CLR[k]) : null; };
 const DIGGER = (n, t) => t >= 164.4 && (n === 'sat' || n === 'ucup' || (n === 'rey' && t >= 176.3));
 const ARR = { sat: [136.1, 141.0], ucup: [136.5, 141.2], adit: [135.9, 140.7], rey: [136.3, 141.1], budi: [137.0, 141.7], mawar: [137.3, 142.1] };
-function gripTool(C, P, world, curl = 0.92) { const l = basis(C).l.clone(); hand(C, P, world, { n: P === 'R_' ? l : l.negate(), stretch: true }); try { gripCurl(C, P, curl); } catch (e) {} }      // two-hand tools (shovel, hoe): the palm faces the handle (right palm toward the left, left palm toward the right), fingers close round it
+function gripTool(C, P, world, curl = 0.92) { const l = basis(C).l.clone(); hand(C, P, world, { n: P === 'R_' ? l : l.negate(), stretch: true }); if (C.hands) { setHand(C, P, 'genggam-gagang', 1, { r: 0.019 }); return; } try { gripCurl(C, P, curl); } catch (e) {} }      // jari menutup MENGITARI gagang (jari-jari 1,9 cm), tangan voxel      // two-hand tools (shovel, hoe): the palm faces the handle (right palm toward the left, left palm toward the right), fingers close round it
 function shovelPose(g, tip, h, spin = 0) { g.visible = true; g.position.copy(tip); g.quaternion.setFromUnitVectors(V3(0, 1, 0), h.clone().normalize()); g.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(V3(0, 1, 0), spin)); g.updateMatrixWorld(true); }
 // one digging stroke cycle (period 1.5 s): lift (back) -> plunge into the pit -> lever -> toss to the mound (-x side)
 function dig(C, S, t, ph, depth) {
@@ -314,10 +315,10 @@ function clearing(t) {
   for (const n of Object.keys(CCAST)) if (t < ARR[n][0] - 0.01) CCAST[n].root.visible = CCAST[n].blob.visible = false;
   const who = { ADIT: adit, REYHAN: rey, BUDI: budi, SATRIA: sat, MAWAR: mawar, UCUP: ucup }[spkAt(t + 0.02)];
   // ---- 142.3-145: Satria compares the map with the tree ("persis sama"); a 2D insert of the map pops in
-  if (t >= 142.3 && t < 145.2) { holdMap(sat, t, { show: true }); hand(sat, 'R_', at(sat, 'Spine02', 0.28, -0.12, 0.0), { n: V3(0, 0, 1) }); hand(sat, 'L_', at(sat, 'Spine02', 0.28, 0.12, 0.0), { n: V3(0, 0, 1) }); lookAtPoint(sat, tree, 0.5 * (0.5 + 0.5 * Math.sin(t * 3))); }
+  if (t >= 142.3 && t < 145.2) { holdMap(sat, t, { show: true }); handMap(sat, 'R_', at(sat, 'Spine02', 0.28, -0.12, 0.0), { n: V3(0, 0, 1) }); handMap(sat, 'L_', at(sat, 'Spine02', 0.28, 0.12, 0.0), { n: V3(0, 0, 1) }); lookAtPoint(sat, tree, 0.5 * (0.5 + 0.5 * Math.sin(t * 3))); }
   if (MAPCANVAS && t > 142.35 && t < 144.6) overlay(() => insertCard(MAPCANVAS, t, 142.4, 144.5, { cy: 0.2, w: 0.36, rot: -0.04 }));
   // ---- 145.1-154: Adit shows the X (points at the ground), Reyhan dreams of gold bars, then money (arms up, rubs hands)
-  if (t >= 145.2 && t < 154.3) { holdMap(adit, t, { show: false }); hand(adit, 'L_', at(adit, 'Spine02', 0.3, 0.12, -0.05), { n: V3(0, 0, 1) }); const pt = pulse(146.0, 148.2, t); if (pt > 0.01) pointAt(adit, 'R_', V3(DP.x, 0.05, DP.z)); else hand(adit, 'R_', at(adit, 'Spine02', 0.3, -0.12, -0.05), { n: V3(0, 0, 1) });
+  if (t >= 145.2 && t < 154.3) { holdMap(adit, t, { show: false }); handMap(adit, 'L_', at(adit, 'Spine02', 0.3, 0.12, -0.05), { n: V3(0, 0, 1) }); const pt = pulse(146.0, 148.2, t); if (pt > 0.01) pointAt(adit, 'R_', V3(DP.x, 0.05, DP.z)); else handMap(adit, 'R_', at(adit, 'Spine02', 0.3, -0.12, -0.05), { n: V3(0, 0, 1) });
     const dm = pulse(148.9, 151.6, t); if (dm > 0.01) { hand(rey, 'R_', at(rey, 'Hip', 0.2, -0.35, 0.55 * dm + 0.1 * Math.sin(t * 8) * dm)); hand(rey, 'L_', at(rey, 'Hip', 0.2, 0.35, 0.55 * dm + 0.1 * Math.cos(t * 8) * dm)); leanSpine(rey, basis(rey).f, -0.1 * dm); }
     const mo = pulse(152.2, 154.0, t); if (mo > 0.01) rubHands(rey, t); }
   // ---- 154.4-162.5: Mawar keeps away from the soil (hand on hip, one foot lifted, disgusted), Satria answers dryly

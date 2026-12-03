@@ -21,6 +21,8 @@ const wowo = NEED.wowo ? await loadChar('wowo', { scale: 1.95 }) : null;
 const budi = NEED.budi ? await loadChar('budi', donor) : null;           // WITH the goldfish bowl on his head (the reveal)
 const budi2 = NEED.budi2 ? await loadChar('budi2', donor) : null;        // WITHOUT the fish (flashback in the thought bubble)
 const CAST = [sat, wowo, budi, budi2].filter(Boolean);
+{ const { installHands } = await import('./gjhand.js'); for (const C of CAST) installHands(C); }      // tangan voxel berjari (3 Des, gjhand.js); ?nohands=1 mematikan
+
 for (const C of CAST) { scene.add(C.root); scene.add(C.blob); C.root.visible = C.blob.visible = false; }
 const SRC = makeSource(sat);
 // Irav (30 Nov): stronger, more readable lighting on the bodies -> glossier cloth (env reflections show), warm fresnel rim that wraps the silhouette
