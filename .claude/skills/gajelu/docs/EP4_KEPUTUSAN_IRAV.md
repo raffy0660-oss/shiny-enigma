@@ -26,3 +26,4 @@ Berlaku untuk semua staf. Menimpa storyboard bila bertabrakan.
 
 ## Status 3 Des: render Part 1 v4 DITUNDA (Irav punya proyek lebih genting: animasi iman/islam/ihsan)
 Lanjutkan besok: cd /root/gajelu && nohup bash scripts/render_ep4.sh 1 3 > /tmp/ep4p1.log 2>&1 &  (resumable; 1014/4541 frame sudah ada di out/ep4_p1_frames_1080x1920; server: bash scripts/serve.sh 8771). Audio v2 siap: out/ep4_p1_audio.wav; lalu bash scripts/mux_ep4.sh 1. Part 2: scene sebagian ada (web/ep4/p2_*.js), tunggu kamera/gerak v4 diterapkan.
+20. (3 Des) Saat karakter menghadap ke lawan bicara: JANGAN memiringkan/membungkuk badan (lean/tilt). Cukup kepala saja yang berputar (neck/head yaw), atau badan ikut berputar (yaw pinggul/tulang belakang, tetap tegak). Tidak ada kemiringan badan ke samping/depan hanya untuk menoleh. Berlaku untuk Ep4 dan seterusnya.
