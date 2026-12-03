@@ -152,7 +152,8 @@ globalThis.NTS = NAMES.map((n, i) => { const C = CHARS[n], I = IMAN[n]; C.root.p
   const N = nameTag(C, I.label, V(NTA[n]), { role: I.role, accent: I.accent, screenH: n === 'butuha' ? 0.085 : 0.075, lift: n === 'butuha' ? 0.07 : 0.07 + (i % 2) * 0.16, tHold: 1.8 }); return N; });
 // ---------------- koreografi ----------------
 const REST_UNTIL = () => V(97.05);
-function reachNeed(C, P, tg) { const sh = wpos(C, P + 'Upperarm'); return Math.max(0, sh.distanceTo(tg) - 0.5 * SC[NAME_OF.get(C)]); }
+function rc(C, P, tgt, o) { const sh = wpos(C, P + 'Upperarm'), mx = C.armL * 0.97 + wpos(C, P + 'Palm').distanceTo(wpos(C, P + 'Hand')), d = tgt.distanceTo(sh); const t2 = d > mx ? sh.clone().add(tgt.clone().sub(sh).multiplyScalar(mx / d)) : tgt; return reachPalm(C, P, t2, { ...o, stretch: false }); }       // jangkauan dijepit ke panjang lengan asli (tanpa melar)
+function reachNeed(C, P, tg) { const sh = wpos(C, P + 'Upperarm'); return Math.max(0, sh.distanceTo(tg) - C.armL * 0.9); }
 const spkNow = (t) => { const j = spkIdx(t), s = SPKV[j]; return WHOK[s[2]] && t >= s[0] - 0.25 && t <= s[1] + 0.3 ? { n: WHOK[s[2]], a: s[0], b: s[1] } : null; };
 function choreo(t) {
   hideAll(); resetProps(t); if (t < V(2.95) - 1e-6) { return; }
@@ -165,8 +166,9 @@ function choreo(t) {
   // 2) segmen aktif -> sasaran, badan maju/condong bila jangkauan jauh
   const segs = ARMS.filter((s) => t >= s.t0 - s.ramp && t <= s.t1 + s.ramp).map((s) => { const w = segW(s, t), C = CHARS[s.n]; const o = s.fn(t, C); const tg = o.isVector3 ? { p: o } : o; return { s, w, C, tg }; });
   for (const n of NAMES) { if (!CHARS[n].root.visible || n === 'butuha') continue; const C = CHARS[n], mine = segs.filter((q) => q.s.n === n && q.w > 0.01); if (!mine.length) continue; const walking = locOf(n, t).walk && locOf(n, t).walk.w > 0.05; if (walking && !(n === 'asadun')) continue;
-    let shift = V3(), lean = 0; for (const q of mine) { const need = reachNeed(C, q.s.P, q.tg.p), dir = q.tg.p.clone().sub(C.root.position).setY(0); if (dir.lengthSq() > 1e-6) dir.normalize(); const k = Math.min(1, need / 0.4) * q.w * q.s.lean; if (k > 0) { shift.addScaledVector(dir, 0.3 * k); lean = Math.max(lean, 0.33 * k); } }
-    if (shift.length() > 0.34) shift.setLength(0.34); { const q = C.root.position.clone().add(shift), ex = TB.hx + 0.27, ez = TB.hz + 0.27, dx = q.x - TB.c.x, dz = q.z - TB.c.z; if (Math.abs(dx) < ex && Math.abs(dz) < ez) { const ox = ex - Math.abs(dx), oz = ez - Math.abs(dz); if (oz < ox) q.z = TB.c.z + Math.sign(dz || (C.root.position.z - TB.c.z)) * ez; else q.x = TB.c.x + Math.sign(dx || (C.root.position.x - TB.c.x)) * ex; shift = q.sub(C.root.position); } }
+    let shift = V3(), lean = 0; for (const q of mine) { const need = reachNeed(C, q.s.P, q.tg.p), dir = q.tg.p.clone().sub(C.root.position).setY(0); if (dir.lengthSq() > 1e-6) dir.normalize(); const k = Math.min(1, need / 0.55) * q.w * q.s.lean; if (k > 0) { shift.addScaledVector(dir, 0.5 * k); lean = Math.max(lean, 0.42 * k); } }
+    if (shift.length() > 0.42) shift.setLength(0.42); { const q = C.root.position.clone().add(shift), ex = TB.hx + 0.3, ez = TB.hz + 0.2, dx = q.x - TB.c.x, dz = q.z - TB.c.z; if (Math.abs(dx) < ex && Math.abs(dz) < ez) { const ox = ex - Math.abs(dx), oz = ez - Math.abs(dz); if (oz < ox) q.z = TB.c.z + Math.sign(dz || (C.root.position.z - TB.c.z)) * ez; else q.x = TB.c.x + Math.sign(dx || (C.root.position.x - TB.c.x)) * ex; shift = q.sub(C.root.position); } }
+    for (const n2 of NAMES) { const o = CHARS[n2]; if (o === C || !o.root.visible) continue; for (let g = 0; g < 8; g++) { const q = C.root.position.clone().add(shift); if (q.setY(0).distanceTo(o.root.position.clone().setY(0)) >= 0.62) break; shift.multiplyScalar(0.7); } }
     if (shift.lengthSq() > 0) { C.root.position.add(shift); C.root.updateMatrixWorld(true); }
     if (lean > 0.01) { const d = mine.reduce((a, q) => a.add(q.tg.p.clone().sub(C.root.position).setY(0)), V3()).normalize(); leanSpine(C, d, lean); C.root.updateMatrixWorld(true); } }
   // erlangga bersandar (shot 3) + hormat kecil lain
@@ -180,18 +182,20 @@ function choreo(t) {
   // 4) tangan: istirahat di tepi meja (kiri), lalu segmen eksplisit, lalu gestur ketukan kata untuk pembicara (tangan kanan)
   for (const n of STUDENTS) { const C = CHARS[n]; const rw = 1 - ss(REST_UNTIL() - 0.2, REST_UNTIL() + 0.3, t); resetStretch(C);
     for (const P of ['L_', 'R_']) { const exp = segs.filter((q) => q.s.n === n && q.s.P === P).reduce((a, q) => Math.max(a, q.w), 0); const rest = P === 'L_' ? rw : 0;
-      if (rest > 0.01 && !Q.get('norest')) { const e = restEdge(n, P); reachPalm(C, P, wpos(C, P + 'Palm').lerp(e, rest), { n: ND, f: fwdOf(C), w: rest, stretch: true }); } } }
+      if (rest > 0.01 && !Q.get('norest')) { const e = restEdge(n, P); rc(C, P, wpos(C, P + 'Palm').lerp(e, rest), { n: ND, f: fwdOf(C), w: rest }); } } }
   for (const q of segs) { if (q.w < 0.01) continue; const { s, C, tg } = q; const cur = wpos(C, s.P + 'Palm'); const n = s.nrm ? (typeof s.nrm === 'function' ? s.nrm(C, t) : s.nrm) : (tg.n || ND), f = tg.f || (s.fwd ? s.fwd : fwdOf(C));
-    reachPalm(C, s.P, cur.lerp(tg.p, q.w), { n, f, w: Math.min(1, q.w * 1.2), stretch: true }); C.root.updateMatrixWorld(true);
+    rc(C, s.P, cur.lerp(tg.p, q.w), { n, f, w: Math.min(1, q.w * 1.2) }); C.root.updateMatrixWorld(true);
     if (s.hold && t >= s.hold.t0 && t <= s.hold.t1 && q.w > 0.9) { const P = PRP[s.hold.key]; holdProp(C, s.P, P.g, P.preset, { scale: P.scale }); applyCurl(C, s.P, P.g); } }
   // beat gestures (pembicara, tangan kanan) bila tidak ada segmen eksplisit
   { const sp = spkNow(t); if (sp && sp.n !== 'butuha' || sp && sp.n === 'butuha') { const C = CHARS[sp.n], exp = segs.filter((q) => q.s.n === sp.n && q.s.P === 'R_').reduce((a, q) => Math.max(a, q.w), 0), w = ss(sp.a - 0.2, sp.a + 0.2, t) * (1 - ss(sp.b - 0.1, sp.b + 0.35, t)) * (1 - exp) * (sp.n === 'butuha' ? 0.9 : 0.75);
       if (w > 0.02 && !(sp.n !== 'butuha' && t >= T_WALK0())) { const tv = voT(t); let p = 0; for (let k = 0; k < ONSETS.length; k++) { const u = tv - ONSETS[k]; if (u < 0) break; if (u > 0.5) continue; p += Math.sin(Math.min(1, u / 0.12) * Math.PI / 2) * Math.exp(-u / 0.22); } p = Math.min(1, p);
-        const tgt = at(C, 'Spine02', 0.3 + 0.04 * p, -0.14 + 0.04 * Math.sin(tv * 1.7), -0.12 + 0.12 * p); reachPalm(C, 'R_', wpos(C, 'R_Palm').lerp(tgt, w), { n: NU.clone().multiplyScalar(0.5).add(basis(C).l.multiplyScalar(0.8)), f: fwdOf(C), w, stretch: true }); } } }
+        const tgt = at(C, 'Spine02', 0.3 + 0.04 * p, -0.14 + 0.04 * Math.sin(tv * 1.7), -0.12 + 0.12 * p); rc(C, 'R_', wpos(C, 'R_Palm').lerp(tgt, w), { n: NU.clone().multiplyScalar(0.5).add(basis(C).l.multiplyScalar(0.8)), f: fwdOf(C), w }); } } }
   // 5) efek properti
   { const cu = ss(V(71.0), V(72.35), t); const o = 0.5 + 0.5 * Math.cos(2 * Math.PI * (t - V(71.05)) / 0.3); TL.scissors.setOpen(t >= V(71.0) && t <= V(72.4) ? o : 0.3);
     TL.glue.setSqueeze(Math.max(t > V(66.8) && t < V(69.0) ? 0.8 : 0, t > V(72.4) && t < V(73.8) ? 0.8 : 0)); }
   { const k = t > V(72.3); CUTPIECE.visible = k; if (k) { CUTPIECE.scale.set(0.32, 1, 0.5); CUTPIECE.position.set(0.40 + 0.06 * ss(V(72.3), V(72.9), t), TABLE_Y, -0.33 - 0.02); CUTPIECE.rotation.set(0, 0.2 + 0.2 * ss(V(72.3), V(72.9), t), 0); }
     const u = (t - V(72.2)) / 0.45; SCRAP.visible = u > 0 && u < 1.2; if (SCRAP.visible) { SCRAP.position.set(0.5, Math.max(TABLE_Y, TABLE_Y + 0.12 - 4.9 * u * u * 0.2), -0.35); SCRAP.rotation.set(u * 4, u * 2, 0); } }
+  // close-up: tokoh lain yang lebih dekat ke kamera daripada subjek (penghalang latar depan) disingkirkan dari shot
+  if (!SAMPLING && cam) { const sg = segAt(sceneAt(t), t); if (sg.subj && sg.kind !== 'wide' && sg.kind !== 'med') { const sC = CHARS[sg.subj]; if (sC.root.visible) { const ds = cam.position.distanceTo(headOf(sC)); for (const n of NAMES) { const C = CHARS[n]; if (C !== sC && C.root.visible && cam.position.distanceTo(headOf(C)) < ds - 0.15) { C.root.visible = C.blob.visible = false; for (const k of Object.keys(PRP)) if (PRP[k].g.userData.heldBy && PRP[k].g.userData.heldBy.C === C) PRP[k].g.visible = false; } } } } }
   scene.updateMatrixWorld(true);
 }

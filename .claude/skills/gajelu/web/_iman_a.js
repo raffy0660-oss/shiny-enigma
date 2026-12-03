@@ -70,7 +70,7 @@ const grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, flash: { v
     vec2 q = vUv - .5; q.x *= .75; c *= 1. - smoothstep(.45, .95, length(q)) * uVig; c += flash; c *= 1. - fade; gl_FragColor = vec4(c, 1.); }` });
 composer.addPass(grade); composer.addPass(new OutputPass());
 // TUNE: seluruh resep grade (bisa diganti lewat query ?sat=0.7&ex=0.8 ...). Cahaya per waktu datang dari SCH.lightAt(u) (progres dingin -> hangat).
-const TUNE = globalThis.TUNE = { exK: 1.12, con: 1.13, warmK: 0.25, sat: 0.44, satHi: 0.8, knee: 0.72, kneeS: 0.8, cream: 0.4, liftR: 0.014, liftG: 0.014, liftB: 0.03, gainR: 0.9, gainG: 0.88, gainB: 0.86, shA: 0.08, shR: 0.45, shG: 0.52, shB: 0.75, shMulR: 0.95, shMulG: 1.0, shMulB: 1.07, shMulW: 0.35, vig: 0.12, bloom: 0.07, warmR: 1.0, warmG: 1.0, warmB: 1.0 };
+const TUNE = globalThis.TUNE = { exK: 1.12, con: 1.13, warmK: 0.25, sat: 0.4, satHi: 0.8, knee: 0.72, kneeS: 0.8, cream: 0.4, liftR: 0.014, liftG: 0.014, liftB: 0.03, gainR: 0.9, gainG: 0.88, gainB: 0.86, shA: 0.08, shR: 0.45, shG: 0.52, shB: 0.75, shMulR: 0.95, shMulG: 1.0, shMulB: 1.07, shMulW: 0.35, vig: 0.12, bloom: 0.07, warmR: 1.0, warmG: 1.0, warmB: 1.0 };
 for (const k of Object.keys(TUNE)) if (Q.get(k) !== null) TUNE[k] = +Q.get(k);
 
 // ---------------- pemeran ----------------

@@ -53,9 +53,9 @@ function mood(t, S, c) {
   const ext1 = t < V(2.95) - 1e-6, u = lightU(voT(t)), E = SCH.lightAt(u);
   ext.group.visible = ext1; cls.useExternalLight(ext1);
   if (ext1) { ext.setLight(u); ext.setRain(1); } cls.setLight(u); cls.setRain(1 - 0.8 * ss(0.7, 1, u));
-  renderer.toneMappingExposure = E.ex * TUNE.exK * (S.exK || 1) * (ext1 ? 0.84 : 1);
-  const g = grade.uniforms; g.uSh.value.set(TUNE.shR, TUNE.shG, TUNE.shB); g.uShA.value = TUNE.shA; g.uSat.value = TUNE.sat * (ext1 ? 1.5 : 1); g.uSatHi.value = TUNE.satHi; g.uShMul.value.set(TUNE.shMulR, TUNE.shMulG, TUNE.shMulB, TUNE.shMulW); g.uKnee.value = TUNE.knee; g.uKS.value = TUNE.kneeS; g.uCream.value = TUNE.cream;
-  g.uLift.value.set(TUNE.liftR, TUNE.liftG, TUNE.liftB); g.uGain.value.set(TUNE.gainR, TUNE.gainG, TUNE.gainB); g.uCon.value = TUNE.con * (ext1 ? 1.12 : 1); const wk = TUNE.warmK, ww = ss(0.35, 1.0, u); g.uWarm.value.set(TUNE.warmR * lerp(1.07, 1.0 + 0.17 * wk + 0.02, ww), TUNE.warmG * lerp(1.0, 0.98, ww), TUNE.warmB * lerp(0.91, 1.0 - 0.27 * wk - 0.02, ww)); g.uVig.value = TUNE.vig; BLOOM.strength = TUNE.bloom * (1 + 0.8 * ss(0.9, 1, u));
+  renderer.toneMappingExposure = E.ex * TUNE.exK * (S.exK || 1) * (ext1 ? 0.84 : 1) * (segAt(S, t).kind === 'mcu' ? 0.9 : 1);
+  const g = grade.uniforms; g.uSh.value.set(TUNE.shR, TUNE.shG, TUNE.shB); g.uShA.value = TUNE.shA; const insK = segAt(S, t).kind === 'ins'; g.uSat.value = TUNE.sat * (ext1 ? 1.5 : 1) * (insK ? -0.05 : (segAt(S, t).kind === 'mcu' ? 0.45 : 1)); g.uSatHi.value = TUNE.satHi; g.uShMul.value.set(TUNE.shMulR, TUNE.shMulG, TUNE.shMulB, TUNE.shMulW); g.uKnee.value = TUNE.knee; g.uKS.value = TUNE.kneeS; g.uCream.value = TUNE.cream;
+  g.uLift.value.set(TUNE.liftR, TUNE.liftG, TUNE.liftB); g.uGain.value.set(TUNE.gainR, TUNE.gainG, TUNE.gainB); g.uCon.value = TUNE.con * (ext1 ? 1.12 : 1) * (insK ? 1.05 : 1) * (segAt(S, t).kind === 'mcu' ? 1.12 : 1); const wk = TUNE.warmK, ww = ss(0.35, 1.0, u); g.uWarm.value.set(TUNE.warmR * lerp(1.07, 1.0 + 0.17 * wk + 0.02, ww), TUNE.warmG * lerp(1.0, 0.98, ww), TUNE.warmB * lerp(0.91, 1.0 - 0.27 * wk - 0.02, ww)); g.uVig.value = TUNE.vig; BLOOM.strength = TUNE.bloom * (1 + 0.8 * ss(0.9, 1, u));
   BEAM.intensity = ext1 ? 0 : (+(Q.get('beam') || 140)) * ss(V(121.0), V(125.5), t) * (0.8 + 0.2 * ss(V(125.5), V(128.5), t));
   const dir = c.tgt.clone().sub(cam.position).setY(0).normalize(), sd = V3(-dir.z, 0, dir.x); RIM.position.copy(c.tgt).addScaledVector(dir, 5).addScaledVector(sd, 2).add(V3(0, 3.5, 0)); RIM.target.position.copy(c.tgt); RIM.target.updateMatrixWorld(); RIM.intensity = ext1 ? 0 : 0.4;
   if (ext1) { EXTCAM.position.copy(ext.group.worldToLocal(cam.position.clone())); ext.update(t, EXTCAM); ext.focus(EXTCAM.position.x, EXTCAM.position.z - 6, 16); } else cls.update(t);
@@ -126,7 +126,8 @@ function applyWalk(C, wk, t) { place(C, wk.P, wk.yaw); idlePose(C, t); if (wk.w 
 
 // ---------------- kamera close-up pembicara 16:9: kamera di DEPAN wajah (3/4), wajah di sepertiga, jangan memotong kepala ----------------
 const SAMP = new Map();
-function sampleAll(t) { const k = Math.round(t * 24); if (SAMP.has(k)) return SAMP.get(k); const S = sceneAt(t); hideAll(); S.perform(t); scene.updateMatrixWorld(true); const m = new Map(); for (const C of CAST) if (C.root.visible) m.set(C, { h: headOf(C).clone(), f: headFace(C), b: basis(C).f.clone(), chest: wpos(C, 'Spine02'), p: C.root.position.clone() }); SAMP.set(k, m); return m; }
+let SAMPLING = false;
+function sampleAll(t) { const k = Math.round(t * 24); if (SAMP.has(k)) return SAMP.get(k); const S = sceneAt(t); hideAll(); SAMPLING = true; try { S.perform(t); } finally { SAMPLING = false; } scene.updateMatrixWorld(true); const m = new Map(); for (const C of CAST) if (C.root.visible) m.set(C, { h: headOf(C).clone(), f: headFace(C), b: basis(C).f.clone(), chest: wpos(C, 'Spine02'), p: C.root.position.clone() }); SAMP.set(k, m); return m; }
 const HTOP = new Map(CAST.map((C) => { C.root.position.set(0, 0, 0); C.root.rotation.set(0, 0, 0); resetPose(C); C.root.updateMatrixWorld(true); return [C, new THREE.Box3().setFromObject(C.model || C.root).max.y - wpos(C, 'Head').y]; }));
 const FACEOFF = 0.27;    // pusat wajah di atas tulang Head
 // CU('rafi', t0, t1, {hf0, hf1, ang, side, fy, push:[delay,to], lookTo:'nama', dy, ots})   hf = tinggi bingkai di subjek (m)
@@ -136,7 +137,7 @@ function CU(who, t0, t1, o = {}) {
   return { t0, t1, kind, subj: who, dof: o.dof ?? 0.0035, maxblur: o.maxblur ?? 0.008, exK: o.exK,
     fx: still ? (o.fx || []) : [o.drift ? GC.drift({ t0, zoomPct_s: o.drift, panPct_s: 0 }) : GC.push({ t0: t0 + Math.min(hold, (t1 - t0) / 3), t1: t1 - 0.1, to: pushTo, ease: GC.EASE.asym(2, 1.6) }), ...(o.fx || [])],
     keys: () => { const C = CHARS[who], tm = (t0 + t1) / 2, m = sampleAll(Math.min(t1 - 0.05, Math.max(t0, tm))), r = m.get(C); if (!r) return [K(t0, [0, 1.6, 3], [0, 1.4, 0], 34), K(t1, [0, 1.6, 3], [0, 1.4, 0], 34)];
-      const fc = r.h.clone().add(V3(0, FACEOFF + dy, 0)), dist = Math.min(2.3, hf0 / (2 * Math.tan(fov * Math.PI / 360))), fovE = 2 * Math.atan(hf0 / (2 * dist)) * 180 / Math.PI, f0 = (o.yaw !== undefined ? V3(Math.sin(o.yaw), 0, Math.cos(o.yaw)) : r.f.clone());
+      const fc = r.h.clone().add(V3(0, FACEOFF + dy, 0)), dist = Math.min(2.7, hf0 / (2 * Math.tan(fov * Math.PI / 360))), fovE = 2 * Math.atan(hf0 / (2 * dist)) * 180 / Math.PI, f0 = (o.yaw !== undefined ? V3(Math.sin(o.yaw), 0, Math.cos(o.yaw)) : r.f.clone());
       const segD = (A, Bp, Pp) => { const ab = Bp.clone().sub(A), u = Math.max(0, Math.min(1, Pp.clone().sub(A).dot(ab) / ab.lengthSq())); return A.clone().addScaledVector(ab, u).distanceTo(Pp); };
       const camAt = (a, k = 1) => { const d = f0.clone().applyAxisAngle(upV, a); return V3(fc.x + d.x * dist * k, fc.y + 0.03, fc.z + d.z * dist * k); };
       const score = (p, relax) => { if (Math.abs(p.x) > 3.45 || p.z > 3.05 || p.z < -3.05) return -9; let mn = 9; for (const [D, q] of m) if (D !== C) { mn = Math.min(mn, (p.distanceTo(q.h) - 1.0) * relax, (p.distanceTo(q.chest) - 0.9) * relax, (segD(p, fc, q.h) - 0.5) * relax, (segD(p, fc, q.chest) - 0.45) * relax); } return mn; };
@@ -155,7 +156,7 @@ const COL = { ARIP: '#f2c36b', ERLANGGA: '#f0a79a', ASADUN: '#8fd0f0', RAFI: '#a
 const LABEL = { GURU: 'BU TUHA' };
 const CAPS = (() => { const caps = []; let cur = null;
   for (let i = 0; i < VW.length; i++) { const [a, b, tx] = VW[i], prevEnd = i ? VW[i - 1][1] : 0, spk = SPK[(() => { let j = 0; for (let k = 0; k < SPK.length; k++) if (SPK[k][0] - 0.05 <= a) j = k; return j; })()][2];
-    if (!cur || cur.words.length >= 6 || a - prevEnd > 0.5 || /[.?!,]$/.test(cur.words[cur.words.length - 1]) || spk !== cur.spk || b - cur.t0 > 3.6) { cur = { t0: a, words: [], end: b, spk }; caps.push(cur); } cur.words.push(tx); cur.end = b; }
+    if (!cur || cur.words.length >= 6 || a - prevEnd > 0.5 || (/[.?!]$/.test(cur.words[cur.words.length - 1]) || (/,$/.test(cur.words[cur.words.length - 1]) && cur.words.length >= 3)) || spk !== cur.spk || b - cur.t0 > 3.6) { cur = { t0: a, words: [], end: b, spk }; caps.push(cur); } cur.words.push(tx); cur.end = b; }
   for (let i = 0; i < caps.length; i++) { const nx = caps[i + 1]; caps[i].text = caps[i].words.join(' ').toUpperCase().replace(/[,]$/, ''); caps[i].t1 = nx && nx.t0 - caps[i].end < 0.45 ? nx.t0 : caps[i].end + 0.3; } return caps; })();
 globalThis.CAPS = CAPS;
 function watermark() { const fs = 30 * W / 1080, x = 34 * W / 1920, y = 56 * H / 1080; og.save(); og.font = `900 ${fs}px M`; og.textAlign = 'left'; og.textBaseline = 'alphabetic'; og.shadowColor = 'rgba(0,0,0,.45)'; og.shadowBlur = fs * 0.25; og.shadowOffsetY = fs * 0.05;
