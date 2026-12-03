@@ -1,0 +1,4857 @@
+{
+"0": {
+"video": "AhaTik_kacaurus_0ec5ae22-0955-44bf-b8de-e196f98ed844_",
+"K": true,
+"t0": 0.0,
+"t1": 2.567,
+"dur": 2.567,
+"kelas": [
+"push-in"
+],
+"kata": "Udah seminggu, tiap hujan gang gue"
+},
+"1": {
+"video": "AhaTik_kacaurus_0ec5ae22-0955-44bf-b8de-e196f98ed844_",
+"K": true,
+"t0": 12.867,
+"t1": 14.433,
+"dur": 1.567,
+"kelas": [
+"roll"
+],
+"kata": "Tahun ini pinggangnya encok,"
+},
+"2": {
+"video": "AhaTik_kacaurus_0ec5ae22-0955-44bf-b8de-e196f98ed844_",
+"K": true,
+"t0": 23.667,
+"t1": 26.333,
+"dur": 2.667,
+"kelas": [
+"push-in"
+],
+"kata": "duit iuran setahun itu jadi uang jajan gue."
+},
+"3": {
+"video": "AhaTik_kacaurus_0ec5ae22-0955-44bf-b8de-e196f98ed844_",
+"K": true,
+"t0": 36.967,
+"t1": 39.833,
+"dur": 2.867,
+"kelas": [
+"push-in",
+"tilt-bawah"
+],
+"kata": "sampai subuh airnya belum turun juga."
+},
+"4": {
+"video": "AhaTik_kacaurus_0ec5ae22-0955-44bf-b8de-e196f98ed844_",
+"K": true,
+"t0": 51.1,
+"t1": 53.1,
+"dur": 2.0,
+"kelas": [
+"statis"
+],
+"kata": "Juri enggak nyemplung ya, Kak?"
+},
+"5": {
+"video": "AhaTik_kacaurus_0ec5ae22-0955-44bf-b8de-e196f98ed844_",
+"K": true,
+"t0": 61.833,
+"t1": 64.667,
+"dur": 2.833,
+"kelas": [
+"push-in"
+],
+"kata": "Kak, HP kamu nyemplung lagi?"
+},
+"6": {
+"video": "AhaTik_kacaurus_0ec5ae22-0955-44bf-b8de-e196f98ed844_",
+"K": true,
+"t0": 75.567,
+"t1": 77.733,
+"dur": 2.167,
+"kelas": [
+"push-in",
+"pan-kanan",
+"tilt-atas",
+"roll"
+],
+"kata": "Gue tarik nafas, terus"
+},
+"7": {
+"video": "AhaTik_kacaurus_0ec5ae22-0955-44bf-b8de-e196f98ed844_",
+"K": true,
+"t0": 89.267,
+"t1": 90.433,
+"dur": 1.167,
+"kelas": [
+"statis"
+],
+"kata": "Ternyata spanduk,"
+},
+"8": {
+"video": "AhaTik_kacaurus_0ec5ae22-0955-44bf-b8de-e196f98ed844_",
+"K": true,
+"t0": 98.967,
+"t1": 101.033,
+"dur": 2.067,
+"kelas": [
+"push-in"
+],
+"kata": "Lah, Kak, kamu nemu apa?"
+},
+"9": {
+"video": "AhaTik_kacaurus_219418f5-8ed1-4d1e-8272-ca0edd8b34d7_",
+"K": true,
+"t0": 0.0,
+"t1": 3.133,
+"dur": 3.133,
+"kelas": [
+"push-in"
+],
+"kata": "Jam tiga pagi, di dapur rumah gue,"
+},
+"10": {
+"video": "AhaTik_kacaurus_219418f5-8ed1-4d1e-8272-ca0edd8b34d7_",
+"K": true,
+"t0": 11.931,
+"t1": 15.797,
+"dur": 3.866,
+"kelas": [
+"drift"
+],
+"kata": "Dan Kak Sari punya aturan, tiap usaha harus bisa hidup sendiri."
+},
+"11": {
+"video": "AhaTik_kacaurus_219418f5-8ed1-4d1e-8272-ca0edd8b34d7_",
+"K": true,
+"t0": 28.261,
+"t1": 30.161,
+"dur": 1.9,
+"kelas": [
+"push-in"
+],
+"kata": "Orang normal pasti seneng,"
+},
+"12": {
+"video": "AhaTik_kacaurus_219418f5-8ed1-4d1e-8272-ca0edd8b34d7_",
+"K": true,
+"t0": 43.158,
+"t1": 45.358,
+"dur": 2.2,
+"kelas": [
+"push-in"
+],
+"kata": "Siapa yang masuk rumah kita malam-malam?"
+},
+"13": {
+"video": "AhaTik_kacaurus_219418f5-8ed1-4d1e-8272-ca0edd8b34d7_",
+"K": true,
+"t0": 57.322,
+"t1": 61.988,
+"dur": 4.666,
+"kelas": [
+"push-in"
+],
+"kata": "Sejak itu, tiap ada warga yang kehilangan duit, yang disalahin tuyul, Kak Sari."
+},
+"14": {
+"video": "AhaTik_kacaurus_219418f5-8ed1-4d1e-8272-ca0edd8b34d7_",
+"K": true,
+"t0": 72.02,
+"t1": 76.119,
+"dur": 4.099,
+"kelas": [
+"push-in"
+],
+"kata": "Kalau enggak, satu RT enggak ada yang beli seblak Sultan lagi."
+},
+"15": {
+"video": "AhaTik_kacaurus_219418f5-8ed1-4d1e-8272-ca0edd8b34d7_",
+"K": true,
+"t0": 87.583,
+"t1": 92.082,
+"dur": 4.499,
+"kelas": [
+"drift"
+],
+"kata": "Lo sama Dimas jagain dapur malam ini. Siapapun yang datang, tangkep."
+},
+"16": {
+"video": "AhaTik_kacaurus_219418f5-8ed1-4d1e-8272-ca0edd8b34d7_",
+"K": true,
+"t0": 106.08,
+"t1": 108.846,
+"dur": 2.766,
+"kelas": [
+"push-in"
+],
+"kata": "Senjata kita cuma senter sama Dimas."
+},
+"17": {
+"video": "AhaTik_kacaurus_219418f5-8ed1-4d1e-8272-ca0edd8b34d7_",
+"K": true,
+"t0": 119.411,
+"t1": 121.977,
+"dur": 2.566,
+"kelas": [
+"push-in"
+],
+"kata": "Jam dua, Dimas udah ngorok."
+},
+"18": {
+"video": "AhaTik_kacaurus_219418f5-8ed1-4d1e-8272-ca0edd8b34d7_",
+"K": true,
+"t0": 135.841,
+"t1": 138.274,
+"dur": 2.433,
+"kelas": [
+"pan-kanan"
+],
+"kata": "Dia jalan pelan ke rak bawah,"
+},
+"19": {
+"video": "AhaTik_kacaurus_219418f5-8ed1-4d1e-8272-ca0edd8b34d7_",
+"K": true,
+"t0": 151.504,
+"t1": 156.537,
+"dur": 5.032,
+"kelas": [
+"pull-out",
+"tilt-bawah"
+],
+"kata": "Pelan-pelan, gue turunin senternya ke bawah, ke kakinya."
+},
+"20": {
+"video": "AhaTik_kacaurus_219418f5-8ed1-4d1e-8272-ca0edd8b34d7_",
+"K": true,
+"t0": 166.635,
+"t1": 168.901,
+"dur": 2.266,
+"kelas": [
+"statis"
+],
+"kata": ""
+},
+"21": {
+"video": "AhaTik_kacaurus_431f05b1-9c14-40b7-9f5c-ead8ac8b5a83_",
+"K": true,
+"t0": 0.0,
+"t1": 0.067,
+"dur": 0.067,
+"kelas": [
+"statis"
+],
+"kata": ""
+},
+"22": {
+"video": "AhaTik_kacaurus_431f05b1-9c14-40b7-9f5c-ead8ac8b5a83_",
+"K": true,
+"t0": 16.7,
+"t1": 18.366,
+"dur": 1.667,
+"kelas": [
+"push-in"
+],
+"kata": "jadi Abah yang ganti."
+},
+"23": {
+"video": "AhaTik_kacaurus_431f05b1-9c14-40b7-9f5c-ead8ac8b5a83_",
+"K": true,
+"t0": 31.0,
+"t1": 34.566,
+"dur": 3.567,
+"kelas": [
+"push-in"
+],
+"kata": "Kalau Abah kasih langsung, kakakmu nggak bakal mau."
+},
+"24": {
+"video": "AhaTik_kacaurus_431f05b1-9c14-40b7-9f5c-ead8ac8b5a83_",
+"K": true,
+"t0": 43.233,
+"t1": 45.366,
+"dur": 2.133,
+"kelas": [
+"push-in",
+"roll"
+],
+"kata": "Jadi gue salah soal Mamah."
+},
+"25": {
+"video": "AhaTik_kacaurus_431f05b1-9c14-40b7-9f5c-ead8ac8b5a83_",
+"K": true,
+"t0": 58.099,
+"t1": 60.233,
+"dur": 2.133,
+"kelas": [
+"pull-out",
+"pan-kanan",
+"tilt-atas",
+"roll"
+],
+"kata": "dan bosnya Raja itu Kak Sari."
+},
+"26": {
+"video": "AhaTik_kacaurus_431f05b1-9c14-40b7-9f5c-ead8ac8b5a83_",
+"K": true,
+"t0": 74.532,
+"t1": 78.232,
+"dur": 3.7,
+"kelas": [
+"drift"
+],
+"kata": "Dimas masih pingsan, jadi dia juga nggak bilang apa-apa."
+},
+"27": {
+"video": "AhaTik_kacaurus_431f05b1-9c14-40b7-9f5c-ead8ac8b5a83_",
+"K": true,
+"t0": 88.532,
+"t1": 91.532,
+"dur": 3.0,
+"kelas": [
+"push-in"
+],
+"kata": "Jadi tuyulnya, ya udahlah."
+},
+"28": {
+"video": "AhaTik_kacaurus_431f05b1-9c14-40b7-9f5c-ead8ac8b5a83_",
+"K": true,
+"t0": 103.799,
+"t1": 107.199,
+"dur": 3.4,
+"kelas": [
+"push-in"
+],
+"kata": "Tuh kan, Sultan bisa hidup sendiri."
+},
+"29": {
+"video": "AhaTik_kacaurus_431f05b1-9c14-40b7-9f5c-ead8ac8b5a83_",
+"K": true,
+"t0": 120.865,
+"t1": 123.265,
+"dur": 2.4,
+"kelas": [
+"statis"
+],
+"kata": ""
+},
+"30": {
+"video": "AhaTik_kacaurus_43e088d8-080f-4c46-b0af-3ac59f7b0eea_",
+"K": true,
+"t0": 0.0,
+"t1": 2.533,
+"dur": 2.533,
+"kelas": [
+"push-in"
+],
+"kata": "Gue udah dinyatain menang sayembara got,"
+},
+"31": {
+"video": "AhaTik_kacaurus_43e088d8-080f-4c46-b0af-3ac59f7b0eea_",
+"K": true,
+"t0": 12.467,
+"t1": 15.8,
+"dur": 3.333,
+"kelas": [
+"push-in"
+],
+"kata": "Kak, kalau ada tikus, gue kabur duluan ya."
+},
+"32": {
+"video": "AhaTik_kacaurus_43e088d8-080f-4c46-b0af-3ac59f7b0eea_",
+"K": true,
+"t0": 24.8,
+"t1": 29.433,
+"dur": 4.633,
+"kelas": [
+"push-in",
+"pan-kiri",
+"tilt-atas"
+],
+"kata": "Saringan, gagangnya ijo, penuh daun sama plastik."
+},
+"33": {
+"video": "AhaTik_kacaurus_43e088d8-080f-4c46-b0af-3ac59f7b0eea_",
+"K": true,
+"t0": 37.133,
+"t1": 38.867,
+"dur": 1.733,
+"kelas": [
+"push-in"
+],
+"kata": "Saringannya gantian nyemplung."
+},
+"34": {
+"video": "AhaTik_kacaurus_43e088d8-080f-4c46-b0af-3ac59f7b0eea_",
+"K": true,
+"t0": 46.233,
+"t1": 48.333,
+"dur": 2.1,
+"kelas": [
+"push-in"
+],
+"kata": "Enggak ada yang ngenalin saringan ini."
+},
+"35": {
+"video": "AhaTik_kacaurus_43e088d8-080f-4c46-b0af-3ac59f7b0eea_",
+"K": true,
+"t0": 59.233,
+"t1": 62.267,
+"dur": 3.033,
+"kelas": [
+"push-in",
+"tilt-atas"
+],
+"kata": "Terus dari teras paling atas ada yang teriak."
+},
+"36": {
+"video": "AhaTik_kacaurus_43e088d8-080f-4c46-b0af-3ac59f7b0eea_",
+"K": true,
+"t0": 71.767,
+"t1": 71.933,
+"dur": 0.167,
+"kelas": [
+"drift"
+],
+"kata": "Tiap"
+},
+"37": {
+"video": "AhaTik_kacaurus_43e088d8-080f-4c46-b0af-3ac59f7b0eea_",
+"K": true,
+"t0": 89.3,
+"t1": 91.4,
+"dur": 2.1,
+"kelas": [
+"statis"
+],
+"kata": "Satu gang ngeluh barengan."
+},
+"38": {
+"video": "AhaTik_kacaurus_43e088d8-080f-4c46-b0af-3ac59f7b0eea_",
+"K": true,
+"t0": 103.733,
+"t1": 104.8,
+"dur": 1.067,
+"kelas": [
+"pan-kiri",
+"parallax(dolly/orbit/truck)"
+],
+"kata": "Biar ingat,"
+},
+"39": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 0.0,
+"t1": 2.467,
+"dur": 2.467,
+"kelas": [
+"push-in"
+],
+"kata": "Gue lagi bengong ngeliatin kolom"
+},
+"40": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 12.633,
+"t1": 15.499,
+"dur": 2.866,
+"kelas": [
+"pull-out",
+"tilt-bawah",
+"roll"
+],
+"kata": "rencana setelah lulus. Kumpulinnya hari Jumat"
+},
+"41": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 24.132,
+"t1": 27.032,
+"dur": 2.9,
+"kelas": [
+"push-in",
+"pan-kanan",
+"roll"
+],
+"kata": "Padahal kalau ngebayangin orang lain gampang banget."
+},
+"42": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 33.965,
+"t1": 36.964,
+"dur": 3.0,
+"kelas": [
+"push-in"
+],
+"kata": "Sari lebih gampang lagi. Jadi CEO,"
+},
+"43": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 42.231,
+"t1": 42.364,
+"dur": 0.133,
+"kelas": [
+"statis"
+],
+"kata": "Mimpi"
+},
+"44": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 47.03,
+"t1": 47.43,
+"dur": 0.4,
+"kelas": [
+"push-in"
+],
+"kata": "Tapi"
+},
+"45": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 54.43,
+"t1": 57.63,
+"dur": 3.2,
+"kelas": [
+"push-in",
+"pan-kanan"
+],
+"kata": "gue, Dimas ngegigitin pulpen kayak biasa"
+},
+"46": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 69.096,
+"t1": 69.229,
+"dur": 0.133,
+"kelas": [
+"statis"
+],
+"kata": "Angketnya"
+},
+"47": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 72.062,
+"t1": 73.762,
+"dur": 1.7,
+"kelas": [
+"statis"
+],
+"kata": "dimakan kucingnya Mang Ujang."
+},
+"48": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 82.995,
+"t1": 85.095,
+"dur": 2.1,
+"kelas": [
+"drift"
+],
+"kata": "Dan bukan cuma satu."
+},
+"49": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 95.961,
+"t1": 99.027,
+"dur": 3.066,
+"kelas": [
+"push-in"
+],
+"kata": "Tiga lembar itu udah dijejerin di meja Bu Ratna"
+},
+"50": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 112.526,
+"t1": 117.093,
+"dur": 4.566,
+"kelas": [
+"push-in",
+"tilt-bawah"
+],
+"kata": "Angket pertama jurusannya akuntansi, cita-citanya PNS,"
+},
+"51": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 126.392,
+"t1": 130.192,
+"dur": 3.8,
+"kelas": [
+"push-in"
+],
+"kata": "di meja kantor, ngecap kertas dari pagi sampai pensiun."
+},
+"52": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 136.258,
+"t1": 137.858,
+"dur": 1.6,
+"kelas": [
+"statis"
+],
+"kata": "Sandalnya sandal jepit."
+},
+"53": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 151.491,
+"t1": 153.557,
+"dur": 2.067,
+"kelas": [
+"push-in",
+"pan-kanan"
+],
+"kata": "Di pojoknya ada noda sambel."
+},
+"54": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 162.023,
+"t1": 162.29,
+"dur": 0.267,
+"kelas": [
+"drift"
+],
+"kata": "bos"
+},
+"55": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 171.489,
+"t1": 173.123,
+"dur": 1.633,
+"kelas": [
+"push-in",
+"pan-kanan",
+"roll"
+],
+"kata": "terus tulisannya putus-putus"
+},
+"56": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 185.089,
+"t1": 186.589,
+"dur": 1.5,
+"kelas": [
+"pull-out",
+"tilt-bawah"
+],
+"kata": "telepon bapak kamu."
+},
+"57": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 204.254,
+"t1": 208.387,
+"dur": 4.133,
+"kelas": [
+"push-in"
+],
+"kata": "dan yang ngegigitin pulpen sampai bengkok di kelas gue cuma satu orang."
+},
+"58": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 222.753,
+"t1": 228.386,
+"dur": 5.633,
+"kelas": [
+"push-in",
+"pan-kanan",
+"tilt-atas",
+"snap-zoom?"
+],
+"kata": "Ya kalau lo beda kampus, gue sama siapa, Ka? Gue sempat ngebayangin itu."
+},
+"59": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 233.086,
+"t1": 234.552,
+"dur": 1.467,
+"kelas": [
+"statis"
+],
+"kata": "sampai ke toilet."
+},
+"60": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 240.952,
+"t1": 243.752,
+"dur": 2.8,
+"kelas": [
+"push-in"
+],
+"kata": "dia cuma enggak mau jalanin itu sendirian."
+},
+"61": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 256.251,
+"t1": 259.584,
+"dur": 3.333,
+"kelas": [
+"drift"
+],
+"kata": "Itu bukan pemalsuan, itu penawaran kerja."
+},
+"62": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 271.583,
+"t1": 275.75,
+"dur": 4.166,
+"kelas": [
+"handheld-sway"
+],
+"kata": "Justru itu, Ma. Sari cuma mau bantuin Raka."
+},
+"63": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 286.716,
+"t1": 286.949,
+"dur": 0.233,
+"kelas": [
+"push-in"
+],
+"kata": "Fotonya"
+},
+"64": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 289.682,
+"t1": 290.549,
+"dur": 0.867,
+"kelas": [
+"drift"
+],
+"kata": ""
+},
+"65": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 306.714,
+"t1": 309.548,
+"dur": 2.833,
+"kelas": [
+"push-in"
+],
+"kata": "Pelaku ketiga yang PNS,"
+},
+"66": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 312.714,
+"t1": 314.581,
+"dur": 1.867,
+"kelas": [
+"push-in"
+],
+"kata": "ternyata Abah."
+},
+"67": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 322.547,
+"t1": 323.747,
+"dur": 1.2,
+"kelas": [
+"statis"
+],
+"kata": "helm."
+},
+"68": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 332.713,
+"t1": 335.079,
+"dur": 2.367,
+"kelas": [
+"statis"
+],
+"kata": "dan dia enggak nyangkal sama sekali."
+},
+"69": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 350.245,
+"t1": 351.978,
+"dur": 1.733,
+"kelas": [
+"handheld-sway"
+],
+"kata": "Gue udah mau protes,"
+},
+"70": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 363.778,
+"t1": 366.277,
+"dur": 2.5,
+"kelas": [
+"statis"
+],
+"kata": "dan gue enggak jadi ngomong apa-apa."
+},
+"71": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 382.476,
+"t1": 385.01,
+"dur": 2.533,
+"kelas": [
+"statis"
+],
+"kata": "Harusnya baru dibagiin minggu depan,"
+},
+"72": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 396.942,
+"t1": 397.109,
+"dur": 0.167,
+"kelas": [
+"drift"
+],
+"kata": "waktu"
+},
+"73": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 406.308,
+"t1": 408.175,
+"dur": 1.867,
+"kelas": [
+"push-in"
+],
+"kata": "Tulisannya jelek banget"
+},
+"74": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 422.441,
+"t1": 426.407,
+"dur": 3.966,
+"kelas": [
+"push-in",
+"pan-kanan"
+],
+"kata": "Dan cita-cita gue dulu cuma satu, kerja kantoran kayak Abah."
+},
+"75": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 436.106,
+"t1": 436.24,
+"dur": 0.133,
+"kelas": [
+"statis"
+],
+"kata": ""
+},
+"76": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 440.073,
+"t1": 442.906,
+"dur": 2.833,
+"kelas": [
+"push-in",
+"pan-kiri",
+"roll",
+"micro-shake"
+],
+"kata": "gantian aku yang bawa martabak tiap gajian.\""
+},
+"77": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 453.072,
+"t1": 454.772,
+"dur": 1.7,
+"kelas": [
+"push-in"
+],
+"kata": "terus jadi celemek seblak."
+},
+"78": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 465.838,
+"t1": 470.171,
+"dur": 4.333,
+"kelas": [
+"push-in"
+],
+"kata": "Begitu dasinya enggak ada, gua enggak tahu lagi gimana caranya jadi kayak Abah."
+},
+"79": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 478.571,
+"t1": 481.137,
+"dur": 2.567,
+"kelas": [
+"statis"
+],
+"kata": "gue tulis dua kata, \"Belum tahu.\""
+},
+"80": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 494.603,
+"t1": 499.136,
+"dur": 4.533,
+"kelas": [
+"pan-kiri",
+"roll"
+],
+"kata": "Dasinya masih ada kah di lemari?"
+},
+"81": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 509.935,
+"t1": 513.002,
+"dur": 3.066,
+"kelas": [
+"statis"
+],
+"kata": "Terus angketnya kamu isi apa?"
+},
+"82": {
+"video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+"K": true,
+"t0": 528.601,
+"t1": 528.734,
+"dur": 0.133,
+"kelas": [
+"statis"
+],
+"kata": ""
+},
+"83": {
+"video": "AhaTik_kacaurus_562d1202-35ff-4bdd-945b-d53b5ec9f69f_",
+"K": true,
+"t0": 0.0,
+"t1": 4.3,
+"dur": 4.3,
+"kelas": [
+"push-in"
+],
+"kata": "Gue lagi ketawa-ketawa ngerjain soal matematika jam sembilan malam."
+},
+"84": {
+"video": "AhaTik_kacaurus_562d1202-35ff-4bdd-945b-d53b5ec9f69f_",
+"K": true,
+"t0": 12.732,
+"t1": 14.399,
+"dur": 1.666,
+"kelas": [
+"push-in"
+],
+"kata": "Remedial sekali lagi,"
+},
+"85": {
+"video": "AhaTik_kacaurus_562d1202-35ff-4bdd-945b-d53b5ec9f69f_",
+"K": true,
+"t0": 27.464,
+"t1": 29.097,
+"dur": 1.633,
+"kelas": [
+"push-in"
+],
+"kata": "terus traktir satu kelas gue."
+},
+"86": {
+"video": "AhaTik_kacaurus_562d1202-35ff-4bdd-945b-d53b5ec9f69f_",
+"K": true,
+"t0": 38.729,
+"t1": 40.696,
+"dur": 1.966,
+"kelas": [
+"push-in"
+],
+"kata": "dan di jidat gue nempel kertas,"
+},
+"87": {
+"video": "AhaTik_kacaurus_562d1202-35ff-4bdd-945b-d53b5ec9f69f_",
+"K": true,
+"t0": 50.395,
+"t1": 53.328,
+"dur": 2.933,
+"kelas": [
+"push-in",
+"pan-kanan",
+"tilt-bawah",
+"roll"
+],
+"kata": "Seminggu gue langsung ngerti persamaan kuadrat."
+},
+"88": {
+"video": "AhaTik_kacaurus_562d1202-35ff-4bdd-945b-d53b5ec9f69f_",
+"K": true,
+"t0": 66.893,
+"t1": 70.626,
+"dur": 3.733,
+"kelas": [
+"push-in"
+],
+"kata": "\"Jangan lupa ajak teman, makin rame makin bagus.\""
+},
+"89": {
+"video": "AhaTik_kacaurus_562d1202-35ff-4bdd-945b-d53b5ec9f69f_",
+"K": true,
+"t0": 83.092,
+"t1": 85.691,
+"dur": 2.6,
+"kelas": [
+"pull-out",
+"pan-kiri",
+"roll",
+"parallax(dolly/orbit/truck)"
+],
+"kata": "Oh iya, satu lagi, tiap jam sembilan"
+},
+"90": {
+"video": "AhaTik_kacaurus_562d1202-35ff-4bdd-945b-d53b5ec9f69f_",
+"K": true,
+"t0": 96.224,
+"t1": 99.057,
+"dur": 2.833,
+"kelas": [
+"push-in"
+],
+"kata": "Tapi suaranya kedengeran duluan dari balik tembok."
+},
+"91": {
+"video": "AhaTik_kacaurus_562d1202-35ff-4bdd-945b-d53b5ec9f69f_",
+"K": true,
+"t0": 109.122,
+"t1": 114.355,
+"dur": 5.233,
+"kelas": [
+"push-in",
+"pan-kanan",
+"tilt-atas"
+],
+"kata": "Padahal seumur hidup, kakak gue enggak pernah ngasih apapun gratis."
+},
+"92": {
+"video": "AhaTik_kacaurus_562d1202-35ff-4bdd-945b-d53b5ec9f69f_",
+"K": true,
+"t0": 126.387,
+"t1": 127.587,
+"dur": 1.2,
+"kelas": [
+"push-in"
+],
+"kata": "Gue mulai ngitung,"
+},
+"93": {
+"video": "AhaTik_kacaurus_562d1202-35ff-4bdd-945b-d53b5ec9f69f_",
+"K": true,
+"t0": 133.353,
+"t1": 133.587,
+"dur": 0.233,
+"kelas": [
+"drift"
+],
+"kata": "Besoknya"
+},
+"94": {
+"video": "AhaTik_kacaurus_562d1202-35ff-4bdd-945b-d53b5ec9f69f_",
+"K": true,
+"t0": 139.753,
+"t1": 140.186,
+"dur": 0.433,
+"kelas": [
+"micro-shake"
+],
+"kata": ""
+},
+"95": {
+"video": "AhaTik_kacaurus_562d1202-35ff-4bdd-945b-d53b5ec9f69f_",
+"K": true,
+"t0": 146.085,
+"t1": 148.118,
+"dur": 2.033,
+"kelas": [
+"push-in",
+"pan-kanan",
+"tilt-atas"
+],
+"kata": "Terus dia buru-buru pergi"
+},
+"96": {
+"video": "AhaTik_kacaurus_562d1202-35ff-4bdd-945b-d53b5ec9f69f_",
+"K": true,
+"t0": 158.717,
+"t1": 161.717,
+"dur": 3.0,
+"kelas": [
+"push-in"
+],
+"kata": "Kak Sari enggak pernah minum teh dua gelas."
+},
+"97": {
+"video": "AhaTik_kacaurus_562d1202-35ff-4bdd-945b-d53b5ec9f69f_",
+"K": true,
+"t0": 170.716,
+"t1": 171.783,
+"dur": 1.067,
+"kelas": [
+"push-in",
+"tilt-atas"
+],
+"kata": "gue langsung tahu,"
+},
+"98": {
+"video": "AhaTik_kacaurus_562d1202-35ff-4bdd-945b-d53b5ec9f69f_",
+"K": true,
+"t0": 186.081,
+"t1": 187.781,
+"dur": 1.7,
+"kelas": [
+"push-in"
+],
+"kata": ""
+},
+"99": {
+"video": "AhaTik_kacaurus_562d1202-35ff-4bdd-945b-d53b5ec9f69f_",
+"K": true,
+"t0": 200.747,
+"t1": 201.18,
+"dur": 0.433,
+"kelas": [
+"statis"
+],
+"kata": ""
+},
+"100": {
+"video": "AhaTik_kacaurus_562d1202-35ff-4bdd-945b-d53b5ec9f69f_",
+"K": true,
+"t0": 213.545,
+"t1": 216.612,
+"dur": 3.066,
+"kelas": [
+"push-in"
+],
+"kata": "Terus Kak Sari jelasin rencananya pakai kalkulator."
+},
+"101": {
+"video": "AhaTik_kacaurus_562d1202-35ff-4bdd-945b-d53b5ec9f69f_",
+"K": true,
+"t0": 230.444,
+"t1": 233.51,
+"dur": 3.066,
+"kelas": [
+"push-in"
+],
+"kata": "Ternyata seblak gratis hari Jumat itu bayaran."
+},
+"102": {
+"video": "AhaTik_kacaurus_562d1202-35ff-4bdd-945b-d53b5ec9f69f_",
+"K": true,
+"t0": 248.875,
+"t1": 251.508,
+"dur": 2.633,
+"kelas": [
+"push-in"
+],
+"kata": "Bendahara Galak ya bendahara kelas."
+},
+"103": {
+"video": "AhaTik_kacaurus_562d1202-35ff-4bdd-945b-d53b5ec9f69f_",
+"K": true,
+"t0": 264.507,
+"t1": 270.573,
+"dur": 6.066,
+"kelas": [
+"statis"
+],
+"kata": "Anggota grup nambah dari tiga puluh dua jadi empat puluh satu dan semuanya anak "
+},
+"104": {
+"video": "AhaTik_kacaurus_562d1202-35ff-4bdd-945b-d53b5ec9f69f_",
+"K": true,
+"t0": 283.372,
+"t1": 286.938,
+"dur": 3.566,
+"kelas": [
+"pan-kanan",
+"tilt-bawah",
+"roll"
+],
+"kata": "Sekali-kali dia yang harus dapat paling banyak."
+},
+"105": {
+"video": "AhaTik_kacaurus_562d1202-35ff-4bdd-945b-d53b5ec9f69f_",
+"K": true,
+"t0": 302.836,
+"t1": 306.136,
+"dur": 3.3,
+"kelas": [
+"push-in"
+],
+"kata": "Bu Euis enggak ngomong apa-apa. Dia ngeliatin papan sebentar,"
+},
+"106": {
+"video": "AhaTik_kacaurus_562d1202-35ff-4bdd-945b-d53b5ec9f69f_",
+"K": true,
+"t0": 316.002,
+"t1": 320.534,
+"dur": 4.533,
+"kelas": [
+"push-in",
+"pan-kiri"
+],
+"kata": ""
+},
+"107": {
+"video": "AhaTik_kacaurus_6f162fc1-6114-44a3-bad9-b10f4b6339f0_",
+"K": true,
+"t0": 0.0,
+"t1": 2.8,
+"dur": 2.8,
+"kelas": [
+"push-in"
+],
+"kata": "Gue lagi gantiin Dimas jagain dua adiknya,"
+},
+"108": {
+"video": "AhaTik_kacaurus_6f162fc1-6114-44a3-bad9-b10f4b6339f0_",
+"K": true,
+"t0": 13.267,
+"t1": 16.867,
+"dur": 3.6,
+"kelas": [
+"statis"
+],
+"kata": "\"Kata Kak Dimas, kalau Dea hilang, cari di warung.\""
+},
+"109": {
+"video": "AhaTik_kacaurus_6f162fc1-6114-44a3-bad9-b10f4b6339f0_",
+"K": true,
+"t0": 25.067,
+"t1": 29.433,
+"dur": 4.367,
+"kelas": [
+"drift"
+],
+"kata": "Pas balik ke rumah, gue udah siap nelpon Dimas buat ngaku dosa."
+},
+"110": {
+"video": "AhaTik_kacaurus_6f162fc1-6114-44a3-bad9-b10f4b6339f0_",
+"K": true,
+"t0": 39.533,
+"t1": 41.4,
+"dur": 1.867,
+"kelas": [
+"drift"
+],
+"kata": "Habis itu Dika nulis lagi,"
+},
+"111": {
+"video": "AhaTik_kacaurus_6f162fc1-6114-44a3-bad9-b10f4b6339f0_",
+"K": true,
+"t0": 53.833,
+"t1": 57.333,
+"dur": 3.5,
+"kelas": [
+"push-in"
+],
+"kata": "dan dia megang papan tulisnya udah kayak megang surat tugas."
+},
+"112": {
+"video": "AhaTik_kacaurus_6f162fc1-6114-44a3-bad9-b10f4b6339f0_",
+"K": true,
+"t0": 65.933,
+"t1": 69.933,
+"dur": 4.0,
+"kelas": [
+"push-in"
+],
+"kata": "Habis makan, gue nyoba nguncir rambut Dea, dan hasilnya"
+},
+"113": {
+"video": "AhaTik_kacaurus_6f162fc1-6114-44a3-bad9-b10f4b6339f0_",
+"K": true,
+"t0": 75.267,
+"t1": 77.567,
+"dur": 2.3,
+"kelas": [
+"drift"
+],
+"kata": "Jam tiga, Dimas pulang."
+},
+"114": {
+"video": "AhaTik_kacaurus_6f162fc1-6114-44a3-bad9-b10f4b6339f0_",
+"K": true,
+"t0": 88.633,
+"t1": 91.033,
+"dur": 2.4,
+"kelas": [
+"drift"
+],
+"kata": "lo ngerjain gue seharian."
+},
+"115": {
+"video": "AhaTik_kacaurus_6f162fc1-6114-44a3-bad9-b10f4b6339f0_",
+"K": true,
+"t0": 101.267,
+"t1": 104.533,
+"dur": 3.267,
+"kelas": [
+"pull-out",
+"pan-kiri",
+"roll"
+],
+"kata": "Ini emang kata gue.\""
+},
+"116": {
+"video": "AhaTik_kacaurus_77b2d48a-6f7b-42da-91d6-ab9bc1410cd9_",
+"K": true,
+"t0": 0.0,
+"t1": 5.832,
+"dur": 5.832,
+"kelas": [
+"push-in",
+"pan-kiri",
+"tilt-atas"
+],
+"kata": "Gue lagi duduk di kasur kakak gue. Soalnya Kak Pih, guru les paling asik sedunia"
+},
+"117": {
+"video": "AhaTik_kacaurus_77b2d48a-6f7b-42da-91d6-ab9bc1410cd9_",
+"K": true,
+"t0": 13.397,
+"t1": 15.663,
+"dur": 2.266,
+"kelas": [
+"push-in"
+],
+"kata": "dan muka Bu Eis datar lagi."
+},
+"118": {
+"video": "AhaTik_kacaurus_77b2d48a-6f7b-42da-91d6-ab9bc1410cd9_",
+"K": true,
+"t0": 28.826,
+"t1": 33.092,
+"dur": 4.266,
+"kelas": [
+"drift"
+],
+"kata": "Mukanya diganti, Pi. Soalnya kalau lihat muka Bu Eis, orang takut nanya."
+},
+"119": {
+"video": "AhaTik_kacaurus_77b2d48a-6f7b-42da-91d6-ab9bc1410cd9_",
+"K": true,
+"t0": 45.722,
+"t1": 50.421,
+"dur": 4.699,
+"kelas": [
+"push-in"
+],
+"kata": "Satu kelas dikontrak Kak Sari jadi penonton pertama biar akunnya kelihatan rame."
+},
+"120": {
+"video": "AhaTik_kacaurus_77b2d48a-6f7b-42da-91d6-ab9bc1410cd9_",
+"K": true,
+"t0": 63.718,
+"t1": 67.317,
+"dur": 3.599,
+"kelas": [
+"pull-out"
+],
+"kata": "Gue doang yang pakai nama asli dan gue doang yang enggak tahu."
+},
+"121": {
+"video": "AhaTik_kacaurus_77b2d48a-6f7b-42da-91d6-ab9bc1410cd9_",
+"K": true,
+"t0": 82.78,
+"t1": 85.146,
+"dur": 2.366,
+"kelas": [
+"push-in"
+],
+"kata": "Nah, itu baru organik."
+},
+"122": {
+"video": "AhaTik_kacaurus_77b2d48a-6f7b-42da-91d6-ab9bc1410cd9_",
+"K": true,
+"t0": 99.143,
+"t1": 103.675,
+"dur": 4.532,
+"kelas": [
+"push-in"
+],
+"kata": "Kakak gue yang seumur hidup enggak pernah ngasih apapun gratis."
+},
+"123": {
+"video": "AhaTik_kacaurus_77b2d48a-6f7b-42da-91d6-ab9bc1410cd9_",
+"K": true,
+"t0": 118.338,
+"t1": 120.771,
+"dur": 2.433,
+"kelas": [
+"pull-out",
+"pan-kanan",
+"tilt-bawah",
+"roll",
+"snap-zoom?"
+],
+"kata": "terus bagiin hasil remedial."
+},
+"124": {
+"video": "AhaTik_kacaurus_77b2d48a-6f7b-42da-91d6-ab9bc1410cd9_",
+"K": true,
+"t0": 132.802,
+"t1": 135.168,
+"dur": 2.366,
+"kelas": [
+"statis"
+],
+"kata": ""
+},
+"125": {
+"video": "AhaTik_kacaurus_86e02a8a-a756-450d-963a-f46f527cbdcc_",
+"K": true,
+"t0": 0.0,
+"t1": 5.832,
+"dur": 5.832,
+"kelas": [
+"push-in",
+"pan-kiri",
+"tilt-atas"
+],
+"kata": "Gue lagi duduk di kasur kakak gue. Soalnya Kak Pi, guru les paling asik sedunia."
+},
+"126": {
+"video": "AhaTik_kacaurus_86e02a8a-a756-450d-963a-f46f527cbdcc_",
+"K": true,
+"t0": 13.397,
+"t1": 15.663,
+"dur": 2.266,
+"kelas": [
+"push-in"
+],
+"kata": "dan muka Bu Euis datar lagi."
+},
+"127": {
+"video": "AhaTik_kacaurus_86e02a8a-a756-450d-963a-f46f527cbdcc_",
+"K": true,
+"t0": 28.826,
+"t1": 33.092,
+"dur": 4.266,
+"kelas": [
+"drift"
+],
+"kata": "Mukanya diganti, Pi. Soalnya kalau lihat muka Bu Euis, orang takut nanya."
+},
+"128": {
+"video": "AhaTik_kacaurus_86e02a8a-a756-450d-963a-f46f527cbdcc_",
+"K": true,
+"t0": 45.722,
+"t1": 50.421,
+"dur": 4.699,
+"kelas": [
+"push-in"
+],
+"kata": "Satu kelas dikontrak Kak Sari jadi penonton pertama, biar akunnya kelihatan rame"
+},
+"129": {
+"video": "AhaTik_kacaurus_86e02a8a-a756-450d-963a-f46f527cbdcc_",
+"K": true,
+"t0": 63.718,
+"t1": 67.317,
+"dur": 3.599,
+"kelas": [
+"pull-out"
+],
+"kata": "Gue doang yang pakai nama asli dan gue doang yang enggak tahu."
+},
+"130": {
+"video": "AhaTik_kacaurus_86e02a8a-a756-450d-963a-f46f527cbdcc_",
+"K": true,
+"t0": 82.78,
+"t1": 85.146,
+"dur": 2.366,
+"kelas": [
+"push-in"
+],
+"kata": "Nah, itu baru organik."
+},
+"131": {
+"video": "AhaTik_kacaurus_86e02a8a-a756-450d-963a-f46f527cbdcc_",
+"K": true,
+"t0": 99.143,
+"t1": 103.675,
+"dur": 4.532,
+"kelas": [
+"push-in"
+],
+"kata": "Kakak gue yang seumur hidup enggak pernah ngasih apapun gratis."
+},
+"132": {
+"video": "AhaTik_kacaurus_86e02a8a-a756-450d-963a-f46f527cbdcc_",
+"K": true,
+"t0": 118.338,
+"t1": 120.771,
+"dur": 2.433,
+"kelas": [
+"pull-out",
+"pan-kanan",
+"tilt-bawah",
+"roll",
+"snap-zoom?"
+],
+"kata": "terus bagiin hasil remedial."
+},
+"133": {
+"video": "AhaTik_kacaurus_86e02a8a-a756-450d-963a-f46f527cbdcc_",
+"K": true,
+"t0": 132.801,
+"t1": 135.167,
+"dur": 2.366,
+"kelas": [
+"statis"
+],
+"kata": ""
+},
+"134": {
+"video": "AhaTik_kacaurus_8b5df92b-b513-4987-bae7-a759e35a6d7b_",
+"K": true,
+"t0": 0.0,
+"t1": 2.133,
+"dur": 2.133,
+"kelas": [
+"drift"
+],
+"kata": "Satu kantin langsung diem."
+},
+"135": {
+"video": "AhaTik_kacaurus_8b5df92b-b513-4987-bae7-a759e35a6d7b_",
+"K": true,
+"t0": 18.03,
+"t1": 20.696,
+"dur": 2.666,
+"kelas": [
+"push-in",
+"pan-kanan"
+],
+"kata": "Gara-gara kamu, Senin kita ulangan lagi."
+},
+"136": {
+"video": "AhaTik_kacaurus_8b5df92b-b513-4987-bae7-a759e35a6d7b_",
+"K": true,
+"t0": 32.66,
+"t1": 34.959,
+"dur": 2.3,
+"kelas": [
+"pull-out"
+],
+"kata": "jadi Bima bukan saingan gue."
+},
+"137": {
+"video": "AhaTik_kacaurus_8b5df92b-b513-4987-bae7-a759e35a6d7b_",
+"K": true,
+"t0": 43.024,
+"t1": 46.69,
+"dur": 3.666,
+"kelas": [
+"push-in"
+],
+"kata": "\"Bim, ponco lo udah gue balikin. Suratnya nggak gue buka."
+},
+"138": {
+"video": "AhaTik_kacaurus_8b5df92b-b513-4987-bae7-a759e35a6d7b_",
+"K": true,
+"t0": 55.688,
+"t1": 59.787,
+"dur": 4.099,
+"kelas": [
+"push-in",
+"tilt-atas"
+],
+"kata": "Adanya kartu utang. Masa barang begitu gue gantung sembarangan."
+},
+"139": {
+"video": "AhaTik_kacaurus_8b5df92b-b513-4987-bae7-a759e35a6d7b_",
+"K": true,
+"t0": 75.151,
+"t1": 78.45,
+"dur": 3.299,
+"kelas": [
+"drift"
+],
+"kata": "\"Cuma nyari nama. Habis itu gue lipat lagi."
+},
+"140": {
+"video": "AhaTik_kacaurus_8b5df92b-b513-4987-bae7-a759e35a6d7b_",
+"K": true,
+"t0": 91.647,
+"t1": 93.28,
+"dur": 1.633,
+"kelas": [
+"push-in",
+"micro-shake"
+],
+"kata": "Gue lari ke kelas IPA 2,"
+},
+"141": {
+"video": "AhaTik_kacaurus_8b5df92b-b513-4987-bae7-a759e35a6d7b_",
+"K": true,
+"t0": 102.811,
+"t1": 109.777,
+"dur": 6.965,
+"kelas": [
+"pull-out",
+"pan-kanan",
+"tilt-bawah",
+"roll"
+],
+"kata": "Centang kedelapan, yang kemarin nggak sempat gue bikin, udah ada. Sisa utang gue"
+},
+"142": {
+"video": "AhaTik_kacaurus_8b5df92b-b513-4987-bae7-a759e35a6d7b_",
+"K": true,
+"t0": 125.807,
+"t1": 129.106,
+"dur": 3.299,
+"kelas": [
+"statis"
+],
+"kata": "lo bau bensin.\" \"Itu doang?\""
+},
+"143": {
+"video": "AhaTik_kacaurus_8b5df92b-b513-4987-bae7-a759e35a6d7b_",
+"K": true,
+"t0": 138.771,
+"t1": 140.87,
+"dur": 2.1,
+"kelas": [
+"drift"
+],
+"kata": "Bu.\""
+},
+"144": {
+"video": "AhaTik_kacaurus_8e754a24-f0a8-4e80-97c9-c2ec98924b22_",
+"K": true,
+"t0": 0.0,
+"t1": 3.6,
+"dur": 3.6,
+"kelas": [
+"drift"
+],
+"kata": "Penyumbat got gang gue ternyata spanduk pemilihan RT."
+},
+"145": {
+"video": "AhaTik_kacaurus_8e754a24-f0a8-4e80-97c9-c2ec98924b22_",
+"K": true,
+"t0": 14.867,
+"t1": 16.867,
+"dur": 2.0,
+"kelas": [
+"statis"
+],
+"kata": "salian sing bener."
+},
+"146": {
+"video": "AhaTik_kacaurus_8e754a24-f0a8-4e80-97c9-c2ec98924b22_",
+"K": true,
+"t0": 33.7,
+"t1": 37.233,
+"dur": 3.533,
+"kelas": [
+"push-in",
+"pan-kiri",
+"tilt-atas"
+],
+"kata": "Bebek karet. Pantes anak saya enggak mau mandi."
+},
+"147": {
+"video": "AhaTik_kacaurus_8e754a24-f0a8-4e80-97c9-c2ec98924b22_",
+"K": true,
+"t0": 46.133,
+"t1": 48.967,
+"dur": 2.833,
+"kelas": [
+"push-in"
+],
+"kata": "Sandal jepit tujuh biji, kiri semua."
+},
+"148": {
+"video": "AhaTik_kacaurus_8e754a24-f0a8-4e80-97c9-c2ec98924b22_",
+"K": true,
+"t0": 60.733,
+"t1": 62.067,
+"dur": 1.333,
+"kelas": [
+"pull-out",
+"pan-kiri",
+"tilt-atas",
+"roll",
+"snap-zoom?"
+],
+"kata": "peta kardus."
+},
+"149": {
+"video": "AhaTik_kacaurus_8e754a24-f0a8-4e80-97c9-c2ec98924b22_",
+"K": true,
+"t0": 74.0,
+"t1": 76.067,
+"dur": 2.067,
+"kelas": [
+"push-in"
+],
+"kata": "Yang bersih cuma satu rumah."
+},
+"150": {
+"video": "AhaTik_kacaurus_8e754a24-f0a8-4e80-97c9-c2ec98924b22_",
+"K": true,
+"t0": 86.333,
+"t1": 88.667,
+"dur": 2.333,
+"kelas": [
+"statis"
+],
+"kata": ""
+},
+"151": {
+"video": "AhaTik_kacaurus_a3bf889d-4a87-4690-811e-e34442b8b294_",
+"K": true,
+"t0": 0.0,
+"t1": 1.3,
+"dur": 1.3,
+"kelas": [
+"push-in"
+],
+"kata": "Gue lagi gantiin sahabat"
+},
+"152": {
+"video": "AhaTik_kacaurus_a3bf889d-4a87-4690-811e-e34442b8b294_",
+"K": true,
+"t0": 10.997,
+"t1": 16.563,
+"dur": 5.565,
+"kelas": [
+"drift"
+],
+"kata": "Jadi ceritanya, hari Sabtu itu Dimas kena remedial dari pagi sampai sore."
+},
+"153": {
+"video": "AhaTik_kacaurus_a3bf889d-4a87-4690-811e-e34442b8b294_",
+"K": true,
+"t0": 26.26,
+"t1": 30.626,
+"dur": 4.366,
+"kelas": [
+"push-in",
+"roll"
+],
+"kata": "Dimas jarang banget cerita soal bapaknya, jadi gue juga enggak pernah nanya."
+},
+"154": {
+"video": "AhaTik_kacaurus_a3bf889d-4a87-4690-811e-e34442b8b294_",
+"K": true,
+"t0": 45.989,
+"t1": 48.055,
+"dur": 2.066,
+"kelas": [
+"push-in"
+],
+"kata": "Dimas ngeliatin gue lama banget,"
+},
+"155": {
+"video": "AhaTik_kacaurus_a3bf889d-4a87-4690-811e-e34442b8b294_",
+"K": true,
+"t0": 61.818,
+"t1": 65.984,
+"dur": 4.166,
+"kelas": [
+"drift"
+],
+"kata": "soalnya dia lebih suka nulis di papan tulis kecil yang dibawa ke mana-mana."
+},
+"156": {
+"video": "AhaTik_kacaurus_a3bf889d-4a87-4690-811e-e34442b8b294_",
+"K": true,
+"t0": 76.914,
+"t1": 79.481,
+"dur": 2.566,
+"kelas": [
+"push-in",
+"snap-zoom?"
+],
+"kata": "papan itu udah ada di depan muka gue."
+},
+"157": {
+"video": "AhaTik_kacaurus_a3bf889d-4a87-4690-811e-e34442b8b294_",
+"K": true,
+"t0": 89.945,
+"t1": 92.177,
+"dur": 2.233,
+"kelas": [
+"push-in"
+],
+"kata": "Nomor satu emang cuma ditulis sarapan,"
+},
+"158": {
+"video": "AhaTik_kacaurus_a3bf889d-4a87-4690-811e-e34442b8b294_",
+"K": true,
+"t0": 103.141,
+"t1": 106.207,
+"dur": 3.066,
+"kelas": [
+"drift"
+],
+"kata": "Kata Kak Dimas, \"Habis makan boleh main air.\""
+},
+"159": {
+"video": "AhaTik_kacaurus_a3bf889d-4a87-4690-811e-e34442b8b294_",
+"K": true,
+"t0": 113.406,
+"t1": 117.671,
+"dur": 4.266,
+"kelas": [
+"push-in"
+],
+"kata": "tapi dua-duanya anteng, enggak ada yang nangis, rumahnya juga masih berdiri."
+},
+"160": {
+"video": "AhaTik_kacaurus_a3bf889d-4a87-4690-811e-e34442b8b294_",
+"K": true,
+"t0": 126.569,
+"t1": 129.868,
+"dur": 3.299,
+"kelas": [
+"push-in"
+],
+"kata": "yang ada cuma satu."
+},
+"161": {
+"video": "AhaTik_kacaurus_abf8fb0e-5a4c-4f51-b29f-4af4b121075a_",
+"K": true,
+"t0": 0.0,
+"t1": 1.3,
+"dur": 1.3,
+"kelas": [
+"push-in"
+],
+"kata": "Gue lagi gantiin sahabat"
+},
+"162": {
+"video": "AhaTik_kacaurus_abf8fb0e-5a4c-4f51-b29f-4af4b121075a_",
+"K": true,
+"t0": 10.999,
+"t1": 16.565,
+"dur": 5.566,
+"kelas": [
+"drift"
+],
+"kata": "Jadi ceritanya, hari Sabtu itu Dimas kena remedial dari pagi sampai sore."
+},
+"163": {
+"video": "AhaTik_kacaurus_abf8fb0e-5a4c-4f51-b29f-4af4b121075a_",
+"K": true,
+"t0": 26.264,
+"t1": 30.631,
+"dur": 4.366,
+"kelas": [
+"push-in",
+"roll"
+],
+"kata": "Dimas jarang banget cerita soal bapaknya, jadi gue juga enggak pernah nanya."
+},
+"164": {
+"video": "AhaTik_kacaurus_abf8fb0e-5a4c-4f51-b29f-4af4b121075a_",
+"K": true,
+"t0": 45.996,
+"t1": 48.063,
+"dur": 2.066,
+"kelas": [
+"push-in"
+],
+"kata": "Dimas ngeliatin gue lama banget,"
+},
+"165": {
+"video": "AhaTik_kacaurus_abf8fb0e-5a4c-4f51-b29f-4af4b121075a_",
+"K": true,
+"t0": 61.828,
+"t1": 65.994,
+"dur": 4.166,
+"kelas": [
+"drift"
+],
+"kata": "soalnya dia lebih suka nulis di papan tulis kecil yang dibawa ke mana-mana."
+},
+"166": {
+"video": "AhaTik_kacaurus_abf8fb0e-5a4c-4f51-b29f-4af4b121075a_",
+"K": true,
+"t0": 76.927,
+"t1": 79.493,
+"dur": 2.566,
+"kelas": [
+"push-in",
+"snap-zoom?"
+],
+"kata": "papan itu udah ada di depan muka gue."
+},
+"167": {
+"video": "AhaTik_kacaurus_abf8fb0e-5a4c-4f51-b29f-4af4b121075a_",
+"K": true,
+"t0": 89.959,
+"t1": 92.192,
+"dur": 2.233,
+"kelas": [
+"push-in"
+],
+"kata": "Nomor satu emang cuma ditulis sarapan,"
+},
+"168": {
+"video": "AhaTik_kacaurus_abf8fb0e-5a4c-4f51-b29f-4af4b121075a_",
+"K": true,
+"t0": 103.158,
+"t1": 106.224,
+"dur": 3.066,
+"kelas": [
+"drift"
+],
+"kata": "\"Kata Kak Dimas, habis makan boleh main air.\""
+},
+"169": {
+"video": "AhaTik_kacaurus_abf8fb0e-5a4c-4f51-b29f-4af4b121075a_",
+"K": true,
+"t0": 113.424,
+"t1": 117.69,
+"dur": 4.266,
+"kelas": [
+"push-in"
+],
+"kata": "tapi dua-duanya anteng, enggak ada yang nangis, rumahnya juga masih berdiri."
+},
+"170": {
+"video": "AhaTik_kacaurus_abf8fb0e-5a4c-4f51-b29f-4af4b121075a_",
+"K": true,
+"t0": 126.589,
+"t1": 129.755,
+"dur": 3.166,
+"kelas": [
+"push-in"
+],
+"kata": "yang ada cuma satu."
+},
+"171": {
+"video": "AhaTik_kacaurus_abf8fb0e-5a4c-4f51-b29f-4af4b121075a_",
+"K": true,
+"t0": 140.855,
+"t1": 143.021,
+"dur": 2.166,
+"kelas": [
+"drift"
+],
+"kata": "Dika malah nulis dengan santainya,"
+},
+"172": {
+"video": "AhaTik_kacaurus_abf8fb0e-5a4c-4f51-b29f-4af4b121075a_",
+"K": true,
+"t0": 152.487,
+"t1": 154.82,
+"dur": 2.333,
+"kelas": [
+"handheld-sway"
+],
+"kata": "dan kancing baju gue copot satu."
+},
+"173": {
+"video": "AhaTik_kacaurus_abf8fb0e-5a4c-4f51-b29f-4af4b121075a_",
+"K": true,
+"t0": 166.386,
+"t1": 169.285,
+"dur": 2.9,
+"kelas": [
+"push-in",
+"roll"
+],
+"kata": "Ternyata dari tadi dia enggak ke mana-mana."
+},
+"174": {
+"video": "AhaTik_kacaurus_abf8fb0e-5a4c-4f51-b29f-4af4b121075a_",
+"K": true,
+"t0": 181.284,
+"t1": 183.584,
+"dur": 2.3,
+"kelas": [
+"push-in",
+"pan-kanan",
+"tilt-bawah"
+],
+"kata": "Masalahnya gue enggak punya bukti"
+},
+"175": {
+"video": "AhaTik_kacaurus_abf8fb0e-5a4c-4f51-b29f-4af4b121075a_",
+"K": true,
+"t0": 192.383,
+"t1": 195.683,
+"dur": 3.3,
+"kelas": [
+"push-in"
+],
+"kata": "\"Kata Kak Dimas, kalau gosong beli bakso.\""
+},
+"176": {
+"video": "AhaTik_kacaurus_abf8fb0e-5a4c-4f51-b29f-4af4b121075a_",
+"K": true,
+"t0": 205.016,
+"t1": 207.315,
+"dur": 2.3,
+"kelas": [
+"pan-kiri",
+"micro-shake"
+],
+"kata": "Jam tiga, Dimas pulang."
+},
+"177": {
+"video": "AhaTik_kacaurus_abf8fb0e-5a4c-4f51-b29f-4af4b121075a_",
+"K": true,
+"t0": 218.381,
+"t1": 220.781,
+"dur": 2.4,
+"kelas": [
+"drift"
+],
+"kata": "\"Adik lo ngerjain gue seharian."
+},
+"178": {
+"video": "AhaTik_kacaurus_abf8fb0e-5a4c-4f51-b29f-4af4b121075a_",
+"K": true,
+"t0": 231.013,
+"t1": 234.113,
+"dur": 3.1,
+"kelas": [
+"pull-out",
+"pan-kiri"
+],
+"kata": "Ini emang kata gue.\""
+},
+"179": {
+"video": "AhaTik_kacaurus_abf8fb0e-5a4c-4f51-b29f-4af4b121075a_",
+"K": true,
+"t0": 246.812,
+"t1": 249.545,
+"dur": 2.733,
+"kelas": [
+"push-in"
+],
+"kata": "\"Ini sarung Bapak.\""
+},
+"180": {
+"video": "AhaTik_kacaurus_abf8fb0e-5a4c-4f51-b29f-4af4b121075a_",
+"K": true,
+"t0": 262.044,
+"t1": 266.044,
+"dur": 4.0,
+"kelas": [
+"push-in"
+],
+"kata": "Dika nangis nyariin Bapak, terus Dea ikutan nangis."
+},
+"181": {
+"video": "AhaTik_kacaurus_abf8fb0e-5a4c-4f51-b29f-4af4b121075a_",
+"K": true,
+"t0": 274.676,
+"t1": 277.309,
+"dur": 2.633,
+"kelas": [
+"statis"
+],
+"kata": "Biar rasanya masih kayak ada Bapak.\""
+},
+"182": {
+"video": "AhaTik_kacaurus_abf8fb0e-5a4c-4f51-b29f-4af4b121075a_",
+"K": true,
+"t0": 285.642,
+"t1": 285.775,
+"dur": 0.133,
+"kelas": [
+"drift"
+],
+"kata": "yang"
+},
+"183": {
+"video": "AhaTik_kacaurus_abf8fb0e-5a4c-4f51-b29f-4af4b121075a_",
+"K": true,
+"t0": 293.708,
+"t1": 299.941,
+"dur": 6.233,
+"kelas": [
+"push-in"
+],
+"kata": "Empat tahun kayak gitu, sampai hari ini ada tamu sombong yang nurut aja sama pap"
+},
+"184": {
+"video": "AhaTik_kacaurus_abf8fb0e-5a4c-4f51-b29f-4af4b121075a_",
+"K": true,
+"t0": 316.473,
+"t1": 317.873,
+"dur": 1.4,
+"kelas": [
+"statis"
+],
+"kata": "Dimas diem aja."
+},
+"185": {
+"video": "AhaTik_kacaurus_abf8fb0e-5a4c-4f51-b29f-4af4b121075a_",
+"K": true,
+"t0": 330.172,
+"t1": 337.171,
+"dur": 6.999,
+"kelas": [
+"push-in"
+],
+"kata": "di pintu. Di kolong meja ada kita berempat, empat piring, sama dua sarung yang u"
+},
+"186": {
+"video": "AhaTik_kacaurus_abf8fb0e-5a4c-4f51-b29f-4af4b121075a_",
+"K": true,
+"t0": 349.603,
+"t1": 351.07,
+"dur": 1.467,
+"kelas": [
+"drift"
+],
+"kata": "terus dia ikut masuk"
+},
+"187": {
+"video": "AhaTik_kacaurus_abf8fb0e-5a4c-4f51-b29f-4af4b121075a_",
+"K": true,
+"t0": 362.602,
+"t1": 365.602,
+"dur": 3.0,
+"kelas": [
+"pull-out"
+],
+"kata": "Gue pulang dengan dompet kosong sama kaki pegel."
+},
+"188": {
+"video": "AhaTik_kacaurus_abf8fb0e-5a4c-4f51-b29f-4af4b121075a_",
+"K": true,
+"t0": 379.267,
+"t1": 379.401,
+"dur": 0.133,
+"kelas": [
+"drift"
+],
+"kata": ""
+},
+"189": {
+"video": "AhaTik_kacaurus_b6fa4e3d-c3ed-4898-9a3f-392a1dbb1d16_",
+"K": true,
+"t0": 0.0,
+"t1": 1.933,
+"dur": 1.933,
+"kelas": [
+"drift"
+],
+"kata": "Gue lagi ngambil ponco di gantungan"
+},
+"190": {
+"video": "AhaTik_kacaurus_b6fa4e3d-c3ed-4898-9a3f-392a1dbb1d16_",
+"K": true,
+"t0": 17.762,
+"t1": 20.328,
+"dur": 2.566,
+"kelas": [
+"statis"
+],
+"kata": "Gue sambar satu, terus langsung pulang."
+},
+"191": {
+"video": "AhaTik_kacaurus_b6fa4e3d-c3ed-4898-9a3f-392a1dbb1d16_",
+"K": true,
+"t0": 33.391,
+"t1": 37.723,
+"dur": 4.332,
+"kelas": [
+"statis"
+],
+"kata": "Di luarnya ada tulisan, \"Buat Nadia, jangan marah ya, B.\""
+},
+"192": {
+"video": "AhaTik_kacaurus_b6fa4e3d-c3ed-4898-9a3f-392a1dbb1d16_",
+"K": true,
+"t0": 45.921,
+"t1": 47.854,
+"dur": 1.933,
+"kelas": [
+"push-in",
+"pan-kanan",
+"tilt-atas",
+"roll"
+],
+"kata": "jauh lebih tinggi dari gue."
+},
+"193": {
+"video": "AhaTik_kacaurus_b6fa4e3d-c3ed-4898-9a3f-392a1dbb1d16_",
+"K": true,
+"t0": 55.918,
+"t1": 57.917,
+"dur": 1.999,
+"kelas": [
+"push-in"
+],
+"kata": "ponco gue kebawa sama Bima,"
+},
+"194": {
+"video": "AhaTik_kacaurus_b6fa4e3d-c3ed-4898-9a3f-392a1dbb1d16_",
+"K": true,
+"t0": 75.546,
+"t1": 77.579,
+"dur": 2.033,
+"kelas": [
+"pan-kanan"
+],
+"kata": "Besoknya gue datang setengah tujuh,"
+},
+"195": {
+"video": "AhaTik_kacaurus_b6fa4e3d-c3ed-4898-9a3f-392a1dbb1d16_",
+"K": true,
+"t0": 86.41,
+"t1": 89.875,
+"dur": 3.466,
+"kelas": [
+"push-in",
+"pan-kanan"
+],
+"kata": "gue naik ke kelas IPA 2, mau minta ponco gue baik-baik."
+},
+"196": {
+"video": "AhaTik_kacaurus_b6fa4e3d-c3ed-4898-9a3f-392a1dbb1d16_",
+"K": true,
+"t0": 103.338,
+"t1": 106.271,
+"dur": 2.933,
+"kelas": [
+"handheld-sway"
+],
+"kata": "Gue balik badan, enggak jadi minta ponco."
+},
+"197": {
+"video": "AhaTik_kacaurus_b6fa4e3d-c3ed-4898-9a3f-392a1dbb1d16_",
+"K": true,
+"t0": 117.768,
+"t1": 120.134,
+"dur": 2.366,
+"kelas": [
+"statis"
+],
+"kata": ""
+},
+"198": {
+"video": "AhaTik_kacaurus_c373d940-e359-43bc-82a8-90a580a37bd1_",
+"K": true,
+"t0": 0.0,
+"t1": 4.266,
+"dur": 4.266,
+"kelas": [
+"push-in"
+],
+"kata": "Jam tiga pagi, ada sosok putih nyetor duit ke kaleng kas,"
+},
+"199": {
+"video": "AhaTik_kacaurus_c373d940-e359-43bc-82a8-90a580a37bd1_",
+"K": true,
+"t0": 15.364,
+"t1": 18.03,
+"dur": 2.666,
+"kelas": [
+"push-in",
+"snap-zoom?"
+],
+"kata": "Yang ketinggalan cuma sendalnya, lagi."
+},
+"200": {
+"video": "AhaTik_kacaurus_c373d940-e359-43bc-82a8-90a580a37bd1_",
+"K": true,
+"t0": 28.228,
+"t1": 30.561,
+"dur": 2.333,
+"kelas": [
+"push-in"
+],
+"kata": "\"Kak, lo dari tadi di mana?\""
+},
+"201": {
+"video": "AhaTik_kacaurus_c373d940-e359-43bc-82a8-90a580a37bd1_",
+"K": true,
+"t0": 47.857,
+"t1": 53.056,
+"dur": 5.199,
+"kelas": [
+"push-in",
+"tilt-bawah",
+"roll",
+"snap-zoom?"
+],
+"kata": "Terus sandalnya? Ternyata sandal pink itu udah lama dia taruh di depan kamar man"
+},
+"202": {
+"video": "AhaTik_kacaurus_c373d940-e359-43bc-82a8-90a580a37bd1_",
+"K": true,
+"t0": 69.753,
+"t1": 73.652,
+"dur": 3.899,
+"kelas": [
+"push-in"
+],
+"kata": "Ini bukan duit gue. Duit Sultan tuh selalu gue setrika."
+},
+"203": {
+"video": "AhaTik_kacaurus_c373d940-e359-43bc-82a8-90a580a37bd1_",
+"K": true,
+"t0": 86.183,
+"t1": 87.983,
+"dur": 1.8,
+"kelas": [
+"push-in"
+],
+"kata": "dan mukenanya putih."
+},
+"204": {
+"video": "AhaTik_kacaurus_c373d940-e359-43bc-82a8-90a580a37bd1_",
+"K": true,
+"t0": 104.246,
+"t1": 105.679,
+"dur": 1.433,
+"kelas": [
+"drift"
+],
+"kata": "Gue nggak percaya tuyul,"
+},
+"205": {
+"video": "AhaTik_kacaurus_c373d940-e359-43bc-82a8-90a580a37bd1_",
+"K": true,
+"t0": 124.309,
+"t1": 127.508,
+"dur": 3.199,
+"kelas": [
+"push-in",
+"pan-kiri",
+"tilt-bawah",
+"roll"
+],
+"kata": "Jam tiga, pintu kamar mandi kebuka lagi."
+},
+"206": {
+"video": "AhaTik_kacaurus_c373d940-e359-43bc-82a8-90a580a37bd1_",
+"K": true,
+"t0": 142.172,
+"t1": 145.805,
+"dur": 3.633,
+"kelas": [
+"push-in"
+],
+"kata": "Sosok itu jalan ke arah kita. Satu langkah,"
+},
+"207": {
+"video": "AhaTik_kacaurus_c373d940-e359-43bc-82a8-90a580a37bd1_",
+"K": true,
+"t0": 157.036,
+"t1": 160.035,
+"dur": 2.999,
+"kelas": [
+"push-in"
+],
+"kata": "Setan RT nol tiga itu Abah gue."
+},
+"208": {
+"video": "AhaTik_kacaurus_c3ca6f3f-5587-481a-9d63-8228d6353e9b_",
+"K": true,
+"t0": 0.0,
+"t1": 4.967,
+"dur": 4.967,
+"kelas": [
+"push-in"
+],
+"kata": "Bima ngasih surat ke Nadia, dan kata Nadia cuma Bima yang berani."
+},
+"209": {
+"video": "AhaTik_kacaurus_c3ca6f3f-5587-481a-9d63-8228d6353e9b_",
+"K": true,
+"t0": 12.7,
+"t1": 16.667,
+"dur": 3.967,
+"kelas": [
+"push-in"
+],
+"kata": "Bisa-bisa satu IPA 2 tahu gue naksir dia."
+},
+"210": {
+"video": "AhaTik_kacaurus_c3ca6f3f-5587-481a-9d63-8228d6353e9b_",
+"K": true,
+"t0": 32.333,
+"t1": 33.6,
+"dur": 1.267,
+"kelas": [
+"drift"
+],
+"kata": "Gosip apaan?"
+},
+"211": {
+"video": "AhaTik_kacaurus_c3ca6f3f-5587-481a-9d63-8228d6353e9b_",
+"K": true,
+"t0": 47.467,
+"t1": 48.5,
+"dur": 1.033,
+"kelas": [
+"drift"
+],
+"kata": "Kepanjangan."
+},
+"212": {
+"video": "AhaTik_kacaurus_c3ca6f3f-5587-481a-9d63-8228d6353e9b_",
+"K": true,
+"t0": 60.433,
+"t1": 62.833,
+"dur": 2.4,
+"kelas": [
+"push-in"
+],
+"kata": "Itu juga jujur sih."
+},
+"213": {
+"video": "AhaTik_kacaurus_c3ca6f3f-5587-481a-9d63-8228d6353e9b_",
+"K": true,
+"t0": 71.2,
+"t1": 71.333,
+"dur": 0.133,
+"kelas": [
+"drift"
+],
+"kata": "terus"
+},
+"214": {
+"video": "AhaTik_kacaurus_c3ca6f3f-5587-481a-9d63-8228d6353e9b_",
+"K": true,
+"t0": 82.367,
+"t1": 86.067,
+"dur": 3.7,
+"kelas": [
+"statis"
+],
+"kata": "Satu kelas ngejauhin Nadia, cuma dia yang berani deketin."
+},
+"215": {
+"video": "AhaTik_kacaurus_c3ca6f3f-5587-481a-9d63-8228d6353e9b_",
+"K": true,
+"t0": 94.567,
+"t1": 96.533,
+"dur": 1.967,
+"kelas": [
+"statis"
+],
+"kata": "Gue ngumpet di balik kulkas kantin,"
+},
+"216": {
+"video": "AhaTik_kacaurus_c3ca6f3f-5587-481a-9d63-8228d6353e9b_",
+"K": true,
+"t0": 104.767,
+"t1": 106.3,
+"dur": 1.533,
+"kelas": [
+"statis"
+],
+"kata": "Mana tuh orangnya?"
+},
+"217": {
+"video": "AhaTik_kacaurus_d625afb7-d26c-41ec-b449-ea38eed9ad53_",
+"K": true,
+"t0": 0.0,
+"t1": 3.133,
+"dur": 3.133,
+"kelas": [
+"push-in"
+],
+"kata": "Jam tiga pagi, di dapur rumah gue,"
+},
+"218": {
+"video": "AhaTik_kacaurus_d625afb7-d26c-41ec-b449-ea38eed9ad53_",
+"K": true,
+"t0": 11.932,
+"t1": 15.799,
+"dur": 3.866,
+"kelas": [
+"drift"
+],
+"kata": "Dan Kak Sari punya aturan, tiap usaha harus bisa hidup sendiri."
+},
+"219": {
+"video": "AhaTik_kacaurus_d625afb7-d26c-41ec-b449-ea38eed9ad53_",
+"K": true,
+"t0": 28.265,
+"t1": 30.165,
+"dur": 1.9,
+"kelas": [
+"push-in"
+],
+"kata": "Orang normal pasti seneng,"
+},
+"220": {
+"video": "AhaTik_kacaurus_d625afb7-d26c-41ec-b449-ea38eed9ad53_",
+"K": true,
+"t0": 43.164,
+"t1": 45.363,
+"dur": 2.2,
+"kelas": [
+"push-in"
+],
+"kata": "\"Siapa yang masuk rumah kita malam-malam?\""
+},
+"221": {
+"video": "AhaTik_kacaurus_d625afb7-d26c-41ec-b449-ea38eed9ad53_",
+"K": true,
+"t0": 57.329,
+"t1": 61.996,
+"dur": 4.666,
+"kelas": [
+"push-in"
+],
+"kata": "Sejak itu, tiap ada warga yang kehilangan duit, yang disalahin tuyul, Kak Sari."
+},
+"222": {
+"video": "AhaTik_kacaurus_d625afb7-d26c-41ec-b449-ea38eed9ad53_",
+"K": true,
+"t0": 72.028,
+"t1": 76.128,
+"dur": 4.1,
+"kelas": [
+"push-in"
+],
+"kata": "Kalau enggak, satu RT enggak ada yang beli seblak Sultan lagi."
+},
+"223": {
+"video": "AhaTik_kacaurus_d625afb7-d26c-41ec-b449-ea38eed9ad53_",
+"K": true,
+"t0": 87.594,
+"t1": 92.094,
+"dur": 4.5,
+"kelas": [
+"drift"
+],
+"kata": "Lo sama Dimas jagain dapur malam ini. Siapapun yang dateng, tangkep."
+},
+"224": {
+"video": "AhaTik_kacaurus_d625afb7-d26c-41ec-b449-ea38eed9ad53_",
+"K": true,
+"t0": 106.093,
+"t1": 108.859,
+"dur": 2.766,
+"kelas": [
+"push-in"
+],
+"kata": "Senjata kita cuma senter sama Dimas."
+},
+"225": {
+"video": "AhaTik_kacaurus_d625afb7-d26c-41ec-b449-ea38eed9ad53_",
+"K": true,
+"t0": 119.425,
+"t1": 121.991,
+"dur": 2.566,
+"kelas": [
+"push-in"
+],
+"kata": "Jam dua, Dimas udah ngorok."
+},
+"226": {
+"video": "AhaTik_kacaurus_d625afb7-d26c-41ec-b449-ea38eed9ad53_",
+"K": true,
+"t0": 135.857,
+"t1": 138.29,
+"dur": 2.433,
+"kelas": [
+"pan-kanan"
+],
+"kata": "Dia jalan pelan ke rak bawah,"
+},
+"227": {
+"video": "AhaTik_kacaurus_d625afb7-d26c-41ec-b449-ea38eed9ad53_",
+"K": true,
+"t0": 151.523,
+"t1": 156.556,
+"dur": 5.033,
+"kelas": [
+"pull-out",
+"tilt-bawah"
+],
+"kata": "Pelan-pelan, gue turunin senternya ke bawah, ke kakinya."
+},
+"228": {
+"video": "AhaTik_kacaurus_d625afb7-d26c-41ec-b449-ea38eed9ad53_",
+"K": true,
+"t0": 170.688,
+"t1": 173.055,
+"dur": 2.367,
+"kelas": [
+"push-in"
+],
+"kata": "dan dia pakai sandal kakak gue."
+},
+"229": {
+"video": "AhaTik_kacaurus_d625afb7-d26c-41ec-b449-ea38eed9ad53_",
+"K": true,
+"t0": 184.454,
+"t1": 186.187,
+"dur": 1.733,
+"kelas": [
+"push-in"
+],
+"kata": "Gue langsung ke kamar Kak Sari,"
+},
+"230": {
+"video": "AhaTik_kacaurus_d625afb7-d26c-41ec-b449-ea38eed9ad53_",
+"K": true,
+"t0": 196.986,
+"t1": 204.352,
+"dur": 7.366,
+"kelas": [
+"push-in"
+],
+"kata": "Di sini, Kak, ngerjain skripsi. Wifi warung cuma nyampe ruang tamu. Tiap malam g"
+},
+"231": {
+"video": "AhaTik_kacaurus_d625afb7-d26c-41ec-b449-ea38eed9ad53_",
+"K": true,
+"t0": 219.485,
+"t1": 223.318,
+"dur": 3.833,
+"kelas": [
+"drift"
+],
+"kata": "Jadi sandal kamar mandi. Siapa aja di rumah ini bisa make."
+},
+"232": {
+"video": "AhaTik_kacaurus_d625afb7-d26c-41ec-b449-ea38eed9ad53_",
+"K": true,
+"t0": 240.083,
+"t1": 242.55,
+"dur": 2.466,
+"kelas": [
+"drift"
+],
+"kata": "Bau kencur, bau dapur."
+},
+"233": {
+"video": "AhaTik_kacaurus_d625afb7-d26c-41ec-b449-ea38eed9ad53_",
+"K": true,
+"t0": 254.416,
+"t1": 256.682,
+"dur": 2.267,
+"kelas": [
+"drift"
+],
+"kata": "Gue enggak berani nuduh Mamah langsung."
+},
+"234": {
+"video": "AhaTik_kacaurus_d625afb7-d26c-41ec-b449-ea38eed9ad53_",
+"K": true,
+"t0": 272.114,
+"t1": 275.381,
+"dur": 3.266,
+"kelas": [
+"statis"
+],
+"kata": "tapi kacang hijau sekilo di lantai pasti bikin orang kepleset,"
+},
+"235": {
+"video": "AhaTik_kacaurus_d625afb7-d26c-41ec-b449-ea38eed9ad53_",
+"K": true,
+"t0": 293.946,
+"t1": 296.346,
+"dur": 2.4,
+"kelas": [
+"push-in",
+"pan-kanan"
+],
+"kata": "Sosok putih itu keluar."
+},
+"236": {
+"video": "AhaTik_kacaurus_d625afb7-d26c-41ec-b449-ea38eed9ad53_",
+"K": true,
+"t0": 312.245,
+"t1": 316.011,
+"dur": 3.766,
+"kelas": [
+"pan-kiri",
+"tilt-bawah",
+"roll"
+],
+"kata": "dua langkah, terus kakinya nginjek kacang hijau."
+},
+"237": {
+"video": "AhaTik_kacaurus_d625afb7-d26c-41ec-b449-ea38eed9ad53_",
+"K": true,
+"t0": 326.477,
+"t1": 330.677,
+"dur": 4.2,
+"kelas": [
+"push-in"
+],
+"kata": "Kebungkus selimut, pakai sandal pink."
+},
+"238": {
+"video": "AhaTik_kacaurus_d625afb7-d26c-41ec-b449-ea38eed9ad53_",
+"K": true,
+"t0": 347.309,
+"t1": 348.976,
+"dur": 1.667,
+"kelas": [
+"push-in",
+"micro-shake"
+],
+"kata": "jadi Abah yang ganti."
+},
+"239": {
+"video": "AhaTik_kacaurus_d625afb7-d26c-41ec-b449-ea38eed9ad53_",
+"K": true,
+"t0": 361.608,
+"t1": 365.174,
+"dur": 3.566,
+"kelas": [
+"push-in"
+],
+"kata": "Kalau Abah kasih langsung, kakakmu enggak bakal mau."
+},
+"240": {
+"video": "AhaTik_kacaurus_d625afb7-d26c-41ec-b449-ea38eed9ad53_",
+"K": true,
+"t0": 373.841,
+"t1": 375.974,
+"dur": 2.133,
+"kelas": [
+"push-in"
+],
+"kata": "Jadi gue salah soal Mamah."
+},
+"241": {
+"video": "AhaTik_kacaurus_d625afb7-d26c-41ec-b449-ea38eed9ad53_",
+"K": true,
+"t0": 388.706,
+"t1": 390.839,
+"dur": 2.133,
+"kelas": [
+"pull-out",
+"pan-kanan",
+"tilt-atas",
+"roll"
+],
+"kata": "dan bosnya Raja itu Kak Sari."
+},
+"242": {
+"video": "AhaTik_kacaurus_d625afb7-d26c-41ec-b449-ea38eed9ad53_",
+"K": true,
+"t0": 405.138,
+"t1": 408.838,
+"dur": 3.7,
+"kelas": [
+"drift"
+],
+"kata": "Dimas masih pingsan, jadi dia juga enggak bilang apa-apa."
+},
+"243": {
+"video": "AhaTik_kacaurus_d625afb7-d26c-41ec-b449-ea38eed9ad53_",
+"K": true,
+"t0": 419.137,
+"t1": 422.137,
+"dur": 3.0,
+"kelas": [
+"push-in"
+],
+"kata": "Jadi tuyulnya, ya udahlah."
+},
+"244": {
+"video": "AhaTik_kacaurus_d625afb7-d26c-41ec-b449-ea38eed9ad53_",
+"K": true,
+"t0": 434.403,
+"t1": 437.803,
+"dur": 3.4,
+"kelas": [
+"push-in"
+],
+"kata": "Tuh kan, Sultan bisa hidup sendiri."
+},
+"245": {
+"video": "AhaTik_kacaurus_d625afb7-d26c-41ec-b449-ea38eed9ad53_",
+"K": true,
+"t0": 451.535,
+"t1": 453.868,
+"dur": 2.333,
+"kelas": [
+"statis"
+],
+"kata": ""
+},
+"246": {
+"video": "AhaTik_kacaurus_e1c80cfa-2f9b-4927-8492-d9df184b0ac0_",
+"K": true,
+"t0": 0.0,
+"t1": 2.0,
+"dur": 2.0,
+"kelas": [
+"push-in"
+],
+"kata": "Seharian gue kira adiknya"
+},
+"247": {
+"video": "AhaTik_kacaurus_e1c80cfa-2f9b-4927-8492-d9df184b0ac0_",
+"K": true,
+"t0": 15.43,
+"t1": 18.463,
+"dur": 3.033,
+"kelas": [
+"push-in",
+"pan-kiri",
+"tilt-bawah",
+"roll"
+],
+"kata": "Bapaknya Dimas meninggal waktu Dimas kelas delapan."
+},
+"248": {
+"video": "AhaTik_kacaurus_e1c80cfa-2f9b-4927-8492-d9df184b0ac0_",
+"K": true,
+"t0": 31.926,
+"t1": 34.559,
+"dur": 2.633,
+"kelas": [
+"push-in"
+],
+"kata": "Gue bingung, enggak tahu harus ngapain."
+},
+"249": {
+"video": "AhaTik_kacaurus_e1c80cfa-2f9b-4927-8492-d9df184b0ac0_",
+"K": true,
+"t0": 43.19,
+"t1": 45.656,
+"dur": 2.466,
+"kelas": [
+"push-in"
+],
+"kata": "Hari itu, Dea juga sempat hilang."
+},
+"250": {
+"video": "AhaTik_kacaurus_e1c80cfa-2f9b-4927-8492-d9df184b0ac0_",
+"K": true,
+"t0": 51.655,
+"t1": 52.122,
+"dur": 0.467,
+"kelas": [
+"drift"
+],
+"kata": "sekarang nempel"
+},
+"251": {
+"video": "AhaTik_kacaurus_e1c80cfa-2f9b-4927-8492-d9df184b0ac0_",
+"K": true,
+"t0": 65.819,
+"t1": 69.651,
+"dur": 3.832,
+"kelas": [
+"push-in"
+],
+"kata": "Dimas nanya ke adiknya, \"Kenapa sarungnya dikeluarin lagi?\""
+},
+"252": {
+"video": "AhaTik_kacaurus_e1c80cfa-2f9b-4927-8492-d9df184b0ac0_",
+"K": true,
+"t0": 83.748,
+"t1": 85.648,
+"dur": 1.9,
+"kelas": [
+"drift"
+],
+"kata": "Habis itu dia ngambil spidolnya,"
+},
+"253": {
+"video": "AhaTik_kacaurus_e1c80cfa-2f9b-4927-8492-d9df184b0ac0_",
+"K": true,
+"t0": 103.044,
+"t1": 106.276,
+"dur": 3.233,
+"kelas": [
+"push-in"
+],
+"kata": "\"Ini kata siapa? Sarung Bapak dikeluarin?\""
+},
+"254": {
+"video": "AhaTik_kacaurus_e1c80cfa-2f9b-4927-8492-d9df184b0ac0_",
+"K": true,
+"t0": 116.941,
+"t1": 119.64,
+"dur": 2.699,
+"kelas": [
+"push-in"
+],
+"kata": "Dan di dalam, dia malah ngeliatin baju gue."
+},
+"255": {
+"video": "AhaTik_kacaurus_e1c80cfa-2f9b-4927-8492-d9df184b0ac0_",
+"K": true,
+"t0": 131.471,
+"t1": 134.07,
+"dur": 2.599,
+"kelas": [
+"push-in"
+],
+"kata": "Tadinya gue kira ngurus dua bocah itu gampang."
+},
+"256": {
+"video": "AhaTik_kacaurus_e1c80cfa-2f9b-4927-8492-d9df184b0ac0_",
+"K": true,
+"t0": 145.268,
+"t1": 147.567,
+"dur": 2.299,
+"kelas": [
+"statis"
+],
+"kata": ""
+},
+"257": {
+"video": "AhaTik_kacaurus_f8bf7f4e-e984-4d3d-8d97-2ca6f0f9274b_",
+"K": true,
+"t0": 0.0,
+"t1": 5.7,
+"dur": 5.7,
+"kelas": [
+"push-in",
+"pan-kanan",
+"roll"
+],
+"kata": "Lu nggak pulang? Nunggu reda."
+},
+"258": {
+"video": "AhaTik_kacaurus_f8bf7f4e-e984-4d3d-8d97-2ca6f0f9274b_",
+"K": true,
+"t0": 11.033,
+"t1": 13.033,
+"dur": 2.0,
+"kelas": [
+"drift"
+],
+"kata": "Nunggu lebih reda."
+},
+"259": {
+"video": "AhaTik_kacaurus_f8bf7f4e-e984-4d3d-8d97-2ca6f0f9274b_",
+"K": true,
+"t0": 22.8,
+"t1": 24.0,
+"dur": 1.2,
+"kelas": [
+"drift"
+],
+"kata": ""
+},
+"260": {
+"video": "AhaTik_kacaurus_f8bf7f4e-e984-4d3d-8d97-2ca6f0f9274b_",
+"K": true,
+"t0": 34.933,
+"t1": 39.9,
+"dur": 4.967,
+"kelas": [
+"push-in",
+"pan-kiri",
+"snap-zoom?"
+],
+"kata": "Makasih, lo basah semua."
+},
+"261": {
+"video": "AhaTik_kacaurus_f8bf7f4e-e984-4d3d-8d97-2ca6f0f9274b_",
+"K": true,
+"t0": 47.2,
+"t1": 52.667,
+"dur": 5.467,
+"kelas": [
+"push-in"
+],
+"kata": ""
+},
+"262": {
+"video": "AhaTik_kacaurus_faf6bea0-6daf-4e0f-b022-cf12754f64b7_",
+"K": true,
+"t0": 0.0,
+"t1": 2.4,
+"dur": 2.4,
+"kelas": [
+"push-in"
+],
+"kata": "Gue lagi nempelin kuping ke tembok,"
+},
+"263": {
+"video": "AhaTik_kacaurus_faf6bea0-6daf-4e0f-b022-cf12754f64b7_",
+"K": true,
+"t0": 13.233,
+"t1": 13.7,
+"dur": 0.467,
+"kelas": [
+"micro-shake"
+],
+"kata": "les seminggu,"
+},
+"264": {
+"video": "AhaTik_kacaurus_faf6bea0-6daf-4e0f-b022-cf12754f64b7_",
+"K": true,
+"t0": 19.2,
+"t1": 21.8,
+"dur": 2.6,
+"kelas": [
+"push-in",
+"roll"
+],
+"kata": "di kelas, gue cerita ke Dimas."
+},
+"265": {
+"video": "AhaTik_kacaurus_faf6bea0-6daf-4e0f-b022-cf12754f64b7_",
+"K": true,
+"t0": 25.833,
+"t1": 26.167,
+"dur": 0.333,
+"kelas": [
+"drift"
+],
+"kata": ""
+},
+"266": {
+"video": "AhaTik_kacaurus_faf6bea0-6daf-4e0f-b022-cf12754f64b7_",
+"K": true,
+"t0": 33.767,
+"t1": 36.467,
+"dur": 2.7,
+"kelas": [
+"push-in"
+],
+"kata": "dan gue makin yakin ada yang gak beres."
+},
+"267": {
+"video": "AhaTik_kacaurus_faf6bea0-6daf-4e0f-b022-cf12754f64b7_",
+"K": true,
+"t0": 47.367,
+"t1": 49.1,
+"dur": 1.733,
+"kelas": [
+"push-in"
+],
+"kata": "Gue mutusin nanya langsung,"
+},
+"268": {
+"video": "AhaTik_kacaurus_faf6bea0-6daf-4e0f-b022-cf12754f64b7_",
+"K": true,
+"t0": 57.433,
+"t1": 60.267,
+"dur": 2.833,
+"kelas": [
+"push-in"
+],
+"kata": "Bu Euis, guru matematika gue."
+},
+"269": {
+"video": "AhaTik_kacaurus_faf6bea0-6daf-4e0f-b022-cf12754f64b7_",
+"K": true,
+"t0": 73.533,
+"t1": 73.667,
+"dur": 0.133,
+"kelas": [
+"drift"
+],
+"kata": ""
+},
+"270": {
+"video": "Every Memory Has a Price",
+"K": false,
+"t0": 0.0,
+"t1": 48.333,
+"dur": 48.333,
+"kelas": [
+"push-in",
+"pan-kanan",
+"tilt-atas",
+"roll",
+"snap-zoom?"
+],
+"kata": "He sold his happiest memory to a stranger behind a counter. You see, memories ar"
+},
+"271": {
+"video": "Every Memory Has a Price",
+"K": false,
+"t0": 48.467,
+"t1": 64.067,
+"dur": 15.6,
+"kelas": [
+"push-in",
+"pan-kanan",
+"tilt-bawah",
+"roll",
+"snap-zoom?"
+],
+"kata": "pays for the surgery, and soon, he's selling whole years until his head is mostl"
+},
+"272": {
+"video": "Every Memory Has a Price",
+"K": false,
+"t0": 64.067,
+"t1": 71.267,
+"dur": 7.2,
+"kelas": [
+"push-in",
+"pan-kiri",
+"roll",
+"snap-zoom?"
+],
+"kata": "it pays for everything. A week later, his brother sits up in bed, cured, and say"
+},
+"273": {
+"video": "Every Memory Has a Price",
+"K": false,
+"t0": 71.267,
+"t1": 77.8,
+"dur": 6.533,
+"kelas": [
+"pull-out",
+"pan-kiri",
+"tilt-atas",
+"roll"
+],
+"kata": "no idea who this kid is. He sold every happy year he ever had, and his brother w"
+},
+"274": {
+"video": "He Could Spot Winning Tickets Just by Looking",
+"K": false,
+"t0": 0.1,
+"t1": 5.2,
+"dur": 5.1,
+"kelas": [
+"push-in",
+"tilt-bawah",
+"snap-zoom?"
+],
+"kata": "Look at these two scratch cards. One's a winner and one's garbage. Yet, there's "
+},
+"275": {
+"video": "He Could Spot Winning Tickets Just by Looking",
+"K": false,
+"t0": 5.2,
+"t1": 11.167,
+"dur": 5.967,
+"kelas": [
+"push-in",
+"pan-kiri",
+"tilt-bawah",
+"roll",
+"snap-zoom?"
+],
+"kata": "scratching either of them. It all started when a guy got fired and spent five bu"
+},
+"276": {
+"video": "He Could Spot Winning Tickets Just by Looking",
+"K": false,
+"t0": 11.8,
+"t1": 17.167,
+"dur": 5.367,
+"kelas": [
+"push-in",
+"tilt-bawah",
+"snap-zoom?"
+],
+"kata": "one and wins his five bucks back, but instead of celebrating like a normal perso"
+},
+"277": {
+"video": "He Could Spot Winning Tickets Just by Looking",
+"K": false,
+"t0": 17.167,
+"t1": 19.767,
+"dur": 2.6,
+"kelas": [
+"pull-out",
+"pan-kiri",
+"tilt-atas",
+"roll",
+"snap-zoom?"
+],
+"kata": "If the lottery decides exactly how many winners"
+},
+"278": {
+"video": "He Could Spot Winning Tickets Just by Looking",
+"K": false,
+"t0": 19.767,
+"t1": 47.4,
+"dur": 27.633,
+"kelas": [
+"push-in",
+"pan-kanan",
+"tilt-atas",
+"snap-zoom?"
+],
+"kata": "get printed, how does the machine know which ones they are? So, he does what any"
+},
+"279": {
+"video": "He Could Spot Winning Tickets Just by Looking",
+"K": false,
+"t0": 47.4,
+"t1": 48.4,
+"dur": 1.0,
+"kelas": [
+"push-in"
+],
+"kata": "clean them out. So,"
+},
+"280": {
+"video": "He Could Spot Winning Tickets Just by Looking",
+"K": false,
+"t0": 48.4,
+"t1": 49.933,
+"dur": 1.533,
+"kelas": [
+"push-in",
+"pan-kanan",
+"snap-zoom?"
+],
+"kata": "what does he do? He calls the lottery."
+},
+"281": {
+"video": "He Could Spot Winning Tickets Just by Looking",
+"K": false,
+"t0": 50.3,
+"t1": 51.133,
+"dur": 0.833,
+"kelas": [
+"pull-out",
+"pan-kiri",
+"tilt-bawah",
+"snap-zoom?",
+"micro-shake"
+],
+"kata": "\"Sir, that's"
+},
+"282": {
+"video": "He Could Spot Winning Tickets Just by Looking",
+"K": false,
+"t0": 51.133,
+"t1": 52.967,
+"dur": 1.833,
+"kelas": [
+"pull-out",
+"pan-kanan",
+"tilt-bawah",
+"snap-zoom?"
+],
+"kata": "impossible.\" Okay. So,"
+},
+"283": {
+"video": "He Could Spot Winning Tickets Just by Looking",
+"K": false,
+"t0": 52.967,
+"t1": 60.2,
+"dur": 7.233,
+"kelas": [
+"push-in",
+"pan-kiri",
+"snap-zoom?"
+],
+"kata": "he walks into their office with a box full of cards he's never scratched, sorted"
+},
+"284": {
+"video": "He Could Spot Winning Tickets Just by Looking",
+"K": false,
+"t0": 60.2,
+"t1": 63.267,
+"dur": 3.067,
+"kelas": [
+"pull-out",
+"pan-kanan",
+"snap-zoom?"
+],
+"kata": "end of the week, the game is gone from every store."
+},
+"285": {
+"video": "How One Cart Stopped an Entire Army",
+"K": false,
+"t0": 0.0,
+"t1": 1.133,
+"dur": 1.133,
+"kelas": [
+"push-in",
+"pan-kanan",
+"snap-zoom?"
+],
+"kata": "He drilled 82"
+},
+"286": {
+"video": "How One Cart Stopped an Entire Army",
+"K": false,
+"t0": 1.267,
+"t1": 2.033,
+"dur": 0.767,
+"kelas": [
+"push-in",
+"micro-shake"
+],
+"kata": "holes into the"
+},
+"287": {
+"video": "How One Cart Stopped an Entire Army",
+"K": false,
+"t0": 2.467,
+"t1": 18.3,
+"dur": 15.833,
+"kelas": [
+"push-in",
+"pan-kiri",
+"tilt-atas",
+"roll",
+"snap-zoom?"
+],
+"kata": "down the hill, an army is marching straight for his fort. And while everyone els"
+},
+"288": {
+"video": "How One Cart Stopped an Entire Army",
+"K": false,
+"t0": 18.3,
+"t1": 20.6,
+"dur": 2.3,
+"kelas": [
+"pull-out",
+"pan-kanan",
+"tilt-bawah",
+"snap-zoom?",
+"parallax(dolly/orbit/truck)"
+],
+"kata": "wrapped in paper, each with a string. Then"
+},
+"289": {
+"video": "How One Cart Stopped an Entire Army",
+"K": false,
+"t0": 20.6,
+"t1": 22.067,
+"dur": 1.467,
+"kelas": [
+"pull-out",
+"pan-kanan",
+"tilt-atas",
+"roll",
+"snap-zoom?"
+],
+"kata": "he twists all the strings into"
+},
+"290": {
+"video": "How One Cart Stopped an Entire Army",
+"K": false,
+"t0": 22.067,
+"t1": 54.0,
+"dur": 31.933,
+"kelas": [
+"push-in",
+"pan-kanan",
+"tilt-atas",
+"roll",
+"snap-zoom?"
+],
+"kata": "one rope nobody's allowed to touch. One soldier reaches for it, and he slaps his"
+},
+"291": {
+"video": "How One Cart Stopped an Entire Army",
+"K": false,
+"t0": 54.133,
+"t1": 66.833,
+"dur": 12.7,
+"kelas": [
+"push-in",
+"pan-kiri",
+"tilt-bawah",
+"roll",
+"snap-zoom?"
+],
+"kata": "and each one hits a tube of gunpowder strapped to an arrow, turning every one of"
+},
+"292": {
+"video": "How a Mirror Rigged a Horse Race",
+"K": false,
+"t0": 0.0,
+"t1": 5.367,
+"dur": 5.367,
+"kelas": [
+"push-in",
+"pan-kanan",
+"tilt-bawah",
+"snap-zoom?"
+],
+"kata": "He bet his life savings on the slowest horse in the race. The whole betting room"
+},
+"293": {
+"video": "How a Mirror Rigged a Horse Race",
+"K": false,
+"t0": 5.367,
+"t1": 12.567,
+"dur": 7.2,
+"kelas": [
+"push-in",
+"pan-kiri",
+"tilt-atas",
+"roll",
+"snap-zoom?"
+],
+"kata": "all day long, he hasn't bet a single dollar. He just sits by the window, smiling"
+},
+"294": {
+"video": "How a Mirror Rigged a Horse Race",
+"K": false,
+"t0": 12.767,
+"t1": 18.267,
+"dur": 5.5,
+"kelas": [
+"push-in",
+"pan-kiri",
+"tilt-atas",
+"roll",
+"snap-zoom?"
+],
+"kata": "the racetrack is right over the hill from town, and his buddy is up on that hill"
+},
+"295": {
+"video": "How a Mirror Rigged a Horse Race",
+"K": false,
+"t0": 18.267,
+"t1": 19.033,
+"dur": 0.767,
+"kelas": [
+"push-in",
+"pan-kanan",
+"snap-zoom?",
+"micro-shake"
+],
+"kata": "Race after"
+},
+"296": {
+"video": "How a Mirror Rigged a Horse Race",
+"K": false,
+"t0": 19.033,
+"t1": 19.733,
+"dur": 0.7,
+"kelas": [
+"push-in"
+],
+"kata": "race, the favorite"
+},
+"297": {
+"video": "How a Mirror Rigged a Horse Race",
+"K": false,
+"t0": 20.3,
+"t1": 23.8,
+"dur": 3.5,
+"kelas": [
+"pull-out",
+"pan-kanan"
+],
+"kata": "and the hill stays dark. And by the fifth, the regulars are betting on whether"
+},
+"298": {
+"video": "How a Mirror Rigged a Horse Race",
+"K": false,
+"t0": 24.1,
+"t1": 36.667,
+"dur": 12.567,
+"kelas": [
+"push-in",
+"tilt-atas",
+"snap-zoom?"
+],
+"kata": "ever bet. \"Hey, mirror man, maybe try wiping it.\" In the last race, the favorite"
+},
+"299": {
+"video": "How a Mirror Rigged a Horse Race",
+"K": false,
+"t0": 36.667,
+"t1": 47.433,
+"dur": 10.767,
+"kelas": [
+"push-in",
+"pan-kanan",
+"roll",
+"snap-zoom?"
+],
+"kata": "every dollar he has on horse nine. The guy behind the counter almost feels bad t"
+},
+"300": {
+"video": "How a Mirror Rigged a Horse Race",
+"K": false,
+"t0": 47.433,
+"t1": 48.067,
+"dur": 0.633,
+"kelas": [
+"push-in",
+"tilt-atas",
+"whip?",
+"snap-zoom?",
+"micro-shake"
+],
+"kata": "out who won"
+},
+"301": {
+"video": "How a Mirror Rigged a Horse Race",
+"K": false,
+"t0": 48.067,
+"t1": 48.8,
+"dur": 0.733,
+"kelas": [
+"pull-out",
+"pan-kiri",
+"whip?",
+"snap-zoom?",
+"parallax(dolly/orbit/truck)",
+"micro-shake"
+],
+"kata": "until the winner"
+},
+"302": {
+"video": "How a Mirror Rigged a Horse Race",
+"K": false,
+"t0": 49.433,
+"t1": 50.867,
+"dur": 1.433,
+"kelas": [
+"push-in",
+"pan-kanan",
+"roll",
+"snap-zoom?",
+"parallax(dolly/orbit/truck)"
+],
+"kata": "in over a wire, and until"
+},
+"303": {
+"video": "How a Mirror Rigged a Horse Race",
+"K": false,
+"t0": 51.0,
+"t1": 54.233,
+"dur": 3.233,
+"kelas": [
+"push-in",
+"pan-kanan",
+"tilt-atas",
+"roll",
+"snap-zoom?",
+"parallax(dolly/orbit/truck)"
+],
+"kata": "did, bets stayed open. Up on that hill, his buddy just watched"
+},
+"304": {
+"video": "How a Mirror Rigged a Horse Race",
+"K": false,
+"t0": 54.233,
+"t1": 56.167,
+"dur": 1.933,
+"kelas": [
+"pull-out",
+"pan-kanan",
+"tilt-atas",
+"roll",
+"snap-zoom?",
+"parallax(dolly/orbit/truck)"
+],
+"kata": "horse nine come out of nowhere and"
+},
+"305": {
+"video": "How a Mirror Rigged a Horse Race",
+"K": false,
+"t0": 56.733,
+"t1": 64.067,
+"dur": 7.333,
+"kelas": [
+"push-in",
+"pan-kanan",
+"tilt-atas",
+"snap-zoom?"
+],
+"kata": "by a nose. So, while the room is still laughing, the wire starts clicking, and b"
+},
+"306": {
+"video": "The Job Nobody Wants in Japan",
+"K": false,
+"t0": 0.0,
+"t1": 1.033,
+"dur": 1.033,
+"kelas": [
+"push-in",
+"tilt-atas",
+"whip?",
+"snap-zoom?"
+],
+"kata": "It's impossible to"
+},
+"307": {
+"video": "The Job Nobody Wants in Japan",
+"K": false,
+"t0": 1.2,
+"t1": 2.233,
+"dur": 1.033,
+"kelas": [
+"push-in",
+"tilt-bawah",
+"parallax(dolly/orbit/truck)"
+],
+"kata": "fired in Japan,"
+},
+"308": {
+"video": "The Job Nobody Wants in Japan",
+"K": false,
+"t0": 2.233,
+"t1": 4.7,
+"dur": 2.467,
+"kelas": [
+"push-in",
+"pan-kanan",
+"tilt-atas",
+"roll",
+"snap-zoom?"
+],
+"kata": "but companies found something way worse. Imagine"
+},
+"309": {
+"video": "The Job Nobody Wants in Japan",
+"K": false,
+"t0": 4.7,
+"t1": 16.1,
+"dur": 11.4,
+"kelas": [
+"pull-out",
+"pan-kiri",
+"tilt-bawah",
+"roll",
+"snap-zoom?"
+],
+"kata": "your boss walks you past your desk to a tiny room with no computer and no work, "
+},
+"310": {
+"video": "The Job Nobody Wants in Japan",
+"K": false,
+"t0": 16.1,
+"t1": 25.167,
+"dur": 9.067,
+"kelas": [
+"push-in",
+"pan-kanan",
+"tilt-bawah",
+"roll",
+"snap-zoom?"
+],
+"kata": "Just sit here until 6:00.\" And you're thinking, \"Wait, I'm getting paid for this"
+},
+"311": {
+"video": "The Job Nobody Wants in Japan",
+"K": false,
+"t0": 25.767,
+"t1": 29.467,
+"dur": 3.7,
+"kelas": [
+"pull-out",
+"pan-kiri",
+"roll",
+"snap-zoom?"
+],
+"kata": "desk already has someone else's family photos on it. Every Friday, your"
+},
+"312": {
+"video": "The Job Nobody Wants in Japan",
+"K": false,
+"t0": 29.667,
+"t1": 47.667,
+"dur": 18.0,
+"kelas": [
+"push-in",
+"pan-kanan",
+"tilt-bawah",
+"roll",
+"snap-zoom?"
+],
+"kata": "pops his head in with a big smile to ask how you're enjoying your new role. Stil"
+},
+"313": {
+"video": "The Job Nobody Wants in Japan",
+"K": false,
+"t0": 47.667,
+"t1": 49.6,
+"dur": 1.933,
+"kelas": [
+"push-in",
+"pan-kanan",
+"snap-zoom?"
+],
+"kata": "nobody will tell you where he went. You see,"
+},
+"314": {
+"video": "The Job Nobody Wants in Japan",
+"K": false,
+"t0": 49.733,
+"t1": 60.5,
+"dur": 10.767,
+"kelas": [
+"push-in",
+"pan-kiri",
+"tilt-atas",
+"roll",
+"snap-zoom?"
+],
+"kata": "Japanese law makes it almost impossible to fire someone, but there's no law agai"
+},
+"315": {
+"video": "The Pink Prison Cell Experiment",
+"K": false,
+"t0": 0.0,
+"t1": 5.867,
+"dur": 5.867,
+"kelas": [
+"push-in",
+"pan-kiri",
+"snap-zoom?"
+],
+"kata": "They painted the jail cell pink, and not just any pink. A scientist mixes exactl"
+},
+"316": {
+"video": "The Pink Prison Cell Experiment",
+"K": false,
+"t0": 6.267,
+"t1": 19.433,
+"dur": 13.167,
+"kelas": [
+"push-in",
+"pan-kanan",
+"tilt-atas",
+"roll",
+"snap-zoom?"
+],
+"kata": "gallon of white and makes the guards repaint the whole thing because the first c"
+},
+"317": {
+"video": "The Pink Prison Cell Experiment",
+"K": false,
+"t0": 19.567,
+"t1": 23.467,
+"dur": 3.9,
+"kelas": [
+"push-in",
+"pan-kanan",
+"snap-zoom?"
+],
+"kata": "minutes, and he waits at the door with a stopwatch. So the first guy they throw "
+},
+"318": {
+"video": "The Pink Prison Cell Experiment",
+"K": false,
+"t0": 23.467,
+"t1": 26.3,
+"dur": 2.833,
+"kelas": [
+"push-in",
+"pan-kiri",
+"roll",
+"snap-zoom?"
+],
+"kata": "is the biggest inmate in the building, 300 pounds"
+},
+"319": {
+"video": "The Pink Prison Cell Experiment",
+"K": false,
+"t0": 26.3,
+"t1": 38.9,
+"dur": 12.6,
+"kelas": [
+"pan-kanan",
+"roll",
+"snap-zoom?"
+],
+"kata": "of tattoos, laughing at the walls. But when they pull him out 15 minutes later, "
+},
+"320": {
+"video": "The Pink Prison Cell Experiment",
+"K": false,
+"t0": 39.267,
+"t1": 41.033,
+"dur": 1.767,
+"kelas": [
+"pull-out",
+"pan-kanan",
+"tilt-atas",
+"roll",
+"snap-zoom?",
+"parallax(dolly/orbit/truck)"
+],
+"kata": "jails all over the country are painting"
+},
+"321": {
+"video": "The Pink Prison Cell Experiment",
+"K": false,
+"t0": 41.233,
+"t1": 46.367,
+"dur": 5.133,
+"kelas": [
+"push-in",
+"pan-kiri",
+"tilt-bawah",
+"roll",
+"snap-zoom?"
+],
+"kata": "their cells by the truckload. Until one night, a guard forgets about the guy in "
+},
+"322": {
+"video": "The Pink Prison Cell Experiment",
+"K": false,
+"t0": 46.5,
+"t1": 51.7,
+"dur": 5.2,
+"kelas": [
+"push-in",
+"pan-kiri",
+"roll",
+"snap-zoom?"
+],
+"kata": "he's sitting quietly. At 20, he's pacing. And by the time they open the door, he"
+},
+"323": {
+"video": "The Pink Prison Cell Experiment",
+"K": false,
+"t0": 51.833,
+"t1": 64.4,
+"dur": 12.567,
+"kelas": [
+"push-in",
+"pan-kanan",
+"tilt-atas",
+"roll",
+"snap-zoom?"
+],
+"kata": "out of the floor. You see, the scientist swore this pink drained the fight out o"
+},
+"324": {
+"video": "The Pink Prison Cell Experiment",
+"K": false,
+"t0": 64.4,
+"t1": 65.233,
+"dur": 0.833,
+"kelas": [
+"pull-out",
+"tilt-bawah",
+"snap-zoom?",
+"micro-shake"
+],
+"kata": "opposite."
+},
+"325": {
+"video": "The Town Built Around a Button",
+"K": false,
+"t0": 0.0,
+"t1": 4.133,
+"dur": 4.133,
+"kelas": [
+"pull-out",
+"pan-kiri",
+"tilt-bawah",
+"snap-zoom?"
+],
+"kata": "There's a button in the middle of town and nobody's allowed to press it. The who"
+},
+"326": {
+"video": "The Town Built Around a Button",
+"K": false,
+"t0": 4.333,
+"t1": 8.333,
+"dur": 4.0,
+"kelas": [
+"push-in",
+"snap-zoom?"
+],
+"kata": "built around it in perfect circles, every house facing the center where the butt"
+},
+"327": {
+"video": "The Town Built Around a Button",
+"K": false,
+"t0": 8.467,
+"t1": 25.9,
+"dur": 17.433,
+"kelas": [
+"push-in",
+"pan-kanan",
+"tilt-atas",
+"roll",
+"snap-zoom?"
+],
+"kata": "under a glass case with two guards who never take their eyes off it. Around all "
+},
+"328": {
+"video": "The Town Built Around a Button",
+"K": false,
+"t0": 26.167,
+"t1": 43.1,
+"dur": 16.933,
+"kelas": [
+"push-in",
+"pan-kanan",
+"tilt-atas",
+"snap-zoom?"
+],
+"kata": "can explain, and the statue of the town's founders has a woman who looks exactly"
+},
+"329": {
+"video": "The Town Built Around a Button",
+"K": false,
+"t0": 43.1,
+"t1": 50.467,
+"dur": 7.367,
+"kelas": [
+"push-in",
+"pan-kiri",
+"tilt-atas",
+"roll",
+"snap-zoom?"
+],
+"kata": "sound under the glass. But as he walks home, the glow over the wall is brighter "
+},
+"330": {
+"video": "The Town Built Around a Button",
+"K": false,
+"t0": 50.467,
+"t1": 65.5,
+"dur": 15.033,
+"kelas": [
+"pull-out",
+"pan-kiri",
+"tilt-bawah",
+"roll",
+"snap-zoom?"
+],
+"kata": "The houses are gone, the guards are gone, and the whole town is standing in an e"
+},
+"331": {
+"video": "This Shape Saved Roller Coasters",
+"K": false,
+"t0": 0.0,
+"t1": 3.667,
+"dur": 3.667,
+"kelas": [
+"pull-out",
+"pan-kiri",
+"tilt-atas",
+"roll",
+"snap-zoom?"
+],
+"kata": "He bent the roller coaster's loop out of shape. You see, it's the first ride"
+},
+"332": {
+"video": "This Shape Saved Roller Coasters",
+"K": false,
+"t0": 3.8,
+"t1": 6.767,
+"dur": 2.967,
+"kelas": [
+"push-in",
+"pan-kanan",
+"tilt-bawah"
+],
+"kata": "ever to go upside down, and it cost him everything."
+},
+"333": {
+"video": "This Shape Saved Roller Coasters",
+"K": false,
+"t0": 6.767,
+"t1": 21.0,
+"dur": 14.233,
+"kelas": [
+"push-in",
+"pan-kiri",
+"snap-zoom?"
+],
+"kata": "So, of course, his rival copies it bolt for bolt. But the night before opening, "
+},
+"334": {
+"video": "This Shape Saved Roller Coasters",
+"K": false,
+"t0": 21.0,
+"t1": 36.233,
+"dur": 15.233,
+"kelas": [
+"push-in",
+"pan-kanan",
+"tilt-bawah",
+"roll",
+"snap-zoom?"
+],
+"kata": "His rival laughs, then sneaks in and cranks the sides together until the loop is"
+},
+"335": {
+"video": "This Shape Saved Roller Coasters",
+"K": false,
+"t0": 36.233,
+"t1": 45.0,
+"dur": 8.767,
+"kelas": [
+"push-in",
+"pan-kanan",
+"tilt-bawah",
+"snap-zoom?"
+],
+"kata": "over the first hill, he finally sees the tall, skinny loop ahead. But it's too l"
+},
+"336": {
+"video": "This Shape Saved Roller Coasters",
+"K": false,
+"t0": 45.133,
+"t1": 58.667,
+"dur": 13.533,
+"kelas": [
+"push-in",
+"pan-kanan",
+"tilt-atas",
+"roll",
+"snap-zoom?"
+],
+"kata": "it flips. A cart is fastest at the bottom of a loop, and a perfect circle puts a"
+},
+"337": {
+"video": "This Shape Saved Roller Coasters",
+"K": false,
+"t0": 59.167,
+"t1": 63.167,
+"dur": 4.0,
+"kelas": [
+"pull-out",
+"pan-kanan",
+"tilt-atas",
+"roll",
+"snap-zoom?",
+"parallax(dolly/orbit/truck)"
+],
+"kata": "scratch, just as the rival's cart hits the bottom of that perfect circle."
+},
+"338": {
+"video": "What the Grave Bell Really Meant",
+"K": false,
+"t0": 0.0,
+"t1": 39.033,
+"dur": 39.033,
+"kelas": [
+"push-in",
+"pan-kiri",
+"tilt-atas",
+"roll",
+"snap-zoom?"
+],
+"kata": "They buried a man alive with a bell tied to his finger. You see, people were so "
+},
+"339": {
+"video": "What the Grave Bell Really Meant",
+"K": false,
+"t0": 39.4,
+"t1": 40.3,
+"dur": 0.9,
+"kelas": [
+"push-in",
+"pan-kanan",
+"roll",
+"parallax(dolly/orbit/truck)",
+"micro-shake"
+],
+"kata": "the town, so"
+},
+"340": {
+"video": "What the Grave Bell Really Meant",
+"K": false,
+"t0": 41.033,
+"t1": 41.867,
+"dur": 0.833,
+"kelas": [
+"pull-out",
+"tilt-atas",
+"parallax(dolly/orbit/truck)",
+"micro-shake"
+],
+"kata": "and the second"
+},
+"341": {
+"video": "What the Grave Bell Really Meant",
+"K": false,
+"t0": 41.867,
+"t1": 59.5,
+"dur": 17.633,
+"kelas": [
+"pull-out",
+"pan-kiri",
+"tilt-atas",
+"roll",
+"snap-zoom?"
+],
+"kata": "that bell rang, she was supposed to grab the shovel, dig him up, and skip town w"
+},
+"342": {
+"video": "Why Cashiers Keep Winning The Lottery",
+"K": false,
+"t0": 0.0,
+"t1": 1.467,
+"dur": 1.467,
+"kelas": [
+"push-in",
+"tilt-bawah",
+"roll",
+"snap-zoom?"
+],
+"kata": "He scanned a customer's lottery"
+},
+"343": {
+"video": "Why Cashiers Keep Winning The Lottery",
+"K": false,
+"t0": 1.467,
+"t1": 2.567,
+"dur": 1.1,
+"kelas": [
+"push-in",
+"tilt-bawah",
+"roll",
+"snap-zoom?"
+],
+"kata": "ticket, saw it had won"
+},
+"344": {
+"video": "Why Cashiers Keep Winning The Lottery",
+"K": false,
+"t0": 2.7,
+"t1": 16.233,
+"dur": 13.533,
+"kelas": [
+"push-in",
+"pan-kiri",
+"tilt-atas",
+"roll",
+"snap-zoom?"
+],
+"kata": "million dollars, and said, \"Sorry, man, not a winner.\" The guy just shrugs, says"
+},
+"345": {
+"video": "Why Cashiers Keep Winning The Lottery",
+"K": false,
+"t0": 16.367,
+"t1": 23.767,
+"dur": 7.4,
+"kelas": [
+"pull-out",
+"pan-kanan",
+"tilt-atas",
+"roll",
+"snap-zoom?"
+],
+"kata": "all along. By midnight, he's already bought a boat, a mansion, and a whole new s"
+},
+"346": {
+"video": "Why Cashiers Keep Winning The Lottery",
+"K": false,
+"t0": 23.767,
+"t1": 44.233,
+"dur": 20.467,
+"kelas": [
+"push-in",
+"pan-kanan",
+"tilt-bawah",
+"roll",
+"snap-zoom?"
+],
+"kata": "drives two hours to the lottery office, slides the ticket under the glass, and t"
+},
+"347": {
+"video": "Why Cashiers Keep Winning The Lottery",
+"K": false,
+"t0": 44.233,
+"t1": 49.633,
+"dur": 5.4,
+"kelas": [
+"pull-out",
+"pan-kanan",
+"tilt-atas",
+"roll",
+"snap-zoom?"
+],
+"kata": "real life, lotteries noticed that store clerks were winning way more often than "
+},
+"348": {
+"video": "Why Cashiers Keep Winning The Lottery",
+"K": false,
+"t0": 49.633,
+"t1": 53.8,
+"dur": 4.167,
+"kelas": [
+"push-in",
+"pan-kiri",
+"tilt-atas",
+"roll",
+"snap-zoom?"
+],
+"kata": "a little suspicious. So, they started printing winning tickets as bait and"
+},
+"349": {
+"video": "Why Cashiers Keep Winning The Lottery",
+"K": false,
+"t0": 53.8,
+"t1": 54.867,
+"dur": 1.067,
+"kelas": [
+"pull-out",
+"pan-kanan",
+"tilt-bawah",
+"snap-zoom?",
+"parallax(dolly/orbit/truck)",
+"micro-shake"
+],
+"kata": "sending undercover"
+},
+"350": {
+"video": "Why Cashiers Keep Winning The Lottery",
+"K": false,
+"t0": 54.867,
+"t1": 57.733,
+"dur": 2.867,
+"kelas": [
+"pull-out",
+"pan-kanan",
+"roll",
+"snap-zoom?"
+],
+"kata": "agents into stores pretending to be regular customers."
+},
+"351": {
+"video": "Why Drivers Started Filming The Road",
+"K": false,
+"t0": 0.0,
+"t1": 1.233,
+"dur": 1.233,
+"kelas": [
+"push-in",
+"tilt-atas",
+"roll",
+"micro-shake"
+],
+"kata": "He slammed the brakes on the"
+},
+"352": {
+"video": "Why Drivers Started Filming The Road",
+"K": false,
+"t0": 1.4,
+"t1": 3.3,
+"dur": 1.9,
+"kelas": [
+"push-in",
+"micro-shake"
+],
+"kata": "and the car behind him smashes"
+},
+"353": {
+"video": "Why Drivers Started Filming The Road",
+"K": false,
+"t0": 3.3,
+"t1": 6.967,
+"dur": 3.667,
+"kelas": [
+"push-in",
+"tilt-atas",
+"snap-zoom?"
+],
+"kata": "right into his bumper. He climbs out, holding his neck and limping, because"
+},
+"354": {
+"video": "Why Drivers Started Filming The Road",
+"K": false,
+"t0": 6.967,
+"t1": 12.9,
+"dur": 5.933,
+"kelas": [
+"pull-out",
+"tilt-atas",
+"roll",
+"snap-zoom?"
+],
+"kata": "he figures whoever hits you from behind always gets the blame. And sure enough, "
+},
+"355": {
+"video": "Why Drivers Started Filming The Road",
+"K": false,
+"t0": 12.9,
+"t1": 15.467,
+"dur": 2.567,
+"kelas": [
+"push-in",
+"pan-kanan",
+"roll"
+],
+"kata": "doctor, and a nice fat check for all that pain he's"
+},
+"356": {
+"video": "Why Drivers Started Filming The Road",
+"K": false,
+"t0": 15.967,
+"t1": 29.467,
+"dur": 13.5,
+"kelas": [
+"pull-out",
+"pan-kiri",
+"tilt-bawah",
+"roll",
+"snap-zoom?",
+"parallax(dolly/orbit/truck)"
+],
+"kata": "So, the next week, he does it again with a different car. He picks them carefull"
+},
+"357": {
+"video": "Why Drivers Started Filming The Road",
+"K": false,
+"t0": 29.467,
+"t1": 36.7,
+"dur": 7.233,
+"kelas": [
+"push-in",
+"pan-kanan",
+"tilt-bawah",
+"roll",
+"snap-zoom?"
+],
+"kata": "buys a nicer car just to crash that one too. Eventually, the insurance company s"
+},
+"358": {
+"video": "Why Drivers Started Filming The Road",
+"K": false,
+"t0": 36.7,
+"t1": 38.7,
+"dur": 2.0,
+"kelas": [
+"push-in",
+"pan-kanan",
+"roll"
+],
+"kata": "\"Yeah, I've got a really weak neck.\""
+},
+"359": {
+"video": "Why Drivers Started Filming The Road",
+"K": false,
+"t0": 38.7,
+"t1": 55.233,
+"dur": 16.533,
+"kelas": [
+"pull-out",
+"pan-kiri",
+"tilt-atas",
+"roll",
+"snap-zoom?"
+],
+"kata": "But it's his word against the guy who hit him, and he's counting on everyone bla"
+},
+"360": {
+"video": "Why Drivers Started Filming The Road",
+"K": false,
+"t0": 55.233,
+"t1": 57.133,
+"dur": 1.9,
+"kelas": [
+"drift"
+],
+"kata": "It's a camera, and it filmed an empty road"
+},
+"361": {
+"video": "Why Drivers Started Filming The Road",
+"K": false,
+"t0": 57.133,
+"t1": 58.867,
+"dur": 1.733,
+"kelas": [
+"push-in"
+],
+"kata": "and a man braking for absolutely"
+},
+"362": {
+"video": "Why Drivers Started Filming The Road",
+"K": false,
+"t0": 58.867,
+"t1": 62.233,
+"dur": 3.367,
+"kelas": [
+"push-in"
+],
+"kata": "nothing. And that's how the dash cam was invented."
+},
+"363": {
+"video": "Why Perfect Railroads Don't Work",
+"K": false,
+"t0": 0.0,
+"t1": 3.733,
+"dur": 3.733,
+"kelas": [
+"push-in",
+"pan-kiri",
+"roll",
+"snap-zoom?",
+"parallax(dolly/orbit/truck)"
+],
+"kata": "He sawed gaps into a railroad every 39 feet. You see,"
+},
+"364": {
+"video": "Why Perfect Railroads Don't Work",
+"K": false,
+"t0": 3.733,
+"t1": 24.633,
+"dur": 20.9,
+"kelas": [
+"push-in",
+"pan-kiri",
+"tilt-bawah",
+"roll",
+"snap-zoom?",
+"parallax(dolly/orbit/truck)"
+],
+"kata": "two companies are racing to build a railroad along a canyon so deep you can't se"
+},
+"365": {
+"video": "Why Perfect Railroads Don't Work",
+"K": false,
+"t0": 24.633,
+"t1": 26.333,
+"dur": 1.7,
+"kelas": [
+"pull-out",
+"pan-kanan",
+"roll",
+"snap-zoom?",
+"parallax(dolly/orbit/truck)"
+],
+"kata": "and finishes first. Their trains"
+},
+"366": {
+"video": "Why Perfect Railroads Don't Work",
+"K": false,
+"t0": 26.333,
+"t1": 33.7,
+"dur": 7.367,
+"kelas": [
+"push-in",
+"pan-kiri",
+"roll",
+"snap-zoom?"
+],
+"kata": "glide across the canyon without a sound, while his go clickety-clack over every "
+},
+"367": {
+"video": "Why Perfect Railroads Don't Work",
+"K": false,
+"t0": 33.7,
+"t1": 36.6,
+"dur": 2.9,
+"kelas": [
+"pull-out",
+"pan-kiri",
+"roll",
+"snap-zoom?"
+],
+"kata": "and everyone switches to the quiet trains. Then summer"
+},
+"368": {
+"video": "Why Perfect Railroads Don't Work",
+"K": false,
+"t0": 37.1,
+"t1": 38.133,
+"dur": 1.033,
+"kelas": [
+"push-in",
+"pan-kanan",
+"tilt-bawah",
+"whip?",
+"snap-zoom?"
+],
+"kata": "and something weird"
+},
+"369": {
+"video": "Why Perfect Railroads Don't Work",
+"K": false,
+"t0": 38.133,
+"t1": 44.033,
+"dur": 5.9,
+"kelas": [
+"push-in",
+"pan-kanan",
+"roll",
+"snap-zoom?"
+],
+"kata": "happens. His gaps start shrinking. In May, you can fit a coin in them. By July, "
+},
+"370": {
+"video": "Why Perfect Railroads Don't Work",
+"K": false,
+"t0": 44.567,
+"t1": 50.633,
+"dur": 6.067,
+"kelas": [
+"push-in",
+"pan-kiri",
+"tilt-bawah",
+"roll",
+"snap-zoom?"
+],
+"kata": "is thrilled. \"See? Even your gaps know you were wrong.\" Meanwhile, on the perfec"
+},
+"371": {
+"video": "Why Perfect Railroads Don't Work",
+"K": false,
+"t0": 51.233,
+"t1": 56.367,
+"dur": 5.133,
+"kelas": [
+"push-in",
+"pan-kanan",
+"tilt-atas",
+"roll",
+"snap-zoom?"
+],
+"kata": "the afternoon sun, pushing against each other like they want to get out. On the "
+},
+"372": {
+"video": "Why Perfect Railroads Don't Work",
+"K": false,
+"t0": 56.667,
+"t1": 57.933,
+"dur": 1.267,
+"kelas": [
+"pan-kiri",
+"roll"
+],
+"kata": "gaps finally close,"
+},
+"373": {
+"video": "Why Perfect Railroads Don't Work",
+"K": false,
+"t0": 57.933,
+"t1": 64.233,
+"dur": 6.3,
+"kelas": [
+"push-in",
+"pan-kanan",
+"tilt-bawah",
+"roll",
+"snap-zoom?"
+],
+"kata": "rail touching rail. And halfway across the canyon, the perfect railroad kicks si"
+},
+"374": {
+"video": "Why Perfect Railroads Don't Work",
+"K": false,
+"t0": 64.467,
+"t1": 65.167,
+"dur": 0.7,
+"kelas": [
+"pull-out",
+"pan-kiri",
+"tilt-bawah",
+"snap-zoom?",
+"parallax(dolly/orbit/truck)",
+"micro-shake"
+],
+"kata": "onto it."
+},
+"375": {
+"video": "Why Sailors Carried Storm Oil",
+"K": false,
+"t0": 0.0,
+"t1": 0.9,
+"dur": 0.9,
+"kelas": [
+"pull-out",
+"pan-kiri",
+"tilt-bawah",
+"roll",
+"micro-shake"
+],
+"kata": "He poured cooking"
+},
+"376": {
+"video": "Why Sailors Carried Storm Oil",
+"K": false,
+"t0": 1.3,
+"t1": 2.267,
+"dur": 0.967,
+"kelas": [
+"pan-kiri",
+"tilt-atas",
+"whip?",
+"micro-shake"
+],
+"kata": "the sea, with a pirate"
+},
+"377": {
+"video": "Why Sailors Carried Storm Oil",
+"K": false,
+"t0": 2.567,
+"t1": 12.567,
+"dur": 10.0,
+"kelas": [
+"push-in",
+"pan-kanan",
+"tilt-atas",
+"roll",
+"snap-zoom?"
+],
+"kata": "so close behind them, he could hear the pirates laughing. His captain grabs him "
+},
+"378": {
+"video": "Why Sailors Carried Storm Oil",
+"K": false,
+"t0": 12.567,
+"t1": 18.6,
+"dur": 6.033,
+"kelas": [
+"push-in",
+"pan-kanan",
+"tilt-bawah",
+"roll",
+"snap-zoom?"
+],
+"kata": "\"Steer into the storm.\" The captain yells that they'll never survive it, and all"
+},
+"379": {
+"video": "Why Sailors Carried Storm Oil",
+"K": false,
+"t0": 20.8,
+"t1": 23.8,
+"dur": 3.0,
+"kelas": [
+"push-in",
+"pan-kiri",
+"roll",
+"snap-zoom?"
+],
+"kata": "so the captain turns the wheel, and the pirates couldn't be happier."
+},
+"380": {
+"video": "Why Sailors Carried Storm Oil",
+"K": false,
+"t0": 23.8,
+"t1": 25.6,
+"dur": 1.8,
+"kelas": [
+"push-in",
+"pan-kiri",
+"tilt-atas",
+"roll",
+"snap-zoom?"
+],
+"kata": "Why waste a cannonball when the"
+},
+"381": {
+"video": "Why Sailors Carried Storm Oil",
+"K": false,
+"t0": 25.6,
+"t1": 26.6,
+"dur": 1.0,
+"kelas": [
+"push-in",
+"tilt-atas",
+"micro-shake"
+],
+"kata": "storm will do it for free?"
+},
+"382": {
+"video": "Why Sailors Carried Storm Oil",
+"K": false,
+"t0": 26.6,
+"t1": 28.867,
+"dur": 2.267,
+"kelas": [
+"push-in",
+"tilt-atas",
+"snap-zoom?"
+],
+"kata": "Deeper in, the waves get taller than the"
+},
+"383": {
+"video": "Why Sailors Carried Storm Oil",
+"K": false,
+"t0": 28.867,
+"t1": 29.633,
+"dur": 0.767,
+"kelas": [
+"push-in"
+],
+"kata": "mast, and the"
+},
+"384": {
+"video": "Why Sailors Carried Storm Oil",
+"K": false,
+"t0": 29.633,
+"t1": 39.367,
+"dur": 9.733,
+"kelas": [
+"tilt-atas",
+"roll",
+"snap-zoom?"
+],
+"kata": "crew is tying themselves to anything bolted down. But he's still pouring, a litt"
+},
+"385": {
+"video": "Why Sailors Carried Storm Oil",
+"K": false,
+"t0": 39.367,
+"t1": 40.633,
+"dur": 1.267,
+"kelas": [
+"pan-kanan",
+"tilt-atas",
+"roll"
+],
+"kata": "wave big enough to swallow"
+},
+"386": {
+"video": "Why Sailors Carried Storm Oil",
+"K": false,
+"t0": 40.633,
+"t1": 41.967,
+"dur": 1.333,
+"kelas": [
+"push-in",
+"pan-kanan",
+"roll"
+],
+"kata": "both ships rises"
+},
+"387": {
+"video": "Why Sailors Carried Storm Oil",
+"K": false,
+"t0": 41.967,
+"t1": 42.967,
+"dur": 1.0,
+"kelas": [
+"pull-out",
+"snap-zoom?"
+],
+"kata": "out of the dark. You"
+},
+"388": {
+"video": "Why Sailors Carried Storm Oil",
+"K": false,
+"t0": 42.967,
+"t1": 52.5,
+"dur": 9.533,
+"kelas": [
+"push-in",
+"pan-kanan",
+"tilt-bawah",
+"roll",
+"snap-zoom?"
+],
+"kata": "see, sailors really carried oil just for this. They called it storm oil. Ever bl"
+},
+"389": {
+"video": "Why Sailors Carried Storm Oil",
+"K": false,
+"t0": 52.5,
+"t1": 64.567,
+"dur": 12.067,
+"kelas": [
+"pull-out",
+"pan-kiri",
+"tilt-atas",
+"roll",
+"snap-zoom?"
+],
+"kata": "breath can't grab them, and a wave can't crash if the wind can't grab it. So whe"
+},
+"390": {
+"video": "Why the Second Draw Always Wins",
+"K": false,
+"t0": 0.0,
+"t1": 0.667,
+"dur": 0.667,
+"kelas": [
+"push-in"
+],
+"kata": "The fastest"
+},
+"391": {
+"video": "Why the Second Draw Always Wins",
+"K": false,
+"t0": 1.1,
+"t1": 13.967,
+"dur": 12.867,
+"kelas": [
+"pull-out",
+"pan-kanan",
+"tilt-atas",
+"roll",
+"snap-zoom?"
+],
+"kata": "West had one rule: never draw first. Imagine you're standing in the street at no"
+},
+"392": {
+"video": "Why the Second Draw Always Wins",
+"K": false,
+"t0": 14.467,
+"t1": 15.1,
+"dur": 0.633,
+"kelas": [
+"push-in",
+"micro-shake"
+],
+"kata": "gun faster"
+},
+"393": {
+"video": "Why the Second Draw Always Wins",
+"K": false,
+"t0": 15.1,
+"t1": 44.033,
+"dur": 28.933,
+"kelas": [
+"push-in",
+"pan-kanan",
+"tilt-bawah",
+"roll",
+"snap-zoom?"
+],
+"kata": "than you've ever moved in your life, yet you're face down in the dirt before it "
+},
+"394": {
+"video": "Why the Second Draw Always Wins",
+"K": false,
+"t0": 44.7,
+"t1": 49.8,
+"dur": 5.1,
+"kelas": [
+"pull-out",
+"tilt-bawah",
+"roll",
+"snap-zoom?"
+],
+"kata": "when you went for your gun, you had to decide the exact moment to draw, and that"
+},
+"395": {
+"video": "Why the Second Draw Always Wins",
+"K": false,
+"t0": 49.8,
+"t1": 56.067,
+"dur": 6.267,
+"kelas": [
+"pull-out",
+"pan-kanan",
+"tilt-atas",
+"roll",
+"snap-zoom?"
+],
+"kata": "slowed your hand down. Eddie never decides anything. He just waits for your hand"
+}
+}

@@ -38,3 +38,16 @@ Uji alat pada Kacaurus 431f05b1 (123,5 s): 128 / 107,4 / 86,3 / +41,6 / 0,188 / 
 - Dua sumber lama berbeda untuk kamera bergerak K: buku 22 % (semua frame), `ANALISA_KAMERA.md` 43 % (diam 57 %, 12 video). Tabel di atas memakai 43 %.
 - Ambang kamera bergerak baru dikalibrasi pada satu video (431f05b1: 39,5 % vs camanalyze 42 %); untuk angka resmi tetap pakai `tools/camanalyze.py` saat CPU bebas.
 - Selisih suhu R−B antara alat baru dan buku (+41,6 vs +28,6 rata-rata) belum dipastikan: perlu ukur 3–5 video K lagi.
+
+## Kamera (tambahan 3 Des, `scripts/ukur_kamera.py`, target dari `resep-kamera-ep4.md`)
+Jalankan: `nice -n 19 python3 -I scripts/ukur_kamera.py out/<video>.mp4 --out analisa_ref/kamera/kita` (frame asli, ±1 menit untuk 3 menit video). Ini menggantikan dua angka lama yang berbeda (22 % / 43 %): angka lama memakai 60 fps interpolasi dan fps 22,5 yang salah.
+| Ukuran | Target K | ep4 P1 (3 Des) | ep3 final |
+|---|---|---|---|
+| Durasi shot median (p10/p90) | 2,63 s (1,17/4,50) | 4,12 (2,54/7,29) GAGAL | 1,88 (0,85/4,95) |
+| Kalimat per shot | ±1,0 | 2,02 GAGAL | — |
+| Waktu diam | ±21 % | 0 % GAGAL | 15 % |
+| Waktu pan ≥ 4 % | ±15 % | 54 % GAGAL | 55 % GAGAL |
+| Push: laju rata / total median | 2,7 %/s / 1,076 | 2,19 / 1,099 OK | 12,0 / 1,254 terlalu cepat |
+| CU+ECU (label manual) | ±21 % | 0 % GAGAL | belum dilabel |
+| Potong 0-0,6 s sebelum kalimat | ≥ 70 % | 90 % OK | — |
+| Whip | 0 | 0 OK (tidak ada lonjakan > 100 %/s) | belum dicek |

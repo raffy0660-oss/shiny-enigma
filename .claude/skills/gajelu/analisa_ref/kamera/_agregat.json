@@ -1,0 +1,276 @@
+{
+ "catatan": "Diukur di fps sumber (22,5 atau 30 fps; tidak ada video 60 fps). Shot = antar potongan keras. porsi_waktu = bobot durasi shot.",
+ "kacaurus": {
+  "n_video": 16,
+  "menit": 39.0,
+  "n_shot": 855,
+  "shot_per_menit": 21.9,
+  "durasi_shot": {
+   "median": 2.633,
+   "p10": 1.166,
+   "p25": 1.867,
+   "p75": 3.583,
+   "p90": 4.499,
+   "rata": 2.74
+  },
+  "porsi_waktu": {
+   "statis": 0.208,
+   "push_in": 0.703,
+   "pull_out": 0.052,
+   "pan": 0.148,
+   "tilt": 0.112,
+   "roll": 0.11
+  },
+  "frac_frame_bergerak": 0.666,
+  "push": {
+   "n": 525,
+   "total_median": 1.076,
+   "total_p90": 1.253,
+   "laju_pct_s_median": 2.73,
+   "laju_p10": 1.24,
+   "laju_p90": 7.776,
+   "puncak_median": 5.68
+  },
+  "pull": {
+   "n": 38,
+   "total_median": 0.871,
+   "laju_pct_s_median": -3.465,
+   "puncak_median": 20.84
+  },
+  "pan": {
+   "n": 106,
+   "total_abs_median": 9.69,
+   "laju_rata_median": 3.287,
+   "puncak_median": 22.24,
+   "puncak_p90": 72.6
+  },
+  "tilt": {
+   "n": 73,
+   "total_abs_median": 9.1,
+   "laju_rata_median": 2.966,
+   "puncak_median": 18.25
+  },
+  "mulai_gerak_s_median": 0.1,
+  "easing_shot_gt1_5s": {
+   "ease-in-out": 390,
+   "ease-in (makin cepat)": 67,
+   "ease-out (melambat)": 63,
+   "linear": 41
+  },
+  "transisi_lunak_per_menit": 0.69,
+  "dialog": {
+   "kata_per_s": 2.236,
+   "kalimat_per_shot": 0.981,
+   "potong_dekat_akhir_kalimat_0.3s": 0.149,
+   "peluang_acak_akhir_kalimat_0.3s": 0.216,
+   "potong_di_jeda_kata": 0.939,
+   "potong_tengah_kata": 0.034,
+   "peluang_acak_tengah_kata": 0.309,
+   "potong_dekat_ganti_speaker_0.4s": 0.204
+  }
+ },
+ "inggris": {
+  "n_video": 14,
+  "menit": 14.9,
+  "n_shot": 204,
+  "shot_per_menit": 13.7,
+  "durasi_shot": {
+   "median": 1.183,
+   "p10": 0.133,
+   "p25": 0.2,
+   "p75": 5.875,
+   "p90": 13.077,
+   "rata": 4.37
+  },
+  "porsi_waktu": {
+   "statis": 0.007,
+   "push_in": 0.75,
+   "pull_out": 0.226,
+   "pan": 0.903,
+   "tilt": 0.829,
+   "roll": 0.784
+  },
+  "frac_frame_bergerak": 0.92,
+  "push": {
+   "n": 77,
+   "total_median": 2.046,
+   "total_p90": 12.202,
+   "laju_pct_s_median": 25.44,
+   "laju_p10": 3.148,
+   "laju_p90": 142.198,
+   "puncak_median": 149.58
+  },
+  "pull": {
+   "n": 35,
+   "total_median": 0.58,
+   "laju_pct_s_median": -10.09,
+   "puncak_median": 142.32
+  },
+  "pan": {
+   "n": 94,
+   "total_abs_median": 23.705,
+   "laju_rata_median": 4.589,
+   "puncak_median": 58.14,
+   "puncak_p90": 134.291
+  },
+  "tilt": {
+   "n": 82,
+   "total_abs_median": 15.89,
+   "laju_rata_median": 3.183,
+   "puncak_median": 36.585
+  },
+  "mulai_gerak_s_median": 0.0,
+  "easing_shot_gt1_5s": {
+   "ease-out (melambat)": 38,
+   "ease-in-out": 16,
+   "ease-in (makin cepat)": 29,
+   "linear": 11
+  },
+  "transisi_lunak_per_menit": 3.77,
+  "dialog": {
+   "kata_per_s": 3.701,
+   "kalimat_per_shot": 1.158,
+   "potong_dekat_akhir_kalimat_0.3s": 0.102,
+   "peluang_acak_akhir_kalimat_0.3s": 0.137,
+   "potong_di_jeda_kata": 0.95,
+   "potong_tengah_kata": 0.176,
+   "peluang_acak_tengah_kata": 0.215,
+   "potong_dekat_ganti_speaker_0.4s": NaN
+  }
+ },
+ "semua": {
+  "n_video": 30,
+  "menit": 53.9,
+  "n_shot": 1059,
+  "shot_per_menit": 19.6,
+  "durasi_shot": {
+   "median": 2.566,
+   "p10": 0.233,
+   "p25": 1.6,
+   "p75": 3.667,
+   "p90": 5.039,
+   "rata": 3.05
+  },
+  "porsi_waktu": {
+   "statis": 0.152,
+   "push_in": 0.716,
+   "pull_out": 0.1,
+   "pan": 0.356,
+   "tilt": 0.31,
+   "roll": 0.296
+  },
+  "frac_frame_bergerak": 0.736,
+  "push": {
+   "n": 602,
+   "total_median": 1.086,
+   "total_p90": 1.62,
+   "laju_pct_s_median": 3.06,
+   "laju_p10": 1.31,
+   "laju_p90": 17.159,
+   "puncak_median": 6.3
+  },
+  "pull": {
+   "n": 73,
+   "total_median": 0.751,
+   "laju_pct_s_median": -6.42,
+   "puncak_median": 66.67
+  },
+  "pan": {
+   "n": 200,
+   "total_abs_median": 13.29,
+   "laju_rata_median": 3.932,
+   "puncak_median": 33.025,
+   "puncak_p90": 107.904
+  },
+  "tilt": {
+   "n": 155,
+   "total_abs_median": 12.21,
+   "laju_rata_median": 3.093,
+   "puncak_median": 24.58
+  },
+  "mulai_gerak_s_median": 0.1,
+  "easing_shot_gt1_5s": {
+   "ease-in-out": 406,
+   "ease-in (makin cepat)": 96,
+   "ease-out (melambat)": 101,
+   "linear": 52
+  },
+  "transisi_lunak_per_menit": 1.54,
+  "dialog": {
+   "kata_per_s": 2.92,
+   "kalimat_per_shot": 1.064,
+   "potong_dekat_akhir_kalimat_0.3s": 0.127,
+   "peluang_acak_akhir_kalimat_0.3s": 0.179,
+   "potong_di_jeda_kata": 0.944,
+   "potong_tengah_kata": 0.1,
+   "peluang_acak_tengah_kata": 0.265,
+   "potong_dekat_ganti_speaker_0.4s": 0.204
+  }
+ },
+ "fps": {
+  "AhaTik_kacaurus_0ec5ae22-0955-44bf-b8de-": 30.0,
+  "AhaTik_kacaurus_219418f5-8ed1-4d1e-8272-": 30.0057,
+  "AhaTik_kacaurus_431f05b1-9c14-40b7-9f5c-": 30.0004,
+  "AhaTik_kacaurus_43e088d8-080f-4c46-b0af-": 30.0,
+  "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-": 30.0018,
+  "AhaTik_kacaurus_6f162fc1-6114-44a3-bad9-": 30.0,
+  "AhaTik_kacaurus_77b2d48a-6f7b-42da-91d6-": 30.0072,
+  "AhaTik_kacaurus_8b5df92b-b513-4987-bae7-": 30.0064,
+  "AhaTik_kacaurus_8e754a24-f0a8-4e80-97c9-": 30.0,
+  "AhaTik_kacaurus_a3bf889d-4a87-4690-811e-": 30.0074,
+  "AhaTik_kacaurus_b6fa4e3d-c3ed-4898-9a3f-": 30.0082,
+  "AhaTik_kacaurus_c373d940-e359-43bc-82a8-": 30.0059,
+  "AhaTik_kacaurus_c3ca6f3f-5587-481a-9d63-": 30.0,
+  "AhaTik_kacaurus_e1c80cfa-2f9b-4927-8492-": 30.0067,
+  "AhaTik_kacaurus_f8bf7f4e-e984-4d3d-8d97-": 30.0,
+  "AhaTik_kacaurus_faf6bea0-6daf-4e0f-b022-": 30.0,
+  "Every Memory Has a Price": 30.0,
+  "He Could Spot Winning Tickets Just by Lo": 30.0,
+  "How One Cart Stopped an Entire Army": 30.0,
+  "How a Mirror Rigged a Horse Race": 30.0,
+  "The Job Nobody Wants in Japan": 30.0,
+  "The Pink Prison Cell Experiment": 30.0,
+  "The Town Built Around a Button": 30.0,
+  "This Shape Saved Roller Coasters": 30.0,
+  "What the Grave Bell Really Meant": 30.0,
+  "Why Cashiers Keep Winning The Lottery": 30.0,
+  "Why Drivers Started Filming The Road": 30.0,
+  "Why Perfect Railroads Don't Work": 30.0,
+  "Why Sailors Carried Storm Oil": 30.0,
+  "Why the Second Draw Always Wins": 30.0
+ },
+ "potong_vs_kalimat": {
+  "K": {
+   "n_potong": 816,
+   "potong_ke_kata_berikut_s": {
+    "p25": 0.073,
+    "median": 0.094,
+    "p75": 0.12
+   },
+   "frac_awal_kalimat_dalam_0_0p6s": 0.745,
+   "acak": 0.236,
+   "hist_jeda_cut_ke_awal_kalimat": {
+    "-0.05..0.1": 344,
+    "0.1..0.2": 225,
+    "0.2..0.4": 26,
+    "0.4..0.6": 13
+   }
+  },
+  "E": {
+   "n_potong": 189,
+   "potong_ke_kata_berikut_s": {
+    "p25": 0.033,
+    "median": 0.1,
+    "p75": 0.213
+   },
+   "frac_awal_kalimat_dalam_0_0p6s": 0.106,
+   "acak": 0.131,
+   "hist_jeda_cut_ke_awal_kalimat": {
+    "-0.05..0.1": 6,
+    "0.1..0.2": 5,
+    "0.2..0.4": 6,
+    "0.4..0.6": 3
+   }
+  }
+ }
+}

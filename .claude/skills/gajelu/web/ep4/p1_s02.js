@@ -1,10 +1,16 @@
-// ================= P1 S2 UCUP DISCOVERS THE MAP (14.04 - 29.70): interior, same choreography living(t). P1-04 Ucup melongok, Satria kaget (15.9); P1-05 Ucup menunjuk, "peta harta karun"; P1-06 "Harta karun?" + "Aku ikut!" =================
-{ const LX = 300, A = V3(LX - 0.95, 0.95, -0.7);
-scn({ id: 'p1_s02', t0: 14.04, t1: 29.70, indoor: true,
+// ================= P1 S2 UCUP DISCOVERS THE MAP (14.04 - 29.64): P1-04 Ucup melongok, Satria kaget (15.9); P1-05 Ucup menunjuk, "peta harta karun"; P1-06 "Harta karun?" + "Aku ikut!" =================
+// v2: one speaker = one close-up (cut at the start of each line: spk.json), the two stand FACE TO FACE (Satria yaw +1.3, Ucup -1.3), map inserts on "peta harta karun" and "lokasinya".
+{ const mc = LIV.mc;
+scn({ id: 'p1_s02', t0: 14.04, t1: 29.64, indoor: true,
   segs: [
-    { t0: 14.04, t1: 17.9, keys: [K(14.04, V3(LX - 0.55, 1.4, 4.7), A, 36, 'inout'), K(17.9, V3(LX - 0.75, 1.38, 4.2), A, 36)] },                                   // P1-04 medium two-shot, slow push-in (startle at 15.9)
-    { t0: 17.9, t1: 23.42, keys: [K(17.9, V3(LX - 0.2, 1.38, 4.3), A, 36, 'inout'), K(23.42, V3(LX - 1.0, 1.4, 4.2), A, 36)] },                                   // P1-05 gentle arc across the two while Ucup points and Satria explains
-    { t0: 23.42, t1: 26.5, keys: [K(23.42, V3(LX + 0.5, 1.3, 3.6), V3(LX - 0.6, 1.1, -0.78), 34, 'inout'), K(26.5, V3(LX + 0.3, 1.28, 3.2), V3(LX - 0.62, 1.1, -0.78), 34)] },   // P1-06 on Ucup "Harta karun?"
-    { t0: 26.5, t1: 29.70, keys: [K(26.5, V3(LX - 0.5, 1.45, 4.3), V3(LX - 0.9, 1.0, -0.5), 36, 'inout'), K(29.70, V3(LX - 0.7, 1.42, 3.85), V3(LX - 0.9, 1.0, -0.5), 36)] },   // Satria points at the place on the map; Ucup jumps "Aku ikut!"
+    CU('ucup', 14.04, 15.72, { hf0: 1.25, hf1: 1.13, ang: 0.5 }),                                                                 // "Kak, itu apa, Kak?"  (over Satria's shoulder)
+    CU('sat', 15.72, 17.84, { hf0: 1.40, hf1: 1.26, ang: 0.45 }),                                                                 // "Eh, Ucup! Ngagetin aja, lu!" (startle 15.9)
+    CU('ucup', 17.84, 19.86, { hf0: 1.29, hf1: 1.17, ang: 0.5 }),                                                                 // "Kakak lagi gambar harta karun?"
+    CU('sat', 19.86, 21.5, { hf0: 1.33, hf1: 1.21, ang: 0.4, flip: true }),                                                       // "Bukan gambar biasa."
+    INS(21.5, 23.42, [mc.clone().add(V3(0.6, 0.85, 1.25)), mc.clone().add(V3(0, 0.03, 0)), 30], [mc.clone().add(V3(0.42, 0.68, 0.98)), mc.clone().add(V3(0, 0.03, 0)), 30]),     // insert: the map "Ini peta harta karun"
+    CU('ucup', 23.42, 24.54, { hf0: 1.56, hf1: 1.44, ang: 0.4 }),                                                                 // "Harta karun?" (jumps)
+    CU('sat', 24.54, 26.0, { hf0: 1.33, hf1: 1.25, ang: 0.5 }),                                                                    // "Iya, dan kayaknya ..."
+    INS(26.0, 28.2, [mc.clone().add(V3(-0.55, 0.75, 1.05)), mc.clone().add(V3(0, 0.06, 0.08)), 30], [mc.clone().add(V3(-0.4, 0.6, 0.85)), mc.clone().add(V3(0, 0.06, 0.08)), 30]),   // insert: his finger on the place "lokasinya"
+    CU('ucup', 28.2, 29.64, { hf0: 1.56, hf1: 1.44, ang: 0.4, flip: true }),                                                      // "Aku ikut!" (jump)
   ],
   perform(t) { living(t); } }); }

@@ -1,0 +1,5437 @@
+{
+ "catatan": "Kejadian per jenis gerak. Tanda ? = kandidat otomatis, wajib dicek strip.",
+ "jenis": {
+  "crane/boom (parallax)": {
+   "n_K": 40,
+   "n_E": 60,
+   "video_K": "12/16",
+   "video_E": "14/14",
+   "per_menit_K": 1.02,
+   "per_menit_E": 4.04,
+   "aturan_K": true,
+   "aturan_E": true,
+   "ringkas_K": {
+    "total_pct": {
+     "p10": 5.19,
+     "median": 11.5,
+     "p90": 35.45
+    },
+    "laju_rata_pct_s": {
+     "p10": 2.434,
+     "median": 7.12,
+     "p90": 23.428
+    },
+    "puncak_pct_s": {
+     "p10": 5.59,
+     "median": 16.75,
+     "p90": 47.75
+    },
+    "durasi_gerak": {
+     "p10": 0.83,
+     "median": 1.45,
+     "p90": 2.817
+    },
+    "residu_rel": {
+     "p10": 1.954,
+     "median": 3.93,
+     "p90": 7.975
+    },
+    "easing_terbaik_hitung": {
+     "sineInOut": 23,
+     "linear": 7,
+     "quadIn": 3,
+     "sineIn": 3,
+     "cubicOut": 2,
+     "quadOut": 1,
+     "expoOut": 1
+    },
+    "asym_a_median": 1.625,
+    "asym_b_median": 1.5,
+    "rmse_median": 0.045,
+    "asym_rmse_median": 0.024
+   },
+   "ringkas_E": {
+    "total_pct": {
+     "p10": 5.81,
+     "median": 15.85,
+     "p90": 43.53
+    },
+    "laju_rata_pct_s": {
+     "p10": 0.929,
+     "median": 4.68,
+     "p90": 19.832
+    },
+    "puncak_pct_s": {
+     "p10": 14.33,
+     "median": 33.55,
+     "p90": 69.69
+    },
+    "durasi_gerak": {
+     "p10": 0.566,
+     "median": 3.915,
+     "p90": 15.257
+    },
+    "residu_rel": {
+     "p10": 2.19,
+     "median": 3.72,
+     "p90": 7.27
+    },
+    "easing_terbaik_hitung": {
+     "quadIn": 22,
+     "linear": 9,
+     "expoOut": 9,
+     "sineIn": 6,
+     "cubicOut": 4,
+     "quadOut": 4,
+     "quintInOut": 3,
+     "cubicInOut": 2,
+     "sineInOut": 1
+    },
+    "asym_a_median": 2.0,
+    "asym_b_median": 1.0,
+    "rmse_median": 0.209,
+    "asym_rmse_median": 0.216
+   },
+   "contoh": [
+    {
+     "video": "AhaTik_kacaurus_c3ca6f3f-5587-481a-9d63-8228d6353e9b_",
+     "K": true,
+     "t0": 10.87,
+     "t1": 11.97,
+     "skor": 22.501,
+     "total_pct": 22.5,
+     "laju_rata_pct_s": 20.46,
+     "puncak_pct_s": 30.9,
+     "durasi_gerak": 1.1,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.0183,
+      "semua": {
+       "sineInOut": 0.0183,
+       "linear": 0.065,
+       "cubicInOut": 0.0751,
+       "quintInOut": 0.1248
+      },
+      "asym_a": 1.75,
+      "asym_b": 1.5,
+      "asym_rmse": 0.0101
+     },
+     "dur_shot": 1.9,
+     "residu_rel": 3.7,
+     "strip": "analisa_ref/kamera/contoh/crane-boom_1.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_6f162fc1-6114-44a3-bad9-b10f4b6339f0_",
+     "K": true,
+     "t0": 77.93,
+     "t1": 80.67,
+     "skor": 21.498,
+     "total_pct": 21.5,
+     "laju_rata_pct_s": 7.87,
+     "puncak_pct_s": 11.3,
+     "durasi_gerak": 2.73,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.0347,
+      "semua": {
+       "sineInOut": 0.0347,
+       "linear": 0.066,
+       "cubicInOut": 0.0871,
+       "sineIn": 0.1272
+      },
+      "asym_a": 1.75,
+      "asym_b": 1.5,
+      "asym_rmse": 0.0143
+     },
+     "dur_shot": 3.2,
+     "residu_rel": 3.01,
+     "strip": "analisa_ref/kamera/contoh/crane-boom_2.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_c373d940-e359-43bc-82a8-90a580a37bd1_",
+     "K": true,
+     "t0": 112.61,
+     "t1": 119.01,
+     "skor": 16.724,
+     "total_pct": -16.7,
+     "laju_rata_pct_s": 2.61,
+     "puncak_pct_s": 24.8,
+     "durasi_gerak": 6.4,
+     "fit": {
+      "terbaik": "expoOut",
+      "rmse": 0.6356,
+      "semua": {
+       "expoOut": 0.6356,
+       "cubicOut": 0.7051,
+       "quadOut": 0.7914,
+       "linear": 0.9698
+      },
+      "asym_a": 1.0,
+      "asym_b": 4.0,
+      "asym_rmse": 0.7382
+     },
+     "dur_shot": 8.2,
+     "residu_rel": 3.5,
+     "strip": "analisa_ref/kamera/contoh/crane-boom_3.jpg"
+    },
+    {
+     "video": "Why the Second Draw Always Wins",
+     "K": false,
+     "t0": 1.27,
+     "t1": 10.07,
+     "skor": 35.831,
+     "total_pct": 35.8,
+     "laju_rata_pct_s": 4.07,
+     "puncak_pct_s": 46.1,
+     "durasi_gerak": 8.8,
+     "fit": {
+      "terbaik": "quadIn",
+      "rmse": 0.266,
+      "semua": {
+       "quadIn": 0.266,
+       "sineIn": 0.2904,
+       "linear": 0.3696,
+       "sineInOut": 0.4169
+      },
+      "asym_a": 4.0,
+      "asym_b": 1.0,
+      "asym_rmse": 0.308
+     },
+     "dur_shot": 12.87,
+     "residu_rel": 3.12,
+     "strip": "analisa_ref/kamera/contoh/crane-boom_4.jpg"
+    },
+    {
+     "video": "Why Sailors Carried Storm Oil",
+     "K": false,
+     "t0": 32.6,
+     "t1": 39.03,
+     "skor": 34.304,
+     "total_pct": 34.3,
+     "laju_rata_pct_s": 5.33,
+     "puncak_pct_s": 25.2,
+     "durasi_gerak": 6.43,
+     "fit": {
+      "terbaik": "linear",
+      "rmse": 0.1112,
+      "semua": {
+       "linear": 0.1112,
+       "sineInOut": 0.1257,
+       "sineIn": 0.166,
+       "cubicInOut": 0.1729
+      },
+      "asym_a": 1.25,
+      "asym_b": 1.0,
+      "asym_rmse": 0.1048
+     },
+     "dur_shot": 9.73,
+     "residu_rel": 4.56,
+     "strip": "analisa_ref/kamera/contoh/crane-boom_5.jpg"
+    }
+   ],
+   "terkuat": [
+    {
+     "video": "The Town Built Around a Button",
+     "K": false,
+     "t0": 12.73,
+     "t1": 25.9,
+     "skor": 118.681,
+     "total_pct": 118.7,
+     "laju_rata_pct_s": 9.01,
+     "puncak_pct_s": 76.8,
+     "durasi_gerak": 13.17,
+     "fit": {
+      "terbaik": "cubicOut",
+      "rmse": 0.1733,
+      "semua": {
+       "cubicOut": 0.1733,
+       "quadOut": 0.1959,
+       "expoOut": 0.2177,
+       "linear": 0.2956
+      },
+      "asym_a": 1.0,
+      "asym_b": 4.0,
+      "asym_rmse": 0.2073
+     },
+     "dur_shot": 17.43,
+     "residu_rel": 3.44
+    },
+    {
+     "video": "The Job Nobody Wants in Japan",
+     "K": false,
+     "t0": 7.9,
+     "t1": 15.3,
+     "skor": 80.977,
+     "total_pct": -81.0,
+     "laju_rata_pct_s": 10.94,
+     "puncak_pct_s": 77.1,
+     "durasi_gerak": 7.4,
+     "fit": {
+      "terbaik": "quadOut",
+      "rmse": 0.1816,
+      "semua": {
+       "quadOut": 0.1816,
+       "cubicOut": 0.2175,
+       "sineInOut": 0.2474,
+       "cubicInOut": 0.2577
+      },
+      "asym_a": 1.5,
+      "asym_b": 4.0,
+      "asym_rmse": 0.1104
+     },
+     "dur_shot": 11.4,
+     "residu_rel": 2.7
+    },
+    {
+     "video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+     "K": true,
+     "t0": 12.77,
+     "t1": 14.9,
+     "skor": 58.571,
+     "total_pct": -58.6,
+     "laju_rata_pct_s": 27.46,
+     "puncak_pct_s": 49.6,
+     "durasi_gerak": 2.13,
+     "fit": {
+      "terbaik": "sineIn",
+      "rmse": 0.0689,
+      "semua": {
+       "sineIn": 0.0689,
+       "quadIn": 0.0935,
+       "sineInOut": 0.1392,
+       "cubicInOut": 0.1513
+      },
+      "asym_a": 3.0,
+      "asym_b": 1.25,
+      "asym_rmse": 0.0262
+     },
+     "dur_shot": 2.87,
+     "residu_rel": 4.31
+    }
+   ]
+  },
+  "diam-lalu-kick": {
+   "n_K": 11,
+   "n_E": 4,
+   "video_K": "7/16",
+   "video_E": "3/14",
+   "per_menit_K": 0.28,
+   "per_menit_E": 0.27,
+   "aturan_K": false,
+   "aturan_E": false,
+   "ringkas_K": {
+    "total_pct": {
+     "p10": 5.6,
+     "median": 27.2,
+     "p90": 130.5
+    },
+    "puncak_pct_s": {
+     "p10": 19.0,
+     "median": 67.5,
+     "p90": 116.0
+    },
+    "residu_rel": {
+     "p10": 0.51,
+     "median": 1.15,
+     "p90": 1.62
+    },
+    "diam_dulu_s": {
+     "p10": 2.2,
+     "median": 3.0,
+     "p90": 4.73
+    },
+    "easing_terbaik_hitung": {
+     "sineInOut": 7,
+     "quadIn": 2,
+     "sineIn": 1,
+     "cubicInOut": 1
+    },
+    "asym_a_median": 2.0,
+    "asym_b_median": 1.5,
+    "rmse_median": 0.029,
+    "asym_rmse_median": 0.017
+   },
+   "ringkas_E": {
+    "total_pct": {
+     "p10": 52.51,
+     "median": 90.4,
+     "p90": 146.14
+    },
+    "puncak_pct_s": {
+     "p10": 232.83,
+     "median": 247.75,
+     "p90": 260.01
+    },
+    "residu_rel": {
+     "p10": 1.333,
+     "median": 3.065,
+     "p90": 4.349
+    },
+    "diam_dulu_s": {
+     "p10": 1.478,
+     "median": 3.48,
+     "p90": 4.74
+    },
+    "easing_terbaik_hitung": {
+     "sineInOut": 2,
+     "expoOut": 1,
+     "quadIn": 1
+    },
+    "asym_a_median": 2.125,
+    "asym_b_median": 2.75,
+    "rmse_median": 0.088,
+    "asym_rmse_median": 0.099
+   },
+   "contoh": [
+    {
+     "video": "AhaTik_kacaurus_f8bf7f4e-e984-4d3d-8d97-2ca6f0f9274b_",
+     "K": true,
+     "t0": 37.7,
+     "t1": 38.83,
+     "skor": 107.4,
+     "total_pct": 130.5,
+     "diam_dulu_s": 2.77,
+     "puncak_pct_s": 107.4,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.036,
+      "semua": {
+       "sineInOut": 0.036,
+       "linear": 0.0678,
+       "cubicInOut": 0.087,
+       "sineIn": 0.1253
+      },
+      "asym_a": 1.75,
+      "asym_b": 1.5,
+      "asym_rmse": 0.017
+     },
+     "dur_shot": 4.97,
+     "residu_rel": 1.11,
+     "strip": "analisa_ref/kamera/contoh/diam-lalu-kick_1.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_c373d940-e359-43bc-82a8-90a580a37bd1_",
+     "K": true,
+     "t0": 97.78,
+     "t1": 98.68,
+     "skor": 92.898,
+     "total_pct": -40.1,
+     "diam_dulu_s": 4.73,
+     "puncak_pct_s": 92.9,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.0144,
+      "semua": {
+       "sineInOut": 0.0144,
+       "cubicInOut": 0.0536,
+       "linear": 0.0828,
+       "quintInOut": 0.1041
+      },
+      "asym_a": 2.0,
+      "asym_b": 2.0,
+      "asym_rmse": 0.0085
+     },
+     "dur_shot": 6.93,
+     "residu_rel": 1.46,
+     "strip": "analisa_ref/kamera/contoh/diam-lalu-kick_2.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_77b2d48a-6f7b-42da-91d6-ab9bc1410cd9_",
+     "K": true,
+     "t0": 88.11,
+     "t1": 88.68,
+     "skor": 67.542,
+     "total_pct": 53.5,
+     "diam_dulu_s": 2.97,
+     "puncak_pct_s": 67.5,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.0206,
+      "semua": {
+       "sineInOut": 0.0206,
+       "linear": 0.064,
+       "cubicInOut": 0.0753,
+       "quintInOut": 0.1241
+      },
+      "asym_a": 1.75,
+      "asym_b": 1.5,
+      "asym_rmse": 0.0093
+     },
+     "dur_shot": 3.53,
+     "residu_rel": 0.97,
+     "strip": "analisa_ref/kamera/contoh/diam-lalu-kick_3.jpg"
+    },
+    {
+     "video": "Why Perfect Railroads Don't Work",
+     "K": false,
+     "t0": 36.13,
+     "t1": 36.6,
+     "skor": 264.304,
+     "total_pct": -61.4,
+     "diam_dulu_s": 2.43,
+     "puncak_pct_s": 264.3,
+     "fit": {
+      "terbaik": "quadIn",
+      "rmse": 0.0402,
+      "semua": {
+       "quadIn": 0.0402,
+       "sineIn": 0.0475,
+       "linear": 0.1561,
+       "sineInOut": 0.1852
+      },
+      "asym_a": 3.0,
+      "asym_b": 1.0,
+      "asym_rmse": 0.0998
+     },
+     "dur_shot": 2.9,
+     "residu_rel": 4.37,
+     "strip": "analisa_ref/kamera/contoh/diam-lalu-kick_4.jpg"
+    },
+    {
+     "video": "He Could Spot Winning Tickets Just by Looking",
+     "K": false,
+     "t0": 49.47,
+     "t1": 49.93,
+     "skor": 249.969,
+     "total_pct": 119.4,
+     "diam_dulu_s": 1.07,
+     "puncak_pct_s": 250.0,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.1312,
+      "semua": {
+       "sineInOut": 0.1312,
+       "linear": 0.143,
+       "cubicInOut": 0.147,
+       "quadOut": 0.1726
+      },
+      "asym_a": 2.0,
+      "asym_b": 3.5,
+      "asym_rmse": 0.0981
+     },
+     "dur_shot": 1.53,
+     "residu_rel": 1.83,
+     "strip": "analisa_ref/kamera/contoh/diam-lalu-kick_5.jpg"
+    }
+   ],
+   "terkuat": [
+    {
+     "video": "Why Perfect Railroads Don't Work",
+     "K": false,
+     "t0": 36.13,
+     "t1": 36.6,
+     "skor": 264.304,
+     "total_pct": -61.4,
+     "diam_dulu_s": 2.43,
+     "puncak_pct_s": 264.3,
+     "fit": {
+      "terbaik": "quadIn",
+      "rmse": 0.0402,
+      "semua": {
+       "quadIn": 0.0402,
+       "sineIn": 0.0475,
+       "linear": 0.1561,
+       "sineInOut": 0.1852
+      },
+      "asym_a": 3.0,
+      "asym_b": 1.0,
+      "asym_rmse": 0.0998
+     },
+     "dur_shot": 2.9,
+     "residu_rel": 4.37,
+     "strip": "analisa_ref/kamera/contoh/diam-lalu-kick_4.jpg"
+    },
+    {
+     "video": "He Could Spot Winning Tickets Just by Looking",
+     "K": false,
+     "t0": 49.47,
+     "t1": 49.93,
+     "skor": 249.969,
+     "total_pct": 119.4,
+     "diam_dulu_s": 1.07,
+     "puncak_pct_s": 250.0,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.1312,
+      "semua": {
+       "sineInOut": 0.1312,
+       "linear": 0.143,
+       "cubicInOut": 0.147,
+       "quadOut": 0.1726
+      },
+      "asym_a": 2.0,
+      "asym_b": 3.5,
+      "asym_rmse": 0.0981
+     },
+     "dur_shot": 1.53,
+     "residu_rel": 1.83,
+     "strip": "analisa_ref/kamera/contoh/diam-lalu-kick_5.jpg"
+    },
+    {
+     "video": "Why Cashiers Keep Winning The Lottery",
+     "K": false,
+     "t0": 20.9,
+     "t1": 23.77,
+     "skor": 245.469,
+     "total_pct": -48.7,
+     "diam_dulu_s": 4.53,
+     "puncak_pct_s": 245.5,
+     "fit": {
+      "terbaik": "expoOut",
+      "rmse": 0.3623,
+      "semua": {
+       "expoOut": 0.3623,
+       "cubicOut": 0.3939,
+       "quadOut": 0.4694,
+       "cubicInOut": 0.6368
+      },
+      "asym_a": 1.0,
+      "asym_b": 4.0,
+      "asym_rmse": 0.418
+     },
+     "dur_shot": 7.4,
+     "residu_rel": 4.3
+    }
+   ]
+  },
+  "dissolve/fade?": {
+   "n_K": 27,
+   "n_E": 56,
+   "video_K": "9/16",
+   "video_E": "14/14",
+   "per_menit_K": 0.69,
+   "per_menit_E": 3.77,
+   "aturan_K": true,
+   "aturan_E": true,
+   "ringkas_K": {
+    "frame": {
+     "p10": 4.0,
+     "median": 11.0,
+     "p90": 27.8
+    }
+   },
+   "ringkas_E": {
+    "frame": {
+     "p10": 4.0,
+     "median": 8.5,
+     "p90": 25.0
+    }
+   },
+   "contoh": [
+    {
+     "video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+     "K": true,
+     "t0": 37.0,
+     "t1": 37.13,
+     "skor": 1.635,
+     "frame": 4,
+     "strip": "analisa_ref/kamera/contoh/dissolve-fade_1.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_8b5df92b-b513-4987-bae7-a759e35a6d7b_",
+     "K": true,
+     "t0": 34.99,
+     "t1": 35.13,
+     "skor": 1.561,
+     "frame": 4,
+     "strip": "analisa_ref/kamera/contoh/dissolve-fade_2.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_43e088d8-080f-4c46-b0af-3ac59f7b0eea_",
+     "K": true,
+     "t0": 41.73,
+     "t1": 41.9,
+     "skor": 1.521,
+     "frame": 5,
+     "strip": "analisa_ref/kamera/contoh/dissolve-fade_3.jpg"
+    },
+    {
+     "video": "Why the Second Draw Always Wins",
+     "K": false,
+     "t0": 4.73,
+     "t1": 5.2,
+     "skor": 0.299,
+     "frame": 14,
+     "strip": "analisa_ref/kamera/contoh/dissolve-fade_4.jpg"
+    },
+    {
+     "video": "Why Sailors Carried Storm Oil",
+     "K": false,
+     "t0": 52.6,
+     "t1": 52.77,
+     "skor": 0.299,
+     "frame": 5,
+     "strip": "analisa_ref/kamera/contoh/dissolve-fade_5.jpg"
+    }
+   ],
+   "terkuat": [
+    {
+     "video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+     "K": true,
+     "t0": 49.96,
+     "t1": 50.16,
+     "skor": 3.151,
+     "frame": 6
+    },
+    {
+     "video": "AhaTik_kacaurus_faf6bea0-6daf-4e0f-b022-cf12754f64b7_",
+     "K": true,
+     "t0": 13.33,
+     "t1": 13.7,
+     "skor": 3.07,
+     "frame": 11
+    },
+    {
+     "video": "AhaTik_kacaurus_b6fa4e3d-c3ed-4898-9a3f-392a1dbb1d16_",
+     "K": true,
+     "t0": 55.75,
+     "t1": 55.92,
+     "skor": 2.562,
+     "frame": 5
+    }
+   ]
+  },
+  "drift-pelan": {
+   "n_K": 141,
+   "n_E": 1,
+   "video_K": "16/16",
+   "video_E": "1/14",
+   "per_menit_K": 3.61,
+   "per_menit_E": 0.07,
+   "aturan_K": true,
+   "aturan_E": false,
+   "ringkas_K": {
+    "residu_rel": {
+     "p10": 0.38,
+     "median": 0.93,
+     "p90": 2.71
+    }
+   },
+   "ringkas_E": {
+    "residu_rel": {
+     "p10": 0.77,
+     "median": 0.77,
+     "p90": 0.77
+    }
+   },
+   "contoh": [
+    {
+     "video": "AhaTik_kacaurus_8e754a24-f0a8-4e80-97c9-c2ec98924b22_",
+     "K": true,
+     "t0": 51.87,
+     "t1": 56.1,
+     "skor": 4.233,
+     "zoom_pct_s": 1.38,
+     "pan_pct_s": 0.06,
+     "dur_shot": 4.23,
+     "residu_rel": 0.53,
+     "strip": "analisa_ref/kamera/contoh/drift-pelan_1.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_a3bf889d-4a87-4690-811e-e34442b8b294_",
+     "K": true,
+     "t0": 61.82,
+     "t1": 65.98,
+     "skor": 4.166,
+     "zoom_pct_s": 0.62,
+     "pan_pct_s": 0.21,
+     "dur_shot": 4.17,
+     "residu_rel": 0.95,
+     "strip": "analisa_ref/kamera/contoh/drift-pelan_2.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+     "K": true,
+     "t0": 481.14,
+     "t1": 485.24,
+     "skor": 4.1,
+     "zoom_pct_s": -0.34,
+     "pan_pct_s": 0.13,
+     "dur_shot": 4.1,
+     "residu_rel": 1.78,
+     "strip": "analisa_ref/kamera/contoh/drift-pelan_3.jpg"
+    },
+    {
+     "video": "Why Drivers Started Filming The Road",
+     "K": false,
+     "t0": 55.23,
+     "t1": 57.13,
+     "skor": 1.9,
+     "zoom_pct_s": 0.87,
+     "pan_pct_s": 0.31,
+     "dur_shot": 1.9,
+     "residu_rel": 0.77,
+     "strip": "analisa_ref/kamera/contoh/drift-pelan_4.jpg"
+    }
+   ],
+   "terkuat": [
+    {
+     "video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+     "K": true,
+     "t0": 528.73,
+     "t1": 535.97,
+     "skor": 7.233,
+     "zoom_pct_s": 0.34,
+     "pan_pct_s": 0.05,
+     "dur_shot": 7.23,
+     "residu_rel": 0.67
+    },
+    {
+     "video": "AhaTik_kacaurus_43e088d8-080f-4c46-b0af-3ac59f7b0eea_",
+     "K": true,
+     "t0": 82.87,
+     "t1": 89.3,
+     "skor": 6.433,
+     "zoom_pct_s": 1.5,
+     "pan_pct_s": 0.52,
+     "dur_shot": 6.43,
+     "residu_rel": 0.83
+    },
+    {
+     "video": "AhaTik_kacaurus_e1c80cfa-2f9b-4927-8492-d9df184b0ac0_",
+     "K": true,
+     "t0": 59.59,
+     "t1": 65.82,
+     "skor": 6.232,
+     "zoom_pct_s": 1.13,
+     "pan_pct_s": 0.07,
+     "dur_shot": 6.23,
+     "residu_rel": 0.53
+    }
+   ]
+  },
+  "handheld-sway": {
+   "n_K": 43,
+   "n_E": 2,
+   "video_K": "14/16",
+   "video_E": "2/14",
+   "per_menit_K": 1.1,
+   "per_menit_E": 0.13,
+   "aturan_K": true,
+   "aturan_E": false,
+   "ringkas_K": {
+    "amp_rms_pct": {
+     "p10": 0.378,
+     "median": 0.706,
+     "p90": 1.578
+    },
+    "frek_puncak_hz": {
+     "p10": 0.528,
+     "median": 0.82,
+     "p90": 1.012
+    },
+    "frek_sentroid_hz": {
+     "p10": 1.308,
+     "median": 1.8,
+     "p90": 2.728
+    },
+    "puncak_ptp_pct": {
+     "p10": 1.65,
+     "median": 4.02,
+     "p90": 9.25
+    },
+    "residu_rel": {
+     "p10": 0.534,
+     "median": 1.03,
+     "p90": 1.368
+    }
+   },
+   "ringkas_E": {
+    "amp_rms_pct": {
+     "p10": 5.21,
+     "median": 5.288,
+     "p90": 5.366
+    },
+    "frek_puncak_hz": {
+     "p10": 0.28,
+     "median": 0.32,
+     "p90": 0.36
+    },
+    "frek_sentroid_hz": {
+     "p10": 1.257,
+     "median": 1.445,
+     "p90": 1.633
+    },
+    "puncak_ptp_pct": {
+     "p10": 20.443,
+     "median": 26.535,
+     "p90": 32.627
+    },
+    "residu_rel": {
+     "p10": 1.191,
+     "median": 1.355,
+     "p90": 1.519
+    }
+   },
+   "contoh": [
+    {
+     "video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+     "K": true,
+     "t0": 79.86,
+     "t1": 83.0,
+     "skor": 1.141,
+     "amp_rms_pct": 1.141,
+     "puncak_ptp_pct": 4.23,
+     "frek_puncak_hz": 0.64,
+     "frek_sentroid_hz": 1.22,
+     "roll_rms_deg": 0.146,
+     "dur_shot": 3.13,
+     "residu_rel": 0.91,
+     "strip": "analisa_ref/kamera/contoh/handheld-sway_1.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_43e088d8-080f-4c46-b0af-3ac59f7b0eea_",
+     "K": true,
+     "t0": 12.47,
+     "t1": 15.8,
+     "skor": 1.104,
+     "amp_rms_pct": 1.104,
+     "puncak_ptp_pct": 4.41,
+     "frek_puncak_hz": 0.6,
+     "frek_sentroid_hz": 2.77,
+     "roll_rms_deg": 0.124,
+     "dur_shot": 3.33,
+     "residu_rel": 0.58,
+     "strip": "analisa_ref/kamera/contoh/handheld-sway_2.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_431f05b1-9c14-40b7-9f5c-ead8ac8b5a83_",
+     "K": true,
+     "t0": 71.07,
+     "t1": 74.53,
+     "skor": 1.083,
+     "amp_rms_pct": 1.083,
+     "puncak_ptp_pct": 5.6,
+     "frek_puncak_hz": 0.87,
+     "frek_sentroid_hz": 1.75,
+     "roll_rms_deg": 0.079,
+     "dur_shot": 3.47,
+     "residu_rel": 0.29,
+     "strip": "analisa_ref/kamera/contoh/handheld-sway_3.jpg"
+    },
+    {
+     "video": "Why Cashiers Keep Winning The Lottery",
+     "K": false,
+     "t0": 44.23,
+     "t1": 49.63,
+     "skor": 5.386,
+     "amp_rms_pct": 5.386,
+     "puncak_ptp_pct": 18.92,
+     "frek_puncak_hz": 0.37,
+     "frek_sentroid_hz": 1.21,
+     "roll_rms_deg": 0.636,
+     "dur_shot": 5.4,
+     "residu_rel": 1.15,
+     "strip": "analisa_ref/kamera/contoh/handheld-sway_4.jpg"
+    },
+    {
+     "video": "How a Mirror Rigged a Horse Race",
+     "K": false,
+     "t0": 56.73,
+     "t1": 64.07,
+     "skor": 5.19,
+     "amp_rms_pct": 5.19,
+     "puncak_ptp_pct": 34.15,
+     "frek_puncak_hz": 0.27,
+     "frek_sentroid_hz": 1.68,
+     "roll_rms_deg": 0.141,
+     "dur_shot": 7.33,
+     "residu_rel": 1.56,
+     "strip": "analisa_ref/kamera/contoh/handheld-sway_5.jpg"
+    }
+   ],
+   "terkuat": [
+    {
+     "video": "Why Cashiers Keep Winning The Lottery",
+     "K": false,
+     "t0": 44.23,
+     "t1": 49.63,
+     "skor": 5.386,
+     "amp_rms_pct": 5.386,
+     "puncak_ptp_pct": 18.92,
+     "frek_puncak_hz": 0.37,
+     "frek_sentroid_hz": 1.21,
+     "roll_rms_deg": 0.636,
+     "dur_shot": 5.4,
+     "residu_rel": 1.15,
+     "strip": "analisa_ref/kamera/contoh/handheld-sway_4.jpg"
+    },
+    {
+     "video": "How a Mirror Rigged a Horse Race",
+     "K": false,
+     "t0": 56.73,
+     "t1": 64.07,
+     "skor": 5.19,
+     "amp_rms_pct": 5.19,
+     "puncak_ptp_pct": 34.15,
+     "frek_puncak_hz": 0.27,
+     "frek_sentroid_hz": 1.68,
+     "roll_rms_deg": 0.141,
+     "dur_shot": 7.33,
+     "residu_rel": 1.56,
+     "strip": "analisa_ref/kamera/contoh/handheld-sway_5.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_8b5df92b-b513-4987-bae7-a759e35a6d7b_",
+     "K": true,
+     "t0": 102.81,
+     "t1": 109.78,
+     "skor": 4.427,
+     "amp_rms_pct": 4.427,
+     "puncak_ptp_pct": 33.2,
+     "frek_puncak_hz": 0.72,
+     "frek_sentroid_hz": 1.91,
+     "roll_rms_deg": 0.272,
+     "dur_shot": 6.96,
+     "residu_rel": 1.44
+    }
+   ]
+  },
+  "orbit/arc? (parallax+pan)": {
+   "n_K": 49,
+   "n_E": 58,
+   "video_K": "15/16",
+   "video_E": "14/14",
+   "per_menit_K": 1.25,
+   "per_menit_E": 3.9,
+   "aturan_K": true,
+   "aturan_E": true,
+   "ringkas_K": {
+    "residu_rel": {
+     "p10": 2.266,
+     "median": 4.16,
+     "p90": 9.836
+    }
+   },
+   "ringkas_E": {
+    "residu_rel": {
+     "p10": 2.234,
+     "median": 3.62,
+     "p90": 7.268
+    }
+   },
+   "contoh": [
+    {
+     "video": "AhaTik_kacaurus_c373d940-e359-43bc-82a8-90a580a37bd1_",
+     "K": true,
+     "t0": 137.41,
+     "t1": 142.17,
+     "skor": 211.968,
+     "pan_pct": -33.2,
+     "zoom_pct": -75.1,
+     "dur_shot": 4.77,
+     "residu_rel": 6.39,
+     "strip": "analisa_ref/kamera/contoh/orbit-arc_1.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_431f05b1-9c14-40b7-9f5c-ead8ac8b5a83_",
+     "K": true,
+     "t0": 58.1,
+     "t1": 60.23,
+     "skor": 211.849,
+     "pan_pct": -50.0,
+     "zoom_pct": -26.2,
+     "dur_shot": 2.13,
+     "residu_rel": 4.23,
+     "strip": "analisa_ref/kamera/contoh/orbit-arc_2.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_b6fa4e3d-c3ed-4898-9a3f-392a1dbb1d16_",
+     "K": true,
+     "t0": 10.7,
+     "t1": 14.73,
+     "skor": 183.651,
+     "pan_pct": -61.4,
+     "zoom_pct": 1.6,
+     "dur_shot": 4.03,
+     "residu_rel": 2.99,
+     "strip": "analisa_ref/kamera/contoh/orbit-arc_3.jpg"
+    },
+    {
+     "video": "Why Cashiers Keep Winning The Lottery",
+     "K": false,
+     "t0": 16.37,
+     "t1": 23.77,
+     "skor": 330.535,
+     "pan_pct": -76.8,
+     "zoom_pct": -48.7,
+     "dur_shot": 7.4,
+     "residu_rel": 4.3,
+     "strip": "analisa_ref/kamera/contoh/orbit-arc_4.jpg"
+    },
+    {
+     "video": "Why Perfect Railroads Don't Work",
+     "K": false,
+     "t0": 44.57,
+     "t1": 50.63,
+     "skor": 271.566,
+     "pan_pct": 67.3,
+     "zoom_pct": 64.2,
+     "dur_shot": 6.07,
+     "residu_rel": 4.03,
+     "strip": "analisa_ref/kamera/contoh/orbit-arc_5.jpg"
+    }
+   ],
+   "terkuat": [
+    {
+     "video": "Why Perfect Railroads Don't Work",
+     "K": false,
+     "t0": 3.73,
+     "t1": 24.63,
+     "skor": 2453.222,
+     "pan_pct": 267.7,
+     "zoom_pct": 61019.1,
+     "dur_shot": 20.9,
+     "residu_rel": 9.16
+    },
+    {
+     "video": "Why Drivers Started Filming The Road",
+     "K": false,
+     "t0": 15.97,
+     "t1": 29.47,
+     "skor": 1673.075,
+     "pan_pct": 253.2,
+     "zoom_pct": -92.9,
+     "dur_shot": 13.5,
+     "residu_rel": 6.61
+    },
+    {
+     "video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+     "K": true,
+     "t0": 99.03,
+     "t1": 101.36,
+     "skor": 813.285,
+     "pan_pct": -195.4,
+     "zoom_pct": 5.8,
+     "dur_shot": 2.33,
+     "residu_rel": 4.16
+    }
+   ]
+  },
+  "pan": {
+   "n_K": 44,
+   "n_E": 18,
+   "video_K": "14/16",
+   "video_E": "9/14",
+   "per_menit_K": 1.13,
+   "per_menit_E": 1.21,
+   "aturan_K": true,
+   "aturan_E": true,
+   "ringkas_K": {
+    "total_pct": {
+     "p10": 5.08,
+     "median": 8.2,
+     "p90": 22.89
+    },
+    "laju_rata_pct_s": {
+     "p10": 2.14,
+     "median": 13.07,
+     "p90": 38.381
+    },
+    "puncak_pct_s": {
+     "p10": 3.97,
+     "median": 22.8,
+     "p90": 52.28
+    },
+    "durasi_gerak": {
+     "p10": 0.33,
+     "median": 1.035,
+     "p90": 3.398
+    },
+    "residu_rel": {
+     "p10": 0.633,
+     "median": 0.995,
+     "p90": 1.498
+    },
+    "easing_terbaik_hitung": {
+     "sineInOut": 19,
+     "cubicInOut": 8,
+     "quadIn": 5,
+     "linear": 3,
+     "expoOut": 3,
+     "quadOut": 3,
+     "quintInOut": 2,
+     "sineIn": 1
+    },
+    "asym_a_median": 2.0,
+    "asym_b_median": 1.75,
+    "rmse_median": 0.043,
+    "asym_rmse_median": 0.025
+   },
+   "ringkas_E": {
+    "total_pct": {
+     "p10": 4.72,
+     "median": 10.15,
+     "p90": 34.79
+    },
+    "laju_rata_pct_s": {
+     "p10": 0.546,
+     "median": 3.98,
+     "p90": 21.003
+    },
+    "puncak_pct_s": {
+     "p10": 8.78,
+     "median": 29.75,
+     "p90": 61.16
+    },
+    "durasi_gerak": {
+     "p10": 0.4,
+     "median": 3.385,
+     "p90": 17.632
+    },
+    "residu_rel": {
+     "p10": 0.952,
+     "median": 1.425,
+     "p90": 1.663
+    },
+    "easing_terbaik_hitung": {
+     "quadIn": 4,
+     "expoOut": 4,
+     "sineInOut": 3,
+     "cubicInOut": 2,
+     "quadOut": 2,
+     "quintInOut": 1,
+     "sineIn": 1,
+     "linear": 1
+    },
+    "asym_a_median": 1.875,
+    "asym_b_median": 1.5,
+    "rmse_median": 0.172,
+    "asym_rmse_median": 0.205
+   },
+   "contoh": [
+    {
+     "video": "AhaTik_kacaurus_f8bf7f4e-e984-4d3d-8d97-2ca6f0f9274b_",
+     "K": true,
+     "t0": 18.03,
+     "t1": 19.87,
+     "skor": 15.723,
+     "total_pct": -15.7,
+     "laju_rata_pct_s": 8.58,
+     "puncak_pct_s": 11.7,
+     "durasi_gerak": 1.83,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.0419,
+      "semua": {
+       "sineInOut": 0.0419,
+       "linear": 0.0605,
+       "cubicInOut": 0.0961,
+       "sineIn": 0.1215
+      },
+      "asym_a": 1.75,
+      "asym_b": 1.25,
+      "asym_rmse": 0.0155
+     },
+     "dur_shot": 6.9,
+     "residu_rel": 1.62,
+     "strip": "analisa_ref/kamera/contoh/pan_1.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_b6fa4e3d-c3ed-4898-9a3f-392a1dbb1d16_",
+     "K": true,
+     "t0": 74.51,
+     "t1": 74.95,
+     "skor": 13.858,
+     "total_pct": 13.9,
+     "laju_rata_pct_s": 31.99,
+     "puncak_pct_s": 52.4,
+     "durasi_gerak": 0.43,
+     "fit": {
+      "terbaik": "cubicInOut",
+      "rmse": 0.0461,
+      "semua": {
+       "cubicInOut": 0.0461,
+       "sineInOut": 0.0463,
+       "quintInOut": 0.0922,
+       "linear": 0.1114
+      },
+      "asym_a": 2.25,
+      "asym_b": 2.25,
+      "asym_rmse": 0.0329
+     },
+     "dur_shot": 3.67,
+     "residu_rel": 1.0,
+     "strip": "analisa_ref/kamera/contoh/pan_2.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_8b5df92b-b513-4987-bae7-a759e35a6d7b_",
+     "K": true,
+     "t0": 112.78,
+     "t1": 113.24,
+     "skor": 13.012,
+     "total_pct": 13.0,
+     "laju_rata_pct_s": 27.89,
+     "puncak_pct_s": 48.9,
+     "durasi_gerak": 0.47,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.0473,
+      "semua": {
+       "sineInOut": 0.0473,
+       "cubicInOut": 0.0529,
+       "quintInOut": 0.0971,
+       "linear": 0.1089
+      },
+      "asym_a": 2.5,
+      "asym_b": 2.0,
+      "asym_rmse": 0.0239
+     },
+     "dur_shot": 5.73,
+     "residu_rel": 1.08,
+     "strip": "analisa_ref/kamera/contoh/pan_3.jpg"
+    },
+    {
+     "video": "How a Mirror Rigged a Horse Race",
+     "K": false,
+     "t0": 1.77,
+     "t1": 3.0,
+     "skor": 28.503,
+     "total_pct": -28.5,
+     "laju_rata_pct_s": 23.11,
+     "puncak_pct_s": 49.7,
+     "durasi_gerak": 1.23,
+     "fit": {
+      "terbaik": "linear",
+      "rmse": 0.0658,
+      "semua": {
+       "linear": 0.0658,
+       "sineInOut": 0.1198,
+       "quadOut": 0.1475,
+       "cubicInOut": 0.1804
+      },
+      "asym_a": 1.0,
+      "asym_b": 1.0,
+      "asym_rmse": 0.0658
+     },
+     "dur_shot": 5.37,
+     "residu_rel": 1.56,
+     "strip": "analisa_ref/kamera/contoh/pan_4.jpg"
+    },
+    {
+     "video": "The Town Built Around a Button",
+     "K": false,
+     "t0": 26.17,
+     "t1": 43.1,
+     "skor": 24.38,
+     "total_pct": -24.4,
+     "laju_rata_pct_s": 1.44,
+     "puncak_pct_s": 64.1,
+     "durasi_gerak": 16.93,
+     "fit": {
+      "terbaik": "expoOut",
+      "rmse": 0.6655,
+      "semua": {
+       "expoOut": 0.6655,
+       "cubicOut": 0.705,
+       "quadOut": 0.7707,
+       "quintInOut": 0.9087
+      },
+      "asym_a": 1.0,
+      "asym_b": 4.0,
+      "asym_rmse": 0.7263
+     },
+     "dur_shot": 16.93,
+     "residu_rel": 1.53,
+     "strip": "analisa_ref/kamera/contoh/pan_5.jpg"
+    }
+   ],
+   "terkuat": [
+    {
+     "video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+     "K": true,
+     "t0": 226.89,
+     "t1": 228.15,
+     "skor": 62.185,
+     "total_pct": -62.2,
+     "laju_rata_pct_s": 49.1,
+     "puncak_pct_s": 92.5,
+     "durasi_gerak": 1.27,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.06,
+      "semua": {
+       "sineInOut": 0.06,
+       "linear": 0.0855,
+       "cubicInOut": 0.0932,
+       "sineIn": 0.111
+      },
+      "asym_a": 2.0,
+      "asym_b": 1.25,
+      "asym_rmse": 0.0253
+     },
+     "dur_shot": 5.63,
+     "residu_rel": 1.31
+    },
+    {
+     "video": "Every Memory Has a Price",
+     "K": false,
+     "t0": 48.47,
+     "t1": 64.07,
+     "skor": 39.206,
+     "total_pct": -39.2,
+     "laju_rata_pct_s": 2.51,
+     "puncak_pct_s": 53.6,
+     "durasi_gerak": 15.6,
+     "fit": {
+      "terbaik": "quintInOut",
+      "rmse": 0.2822,
+      "semua": {
+       "quintInOut": 0.2822,
+       "cubicInOut": 0.3119,
+       "sineInOut": 0.3607,
+       "quadOut": 0.3895
+      },
+      "asym_a": 3.5,
+      "asym_b": 4.0,
+      "asym_rmse": 0.2904
+     },
+     "dur_shot": 15.6,
+     "residu_rel": 1.24
+    },
+    {
+     "video": "Why Cashiers Keep Winning The Lottery",
+     "K": false,
+     "t0": 49.63,
+     "t1": 53.8,
+     "skor": 38.545,
+     "total_pct": 38.5,
+     "laju_rata_pct_s": 9.25,
+     "puncak_pct_s": 59.9,
+     "durasi_gerak": 4.17,
+     "fit": {
+      "terbaik": "quadOut",
+      "rmse": 0.1974,
+      "semua": {
+       "quadOut": 0.1974,
+       "cubicOut": 0.2211,
+       "linear": 0.224,
+       "expoOut": 0.2662
+      },
+      "asym_a": 1.0,
+      "asym_b": 1.0,
+      "asym_rmse": 0.224
+     },
+     "dur_shot": 4.17,
+     "residu_rel": 1.12
+    }
+   ]
+  },
+  "pull-out-cepat": {
+   "n_K": 8,
+   "n_E": 29,
+   "video_K": "6/16",
+   "video_E": "13/14",
+   "per_menit_K": 0.2,
+   "per_menit_E": 1.95,
+   "aturan_K": false,
+   "aturan_E": true,
+   "ringkas_K": {
+    "total_pct": {
+     "p10": 22.39,
+     "median": 41.3,
+     "p90": 80.25
+    },
+    "laju_rata_pct_s": {
+     "p10": 18.082,
+     "median": 37.63,
+     "p90": 77.677
+    },
+    "puncak_pct_s": {
+     "p10": 62.57,
+     "median": 87.2,
+     "p90": 262.47
+    },
+    "durasi_gerak": {
+     "p10": 0.991,
+     "median": 1.15,
+     "p90": 2.561
+    },
+    "mulai_setelah_s": {
+     "p10": 0.17,
+     "median": 1.35,
+     "p90": 2.539
+    },
+    "diam_akhir_s": {
+     "p10": 0.56,
+     "median": 1.25,
+     "p90": 1.85
+    },
+    "residu_rel": {
+     "p10": 1.239,
+     "median": 3.065,
+     "p90": 8.559
+    },
+    "easing_terbaik_hitung": {
+     "sineInOut": 6,
+     "linear": 1,
+     "quadIn": 1
+    },
+    "asym_a_median": 1.625,
+    "asym_b_median": 1.625,
+    "rmse_median": 0.069,
+    "asym_rmse_median": 0.028,
+    "lensa_vs_dolly": {
+     "dolly (parallax)": 5,
+     "tidak pasti": 2,
+     "zoom lensa / dolly jauh": 1
+    }
+   },
+   "ringkas_E": {
+    "total_pct": {
+     "p10": 15.52,
+     "median": 47.0,
+     "p90": 87.76
+    },
+    "laju_rata_pct_s": {
+     "p10": 2.918,
+     "median": 13.92,
+     "p90": 28.726
+    },
+    "puncak_pct_s": {
+     "p10": 77.58,
+     "median": 148.2,
+     "p90": 255.28
+    },
+    "durasi_gerak": {
+     "p10": 1.598,
+     "median": 2.87,
+     "p90": 11.67
+    },
+    "mulai_setelah_s": {
+     "p10": 0.0,
+     "median": 0.13,
+     "p90": 0.994
+    },
+    "diam_akhir_s": {
+     "p10": 0.0,
+     "median": 0.4,
+     "p90": 3.144
+    },
+    "residu_rel": {
+     "p10": 1.374,
+     "median": 2.97,
+     "p90": 8.418
+    },
+    "easing_terbaik_hitung": {
+     "expoOut": 11,
+     "quadIn": 9,
+     "quadOut": 4,
+     "linear": 3,
+     "cubicOut": 1,
+     "quintInOut": 1
+    },
+    "asym_a_median": 1.0,
+    "asym_b_median": 2.75,
+    "rmse_median": 0.339,
+    "asym_rmse_median": 0.298,
+    "lensa_vs_dolly": {
+     "dolly (parallax)": 23,
+     "tidak pasti": 6
+    }
+   },
+   "contoh": [
+    {
+     "video": "AhaTik_kacaurus_8b5df92b-b513-4987-bae7-a759e35a6d7b_",
+     "K": true,
+     "t0": 134.14,
+     "t1": 135.17,
+     "skor": 79.788,
+     "total_pct": -79.8,
+     "laju_rata_pct_s": -77.23,
+     "puncak_pct_s": 272.9,
+     "durasi_gerak": 1.03,
+     "mulai_setelah_s": 1.33,
+     "diam_akhir_s": 1.2,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.081,
+      "semua": {
+       "sineInOut": 0.081,
+       "linear": 0.0825,
+       "cubicInOut": 0.1231,
+       "quadOut": 0.1258
+      },
+      "asym_a": 1.0,
+      "asym_b": 1.75,
+      "asym_rmse": 0.0375
+     },
+     "lensa": "zoom lensa / dolly jauh",
+     "keyakinan_lensa": 0.73,
+     "dur_shot": 3.57,
+     "residu_rel": 0.77,
+     "strip": "analisa_ref/kamera/contoh/pull-out-cepat_1.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_c373d940-e359-43bc-82a8-90a580a37bd1_",
+     "K": true,
+     "t0": 138.81,
+     "t1": 140.54,
+     "skor": 75.136,
+     "total_pct": -75.1,
+     "laju_rata_pct_s": -43.36,
+     "puncak_pct_s": 108.6,
+     "durasi_gerak": 1.73,
+     "mulai_setelah_s": 1.4,
+     "diam_akhir_s": 1.63,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.0331,
+      "semua": {
+       "sineInOut": 0.0331,
+       "linear": 0.0536,
+       "cubicInOut": 0.0934,
+       "quintInOut": 0.1432
+      },
+      "asym_a": 1.25,
+      "asym_b": 1.5,
+      "asym_rmse": 0.012
+     },
+     "lensa": "dolly (parallax)",
+     "keyakinan_lensa": 1.0,
+     "dur_shot": 4.77,
+     "residu_rel": 6.39,
+     "strip": "analisa_ref/kamera/contoh/pull-out-cepat_2.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_219418f5-8ed1-4d1e-8272-ca0edd8b34d7_",
+     "K": true,
+     "t0": 98.65,
+     "t1": 100.08,
+     "skor": 42.517,
+     "total_pct": -42.5,
+     "laju_rata_pct_s": -29.67,
+     "puncak_pct_s": 65.3,
+     "durasi_gerak": 1.43,
+     "mulai_setelah_s": 1.37,
+     "diam_akhir_s": 1.67,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.0156,
+      "semua": {
+       "sineInOut": 0.0156,
+       "cubicInOut": 0.0626,
+       "linear": 0.0768,
+       "quintInOut": 0.1125
+      },
+      "asym_a": 2.0,
+      "asym_b": 1.75,
+      "asym_rmse": 0.0123
+     },
+     "lensa": "dolly (parallax)",
+     "keyakinan_lensa": 0.69,
+     "dur_shot": 4.47,
+     "residu_rel": 1.9,
+     "strip": "analisa_ref/kamera/contoh/pull-out-cepat_3.jpg"
+    },
+    {
+     "video": "This Shape Saved Roller Coasters",
+     "K": false,
+     "t0": 0.7,
+     "t1": 3.17,
+     "skor": 74.674,
+     "total_pct": -74.7,
+     "laju_rata_pct_s": -30.27,
+     "puncak_pct_s": 294.4,
+     "durasi_gerak": 2.47,
+     "mulai_setelah_s": 0.7,
+     "diam_akhir_s": 0.5,
+     "fit": {
+      "terbaik": "expoOut",
+      "rmse": 0.1381,
+      "semua": {
+       "expoOut": 0.1381,
+       "cubicOut": 0.1989,
+       "quadOut": 0.291,
+       "linear": 0.4694
+      },
+      "asym_a": 1.0,
+      "asym_b": 4.0,
+      "asym_rmse": 0.2667
+     },
+     "lensa": "dolly (parallax)",
+     "keyakinan_lensa": 1.0,
+     "dur_shot": 3.67,
+     "residu_rel": 5.98,
+     "strip": "analisa_ref/kamera/contoh/pull-out-cepat_4.jpg"
+    },
+    {
+     "video": "He Could Spot Winning Tickets Just by Looking",
+     "K": false,
+     "t0": 17.17,
+     "t1": 19.77,
+     "skor": 73.684,
+     "total_pct": -73.7,
+     "laju_rata_pct_s": -28.34,
+     "puncak_pct_s": 239.8,
+     "durasi_gerak": 2.6,
+     "mulai_setelah_s": 0.0,
+     "diam_akhir_s": 0.0,
+     "fit": {
+      "terbaik": "quadIn",
+      "rmse": 0.5305,
+      "semua": {
+       "quadIn": 0.5305,
+       "sineIn": 0.5561,
+       "cubicInOut": 0.6815,
+       "quintInOut": 0.6825
+      },
+      "asym_a": 4.0,
+      "asym_b": 1.0,
+      "asym_rmse": 0.4802
+     },
+     "lensa": "dolly (parallax)",
+     "keyakinan_lensa": 1.0,
+     "dur_shot": 2.6,
+     "residu_rel": 2.97,
+     "strip": "analisa_ref/kamera/contoh/pull-out-cepat_5.jpg"
+    }
+   ],
+   "terkuat": [
+    {
+     "video": "Why Drivers Started Filming The Road",
+     "K": false,
+     "t0": 16.1,
+     "t1": 28.17,
+     "skor": 92.9,
+     "total_pct": -92.9,
+     "laju_rata_pct_s": -7.7,
+     "puncak_pct_s": 90.4,
+     "durasi_gerak": 12.07,
+     "mulai_setelah_s": 0.13,
+     "diam_akhir_s": 1.3,
+     "fit": {
+      "terbaik": "quadOut",
+      "rmse": 0.0529,
+      "semua": {
+       "quadOut": 0.0529,
+       "cubicOut": 0.1174,
+       "linear": 0.1807,
+       "sineInOut": 0.1966
+      },
+      "asym_a": 1.0,
+      "asym_b": 2.75,
+      "asym_rmse": 0.0983
+     },
+     "lensa": "dolly (parallax)",
+     "keyakinan_lensa": 1.0,
+     "dur_shot": 13.5,
+     "residu_rel": 6.61
+    },
+    {
+     "video": "The Pink Prison Cell Experiment",
+     "K": false,
+     "t0": 39.27,
+     "t1": 40.9,
+     "skor": 90.063,
+     "total_pct": -90.1,
+     "laju_rata_pct_s": -55.14,
+     "puncak_pct_s": 660.1,
+     "durasi_gerak": 1.63,
+     "mulai_setelah_s": 0.0,
+     "diam_akhir_s": 0.13,
+     "fit": {
+      "terbaik": "expoOut",
+      "rmse": 0.1279,
+      "semua": {
+       "expoOut": 0.1279,
+       "cubicOut": 0.2162,
+       "quadOut": 0.3089,
+       "linear": 0.4854
+      },
+      "asym_a": 1.0,
+      "asym_b": 4.0,
+      "asym_rmse": 0.2957
+     },
+     "lensa": "dolly (parallax)",
+     "keyakinan_lensa": 1.0,
+     "dur_shot": 1.77,
+     "residu_rel": 13.85
+    },
+    {
+     "video": "The Town Built Around a Button",
+     "K": false,
+     "t0": 50.47,
+     "t1": 58.3,
+     "skor": 88.783,
+     "total_pct": -88.8,
+     "laju_rata_pct_s": -11.33,
+     "puncak_pct_s": 110.1,
+     "durasi_gerak": 7.83,
+     "mulai_setelah_s": 0.0,
+     "diam_akhir_s": 7.2,
+     "fit": {
+      "terbaik": "quadOut",
+      "rmse": 0.1551,
+      "semua": {
+       "quadOut": 0.1551,
+       "cubicInOut": 0.1779,
+       "quintInOut": 0.1816,
+       "sineInOut": 0.1935
+      },
+      "asym_a": 2.0,
+      "asym_b": 4.0,
+      "asym_rmse": 0.0669
+     },
+     "lensa": "tidak pasti",
+     "keyakinan_lensa": 0.2,
+     "dur_shot": 15.03,
+     "residu_rel": 1.51
+    }
+   ]
+  },
+  "pull-out-pelan": {
+   "n_K": 28,
+   "n_E": 2,
+   "video_K": "10/16",
+   "video_E": "2/14",
+   "per_menit_K": 0.72,
+   "per_menit_E": 0.13,
+   "aturan_K": true,
+   "aturan_E": false,
+   "ringkas_K": {
+    "total_pct": {
+     "p10": 2.67,
+     "median": 6.25,
+     "p90": 22.49
+    },
+    "laju_rata_pct_s": {
+     "p10": 1.427,
+     "median": 4.31,
+     "p90": 12.268
+    },
+    "puncak_pct_s": {
+     "p10": 5.77,
+     "median": 14.7,
+     "p90": 27.77
+    },
+    "durasi_gerak": {
+     "p10": 0.958,
+     "median": 1.92,
+     "p90": 3.209
+    },
+    "mulai_setelah_s": {
+     "p10": 0.021,
+     "median": 0.22,
+     "p90": 1.051
+    },
+    "diam_akhir_s": {
+     "p10": 0.0,
+     "median": 0.25,
+     "p90": 1.279
+    },
+    "residu_rel": {
+     "p10": 0.732,
+     "median": 2.295,
+     "p90": 8.584
+    },
+    "easing_terbaik_hitung": {
+     "quadIn": 7,
+     "sineInOut": 7,
+     "linear": 5,
+     "sineIn": 3,
+     "quadOut": 3,
+     "cubicOut": 2,
+     "cubicInOut": 1
+    },
+    "asym_a_median": 1.5,
+    "asym_b_median": 1.25,
+    "rmse_median": 0.107,
+    "asym_rmse_median": 0.088,
+    "lensa_vs_dolly": {
+     "dolly (parallax)": 17,
+     "tidak pasti": 4,
+     "zoom lensa / dolly jauh": 7
+    }
+   },
+   "ringkas_E": {
+    "total_pct": {
+     "p10": 11.31,
+     "median": 24.95,
+     "p90": 38.59
+    },
+    "laju_rata_pct_s": {
+     "p10": 11.054,
+     "median": 14.95,
+     "p90": 18.846
+    },
+    "puncak_pct_s": {
+     "p10": 35.68,
+     "median": 36.0,
+     "p90": 36.32
+    },
+    "durasi_gerak": {
+     "p10": 0.777,
+     "median": 2.285,
+     "p90": 3.793
+    },
+    "mulai_setelah_s": {
+     "p10": 0.163,
+     "median": 0.415,
+     "p90": 0.667
+    },
+    "diam_akhir_s": {
+     "p10": 0.19,
+     "median": 0.83,
+     "p90": 1.47
+    },
+    "residu_rel": {
+     "p10": 2.905,
+     "median": 8.645,
+     "p90": 14.385
+    },
+    "easing_terbaik_hitung": {
+     "sineIn": 1,
+     "cubicInOut": 1
+    },
+    "asym_a_median": 2.875,
+    "asym_b_median": 2.0,
+    "rmse_median": 0.082,
+    "asym_rmse_median": 0.051,
+    "lensa_vs_dolly": {
+     "tidak pasti": 1,
+     "dolly (parallax)": 1
+    }
+   },
+   "contoh": [
+    {
+     "video": "AhaTik_kacaurus_e1c80cfa-2f9b-4927-8492-d9df184b0ac0_",
+     "K": true,
+     "t0": 128.54,
+     "t1": 131.47,
+     "skor": 16.571,
+     "total_pct": -16.6,
+     "laju_rata_pct_s": -5.65,
+     "puncak_pct_s": 12.0,
+     "durasi_gerak": 2.93,
+     "mulai_setelah_s": 0.07,
+     "diam_akhir_s": 0.0,
+     "fit": {
+      "terbaik": "linear",
+      "rmse": 0.0689,
+      "semua": {
+       "linear": 0.0689,
+       "sineInOut": 0.1044,
+       "quadOut": 0.1216,
+       "cubicInOut": 0.1573
+      },
+      "asym_a": 1.0,
+      "asym_b": 1.5,
+      "asym_rmse": 0.058
+     },
+     "lensa": "dolly (parallax)",
+     "keyakinan_lensa": 1.0,
+     "dur_shot": 3.0,
+     "residu_rel": 6.97,
+     "strip": "analisa_ref/kamera/contoh/pull-out-pelan_1.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_219418f5-8ed1-4d1e-8272-ca0edd8b34d7_",
+     "K": true,
+     "t0": 152.0,
+     "t1": 154.8,
+     "skor": 14.682,
+     "total_pct": -14.7,
+     "laju_rata_pct_s": -5.24,
+     "puncak_pct_s": 24.3,
+     "durasi_gerak": 2.8,
+     "mulai_setelah_s": 0.5,
+     "diam_akhir_s": 1.73,
+     "fit": {
+      "terbaik": "quadIn",
+      "rmse": 0.1239,
+      "semua": {
+       "quadIn": 0.1239,
+       "sineIn": 0.1474,
+       "linear": 0.2609,
+       "sineInOut": 0.2851
+      },
+      "asym_a": 4.0,
+      "asym_b": 1.0,
+      "asym_rmse": 0.1592
+     },
+     "lensa": "tidak pasti",
+     "keyakinan_lensa": 0.17,
+     "dur_shot": 5.03,
+     "residu_rel": 1.49,
+     "strip": "analisa_ref/kamera/contoh/pull-out-pelan_2.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_f8bf7f4e-e984-4d3d-8d97-2ca6f0f9274b_",
+     "K": true,
+     "t0": 31.9,
+     "t1": 34.7,
+     "skor": 13.463,
+     "total_pct": -13.5,
+     "laju_rata_pct_s": -4.81,
+     "puncak_pct_s": 16.7,
+     "durasi_gerak": 2.8,
+     "mulai_setelah_s": 0.17,
+     "diam_akhir_s": 0.23,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.1315,
+      "semua": {
+       "sineInOut": 0.1315,
+       "quadOut": 0.1322,
+       "linear": 0.1523,
+       "cubicInOut": 0.1564
+      },
+      "asym_a": 1.0,
+      "asym_b": 2.25,
+      "asym_rmse": 0.0891
+     },
+     "lensa": "dolly (parallax)",
+     "keyakinan_lensa": 1.0,
+     "dur_shot": 3.2,
+     "residu_rel": 7.9,
+     "strip": "analisa_ref/kamera/contoh/pull-out-pelan_3.jpg"
+    },
+    {
+     "video": "Every Memory Has a Price",
+     "K": false,
+     "t0": 72.0,
+     "t1": 76.17,
+     "skor": 41.997,
+     "total_pct": -42.0,
+     "laju_rata_pct_s": -10.08,
+     "puncak_pct_s": 36.4,
+     "durasi_gerak": 4.17,
+     "mulai_setelah_s": 0.73,
+     "diam_akhir_s": 1.63,
+     "fit": {
+      "terbaik": "sineIn",
+      "rmse": 0.1099,
+      "semua": {
+       "sineIn": 0.1099,
+       "quadIn": 0.1176,
+       "cubicInOut": 0.19,
+       "sineInOut": 0.1945
+      },
+      "asym_a": 3.5,
+      "asym_b": 1.5,
+      "asym_rmse": 0.0615
+     },
+     "lensa": "tidak pasti",
+     "keyakinan_lensa": 0.15,
+     "dur_shot": 6.53,
+     "residu_rel": 1.47,
+     "strip": "analisa_ref/kamera/contoh/pull-out-pelan_4.jpg"
+    },
+    {
+     "video": "Why Sailors Carried Storm Oil",
+     "K": false,
+     "t0": 18.83,
+     "t1": 19.23,
+     "skor": 7.93,
+     "total_pct": -7.9,
+     "laju_rata_pct_s": -19.82,
+     "puncak_pct_s": 35.6,
+     "durasi_gerak": 0.4,
+     "mulai_setelah_s": 0.1,
+     "diam_akhir_s": 0.03,
+     "fit": {
+      "terbaik": "cubicInOut",
+      "rmse": 0.0537,
+      "semua": {
+       "cubicInOut": 0.0537,
+       "sineInOut": 0.0545,
+       "quintInOut": 0.0976,
+       "linear": 0.1201
+      },
+      "asym_a": 2.25,
+      "asym_b": 2.5,
+      "asym_rmse": 0.0406
+     },
+     "lensa": "dolly (parallax)",
+     "keyakinan_lensa": 1.0,
+     "dur_shot": 0.53,
+     "residu_rel": 15.82,
+     "strip": "analisa_ref/kamera/contoh/pull-out-pelan_5.jpg"
+    }
+   ],
+   "terkuat": [
+    {
+     "video": "Every Memory Has a Price",
+     "K": false,
+     "t0": 72.0,
+     "t1": 76.17,
+     "skor": 41.997,
+     "total_pct": -42.0,
+     "laju_rata_pct_s": -10.08,
+     "puncak_pct_s": 36.4,
+     "durasi_gerak": 4.17,
+     "mulai_setelah_s": 0.73,
+     "diam_akhir_s": 1.63,
+     "fit": {
+      "terbaik": "sineIn",
+      "rmse": 0.1099,
+      "semua": {
+       "sineIn": 0.1099,
+       "quadIn": 0.1176,
+       "cubicInOut": 0.19,
+       "sineInOut": 0.1945
+      },
+      "asym_a": 3.5,
+      "asym_b": 1.5,
+      "asym_rmse": 0.0615
+     },
+     "lensa": "tidak pasti",
+     "keyakinan_lensa": 0.15,
+     "dur_shot": 6.53,
+     "residu_rel": 1.47,
+     "strip": "analisa_ref/kamera/contoh/pull-out-pelan_4.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+     "K": true,
+     "t0": 10.67,
+     "t1": 12.03,
+     "skor": 35.742,
+     "total_pct": -35.7,
+     "laju_rata_pct_s": -26.15,
+     "puncak_pct_s": 39.4,
+     "durasi_gerak": 1.37,
+     "mulai_setelah_s": 0.97,
+     "diam_akhir_s": 0.6,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.0377,
+      "semua": {
+       "sineInOut": 0.0377,
+       "linear": 0.0417,
+       "cubicInOut": 0.103,
+       "sineIn": 0.1533
+      },
+      "asym_a": 1.25,
+      "asym_b": 1.25,
+      "asym_rmse": 0.0155
+     },
+     "lensa": "tidak pasti",
+     "keyakinan_lensa": 0.2,
+     "dur_shot": 2.93,
+     "residu_rel": 1.51
+    },
+    {
+     "video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+     "K": true,
+     "t0": 12.63,
+     "t1": 14.83,
+     "skor": 25.883,
+     "total_pct": -25.9,
+     "laju_rata_pct_s": -11.77,
+     "puncak_pct_s": 23.1,
+     "durasi_gerak": 2.2,
+     "mulai_setelah_s": 0.0,
+     "diam_akhir_s": 0.67,
+     "fit": {
+      "terbaik": "linear",
+      "rmse": 0.0745,
+      "semua": {
+       "linear": 0.0745,
+       "sineInOut": 0.0764,
+       "sineIn": 0.1008,
+       "cubicInOut": 0.1198
+      },
+      "asym_a": 1.75,
+      "asym_b": 1.0,
+      "asym_rmse": 0.04
+     },
+     "lensa": "dolly (parallax)",
+     "keyakinan_lensa": 1.0,
+     "dur_shot": 2.87,
+     "residu_rel": 4.31
+    }
+   ]
+  },
+  "push-in-cepat": {
+   "n_K": 17,
+   "n_E": 65,
+   "video_K": "9/16",
+   "video_E": "14/14",
+   "per_menit_K": 0.44,
+   "per_menit_E": 4.37,
+   "aturan_K": true,
+   "aturan_E": true,
+   "ringkas_K": {
+    "total_pct": {
+     "p10": 22.02,
+     "median": 44.5,
+     "p90": 164.5
+    },
+    "laju_rata_pct_s": {
+     "p10": 13.692,
+     "median": 34.05,
+     "p90": 101.824
+    },
+    "puncak_pct_s": {
+     "p10": 44.92,
+     "median": 58.2,
+     "p90": 112.72
+    },
+    "durasi_gerak": {
+     "p10": 0.954,
+     "median": 1.5,
+     "p90": 3.53
+    },
+    "mulai_setelah_s": {
+     "p10": 0.118,
+     "median": 0.73,
+     "p90": 2.862
+    },
+    "diam_akhir_s": {
+     "p10": 0.018,
+     "median": 0.63,
+     "p90": 2.9
+    },
+    "residu_rel": {
+     "p10": 0.746,
+     "median": 2.05,
+     "p90": 7.42
+    },
+    "easing_terbaik_hitung": {
+     "sineInOut": 8,
+     "quadIn": 3,
+     "quadOut": 2,
+     "linear": 2,
+     "expoOut": 1,
+     "cubicOut": 1
+    },
+    "asym_a_median": 1.5,
+    "asym_b_median": 1.5,
+    "rmse_median": 0.059,
+    "asym_rmse_median": 0.034,
+    "lensa_vs_dolly": {
+     "zoom lensa / dolly jauh": 6,
+     "dolly (parallax)": 10,
+     "tidak pasti": 1
+    }
+   },
+   "ringkas_E": {
+    "total_pct": {
+     "p10": 22.06,
+     "median": 122.3,
+     "p90": 1486.48
+    },
+    "laju_rata_pct_s": {
+     "p10": 4.218,
+     "median": 30.29,
+     "p90": 256.178
+    },
+    "puncak_pct_s": {
+     "p10": 68.7,
+     "median": 163.0,
+     "p90": 263.32
+    },
+    "durasi_gerak": {
+     "p10": 1.31,
+     "median": 5.43,
+     "p90": 19.368
+    },
+    "mulai_setelah_s": {
+     "p10": 0.0,
+     "median": 0.03,
+     "p90": 1.314
+    },
+    "diam_akhir_s": {
+     "p10": 0.0,
+     "median": 0.0,
+     "p90": 1.726
+    },
+    "residu_rel": {
+     "p10": 1.168,
+     "median": 2.54,
+     "p90": 5.788
+    },
+    "easing_terbaik_hitung": {
+     "quadIn": 19,
+     "expoOut": 15,
+     "linear": 9,
+     "quadOut": 7,
+     "cubicOut": 6,
+     "sineInOut": 3,
+     "sineIn": 3,
+     "cubicInOut": 2,
+     "quintInOut": 1
+    },
+    "asym_a_median": 1.0,
+    "asym_b_median": 1.5,
+    "rmse_median": 0.215,
+    "asym_rmse_median": 0.246,
+    "lensa_vs_dolly": {
+     "dolly (parallax)": 51,
+     "tidak pasti": 7,
+     "zoom lensa / dolly jauh": 7
+    }
+   },
+   "contoh": [
+    {
+     "video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+     "K": true,
+     "t0": 526.07,
+     "t1": 528.33,
+     "skor": 114.311,
+     "total_pct": 114.3,
+     "laju_rata_pct_s": 50.43,
+     "puncak_pct_s": 82.0,
+     "durasi_gerak": 2.27,
+     "mulai_setelah_s": 0.73,
+     "diam_akhir_s": 0.27,
+     "fit": {
+      "terbaik": "quadOut",
+      "rmse": 0.0729,
+      "semua": {
+       "quadOut": 0.0729,
+       "cubicOut": 0.136,
+       "linear": 0.189,
+       "sineInOut": 0.1891
+      },
+      "asym_a": 1.0,
+      "asym_b": 3.25,
+      "asym_rmse": 0.0338
+     },
+     "lensa": "dolly (parallax)",
+     "keyakinan_lensa": 1.0,
+     "dur_shot": 3.27,
+     "residu_rel": 4.83,
+     "strip": "analisa_ref/kamera/contoh/push-in-cepat_1.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_b6fa4e3d-c3ed-4898-9a3f-392a1dbb1d16_",
+     "K": true,
+     "t0": 84.98,
+     "t1": 86.38,
+     "skor": 81.941,
+     "total_pct": 81.9,
+     "laju_rata_pct_s": 58.54,
+     "puncak_pct_s": 62.9,
+     "durasi_gerak": 1.4,
+     "mulai_setelah_s": 0.27,
+     "diam_akhir_s": 0.03,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.013,
+      "semua": {
+       "sineInOut": 0.013,
+       "linear": 0.062,
+       "cubicInOut": 0.0772,
+       "quintInOut": 0.128
+      },
+      "asym_a": 1.5,
+      "asym_b": 1.5,
+      "asym_rmse": 0.0086
+     },
+     "lensa": "dolly (parallax)",
+     "keyakinan_lensa": 1.0,
+     "dur_shot": 1.7,
+     "residu_rel": 5.88,
+     "strip": "analisa_ref/kamera/contoh/push-in-cepat_2.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_77b2d48a-6f7b-42da-91d6-ab9bc1410cd9_",
+     "K": true,
+     "t0": 11.13,
+     "t1": 12.33,
+     "skor": 40.848,
+     "total_pct": 40.8,
+     "laju_rata_pct_s": 34.05,
+     "puncak_pct_s": 44.5,
+     "durasi_gerak": 1.2,
+     "mulai_setelah_s": 0.33,
+     "diam_akhir_s": 0.63,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.0137,
+      "semua": {
+       "sineInOut": 0.0137,
+       "linear": 0.0682,
+       "cubicInOut": 0.0727,
+       "quintInOut": 0.1237
+      },
+      "asym_a": 1.75,
+      "asym_b": 1.75,
+      "asym_rmse": 0.014
+     },
+     "lensa": "dolly (parallax)",
+     "keyakinan_lensa": 1.0,
+     "dur_shot": 2.17,
+     "residu_rel": 2.59,
+     "strip": "analisa_ref/kamera/contoh/push-in-cepat_3.jpg"
+    },
+    {
+     "video": "Why Sailors Carried Storm Oil",
+     "K": false,
+     "t0": 2.57,
+     "t1": 12.57,
+     "skor": 735.517,
+     "total_pct": 735.5,
+     "laju_rata_pct_s": 73.55,
+     "puncak_pct_s": 230.5,
+     "durasi_gerak": 10.0,
+     "mulai_setelah_s": 0.0,
+     "diam_akhir_s": 0.0,
+     "fit": {
+      "terbaik": "expoOut",
+      "rmse": 0.3272,
+      "semua": {
+       "expoOut": 0.3272,
+       "cubicOut": 0.4464,
+       "quadOut": 0.5367,
+       "linear": 0.7065
+      },
+      "asym_a": 1.0,
+      "asym_b": 4.0,
+      "asym_rmse": 0.5314
+     },
+     "lensa": "dolly (parallax)",
+     "keyakinan_lensa": 1.0,
+     "dur_shot": 10.0,
+     "residu_rel": 4.55,
+     "strip": "analisa_ref/kamera/contoh/push-in-cepat_4.jpg"
+    },
+    {
+     "video": "How a Mirror Rigged a Horse Race",
+     "K": false,
+     "t0": 2.07,
+     "t1": 5.37,
+     "skor": 652.966,
+     "total_pct": 653.0,
+     "laju_rata_pct_s": 197.87,
+     "puncak_pct_s": 209.4,
+     "durasi_gerak": 3.3,
+     "mulai_setelah_s": 2.07,
+     "diam_akhir_s": 0.0,
+     "fit": {
+      "terbaik": "cubicOut",
+      "rmse": 0.1271,
+      "semua": {
+       "cubicOut": 0.1271,
+       "quadOut": 0.1387,
+       "expoOut": 0.1904,
+       "linear": 0.2441
+      },
+      "asym_a": 1.0,
+      "asym_b": 4.0,
+      "asym_rmse": 0.181
+     },
+     "lensa": "tidak pasti",
+     "keyakinan_lensa": 0.26,
+     "dur_shot": 5.37,
+     "residu_rel": 1.56,
+     "strip": "analisa_ref/kamera/contoh/push-in-cepat_5.jpg"
+    }
+   ],
+   "terkuat": [
+    {
+     "video": "What the Grave Bell Really Meant",
+     "K": false,
+     "t0": 0.2,
+     "t1": 39.0,
+     "skor": 92351.567,
+     "total_pct": 92351.6,
+     "laju_rata_pct_s": 2380.2,
+     "puncak_pct_s": 239.8,
+     "durasi_gerak": 38.8,
+     "mulai_setelah_s": 0.2,
+     "diam_akhir_s": 0.03,
+     "fit": {
+      "terbaik": "sineIn",
+      "rmse": 0.0926,
+      "semua": {
+       "sineIn": 0.0926,
+       "quadIn": 0.1079,
+       "linear": 0.1405,
+       "sineInOut": 0.1632
+      },
+      "asym_a": 2.5,
+      "asym_b": 1.0,
+      "asym_rmse": 0.1107
+     },
+     "lensa": "dolly (parallax)",
+     "keyakinan_lensa": 1.0,
+     "dur_shot": 39.03,
+     "residu_rel": 2.5
+    },
+    {
+     "video": "Why Perfect Railroads Don't Work",
+     "K": false,
+     "t0": 4.33,
+     "t1": 24.63,
+     "skor": 61019.13,
+     "total_pct": 61019.1,
+     "laju_rata_pct_s": 3005.87,
+     "puncak_pct_s": 311.3,
+     "durasi_gerak": 20.3,
+     "mulai_setelah_s": 0.6,
+     "diam_akhir_s": 0.0,
+     "fit": {
+      "terbaik": "cubicOut",
+      "rmse": 0.0967,
+      "semua": {
+       "cubicOut": 0.0967,
+       "quadOut": 0.1002,
+       "expoOut": 0.1952,
+       "linear": 0.2322
+      },
+      "asym_a": 1.0,
+      "asym_b": 4.0,
+      "asym_rmse": 0.1253
+     },
+     "lensa": "dolly (parallax)",
+     "keyakinan_lensa": 1.0,
+     "dur_shot": 20.9,
+     "residu_rel": 9.16
+    },
+    {
+     "video": "The Pink Prison Cell Experiment",
+     "K": false,
+     "t0": 9.17,
+     "t1": 19.43,
+     "skor": 4852.116,
+     "total_pct": 4852.1,
+     "laju_rata_pct_s": 472.61,
+     "puncak_pct_s": 229.7,
+     "durasi_gerak": 10.27,
+     "mulai_setelah_s": 2.9,
+     "diam_akhir_s": 0.0,
+     "fit": {
+      "terbaik": "linear",
+      "rmse": 0.1523,
+      "semua": {
+       "linear": 0.1523,
+       "quadOut": 0.1835,
+       "sineInOut": 0.2097,
+       "cubicOut": 0.2408
+      },
+      "asym_a": 1.0,
+      "asym_b": 1.0,
+      "asym_rmse": 0.1523
+     },
+     "lensa": "tidak pasti",
+     "keyakinan_lensa": 0.07,
+     "dur_shot": 13.17,
+     "residu_rel": 1.29
+    }
+   ]
+  },
+  "push-in-pelan": {
+   "n_K": 496,
+   "n_E": 9,
+   "video_K": "16/16",
+   "video_E": "5/14",
+   "per_menit_K": 12.7,
+   "per_menit_E": 0.61,
+   "aturan_K": true,
+   "aturan_E": false,
+   "ringkas_K": {
+    "total_pct": {
+     "p10": 3.8,
+     "median": 7.2,
+     "p90": 20.15
+    },
+    "laju_rata_pct_s": {
+     "p10": 1.515,
+     "median": 3.095,
+     "p90": 8.915
+    },
+    "puncak_pct_s": {
+     "p10": 2.7,
+     "median": 5.4,
+     "p90": 15.6
+    },
+    "durasi_gerak": {
+     "p10": 1.33,
+     "median": 2.5,
+     "p90": 3.985
+    },
+    "mulai_setelah_s": {
+     "p10": 0.0,
+     "median": 0.1,
+     "p90": 0.615
+    },
+    "diam_akhir_s": {
+     "p10": 0.0,
+     "median": 0.13,
+     "p90": 0.63
+    },
+    "residu_rel": {
+     "p10": 0.475,
+     "median": 1.05,
+     "p90": 2.6
+    },
+    "easing_terbaik_hitung": {
+     "sineInOut": 316,
+     "linear": 92,
+     "sineIn": 37,
+     "quadIn": 17,
+     "quadOut": 16,
+     "cubicInOut": 7,
+     "quintInOut": 6,
+     "cubicOut": 4,
+     "expoOut": 1
+    },
+    "asym_a_median": 1.5,
+    "asym_b_median": 1.5,
+    "rmse_median": 0.038,
+    "asym_rmse_median": 0.016,
+    "lensa_vs_dolly": {
+     "dolly (parallax)": 118,
+     "zoom lensa / dolly jauh": 281,
+     "tidak pasti": 97
+    }
+   },
+   "ringkas_E": {
+    "total_pct": {
+     "p10": 3.0,
+     "median": 4.0,
+     "p90": 16.66
+    },
+    "laju_rata_pct_s": {
+     "p10": 2.9,
+     "median": 6.69,
+     "p90": 14.458
+    },
+    "puncak_pct_s": {
+     "p10": 4.0,
+     "median": 10.2,
+     "p90": 23.6
+    },
+    "durasi_gerak": {
+     "p10": 0.624,
+     "median": 1.0,
+     "p90": 1.362
+    },
+    "mulai_setelah_s": {
+     "p10": 0.0,
+     "median": 0.0,
+     "p90": 0.302
+    },
+    "diam_akhir_s": {
+     "p10": 0.0,
+     "median": 0.0,
+     "p90": 0.83
+    },
+    "residu_rel": {
+     "p10": 0.582,
+     "median": 1.54,
+     "p90": 2.59
+    },
+    "easing_terbaik_hitung": {
+     "linear": 4,
+     "quadOut": 2,
+     "sineInOut": 2,
+     "expoOut": 1
+    },
+    "asym_a_median": 1.0,
+    "asym_b_median": 1.75,
+    "rmse_median": 0.052,
+    "asym_rmse_median": 0.052,
+    "lensa_vs_dolly": {
+     "zoom lensa / dolly jauh": 3,
+     "dolly (parallax)": 4,
+     "tidak pasti": 2
+    }
+   },
+   "contoh": [
+    {
+     "video": "AhaTik_kacaurus_219418f5-8ed1-4d1e-8272-ca0edd8b34d7_",
+     "K": true,
+     "t0": 57.72,
+     "t1": 61.59,
+     "skor": 13.347,
+     "total_pct": 13.3,
+     "laju_rata_pct_s": 3.45,
+     "puncak_pct_s": 5.2,
+     "durasi_gerak": 3.87,
+     "mulai_setelah_s": 0.4,
+     "diam_akhir_s": 0.4,
+     "fit": {
+      "terbaik": "linear",
+      "rmse": 0.0372,
+      "semua": {
+       "linear": 0.0372,
+       "sineInOut": 0.0405,
+       "cubicInOut": 0.1027,
+       "sineIn": 0.1497
+      },
+      "asym_a": 1.25,
+      "asym_b": 1.25,
+      "asym_rmse": 0.0119
+     },
+     "lensa": "zoom lensa / dolly jauh",
+     "keyakinan_lensa": 0.71,
+     "dur_shot": 4.67,
+     "residu_rel": 0.78,
+     "strip": "analisa_ref/kamera/contoh/push-in-pelan_1.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+     "K": true,
+     "t0": 126.43,
+     "t1": 130.06,
+     "skor": 13.249,
+     "total_pct": 13.2,
+     "laju_rata_pct_s": 3.65,
+     "puncak_pct_s": 5.5,
+     "durasi_gerak": 3.63,
+     "mulai_setelah_s": 0.03,
+     "diam_akhir_s": 0.13,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.0347,
+      "semua": {
+       "sineInOut": 0.0347,
+       "linear": 0.0594,
+       "cubicInOut": 0.0913,
+       "sineIn": 0.1308
+      },
+      "asym_a": 1.5,
+      "asym_b": 1.25,
+      "asym_rmse": 0.0143
+     },
+     "lensa": "dolly (parallax)",
+     "keyakinan_lensa": 0.54,
+     "dur_shot": 3.8,
+     "residu_rel": 1.78,
+     "strip": "analisa_ref/kamera/contoh/push-in-pelan_2.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_77b2d48a-6f7b-42da-91d6-ab9bc1410cd9_",
+     "K": true,
+     "t0": 13.56,
+     "t1": 15.66,
+     "skor": 13.234,
+     "total_pct": 13.2,
+     "laju_rata_pct_s": 6.3,
+     "puncak_pct_s": 8.2,
+     "durasi_gerak": 2.1,
+     "mulai_setelah_s": 0.17,
+     "diam_akhir_s": 0.0,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.0222,
+      "semua": {
+       "sineInOut": 0.0222,
+       "linear": 0.0567,
+       "cubicInOut": 0.0856,
+       "quintInOut": 0.1364
+      },
+      "asym_a": 1.5,
+      "asym_b": 1.5,
+      "asym_rmse": 0.0116
+     },
+     "lensa": "zoom lensa / dolly jauh",
+     "keyakinan_lensa": 0.69,
+     "dur_shot": 2.27,
+     "residu_rel": 0.8,
+     "strip": "analisa_ref/kamera/contoh/push-in-pelan_3.jpg"
+    },
+    {
+     "video": "Why Drivers Started Filming The Road",
+     "K": false,
+     "t0": 36.73,
+     "t1": 37.93,
+     "skor": 13.552,
+     "total_pct": 13.6,
+     "laju_rata_pct_s": 11.29,
+     "puncak_pct_s": 14.5,
+     "durasi_gerak": 1.2,
+     "mulai_setelah_s": 0.03,
+     "diam_akhir_s": 0.77,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.0268,
+      "semua": {
+       "sineInOut": 0.0268,
+       "linear": 0.0661,
+       "cubicInOut": 0.0818,
+       "quintInOut": 0.1317
+      },
+      "asym_a": 1.5,
+      "asym_b": 1.75,
+      "asym_rmse": 0.0111
+     },
+     "lensa": "dolly (parallax)",
+     "keyakinan_lensa": 1.0,
+     "dur_shot": 2.0,
+     "residu_rel": 2.3,
+     "strip": "analisa_ref/kamera/contoh/push-in-pelan_4.jpg"
+    },
+    {
+     "video": "Why Sailors Carried Storm Oil",
+     "K": false,
+     "t0": 40.7,
+     "t1": 41.97,
+     "skor": 9.822,
+     "total_pct": 9.8,
+     "laju_rata_pct_s": 7.75,
+     "puncak_pct_s": 11.9,
+     "durasi_gerak": 1.27,
+     "mulai_setelah_s": 0.07,
+     "diam_akhir_s": 0.0,
+     "fit": {
+      "terbaik": "linear",
+      "rmse": 0.0524,
+      "semua": {
+       "linear": 0.0524,
+       "sineInOut": 0.124,
+       "sineIn": 0.1623,
+       "cubicInOut": 0.1866
+      },
+      "asym_a": 1.0,
+      "asym_b": 1.0,
+      "asym_rmse": 0.0524
+     },
+     "lensa": "dolly (parallax)",
+     "keyakinan_lensa": 0.4,
+     "dur_shot": 1.33,
+     "residu_rel": 1.67,
+     "strip": "analisa_ref/kamera/contoh/push-in-pelan_5.jpg"
+    }
+   ],
+   "terkuat": [
+    {
+     "video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+     "K": true,
+     "t0": 251.35,
+     "t1": 256.12,
+     "skor": 77.19,
+     "total_pct": 77.2,
+     "laju_rata_pct_s": 16.19,
+     "puncak_pct_s": 17.4,
+     "durasi_gerak": 4.77,
+     "mulai_setelah_s": 0.23,
+     "diam_akhir_s": 0.13,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.0315,
+      "semua": {
+       "sineInOut": 0.0315,
+       "linear": 0.0549,
+       "cubicInOut": 0.0915,
+       "sineIn": 0.1352
+      },
+      "asym_a": 1.5,
+      "asym_b": 1.25,
+      "asym_rmse": 0.0123
+     },
+     "lensa": "dolly (parallax)",
+     "keyakinan_lensa": 1.0,
+     "dur_shot": 5.13,
+     "residu_rel": 2.81
+    },
+    {
+     "video": "AhaTik_kacaurus_77b2d48a-6f7b-42da-91d6-ab9bc1410cd9_",
+     "K": true,
+     "t0": 107.34,
+     "t1": 111.77,
+     "skor": 74.022,
+     "total_pct": 74.0,
+     "laju_rata_pct_s": 16.7,
+     "puncak_pct_s": 18.4,
+     "durasi_gerak": 4.43,
+     "mulai_setelah_s": 0.43,
+     "diam_akhir_s": 0.17,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.0209,
+      "semua": {
+       "sineInOut": 0.0209,
+       "linear": 0.0548,
+       "cubicInOut": 0.0846,
+       "quintInOut": 0.135
+      },
+      "asym_a": 1.5,
+      "asym_b": 1.5,
+      "asym_rmse": 0.0033
+     },
+     "lensa": "zoom lensa / dolly jauh",
+     "keyakinan_lensa": 0.6,
+     "dur_shot": 5.03,
+     "residu_rel": 0.87
+    },
+    {
+     "video": "AhaTik_kacaurus_77b2d48a-6f7b-42da-91d6-ab9bc1410cd9_",
+     "K": true,
+     "t0": 124.84,
+     "t1": 126.8,
+     "skor": 73.737,
+     "total_pct": 73.7,
+     "laju_rata_pct_s": 37.5,
+     "puncak_pct_s": 37.8,
+     "durasi_gerak": 1.97,
+     "mulai_setelah_s": 0.57,
+     "diam_akhir_s": 1.4,
+     "fit": {
+      "terbaik": "linear",
+      "rmse": 0.0392,
+      "semua": {
+       "linear": 0.0392,
+       "sineInOut": 0.0452,
+       "cubicInOut": 0.1092,
+       "sineIn": 0.1451
+      },
+      "asym_a": 1.25,
+      "asym_b": 1.25,
+      "asym_rmse": 0.019
+     },
+     "lensa": "dolly (parallax)",
+     "keyakinan_lensa": 0.94,
+     "dur_shot": 3.93,
+     "residu_rel": 2.1
+    }
+   ]
+  },
+  "rack-focus?": {
+   "n_K": 177,
+   "n_E": 5,
+   "video_K": "16/16",
+   "video_E": "3/14",
+   "per_menit_K": 4.53,
+   "per_menit_E": 0.34,
+   "aturan_K": true,
+   "aturan_E": false,
+   "ringkas_K": {
+    "residu_rel": {
+     "p10": 0.368,
+     "median": 1.04,
+     "p90": 3.372
+    },
+    "rasio_tajam": {
+     "p10": 1.65,
+     "median": 2.02,
+     "p90": 3.638
+    }
+   },
+   "ringkas_E": {
+    "residu_rel": {
+     "p10": 0.638,
+     "median": 1.51,
+     "p90": 3.612
+    },
+    "rasio_tajam": {
+     "p10": 1.83,
+     "median": 2.03,
+     "p90": 9.758
+    }
+   },
+   "contoh": [
+    {
+     "video": "AhaTik_kacaurus_e1c80cfa-2f9b-4927-8492-d9df184b0ac0_",
+     "K": true,
+     "t0": 127.07,
+     "t1": 128.34,
+     "skor": 2.781,
+     "rasio_tajam": 2.78,
+     "arah": "tajam->blur",
+     "dur_shot": 2.1,
+     "residu_rel": 3.39,
+     "strip": "analisa_ref/kamera/contoh/rack-focus_1.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_a3bf889d-4a87-4690-811e-e34442b8b294_",
+     "K": true,
+     "t0": 129.87,
+     "t1": 131.23,
+     "skor": 2.748,
+     "rasio_tajam": 2.75,
+     "arah": "blur->tajam",
+     "dur_shot": 2.37,
+     "residu_rel": 1.95,
+     "strip": "analisa_ref/kamera/contoh/rack-focus_2.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_c373d940-e359-43bc-82a8-90a580a37bd1_",
+     "K": true,
+     "t0": 164.3,
+     "t1": 165.1,
+     "skor": 2.743,
+     "rasio_tajam": 2.74,
+     "arah": "blur->tajam",
+     "dur_shot": 2.37,
+     "residu_rel": 2.4,
+     "strip": "analisa_ref/kamera/contoh/rack-focus_3.jpg"
+    },
+    {
+     "video": "Why Sailors Carried Storm Oil",
+     "K": false,
+     "t0": 34.23,
+     "t1": 39.27,
+     "skor": 14.685,
+     "rasio_tajam": 14.69,
+     "arah": "tajam->blur",
+     "dur_shot": 9.73,
+     "residu_rel": 4.56,
+     "strip": "analisa_ref/kamera/contoh/rack-focus_4.jpg"
+    },
+    {
+     "video": "Why Drivers Started Filming The Road",
+     "K": false,
+     "t0": 55.5,
+     "t1": 56.6,
+     "skor": 2.36,
+     "rasio_tajam": 2.36,
+     "arah": "tajam->blur",
+     "dur_shot": 1.9,
+     "residu_rel": 0.77,
+     "strip": "analisa_ref/kamera/contoh/rack-focus_5.jpg"
+    }
+   ],
+   "terkuat": [
+    {
+     "video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+     "K": true,
+     "t0": 472.6,
+     "t1": 473.8,
+     "skor": 22.538,
+     "rasio_tajam": 22.54,
+     "arah": "blur->tajam",
+     "dur_shot": 1.93,
+     "residu_rel": 7.3
+    },
+    {
+     "video": "Why Sailors Carried Storm Oil",
+     "K": false,
+     "t0": 34.23,
+     "t1": 39.27,
+     "skor": 14.685,
+     "rasio_tajam": 14.69,
+     "arah": "tajam->blur",
+     "dur_shot": 9.73,
+     "residu_rel": 4.56,
+     "strip": "analisa_ref/kamera/contoh/rack-focus_4.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_431f05b1-9c14-40b7-9f5c-ead8ac8b5a83_",
+     "K": true,
+     "t0": 64.23,
+     "t1": 68.93,
+     "skor": 9.86,
+     "rasio_tajam": 9.86,
+     "arah": "blur->tajam",
+     "dur_shot": 4.73,
+     "residu_rel": 0.86
+    }
+   ]
+  },
+  "reveal/foreground-lewat?": {
+   "n_K": 11,
+   "n_E": 32,
+   "video_K": "4/16",
+   "video_E": "12/14",
+   "per_menit_K": 0.28,
+   "per_menit_E": 2.15,
+   "aturan_K": false,
+   "aturan_E": true,
+   "ringkas_K": {
+    "residu_rel": {
+     "p10": 1.0,
+     "median": 1.78,
+     "p90": 7.3
+    }
+   },
+   "ringkas_E": {
+    "residu_rel": {
+     "p10": 1.57,
+     "median": 4.0,
+     "p90": 6.57
+    }
+   },
+   "contoh": [
+    {
+     "video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+     "K": true,
+     "t0": 319.95,
+     "t1": 320.71,
+     "skor": 8.611,
+     "residu_puncak": 8.61,
+     "dur_shot": 1.33,
+     "residu_rel": 1.78,
+     "strip": "analisa_ref/kamera/contoh/reveal-foreground-lewat_1.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_b6fa4e3d-c3ed-4898-9a3f-392a1dbb1d16_",
+     "K": true,
+     "t0": 74.05,
+     "t1": 75.05,
+     "skor": 6.64,
+     "residu_puncak": 6.64,
+     "dur_shot": 3.67,
+     "residu_rel": 1.0,
+     "strip": "analisa_ref/kamera/contoh/reveal-foreground-lewat_2.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_c3ca6f3f-5587-481a-9d63-8228d6353e9b_",
+     "K": true,
+     "t0": 54.47,
+     "t1": 55.2,
+     "skor": 6.347,
+     "residu_puncak": 6.35,
+     "dur_shot": 3.63,
+     "residu_rel": 2.05,
+     "strip": "analisa_ref/kamera/contoh/reveal-foreground-lewat_3.jpg"
+    },
+    {
+     "video": "How One Cart Stopped an Entire Army",
+     "K": false,
+     "t0": 54.93,
+     "t1": 55.93,
+     "skor": 8.82,
+     "residu_puncak": 8.82,
+     "dur_shot": 12.7,
+     "residu_rel": 4.55,
+     "strip": "analisa_ref/kamera/contoh/reveal-foreground-lewat_4.jpg"
+    },
+    {
+     "video": "Every Memory Has a Price",
+     "K": false,
+     "t0": 64.07,
+     "t1": 64.83,
+     "skor": 7.443,
+     "residu_puncak": 7.44,
+     "dur_shot": 7.2,
+     "residu_rel": 0.91,
+     "strip": "analisa_ref/kamera/contoh/reveal-foreground-lewat_5.jpg"
+    }
+   ],
+   "terkuat": [
+    {
+     "video": "Why Cashiers Keep Winning The Lottery",
+     "K": false,
+     "t0": 54.03,
+     "t1": 54.87,
+     "skor": 20.683,
+     "residu_puncak": 20.68,
+     "dur_shot": 1.07,
+     "residu_rel": 28.9
+    },
+    {
+     "video": "Why Perfect Railroads Don't Work",
+     "K": false,
+     "t0": 9.47,
+     "t1": 10.47,
+     "skor": 20.314,
+     "residu_puncak": 20.31,
+     "dur_shot": 20.9,
+     "residu_rel": 9.16
+    },
+    {
+     "video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+     "K": true,
+     "t0": 53.93,
+     "t1": 54.43,
+     "skor": 19.246,
+     "residu_puncak": 19.25,
+     "dur_shot": 4.27,
+     "residu_rel": 1.61
+    }
+   ]
+  },
+  "roll/dutch": {
+   "n_K": 83,
+   "n_E": 88,
+   "video_K": "16/16",
+   "video_E": "14/14",
+   "per_menit_K": 2.13,
+   "per_menit_E": 5.92,
+   "aturan_K": true,
+   "aturan_E": true,
+   "ringkas_K": {
+    "total_deg": {
+     "p10": 2.134,
+     "median": 3.21,
+     "p90": 11.522
+    },
+    "rentang_deg": {
+     "p10": 2.288,
+     "median": 3.66,
+     "p90": 12.292
+    },
+    "residu_rel": {
+     "p10": 0.862,
+     "median": 2.81,
+     "p90": 8.958
+    },
+    "easing_terbaik_hitung": {
+     "sineInOut": 14,
+     "expoOut": 11,
+     "quadIn": 11,
+     "quintInOut": 11,
+     "linear": 9,
+     "sineIn": 7,
+     "quadOut": 7,
+     "cubicInOut": 6,
+     "cubicOut": 5
+    },
+    "asym_a_median": 2.0,
+    "asym_b_median": 2.0,
+    "rmse_median": 0.116,
+    "asym_rmse_median": 0.086
+   },
+   "ringkas_E": {
+    "total_deg": {
+     "p10": 2.125,
+     "median": 5.88,
+     "p90": 20.022
+    },
+    "rentang_deg": {
+     "p10": 3.925,
+     "median": 9.605,
+     "p90": 35.713
+    },
+    "residu_rel": {
+     "p10": 1.304,
+     "median": 2.75,
+     "p90": 6.33
+    },
+    "easing_terbaik_hitung": {
+     "quadIn": 24,
+     "expoOut": 17,
+     "quadOut": 9,
+     "cubicOut": 8,
+     "quintInOut": 7,
+     "sineIn": 5,
+     "linear": 5,
+     "sineInOut": 4,
+     "cubicInOut": 2
+    },
+    "asym_a_median": 1.75,
+    "asym_b_median": 2.5,
+    "rmse_median": 0.19,
+    "asym_rmse_median": 0.211
+   },
+   "contoh": [
+    {
+     "video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+     "K": true,
+     "t0": 171.49,
+     "t1": 173.12,
+     "skor": 7.863,
+     "total_deg": 7.86,
+     "rentang_deg": 7.86,
+     "puncak_deg_s": 7.0,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.0143,
+      "semua": {
+       "sineInOut": 0.0143,
+       "linear": 0.065,
+       "cubicInOut": 0.078,
+       "quintInOut": 0.1294
+      },
+      "asym_a": 1.5,
+      "asym_b": 1.5,
+      "asym_rmse": 0.0145
+     },
+     "dur_shot": 1.63,
+     "residu_rel": 3.7,
+     "strip": "analisa_ref/kamera/contoh/roll-dutch_1.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_431f05b1-9c14-40b7-9f5c-ead8ac8b5a83_",
+     "K": true,
+     "t0": 18.37,
+     "t1": 22.6,
+     "skor": 6.499,
+     "total_deg": -5.5,
+     "rentang_deg": 6.5,
+     "puncak_deg_s": 8.3,
+     "fit": {
+      "terbaik": "quintInOut",
+      "rmse": 0.1045,
+      "semua": {
+       "quintInOut": 0.1045,
+       "cubicInOut": 0.1148,
+       "sineInOut": 0.1561,
+       "linear": 0.2161
+      },
+      "asym_a": 3.75,
+      "asym_b": 4.0,
+      "asym_rmse": 0.1028
+     },
+     "dur_shot": 4.23,
+     "residu_rel": 3.48,
+     "strip": "analisa_ref/kamera/contoh/roll-dutch_2.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_e1c80cfa-2f9b-4927-8492-d9df184b0ac0_",
+     "K": true,
+     "t0": 69.65,
+     "t1": 76.42,
+     "skor": 6.061,
+     "total_deg": -5.77,
+     "rentang_deg": 6.06,
+     "puncak_deg_s": 3.0,
+     "fit": {
+      "terbaik": "cubicInOut",
+      "rmse": 0.0444,
+      "semua": {
+       "cubicInOut": 0.0444,
+       "sineInOut": 0.0699,
+       "quintInOut": 0.0795,
+       "linear": 0.137
+      },
+      "asym_a": 2.5,
+      "asym_b": 3.0,
+      "asym_rmse": 0.0269
+     },
+     "dur_shot": 6.76,
+     "residu_rel": 3.78,
+     "strip": "analisa_ref/kamera/contoh/roll-dutch_3.jpg"
+    },
+    {
+     "video": "The Job Nobody Wants in Japan",
+     "K": false,
+     "t0": 16.1,
+     "t1": 25.17,
+     "skor": 21.896,
+     "total_deg": -20.92,
+     "rentang_deg": 21.9,
+     "puncak_deg_s": 10.8,
+     "fit": {
+      "terbaik": "sineIn",
+      "rmse": 0.1377,
+      "semua": {
+       "sineIn": 0.1377,
+       "quadIn": 0.149,
+       "cubicInOut": 0.1876,
+       "quintInOut": 0.1951
+      },
+      "asym_a": 4.0,
+      "asym_b": 2.0,
+      "asym_rmse": 0.065
+     },
+     "dur_shot": 9.07,
+     "residu_rel": 3.25,
+     "strip": "analisa_ref/kamera/contoh/roll-dutch_4.jpg"
+    },
+    {
+     "video": "The Pink Prison Cell Experiment",
+     "K": false,
+     "t0": 39.27,
+     "t1": 41.03,
+     "skor": 21.471,
+     "total_deg": -8.06,
+     "rentang_deg": 21.47,
+     "puncak_deg_s": 46.0,
+     "fit": {
+      "terbaik": "quadIn",
+      "rmse": 1.1979,
+      "semua": {
+       "quadIn": 1.1979,
+       "sineIn": 1.2277,
+       "sineInOut": 1.3706,
+       "linear": 1.3733
+      },
+      "asym_a": 4.0,
+      "asym_b": 1.0,
+      "asym_rmse": 1.1404
+     },
+     "dur_shot": 1.77,
+     "residu_rel": 13.85,
+     "strip": "analisa_ref/kamera/contoh/roll-dutch_5.jpg"
+    }
+   ],
+   "terkuat": [
+    {
+     "video": "Why Perfect Railroads Don't Work",
+     "K": false,
+     "t0": 3.73,
+     "t1": 24.63,
+     "skor": 86.465,
+     "total_deg": 81.7,
+     "rentang_deg": 86.46,
+     "puncak_deg_s": 67.4,
+     "fit": {
+      "terbaik": "sineIn",
+      "rmse": 0.1276,
+      "semua": {
+       "sineIn": 0.1276,
+       "quadIn": 0.1405,
+       "linear": 0.1551,
+       "sineInOut": 0.1803
+      },
+      "asym_a": 1.75,
+      "asym_b": 1.0,
+      "asym_rmse": 0.1455
+     },
+     "dur_shot": 20.9,
+     "residu_rel": 9.16
+    },
+    {
+     "video": "Why the Second Draw Always Wins",
+     "K": false,
+     "t0": 15.1,
+     "t1": 44.03,
+     "skor": 66.7,
+     "total_deg": -17.29,
+     "rentang_deg": 66.7,
+     "puncak_deg_s": 122.7,
+     "fit": {
+      "terbaik": "cubicOut",
+      "rmse": 0.7658,
+      "semua": {
+       "cubicOut": 0.7658,
+       "quadOut": 0.7713,
+       "quintInOut": 0.7768,
+       "cubicInOut": 0.7894
+      },
+      "asym_a": 1.5,
+      "asym_b": 4.0,
+      "asym_rmse": 0.733
+     },
+     "dur_shot": 28.93,
+     "residu_rel": 3.63
+    },
+    {
+     "video": "The Pink Prison Cell Experiment",
+     "K": false,
+     "t0": 6.27,
+     "t1": 19.43,
+     "skor": 47.619,
+     "total_deg": 47.36,
+     "rentang_deg": 47.62,
+     "puncak_deg_s": 131.4,
+     "fit": {
+      "terbaik": "expoOut",
+      "rmse": 0.2036,
+      "semua": {
+       "expoOut": 0.2036,
+       "cubicOut": 0.3157,
+       "quadOut": 0.3848,
+       "linear": 0.5155
+      },
+      "asym_a": 1.0,
+      "asym_b": 4.0,
+      "asym_rmse": 0.4117
+     },
+     "dur_shot": 13.17,
+     "residu_rel": 1.29
+    }
+   ]
+  },
+  "settle-setelah-potong": {
+   "n_K": 18,
+   "n_E": 24,
+   "video_K": "11/16",
+   "video_E": "11/14",
+   "per_menit_K": 0.46,
+   "per_menit_E": 1.62,
+   "aturan_K": true,
+   "aturan_E": true,
+   "ringkas_K": {
+    "residu_rel": {
+     "p10": 0.608,
+     "median": 1.085,
+     "p90": 6.564
+    },
+    "laju_awal_pct_s": {
+     "p10": 6.5,
+     "median": 12.15,
+     "p90": 48.68
+    },
+    "geser_pct": {
+     "p10": 2.527,
+     "median": 5.72,
+     "p90": 19.205
+    },
+    "easing_terbaik_hitung": {
+     "sineIn": 4,
+     "expoOut": 4,
+     "quadOut": 3,
+     "quadIn": 2,
+     "cubicInOut": 2,
+     "quintInOut": 2,
+     "cubicOut": 1
+    },
+    "asym_a_median": 2.25,
+    "asym_b_median": 4.0,
+    "rmse_median": 0.135,
+    "asym_rmse_median": 0.075
+   },
+   "ringkas_E": {
+    "residu_rel": {
+     "p10": 1.113,
+     "median": 2.33,
+     "p90": 4.709
+    },
+    "laju_awal_pct_s": {
+     "p10": 30.04,
+     "median": 60.7,
+     "p90": 95.7
+    },
+    "geser_pct": {
+     "p10": 8.973,
+     "median": 18.67,
+     "p90": 49.37
+    },
+    "easing_terbaik_hitung": {
+     "quadOut": 6,
+     "quadIn": 4,
+     "linear": 4,
+     "expoOut": 3,
+     "cubicOut": 3,
+     "sineInOut": 2,
+     "sineIn": 1,
+     "cubicInOut": 1
+    },
+    "asym_a_median": 1.0,
+    "asym_b_median": 2.25,
+    "rmse_median": 0.071,
+    "asym_rmse_median": 0.062
+   },
+   "contoh": [
+    {
+     "video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+     "K": true,
+     "t0": 63.9,
+     "t1": 64.5,
+     "skor": 20.196,
+     "laju_awal_pct_s": 20.2,
+     "laju_sesudah": 0.1,
+     "geser_pct": 14.31,
+     "fit": {
+      "terbaik": "expoOut",
+      "rmse": 0.1663,
+      "semua": {
+       "expoOut": 0.1663,
+       "cubicOut": 0.2956,
+       "quadOut": 0.3734,
+       "linear": 0.5135
+      },
+      "asym_a": 1.0,
+      "asym_b": 4.0,
+      "asym_rmse": 0.3937
+     },
+     "dur_shot": 1.37,
+     "residu_rel": 0.63,
+     "strip": "analisa_ref/kamera/contoh/settle-setelah-potong_1.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_6f162fc1-6114-44a3-bad9-b10f4b6339f0_",
+     "K": true,
+     "t0": 91.03,
+     "t1": 91.63,
+     "skor": 19.538,
+     "laju_awal_pct_s": 19.5,
+     "laju_sesudah": 0.5,
+     "geser_pct": 10.97,
+     "fit": {
+      "terbaik": "cubicInOut",
+      "rmse": 0.0429,
+      "semua": {
+       "cubicInOut": 0.0429,
+       "quintInOut": 0.0687,
+       "sineInOut": 0.0782,
+       "linear": 0.1417
+      },
+      "asym_a": 2.75,
+      "asym_b": 3.25,
+      "asym_rmse": 0.0255
+     },
+     "dur_shot": 1.97,
+     "residu_rel": 1.01,
+     "strip": "analisa_ref/kamera/contoh/settle-setelah-potong_2.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_0ec5ae22-0955-44bf-b8de-e196f98ed844_",
+     "K": true,
+     "t0": 12.87,
+     "t1": 13.47,
+     "skor": 15.79,
+     "laju_awal_pct_s": 15.8,
+     "laju_sesudah": 3.1,
+     "geser_pct": 4.6,
+     "fit": {
+      "terbaik": "cubicOut",
+      "rmse": 0.3422,
+      "semua": {
+       "cubicOut": 0.3422,
+       "expoOut": 0.3759,
+       "quadOut": 0.3825,
+       "quintInOut": 0.4878
+      },
+      "asym_a": 1.0,
+      "asym_b": 4.0,
+      "asym_rmse": 0.3305
+     },
+     "dur_shot": 1.57,
+     "residu_rel": 6.15,
+     "strip": "analisa_ref/kamera/contoh/settle-setelah-potong_3.jpg"
+    },
+    {
+     "video": "Why Sailors Carried Storm Oil",
+     "K": false,
+     "t0": 2.57,
+     "t1": 3.17,
+     "skor": 91.858,
+     "laju_awal_pct_s": 91.9,
+     "laju_sesudah": 23.7,
+     "geser_pct": 20.03,
+     "fit": {
+      "terbaik": "cubicOut",
+      "rmse": 0.0625,
+      "semua": {
+       "cubicOut": 0.0625,
+       "expoOut": 0.0971,
+       "quadOut": 0.1564,
+       "linear": 0.3285
+      },
+      "asym_a": 1.0,
+      "asym_b": 4.0,
+      "asym_rmse": 0.1457
+     },
+     "dur_shot": 10.0,
+     "residu_rel": 4.55,
+     "strip": "analisa_ref/kamera/contoh/settle-setelah-potong_4.jpg"
+    },
+    {
+     "video": "Why Cashiers Keep Winning The Lottery",
+     "K": false,
+     "t0": 49.63,
+     "t1": 50.23,
+     "skor": 86.859,
+     "laju_awal_pct_s": 86.9,
+     "laju_sesudah": 15.7,
+     "geser_pct": 47.95,
+     "fit": {
+      "terbaik": "linear",
+      "rmse": 0.0849,
+      "semua": {
+       "linear": 0.0849,
+       "quadOut": 0.097,
+       "sineInOut": 0.0984,
+       "cubicInOut": 0.1412
+      },
+      "asym_a": 1.0,
+      "asym_b": 2.0,
+      "asym_rmse": 0.0366
+     },
+     "dur_shot": 4.17,
+     "residu_rel": 1.12,
+     "strip": "analisa_ref/kamera/contoh/settle-setelah-potong_5.jpg"
+    }
+   ],
+   "terkuat": [
+    {
+     "video": "The Pink Prison Cell Experiment",
+     "K": false,
+     "t0": 39.27,
+     "t1": 39.87,
+     "skor": 179.633,
+     "laju_awal_pct_s": 179.6,
+     "laju_sesudah": 51.0,
+     "geser_pct": 19.84,
+     "fit": {
+      "terbaik": "quadOut",
+      "rmse": 0.0496,
+      "semua": {
+       "quadOut": 0.0496,
+       "cubicOut": 0.135,
+       "linear": 0.1509,
+       "sineInOut": 0.16
+      },
+      "asym_a": 1.0,
+      "asym_b": 2.75,
+      "asym_rmse": 0.0559
+     },
+     "dur_shot": 1.77,
+     "residu_rel": 13.85
+    },
+    {
+     "video": "How a Mirror Rigged a Horse Race",
+     "K": false,
+     "t0": 56.73,
+     "t1": 57.33,
+     "skor": 124.409,
+     "laju_awal_pct_s": 124.4,
+     "laju_sesudah": 16.5,
+     "geser_pct": 59.56,
+     "fit": {
+      "terbaik": "quadIn",
+      "rmse": 0.0784,
+      "semua": {
+       "quadIn": 0.0784,
+       "sineIn": 0.1001,
+       "linear": 0.2215,
+       "sineInOut": 0.2413
+      },
+      "asym_a": 4.0,
+      "asym_b": 1.0,
+      "asym_rmse": 0.0779
+     },
+     "dur_shot": 7.33,
+     "residu_rel": 1.56
+    },
+    {
+     "video": "Why Sailors Carried Storm Oil",
+     "K": false,
+     "t0": 42.97,
+     "t1": 43.57,
+     "skor": 96.338,
+     "laju_awal_pct_s": 96.3,
+     "laju_sesudah": 18.6,
+     "geser_pct": 49.09,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.0527,
+      "semua": {
+       "sineInOut": 0.0527,
+       "linear": 0.0558,
+       "cubicInOut": 0.105,
+       "sineIn": 0.1093
+      },
+      "asym_a": 1.5,
+      "asym_b": 1.0,
+      "asym_rmse": 0.0125
+     },
+     "dur_shot": 9.53,
+     "residu_rel": 3.05
+    }
+   ]
+  },
+  "shake-benturan": {
+   "n_K": 94,
+   "n_E": 31,
+   "video_K": "15/16",
+   "video_E": "14/14",
+   "per_menit_K": 2.41,
+   "per_menit_E": 2.09,
+   "aturan_K": true,
+   "aturan_E": true,
+   "ringkas_K": {
+    "puncak_pct_s": {
+     "p10": 7.58,
+     "median": 22.0,
+     "p90": 72.29
+    },
+    "residu_rel": {
+     "p10": 0.559,
+     "median": 1.12,
+     "p90": 4.098
+    }
+   },
+   "ringkas_E": {
+    "puncak_pct_s": {
+     "p10": 34.1,
+     "median": 71.8,
+     "p90": 112.0
+    },
+    "residu_rel": {
+     "p10": 1.11,
+     "median": 2.48,
+     "p90": 4.79
+    }
+   },
+   "contoh": [
+    {
+     "video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+     "K": true,
+     "t0": 144.26,
+     "t1": 145.26,
+     "skor": 56.126,
+     "puncak_pct_s": 56.1,
+     "fit_x": {
+      "A": 3.491,
+      "f": 1.0,
+      "k": 6.0,
+      "phi": 0.39,
+      "t_mulai": 0.0,
+      "rmse": 0.1286,
+      "rentang": 1.853
+     },
+     "fit_zoom": {
+      "A": 64.771,
+      "f": 1.0,
+      "k": 6.0,
+      "phi": 0.39,
+      "t_mulai": 0.0,
+      "rmse": 2.5813,
+      "rentang": 35.696
+     },
+     "amp_pct": 3.491,
+     "frek_hz": 1.0,
+     "redam_per_s": 6.0,
+     "dur_shot": 6.57,
+     "residu_rel": 0.71,
+     "strip": "analisa_ref/kamera/contoh/shake-benturan_1.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_b6fa4e3d-c3ed-4898-9a3f-392a1dbb1d16_",
+     "K": true,
+     "t0": 104.4,
+     "t1": 105.4,
+     "skor": 52.962,
+     "puncak_pct_s": 53.0,
+     "fit_x": {
+      "A": 6.837,
+      "f": 1.25,
+      "k": 6.0,
+      "phi": 0.39,
+      "t_mulai": 0.0,
+      "rmse": 0.4934,
+      "rentang": 3.516
+     },
+     "fit_zoom": {
+      "A": 1.401,
+      "f": 1.5,
+      "k": 6.0,
+      "phi": 0.39,
+      "t_mulai": 0.0,
+      "rmse": 0.1186,
+      "rentang": 0.859
+     },
+     "amp_pct": 6.837,
+     "frek_hz": 1.25,
+     "redam_per_s": 6.0,
+     "dur_shot": 2.93,
+     "residu_rel": 1.11,
+     "strip": "analisa_ref/kamera/contoh/shake-benturan_2.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_43e088d8-080f-4c46-b0af-3ac59f7b0eea_",
+     "K": true,
+     "t0": 17.8,
+     "t1": 18.8,
+     "skor": 49.89,
+     "puncak_pct_s": 49.9,
+     "fit_x": {
+      "A": 8.923,
+      "f": 1.0,
+      "k": 6.0,
+      "phi": 0.79,
+      "t_mulai": 0.0,
+      "rmse": 0.1749,
+      "rentang": 6.498
+     },
+     "fit_zoom": {
+      "A": 8.923,
+      "f": 1.0,
+      "k": 1.0,
+      "phi": 0.0,
+      "t_mulai": 0.0,
+      "rmse": 1.631,
+      "rentang": 11.618
+     },
+     "amp_pct": 8.923,
+     "frek_hz": 1.0,
+     "redam_per_s": 6.0,
+     "dur_shot": 3.43,
+     "residu_rel": 1.96,
+     "strip": "analisa_ref/kamera/contoh/shake-benturan_3.jpg"
+    },
+    {
+     "video": "Why Cashiers Keep Winning The Lottery",
+     "K": false,
+     "t0": 23.03,
+     "t1": 23.77,
+     "skor": 101.572,
+     "puncak_pct_s": 101.6,
+     "fit_x": {
+      "A": 31.852,
+      "f": 1.0,
+      "k": 4.0,
+      "phi": 0.79,
+      "t_mulai": 0.0,
+      "rmse": 0.9582,
+      "rentang": 27.636
+     },
+     "fit_zoom": {
+      "A": 51.842,
+      "f": 1.0,
+      "k": 2.0,
+      "phi": 0.79,
+      "t_mulai": 0.0,
+      "rmse": 4.296,
+      "rentang": 68.85
+     },
+     "amp_pct": 31.852,
+     "frek_hz": 1.0,
+     "redam_per_s": 4.0,
+     "dur_shot": 7.4,
+     "residu_rel": 4.3,
+     "strip": "analisa_ref/kamera/contoh/shake-benturan_4.jpg"
+    },
+    {
+     "video": "Why Perfect Railroads Don't Work",
+     "K": false,
+     "t0": 49.83,
+     "t1": 50.63,
+     "skor": 101.558,
+     "puncak_pct_s": 101.6,
+     "fit_x": {
+      "A": 41.448,
+      "f": 1.0,
+      "k": 2.0,
+      "phi": 0.39,
+      "t_mulai": 0.0,
+      "rmse": 3.9774,
+      "rentang": 42.844
+     },
+     "fit_zoom": {
+      "A": 12.4,
+      "f": 1.25,
+      "k": 2.0,
+      "phi": 0.79,
+      "t_mulai": 0.0,
+      "rmse": 0.6366,
+      "rentang": 14.057
+     },
+     "amp_pct": 41.448,
+     "frek_hz": 1.0,
+     "redam_per_s": 2.0,
+     "dur_shot": 6.07,
+     "residu_rel": 4.03,
+     "strip": "analisa_ref/kamera/contoh/shake-benturan_5.jpg"
+    }
+   ],
+   "terkuat": [
+    {
+     "video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+     "K": true,
+     "t0": 169.72,
+     "t1": 170.72,
+     "skor": 232.878,
+     "puncak_pct_s": 232.9,
+     "fit_x": {
+      "A": 39.303,
+      "f": 1.0,
+      "k": 6.0,
+      "phi": 0.39,
+      "t_mulai": 0.0,
+      "rmse": 2.4315,
+      "rentang": 19.99
+     },
+     "fit_zoom": {
+      "A": 28.308,
+      "f": 1.0,
+      "k": 6.0,
+      "phi": 0.39,
+      "t_mulai": 0.0,
+      "rmse": 1.7544,
+      "rentang": 14.843
+     },
+     "amp_pct": 39.303,
+     "frek_hz": 1.0,
+     "redam_per_s": 6.0,
+     "dur_shot": 5.3,
+     "residu_rel": 0.92
+    },
+    {
+     "video": "Why Perfect Railroads Don't Work",
+     "K": false,
+     "t0": 28.67,
+     "t1": 29.67,
+     "skor": 154.066,
+     "puncak_pct_s": 154.1,
+     "fit_x": {
+      "A": 17.149,
+      "f": 1.0,
+      "k": 3.0,
+      "phi": 0.79,
+      "t_mulai": 0.0,
+      "rmse": 2.8026,
+      "rentang": 19.647
+     },
+     "fit_zoom": {
+      "A": 210.23,
+      "f": 1.0,
+      "k": 4.0,
+      "phi": 0.39,
+      "t_mulai": 0.0,
+      "rmse": 22.0626,
+      "rentang": 148.628
+     },
+     "amp_pct": 17.149,
+     "frek_hz": 1.0,
+     "redam_per_s": 3.0,
+     "dur_shot": 7.37,
+     "residu_rel": 3.97
+    },
+    {
+     "video": "He Could Spot Winning Tickets Just by Looking",
+     "K": false,
+     "t0": 41.07,
+     "t1": 42.07,
+     "skor": 152.964,
+     "puncak_pct_s": 153.0,
+     "fit_x": {
+      "A": 43.638,
+      "f": 1.0,
+      "k": 3.0,
+      "phi": 0.39,
+      "t_mulai": 0.0,
+      "rmse": 4.2374,
+      "rentang": 33.042
+     },
+     "fit_zoom": {
+      "A": 125.983,
+      "f": 1.0,
+      "k": 3.0,
+      "phi": 0.39,
+      "t_mulai": 0.0,
+      "rmse": 16.8063,
+      "rentang": 98.623
+     },
+     "amp_pct": 43.638,
+     "frek_hz": 1.0,
+     "redam_per_s": 3.0,
+     "dur_shot": 27.63,
+     "residu_rel": 1.11
+    }
+   ]
+  },
+  "snap-zoom-in": {
+   "n_K": 10,
+   "n_E": 10,
+   "video_K": "6/16",
+   "video_E": "6/14",
+   "per_menit_K": 0.26,
+   "per_menit_E": 0.67,
+   "aturan_K": false,
+   "aturan_E": false,
+   "ringkas_K": {
+    "total_pct": {
+     "p10": 11.25,
+     "median": 25.6,
+     "p90": 41.26
+    },
+    "laju_rata_pct_s": {
+     "p10": 43.702,
+     "median": 55.525,
+     "p90": 98.378
+    },
+    "puncak_pct_s": {
+     "p10": 47.22,
+     "median": 70.65,
+     "p90": 101.6
+    },
+    "durasi_gerak": {
+     "p10": 0.193,
+     "median": 0.435,
+     "p90": 0.734
+    },
+    "mulai_setelah_s": {
+     "p10": 0.0,
+     "median": 1.7,
+     "p90": 3.026
+    },
+    "diam_akhir_s": {
+     "p10": 0.0,
+     "median": 0.8,
+     "p90": 2.467
+    },
+    "residu_rel": {
+     "p10": 0.32,
+     "median": 0.965,
+     "p90": 2.122
+    },
+    "easing_terbaik_hitung": {
+     "sineInOut": 4,
+     "quadIn": 2,
+     "cubicInOut": 2,
+     "expoOut": 1,
+     "cubicOut": 1
+    },
+    "asym_a_median": 1.875,
+    "asym_b_median": 2.0,
+    "rmse_median": 0.023,
+    "asym_rmse_median": 0.024,
+    "lensa_vs_dolly": {
+     "dolly (parallax)": 2,
+     "zoom lensa / dolly jauh": 6,
+     "tidak pasti": 2
+    }
+   },
+   "ringkas_E": {
+    "total_pct": {
+     "p10": 13.86,
+     "median": 47.6,
+     "p90": 150.94
+    },
+    "laju_rata_pct_s": {
+     "p10": 25.496,
+     "median": 161.45,
+     "p90": 321.139
+    },
+    "puncak_pct_s": {
+     "p10": 82.44,
+     "median": 153.55,
+     "p90": 256.64
+    },
+    "durasi_gerak": {
+     "p10": 0.27,
+     "median": 0.435,
+     "p90": 0.59
+    },
+    "mulai_setelah_s": {
+     "p10": 0.0,
+     "median": 0.385,
+     "p90": 1.446
+    },
+    "diam_akhir_s": {
+     "p10": 0.0,
+     "median": 0.0,
+     "p90": 0.916
+    },
+    "residu_rel": {
+     "p10": 1.165,
+     "median": 1.915,
+     "p90": 2.572
+    },
+    "easing_terbaik_hitung": {
+     "expoOut": 3,
+     "sineInOut": 2,
+     "sineIn": 2,
+     "quadOut": 2,
+     "quadIn": 1
+    },
+    "asym_a_median": 1.5,
+    "asym_b_median": 3.5,
+    "rmse_median": 0.089,
+    "asym_rmse_median": 0.074,
+    "lensa_vs_dolly": {
+     "zoom lensa / dolly jauh": 1,
+     "dolly (parallax)": 7,
+     "tidak pasti": 2
+    }
+   },
+   "contoh": [
+    {
+     "video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+     "K": true,
+     "t0": 157.39,
+     "t1": 158.09,
+     "skor": 39.945,
+     "total_pct": 39.9,
+     "laju_rata_pct_s": 57.07,
+     "puncak_pct_s": 79.5,
+     "durasi_gerak": 0.7,
+     "mulai_setelah_s": 0.5,
+     "diam_akhir_s": 0.7,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.0251,
+      "semua": {
+       "sineInOut": 0.0251,
+       "cubicInOut": 0.0532,
+       "linear": 0.0901,
+       "quintInOut": 0.1028
+      },
+      "asym_a": 2.0,
+      "asym_b": 2.0,
+      "asym_rmse": 0.0197
+     },
+     "lensa": "dolly (parallax)",
+     "keyakinan_lensa": 1.0,
+     "dur_shot": 1.9,
+     "residu_rel": 3.58,
+     "strip": "analisa_ref/kamera/contoh/snap-zoom-in_1.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_77b2d48a-6f7b-42da-91d6-ab9bc1410cd9_",
+     "K": true,
+     "t0": 116.71,
+     "t1": 117.47,
+     "skor": 39.635,
+     "total_pct": 39.6,
+     "laju_rata_pct_s": 51.71,
+     "puncak_pct_s": 51.7,
+     "durasi_gerak": 0.77,
+     "mulai_setelah_s": 1.67,
+     "diam_akhir_s": 0.87,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.0077,
+      "semua": {
+       "sineInOut": 0.0077,
+       "cubicInOut": 0.0688,
+       "linear": 0.0712,
+       "quintInOut": 0.1198
+      },
+      "asym_a": 1.75,
+      "asym_b": 1.75,
+      "asym_rmse": 0.0093
+     },
+     "lensa": "zoom lensa / dolly jauh",
+     "keyakinan_lensa": 0.48,
+     "dur_shot": 3.3,
+     "residu_rel": 0.96,
+     "strip": "analisa_ref/kamera/contoh/snap-zoom-in_2.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_b6fa4e3d-c3ed-4898-9a3f-392a1dbb1d16_",
+     "K": true,
+     "t0": 62.12,
+     "t1": 62.85,
+     "skor": 39.47,
+     "total_pct": 39.5,
+     "laju_rata_pct_s": 53.84,
+     "puncak_pct_s": 66.7,
+     "durasi_gerak": 0.73,
+     "mulai_setelah_s": 1.73,
+     "diam_akhir_s": 3.97,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.0186,
+      "semua": {
+       "sineInOut": 0.0186,
+       "cubicInOut": 0.0674,
+       "linear": 0.0754,
+       "quintInOut": 0.1172
+      },
+      "asym_a": 1.75,
+      "asym_b": 2.0,
+      "asym_rmse": 0.0101
+     },
+     "lensa": "zoom lensa / dolly jauh",
+     "keyakinan_lensa": 1.0,
+     "dur_shot": 6.43,
+     "residu_rel": 0.23,
+     "strip": "analisa_ref/kamera/contoh/snap-zoom-in_3.jpg"
+    },
+    {
+     "video": "Why Cashiers Keep Winning The Lottery",
+     "K": false,
+     "t0": 1.07,
+     "t1": 1.47,
+     "skor": 150.195,
+     "total_pct": 150.2,
+     "laju_rata_pct_s": 375.49,
+     "puncak_pct_s": 316.4,
+     "durasi_gerak": 0.4,
+     "mulai_setelah_s": 1.07,
+     "diam_akhir_s": 0.0,
+     "fit": {
+      "terbaik": "sineIn",
+      "rmse": 0.033,
+      "semua": {
+       "sineIn": 0.033,
+       "quadIn": 0.0537,
+       "linear": 0.1323,
+       "sineInOut": 0.1484
+      },
+      "asym_a": 2.5,
+      "asym_b": 1.0,
+      "asym_rmse": 0.0651
+     },
+     "lensa": "tidak pasti",
+     "keyakinan_lensa": 0.22,
+     "dur_shot": 1.47,
+     "residu_rel": 1.17,
+     "strip": "analisa_ref/kamera/contoh/snap-zoom-in_4.jpg"
+    },
+    {
+     "video": "He Could Spot Winning Tickets Just by Looking",
+     "K": false,
+     "t0": 49.47,
+     "t1": 49.93,
+     "skor": 119.418,
+     "total_pct": 119.4,
+     "laju_rata_pct_s": 255.9,
+     "puncak_pct_s": 250.0,
+     "durasi_gerak": 0.47,
+     "mulai_setelah_s": 1.07,
+     "diam_akhir_s": 0.0,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.1312,
+      "semua": {
+       "sineInOut": 0.1312,
+       "linear": 0.143,
+       "cubicInOut": 0.147,
+       "quadOut": 0.1726
+      },
+      "asym_a": 2.0,
+      "asym_b": 3.5,
+      "asym_rmse": 0.0981
+     },
+     "lensa": "dolly (parallax)",
+     "keyakinan_lensa": 0.6,
+     "dur_shot": 1.53,
+     "residu_rel": 1.83,
+     "strip": "analisa_ref/kamera/contoh/snap-zoom-in_5.jpg"
+    }
+   ],
+   "terkuat": [
+    {
+     "video": "He Could Spot Winning Tickets Just by Looking",
+     "K": false,
+     "t0": 16.63,
+     "t1": 17.13,
+     "skor": 157.552,
+     "total_pct": 157.6,
+     "laju_rata_pct_s": 315.1,
+     "puncak_pct_s": 227.4,
+     "durasi_gerak": 0.5,
+     "mulai_setelah_s": 4.83,
+     "diam_akhir_s": 0.03,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.0457,
+      "semua": {
+       "sineInOut": 0.0457,
+       "cubicInOut": 0.054,
+       "quintInOut": 0.0993,
+       "linear": 0.1076
+      },
+      "asym_a": 2.25,
+      "asym_b": 2.0,
+      "asym_rmse": 0.0297
+     },
+     "lensa": "zoom lensa / dolly jauh",
+     "keyakinan_lensa": 0.29,
+     "dur_shot": 5.37,
+     "residu_rel": 1.12
+    },
+    {
+     "video": "Why Cashiers Keep Winning The Lottery",
+     "K": false,
+     "t0": 1.07,
+     "t1": 1.47,
+     "skor": 150.195,
+     "total_pct": 150.2,
+     "laju_rata_pct_s": 375.49,
+     "puncak_pct_s": 316.4,
+     "durasi_gerak": 0.4,
+     "mulai_setelah_s": 1.07,
+     "diam_akhir_s": 0.0,
+     "fit": {
+      "terbaik": "sineIn",
+      "rmse": 0.033,
+      "semua": {
+       "sineIn": 0.033,
+       "quadIn": 0.0537,
+       "linear": 0.1323,
+       "sineInOut": 0.1484
+      },
+      "asym_a": 2.5,
+      "asym_b": 1.0,
+      "asym_rmse": 0.0651
+     },
+     "lensa": "tidak pasti",
+     "keyakinan_lensa": 0.22,
+     "dur_shot": 1.47,
+     "residu_rel": 1.17,
+     "strip": "analisa_ref/kamera/contoh/snap-zoom-in_4.jpg"
+    },
+    {
+     "video": "He Could Spot Winning Tickets Just by Looking",
+     "K": false,
+     "t0": 49.47,
+     "t1": 49.93,
+     "skor": 119.418,
+     "total_pct": 119.4,
+     "laju_rata_pct_s": 255.9,
+     "puncak_pct_s": 250.0,
+     "durasi_gerak": 0.47,
+     "mulai_setelah_s": 1.07,
+     "diam_akhir_s": 0.0,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.1312,
+      "semua": {
+       "sineInOut": 0.1312,
+       "linear": 0.143,
+       "cubicInOut": 0.147,
+       "quadOut": 0.1726
+      },
+      "asym_a": 2.0,
+      "asym_b": 3.5,
+      "asym_rmse": 0.0981
+     },
+     "lensa": "dolly (parallax)",
+     "keyakinan_lensa": 0.6,
+     "dur_shot": 1.53,
+     "residu_rel": 1.83,
+     "strip": "analisa_ref/kamera/contoh/snap-zoom-in_5.jpg"
+    }
+   ]
+  },
+  "snap-zoom-out": {
+   "n_K": 2,
+   "n_E": 8,
+   "video_K": "2/16",
+   "video_E": "6/14",
+   "per_menit_K": 0.05,
+   "per_menit_E": 0.54,
+   "aturan_K": false,
+   "aturan_E": false,
+   "ringkas_K": {
+    "total_pct": {
+     "p10": 34.26,
+     "median": 36.5,
+     "p90": 38.74
+    },
+    "laju_rata_pct_s": {
+     "p10": 46.452,
+     "median": 48.58,
+     "p90": 50.708
+    },
+    "puncak_pct_s": {
+     "p10": 80.44,
+     "median": 91.4,
+     "p90": 102.36
+    },
+    "durasi_gerak": {
+     "p10": 0.734,
+     "median": 0.75,
+     "p90": 0.766
+    },
+    "mulai_setelah_s": {
+     "p10": 0.564,
+     "median": 0.7,
+     "p90": 0.836
+    },
+    "diam_akhir_s": {
+     "p10": 0.143,
+     "median": 0.435,
+     "p90": 0.727
+    },
+    "residu_rel": {
+     "p10": 1.128,
+     "median": 1.32,
+     "p90": 1.512
+    },
+    "easing_terbaik_hitung": {
+     "linear": 1,
+     "sineInOut": 1
+    },
+    "asym_a_median": 1.375,
+    "asym_b_median": 1.375,
+    "rmse_median": 0.035,
+    "asym_rmse_median": 0.026,
+    "lensa_vs_dolly": {
+     "tidak pasti": 1,
+     "zoom lensa / dolly jauh": 1
+    }
+   },
+   "ringkas_E": {
+    "total_pct": {
+     "p10": 20.01,
+     "median": 37.8,
+     "p90": 58.39
+    },
+    "laju_rata_pct_s": {
+     "p10": 41.435,
+     "median": 80.82,
+     "p90": 123.603
+    },
+    "puncak_pct_s": {
+     "p10": 85.14,
+     "median": 165.1,
+     "p90": 249.74
+    },
+    "durasi_gerak": {
+     "p10": 0.23,
+     "median": 0.435,
+     "p90": 0.709
+    },
+    "mulai_setelah_s": {
+     "p10": 0.021,
+     "median": 0.315,
+     "p90": 1.31
+    },
+    "diam_akhir_s": {
+     "p10": 0.0,
+     "median": 0.0,
+     "p90": 0.209
+    },
+    "residu_rel": {
+     "p10": 3.162,
+     "median": 5.035,
+     "p90": 21.333
+    },
+    "easing_terbaik_hitung": {
+     "sineInOut": 3,
+     "quadIn": 3,
+     "linear": 1,
+     "sineIn": 1
+    },
+    "asym_a_median": 2.125,
+    "asym_b_median": 1.0,
+    "rmse_median": 0.043,
+    "asym_rmse_median": 0.027,
+    "lensa_vs_dolly": {
+     "dolly (parallax)": 8
+    }
+   },
+   "contoh": [
+    {
+     "video": "AhaTik_kacaurus_77b2d48a-6f7b-42da-91d6-ab9bc1410cd9_",
+     "K": true,
+     "t0": 119.2,
+     "t1": 119.97,
+     "skor": 39.277,
+     "total_pct": -39.3,
+     "laju_rata_pct_s": -51.24,
+     "puncak_pct_s": 105.1,
+     "durasi_gerak": 0.77,
+     "mulai_setelah_s": 0.87,
+     "diam_akhir_s": 0.8,
+     "fit": {
+      "terbaik": "linear",
+      "rmse": 0.0551,
+      "semua": {
+       "linear": 0.0551,
+       "sineInOut": 0.0639,
+       "cubicInOut": 0.1239,
+       "sineIn": 0.1453
+      },
+      "asym_a": 1.25,
+      "asym_b": 1.25,
+      "asym_rmse": 0.0458
+     },
+     "lensa": "tidak pasti",
+     "keyakinan_lensa": 0.27,
+     "dur_shot": 2.43,
+     "residu_rel": 1.56,
+     "strip": "analisa_ref/kamera/contoh/snap-zoom-out_1.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_8e754a24-f0a8-4e80-97c9-c2ec98924b22_",
+     "K": true,
+     "t0": 61.27,
+     "t1": 62.0,
+     "skor": 33.674,
+     "total_pct": -33.7,
+     "laju_rata_pct_s": -45.92,
+     "puncak_pct_s": 77.7,
+     "durasi_gerak": 0.73,
+     "mulai_setelah_s": 0.53,
+     "diam_akhir_s": 0.07,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.0157,
+      "semua": {
+       "sineInOut": 0.0157,
+       "linear": 0.0582,
+       "cubicInOut": 0.0798,
+       "quintInOut": 0.1301
+      },
+      "asym_a": 1.5,
+      "asym_b": 1.5,
+      "asym_rmse": 0.0055
+     },
+     "lensa": "zoom lensa / dolly jauh",
+     "keyakinan_lensa": 0.34,
+     "dur_shot": 1.33,
+     "residu_rel": 1.08,
+     "strip": "analisa_ref/kamera/contoh/snap-zoom-out_2.jpg"
+    },
+    {
+     "video": "He Could Spot Winning Tickets Just by Looking",
+     "K": false,
+     "t0": 50.33,
+     "t1": 51.13,
+     "skor": 57.092,
+     "total_pct": -57.1,
+     "laju_rata_pct_s": -71.37,
+     "puncak_pct_s": 129.0,
+     "durasi_gerak": 0.8,
+     "mulai_setelah_s": 0.03,
+     "diam_akhir_s": 0.0,
+     "fit": {
+      "terbaik": "linear",
+      "rmse": 0.0381,
+      "semua": {
+       "linear": 0.0381,
+       "sineInOut": 0.0585,
+       "cubicInOut": 0.1179,
+       "sineIn": 0.1246
+      },
+      "asym_a": 1.25,
+      "asym_b": 1.0,
+      "asym_rmse": 0.018
+     },
+     "lensa": "dolly (parallax)",
+     "keyakinan_lensa": 1.0,
+     "dur_shot": 0.83,
+     "residu_rel": 5.62,
+     "strip": "analisa_ref/kamera/contoh/snap-zoom-out_3.jpg"
+    },
+    {
+     "video": "The Pink Prison Cell Experiment",
+     "K": false,
+     "t0": 64.4,
+     "t1": 64.93,
+     "skor": 48.145,
+     "total_pct": -48.1,
+     "laju_rata_pct_s": -90.27,
+     "puncak_pct_s": 201.2,
+     "durasi_gerak": 0.53,
+     "mulai_setelah_s": 0.0,
+     "diam_akhir_s": 0.3,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.064,
+      "semua": {
+       "sineInOut": 0.064,
+       "linear": 0.0914,
+       "cubicInOut": 0.0966,
+       "quadOut": 0.1353
+      },
+      "asym_a": 1.25,
+      "asym_b": 2.0,
+      "asym_rmse": 0.022
+     },
+     "lensa": "dolly (parallax)",
+     "keyakinan_lensa": 1.0,
+     "dur_shot": 0.83,
+     "residu_rel": 4.45,
+     "strip": "analisa_ref/kamera/contoh/snap-zoom-out_4.jpg"
+    }
+   ],
+   "terkuat": [
+    {
+     "video": "Why Perfect Railroads Don't Work",
+     "K": false,
+     "t0": 36.13,
+     "t1": 36.6,
+     "skor": 61.443,
+     "total_pct": -61.4,
+     "laju_rata_pct_s": -131.66,
+     "puncak_pct_s": 264.3,
+     "durasi_gerak": 0.47,
+     "mulai_setelah_s": 2.43,
+     "diam_akhir_s": 0.0,
+     "fit": {
+      "terbaik": "quadIn",
+      "rmse": 0.0402,
+      "semua": {
+       "quadIn": 0.0402,
+       "sineIn": 0.0475,
+       "linear": 0.1561,
+       "sineInOut": 0.1852
+      },
+      "asym_a": 3.0,
+      "asym_b": 1.0,
+      "asym_rmse": 0.0998
+     },
+     "lensa": "dolly (parallax)",
+     "keyakinan_lensa": 1.0,
+     "dur_shot": 2.9,
+     "residu_rel": 4.37
+    },
+    {
+     "video": "He Could Spot Winning Tickets Just by Looking",
+     "K": false,
+     "t0": 50.33,
+     "t1": 51.13,
+     "skor": 57.092,
+     "total_pct": -57.1,
+     "laju_rata_pct_s": -71.37,
+     "puncak_pct_s": 129.0,
+     "durasi_gerak": 0.8,
+     "mulai_setelah_s": 0.03,
+     "diam_akhir_s": 0.0,
+     "fit": {
+      "terbaik": "linear",
+      "rmse": 0.0381,
+      "semua": {
+       "linear": 0.0381,
+       "sineInOut": 0.0585,
+       "cubicInOut": 0.1179,
+       "sineIn": 0.1246
+      },
+      "asym_a": 1.25,
+      "asym_b": 1.0,
+      "asym_rmse": 0.018
+     },
+     "lensa": "dolly (parallax)",
+     "keyakinan_lensa": 1.0,
+     "dur_shot": 0.83,
+     "residu_rel": 5.62,
+     "strip": "analisa_ref/kamera/contoh/snap-zoom-out_3.jpg"
+    },
+    {
+     "video": "The Pink Prison Cell Experiment",
+     "K": false,
+     "t0": 64.4,
+     "t1": 64.93,
+     "skor": 48.145,
+     "total_pct": -48.1,
+     "laju_rata_pct_s": -90.27,
+     "puncak_pct_s": 201.2,
+     "durasi_gerak": 0.53,
+     "mulai_setelah_s": 0.0,
+     "diam_akhir_s": 0.3,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.064,
+      "semua": {
+       "sineInOut": 0.064,
+       "linear": 0.0914,
+       "cubicInOut": 0.0966,
+       "quadOut": 0.1353
+      },
+      "asym_a": 1.25,
+      "asym_b": 2.0,
+      "asym_rmse": 0.022
+     },
+     "lensa": "dolly (parallax)",
+     "keyakinan_lensa": 1.0,
+     "dur_shot": 0.83,
+     "residu_rel": 4.45,
+     "strip": "analisa_ref/kamera/contoh/snap-zoom-out_4.jpg"
+    }
+   ]
+  },
+  "tilt": {
+   "n_K": 35,
+   "n_E": 19,
+   "video_K": "13/16",
+   "video_E": "10/14",
+   "per_menit_K": 0.9,
+   "per_menit_E": 1.28,
+   "aturan_K": true,
+   "aturan_E": true,
+   "ringkas_K": {
+    "total_pct": {
+     "p10": 4.46,
+     "median": 7.1,
+     "p90": 27.08
+    },
+    "laju_rata_pct_s": {
+     "p10": 1.806,
+     "median": 12.26,
+     "p90": 32.468
+    },
+    "puncak_pct_s": {
+     "p10": 2.34,
+     "median": 20.2,
+     "p90": 51.02
+    },
+    "durasi_gerak": {
+     "p10": 0.458,
+     "median": 1.03,
+     "p90": 3.074
+    },
+    "residu_rel": {
+     "p10": 0.6,
+     "median": 1.04,
+     "p90": 1.54
+    },
+    "easing_terbaik_hitung": {
+     "sineInOut": 22,
+     "linear": 8,
+     "expoOut": 3,
+     "cubicInOut": 2
+    },
+    "asym_a_median": 1.5,
+    "asym_b_median": 1.5,
+    "rmse_median": 0.032,
+    "asym_rmse_median": 0.014
+   },
+   "ringkas_E": {
+    "total_pct": {
+     "p10": 5.94,
+     "median": 14.9,
+     "p90": 45.24
+    },
+    "laju_rata_pct_s": {
+     "p10": 0.928,
+     "median": 5.89,
+     "p90": 54.22
+    },
+    "puncak_pct_s": {
+     "p10": 9.6,
+     "median": 48.0,
+     "p90": 90.6
+    },
+    "durasi_gerak": {
+     "p10": 0.394,
+     "median": 4.5,
+     "p90": 13.922
+    },
+    "residu_rel": {
+     "p10": 0.958,
+     "median": 1.35,
+     "p90": 1.622
+    },
+    "easing_terbaik_hitung": {
+     "expoOut": 5,
+     "quadIn": 4,
+     "sineIn": 3,
+     "sineInOut": 2,
+     "quintInOut": 2,
+     "linear": 1,
+     "quadOut": 1,
+     "cubicInOut": 1
+    },
+    "asym_a_median": 2.25,
+    "asym_b_median": 2.5,
+    "rmse_median": 0.309,
+    "asym_rmse_median": 0.305
+   },
+   "contoh": [
+    {
+     "video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+     "K": true,
+     "t0": 226.85,
+     "t1": 228.15,
+     "skor": 19.82,
+     "total_pct": 19.8,
+     "laju_rata_pct_s": 15.25,
+     "puncak_pct_s": 28.3,
+     "durasi_gerak": 1.3,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.0614,
+      "semua": {
+       "sineInOut": 0.0614,
+       "linear": 0.0828,
+       "cubicInOut": 0.0972,
+       "sineIn": 0.1078
+      },
+      "asym_a": 2.0,
+      "asym_b": 1.25,
+      "asym_rmse": 0.0246
+     },
+     "dur_shot": 5.63,
+     "residu_rel": 1.31,
+     "strip": "analisa_ref/kamera/contoh/tilt_1.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_8b5df92b-b513-4987-bae7-a759e35a6d7b_",
+     "K": true,
+     "t0": 56.49,
+     "t1": 58.09,
+     "skor": 19.618,
+     "total_pct": 19.6,
+     "laju_rata_pct_s": 12.26,
+     "puncak_pct_s": 18.4,
+     "durasi_gerak": 1.6,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.0252,
+      "semua": {
+       "sineInOut": 0.0252,
+       "linear": 0.0711,
+       "cubicInOut": 0.0756,
+       "quintInOut": 0.1251
+      },
+      "asym_a": 1.75,
+      "asym_b": 1.5,
+      "asym_rmse": 0.0087
+     },
+     "dur_shot": 4.1,
+     "residu_rel": 1.35,
+     "strip": "analisa_ref/kamera/contoh/tilt_2.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_b6fa4e3d-c3ed-4898-9a3f-392a1dbb1d16_",
+     "K": true,
+     "t0": 62.12,
+     "t1": 62.85,
+     "skor": 15.629,
+     "total_pct": 15.6,
+     "laju_rata_pct_s": 21.32,
+     "puncak_pct_s": 36.1,
+     "durasi_gerak": 0.73,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.0204,
+      "semua": {
+       "sineInOut": 0.0204,
+       "cubicInOut": 0.0675,
+       "linear": 0.076,
+       "quintInOut": 0.117
+      },
+      "asym_a": 2.0,
+      "asym_b": 1.75,
+      "asym_rmse": 0.0094
+     },
+     "dur_shot": 6.43,
+     "residu_rel": 0.23,
+     "strip": "analisa_ref/kamera/contoh/tilt_3.jpg"
+    },
+    {
+     "video": "Why Cashiers Keep Winning The Lottery",
+     "K": false,
+     "t0": 49.63,
+     "t1": 53.8,
+     "skor": 24.525,
+     "total_pct": 24.5,
+     "laju_rata_pct_s": 5.89,
+     "puncak_pct_s": 90.2,
+     "durasi_gerak": 4.17,
+     "fit": {
+      "terbaik": "expoOut",
+      "rmse": 0.7422,
+      "semua": {
+       "expoOut": 0.7422,
+       "cubicOut": 0.8719,
+       "quadOut": 0.9663,
+       "linear": 1.1345
+      },
+      "asym_a": 1.0,
+      "asym_b": 4.0,
+      "asym_rmse": 0.9543
+     },
+     "dur_shot": 4.17,
+     "residu_rel": 1.12,
+     "strip": "analisa_ref/kamera/contoh/tilt_4.jpg"
+    },
+    {
+     "video": "Why the Second Draw Always Wins",
+     "K": false,
+     "t0": 54.07,
+     "t1": 54.47,
+     "skor": 22.47,
+     "total_pct": 22.5,
+     "laju_rata_pct_s": 56.18,
+     "puncak_pct_s": 65.3,
+     "durasi_gerak": 0.4,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.0958,
+      "semua": {
+       "sineInOut": 0.0958,
+       "cubicInOut": 0.1017,
+       "quintInOut": 0.1352,
+       "linear": 0.1402
+      },
+      "asym_a": 2.0,
+      "asym_b": 3.0,
+      "asym_rmse": 0.0639
+     },
+     "dur_shot": 6.27,
+     "residu_rel": 1.35,
+     "strip": "analisa_ref/kamera/contoh/tilt_5.jpg"
+    }
+   ],
+   "terkuat": [
+    {
+     "video": "AhaTik_kacaurus_a3bf889d-4a87-4690-811e-e34442b8b294_",
+     "K": true,
+     "t0": 51.42,
+     "t1": 53.49,
+     "skor": 78.213,
+     "total_pct": -78.2,
+     "laju_rata_pct_s": 37.85,
+     "puncak_pct_s": 64.5,
+     "durasi_gerak": 2.07,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.012,
+      "semua": {
+       "sineInOut": 0.012,
+       "cubicInOut": 0.0628,
+       "linear": 0.0748,
+       "quintInOut": 0.113
+      },
+      "asym_a": 1.75,
+      "asym_b": 1.75,
+      "asym_rmse": 0.0079
+     },
+     "dur_shot": 4.03,
+     "residu_rel": 0.58
+    },
+    {
+     "video": "Why Cashiers Keep Winning The Lottery",
+     "K": false,
+     "t0": 45.07,
+     "t1": 49.63,
+     "skor": 62.222,
+     "total_pct": 62.2,
+     "laju_rata_pct_s": 13.63,
+     "puncak_pct_s": 92.2,
+     "durasi_gerak": 4.57,
+     "fit": {
+      "terbaik": "quadIn",
+      "rmse": 0.4139,
+      "semua": {
+       "quadIn": 0.4139,
+       "sineIn": 0.443,
+       "linear": 0.5269,
+       "sineInOut": 0.579
+      },
+      "asym_a": 4.0,
+      "asym_b": 1.0,
+      "asym_rmse": 0.446
+     },
+     "dur_shot": 5.4,
+     "residu_rel": 1.15
+    },
+    {
+     "video": "The Town Built Around a Button",
+     "K": false,
+     "t0": 50.47,
+     "t1": 58.83,
+     "skor": 57.396,
+     "total_pct": -57.4,
+     "laju_rata_pct_s": 6.86,
+     "puncak_pct_s": 100.0,
+     "durasi_gerak": 8.37,
+     "fit": {
+      "terbaik": "quadIn",
+      "rmse": 0.7685,
+      "semua": {
+       "quadIn": 0.7685,
+       "sineIn": 0.8023,
+       "linear": 0.9329,
+       "sineInOut": 0.9556
+      },
+      "asym_a": 4.0,
+      "asym_b": 1.0,
+      "asym_rmse": 0.7636
+     },
+     "dur_shot": 15.03,
+     "residu_rel": 1.51
+    }
+   ]
+  },
+  "truck/tracking (parallax)": {
+   "n_K": 60,
+   "n_E": 65,
+   "video_K": "15/16",
+   "video_E": "13/14",
+   "per_menit_K": 1.54,
+   "per_menit_E": 4.37,
+   "aturan_K": true,
+   "aturan_E": true,
+   "ringkas_K": {
+    "total_pct": {
+     "p10": 5.0,
+     "median": 12.05,
+     "p90": 37.52
+    },
+    "laju_rata_pct_s": {
+     "p10": 2.468,
+     "median": 8.455,
+     "p90": 24.941
+    },
+    "puncak_pct_s": {
+     "p10": 4.69,
+     "median": 21.1,
+     "p90": 62.43
+    },
+    "durasi_gerak": {
+     "p10": 0.7,
+     "median": 1.95,
+     "p90": 3.127
+    },
+    "residu_rel": {
+     "p10": 2.078,
+     "median": 3.82,
+     "p90": 10.42
+    },
+    "easing_terbaik_hitung": {
+     "sineInOut": 30,
+     "linear": 10,
+     "quadIn": 5,
+     "sineIn": 5,
+     "quadOut": 3,
+     "expoOut": 3,
+     "cubicOut": 3,
+     "cubicInOut": 1
+    },
+    "asym_a_median": 1.5,
+    "asym_b_median": 1.5,
+    "rmse_median": 0.055,
+    "asym_rmse_median": 0.026
+   },
+   "ringkas_E": {
+    "total_pct": {
+     "p10": 6.84,
+     "median": 20.3,
+     "p90": 58.84
+    },
+    "laju_rata_pct_s": {
+     "p10": 1.502,
+     "median": 8.67,
+     "p90": 34.68
+    },
+    "puncak_pct_s": {
+     "p10": 20.32,
+     "median": 52.9,
+     "p90": 78.18
+    },
+    "durasi_gerak": {
+     "p10": 0.482,
+     "median": 2.87,
+     "p90": 12.708
+    },
+    "residu_rel": {
+     "p10": 2.016,
+     "median": 3.56,
+     "p90": 10.922
+    },
+    "easing_terbaik_hitung": {
+     "quadIn": 19,
+     "linear": 11,
+     "expoOut": 9,
+     "quadOut": 8,
+     "sineIn": 7,
+     "sineInOut": 4,
+     "cubicOut": 3,
+     "quintInOut": 3,
+     "cubicInOut": 1
+    },
+    "asym_a_median": 1.25,
+    "asym_b_median": 1.25,
+    "rmse_median": 0.136,
+    "asym_rmse_median": 0.134
+   },
+   "contoh": [
+    {
+     "video": "AhaTik_kacaurus_8b5df92b-b513-4987-bae7-a759e35a6d7b_",
+     "K": true,
+     "t0": 122.74,
+     "t1": 123.77,
+     "skor": 28.322,
+     "total_pct": -28.3,
+     "laju_rata_pct_s": 27.41,
+     "puncak_pct_s": 66.3,
+     "durasi_gerak": 1.03,
+     "fit": {
+      "terbaik": "sineIn",
+      "rmse": 0.067,
+      "semua": {
+       "sineIn": 0.067,
+       "quadIn": 0.0699,
+       "linear": 0.1616,
+       "sineInOut": 0.1841
+      },
+      "asym_a": 3.25,
+      "asym_b": 1.0,
+      "asym_rmse": 0.0933
+     },
+     "dur_shot": 3.57,
+     "residu_rel": 2.05,
+     "strip": "analisa_ref/kamera/contoh/truck-tracking_1.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_77b2d48a-6f7b-42da-91d6-ab9bc1410cd9_",
+     "K": true,
+     "t0": 124.84,
+     "t1": 126.74,
+     "skor": 26.443,
+     "total_pct": -26.4,
+     "laju_rata_pct_s": 13.92,
+     "puncak_pct_s": 23.6,
+     "durasi_gerak": 1.9,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.0547,
+      "semua": {
+       "sineInOut": 0.0547,
+       "cubicInOut": 0.088,
+       "linear": 0.0882,
+       "sineIn": 0.1151
+      },
+      "asym_a": 2.25,
+      "asym_b": 1.5,
+      "asym_rmse": 0.0224
+     },
+     "dur_shot": 3.93,
+     "residu_rel": 2.1,
+     "strip": "analisa_ref/kamera/contoh/truck-tracking_2.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_faf6bea0-6daf-4e0f-b022-cf12754f64b7_",
+     "K": true,
+     "t0": 32.07,
+     "t1": 33.3,
+     "skor": 22.759,
+     "total_pct": -22.8,
+     "laju_rata_pct_s": 18.45,
+     "puncak_pct_s": 32.7,
+     "durasi_gerak": 1.23,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.0193,
+      "semua": {
+       "sineInOut": 0.0193,
+       "cubicInOut": 0.0504,
+       "linear": 0.0865,
+       "quintInOut": 0.1007
+      },
+      "asym_a": 2.0,
+      "asym_b": 2.0,
+      "asym_rmse": 0.0094
+     },
+     "dur_shot": 2.03,
+     "residu_rel": 5.66,
+     "strip": "analisa_ref/kamera/contoh/truck-tracking_3.jpg"
+    },
+    {
+     "video": "Why Perfect Railroads Don't Work",
+     "K": false,
+     "t0": 28.5,
+     "t1": 33.53,
+     "skor": 42.235,
+     "total_pct": 42.2,
+     "laju_rata_pct_s": 8.39,
+     "puncak_pct_s": 65.5,
+     "durasi_gerak": 5.03,
+     "fit": {
+      "terbaik": "quadOut",
+      "rmse": 0.1344,
+      "semua": {
+       "quadOut": 0.1344,
+       "cubicOut": 0.1681,
+       "linear": 0.2042,
+       "sineInOut": 0.2368
+      },
+      "asym_a": 1.0,
+      "asym_b": 2.0,
+      "asym_rmse": 0.1806
+     },
+     "dur_shot": 7.37,
+     "residu_rel": 3.97,
+     "strip": "analisa_ref/kamera/contoh/truck-tracking_4.jpg"
+    },
+    {
+     "video": "The Job Nobody Wants in Japan",
+     "K": false,
+     "t0": 4.83,
+     "t1": 9.1,
+     "skor": 41.066,
+     "total_pct": 41.1,
+     "laju_rata_pct_s": 9.62,
+     "puncak_pct_s": 86.4,
+     "durasi_gerak": 4.27,
+     "fit": {
+      "terbaik": "expoOut",
+      "rmse": 0.403,
+      "semua": {
+       "expoOut": 0.403,
+       "cubicOut": 0.4272,
+       "quadOut": 0.498,
+       "quintInOut": 0.6521
+      },
+      "asym_a": 1.0,
+      "asym_b": 4.0,
+      "asym_rmse": 0.4451
+     },
+     "dur_shot": 11.4,
+     "residu_rel": 2.7,
+     "strip": "analisa_ref/kamera/contoh/truck-tracking_5.jpg"
+    }
+   ],
+   "terkuat": [
+    {
+     "video": "Why Drivers Started Filming The Road",
+     "K": false,
+     "t0": 16.13,
+     "t1": 27.67,
+     "skor": 253.189,
+     "total_pct": 253.2,
+     "laju_rata_pct_s": 21.95,
+     "puncak_pct_s": 68.5,
+     "durasi_gerak": 11.53,
+     "fit": {
+      "terbaik": "sineInOut",
+      "rmse": 0.097,
+      "semua": {
+       "sineInOut": 0.097,
+       "linear": 0.0972,
+       "cubicInOut": 0.124,
+       "quadOut": 0.151
+      },
+      "asym_a": 1.0,
+      "asym_b": 1.75,
+      "asym_rmse": 0.0657
+     },
+     "dur_shot": 13.5,
+     "residu_rel": 6.61
+    },
+    {
+     "video": "How One Cart Stopped an Entire Army",
+     "K": false,
+     "t0": 2.53,
+     "t1": 18.3,
+     "skor": 136.689,
+     "total_pct": 136.7,
+     "laju_rata_pct_s": 8.67,
+     "puncak_pct_s": 83.9,
+     "durasi_gerak": 15.77,
+     "fit": {
+      "terbaik": "cubicOut",
+      "rmse": 0.1271,
+      "semua": {
+       "cubicOut": 0.1271,
+       "quadOut": 0.1458,
+       "expoOut": 0.227,
+       "linear": 0.2887
+      },
+      "asym_a": 1.0,
+      "asym_b": 4.0,
+      "asym_rmse": 0.0961
+     },
+     "dur_shot": 15.83,
+     "residu_rel": 2.54
+    },
+    {
+     "video": "The Town Built Around a Button",
+     "K": false,
+     "t0": 8.57,
+     "t1": 25.9,
+     "skor": 118.31,
+     "total_pct": -118.3,
+     "laju_rata_pct_s": 6.83,
+     "puncak_pct_s": 80.5,
+     "durasi_gerak": 17.33,
+     "fit": {
+      "terbaik": "quadIn",
+      "rmse": 0.2223,
+      "semua": {
+       "quadIn": 0.2223,
+       "sineIn": 0.2336,
+       "linear": 0.2628,
+       "sineInOut": 0.3249
+      },
+      "asym_a": 1.0,
+      "asym_b": 1.0,
+      "asym_rmse": 0.2628
+     },
+     "dur_shot": 17.43,
+     "residu_rel": 3.44
+    }
+   ]
+  },
+  "whip": {
+   "n_K": 7,
+   "n_E": 32,
+   "video_K": "6/16",
+   "video_E": "13/14",
+   "per_menit_K": 0.18,
+   "per_menit_E": 2.15,
+   "aturan_K": false,
+   "aturan_E": true,
+   "ringkas_K": {
+    "total_pct": {
+     "p10": 33.82,
+     "median": 66.1,
+     "p90": 95.06
+    },
+    "puncak_pct_s": {
+     "p10": 161.4,
+     "median": 199.0,
+     "p90": 254.6
+    },
+    "frame": {
+     "p10": 5.8,
+     "median": 14.0,
+     "p90": 16.2
+    }
+   },
+   "ringkas_E": {
+    "total_pct": {
+     "p10": 15.93,
+     "median": 35.3,
+     "p90": 82.56
+    },
+    "puncak_pct_s": {
+     "p10": 127.1,
+     "median": 163.0,
+     "p90": 295.7
+    },
+    "frame": {
+     "p10": 4.0,
+     "median": 6.5,
+     "p90": 15.9
+    }
+   },
+   "contoh": [
+    {
+     "video": "AhaTik_kacaurus_431f05b1-9c14-40b7-9f5c-ead8ac8b5a83_",
+     "K": true,
+     "t0": 59.3,
+     "t1": 59.8,
+     "skor": 80.279,
+     "arah": "horizontal",
+     "total_pct": -80.3,
+     "puncak_pct_s": 206.0,
+     "frame": 15,
+     "strip": "analisa_ref/kamera/contoh/whip_1.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_",
+     "K": true,
+     "t0": 100.59,
+     "t1": 101.09,
+     "skor": 69.665,
+     "arah": "horizontal",
+     "total_pct": -69.7,
+     "puncak_pct_s": 163.0,
+     "frame": 15,
+     "strip": "analisa_ref/kamera/contoh/whip_2.jpg"
+    },
+    {
+     "video": "AhaTik_kacaurus_6f162fc1-6114-44a3-bad9-b10f4b6339f0_",
+     "K": true,
+     "t0": 19.4,
+     "t1": 19.73,
+     "skor": 45.064,
+     "arah": "horizontal",
+     "total_pct": -45.1,
+     "puncak_pct_s": 159.0,
+     "frame": 10,
+     "strip": "analisa_ref/kamera/contoh/whip_3.jpg"
+    },
+    {
+     "video": "Why Perfect Railroads Don't Work",
+     "K": false,
+     "t0": 21.1,
+     "t1": 21.43,
+     "skor": 71.282,
+     "arah": "horizontal",
+     "total_pct": 71.3,
+     "puncak_pct_s": 272.0,
+     "frame": 10,
+     "strip": "analisa_ref/kamera/contoh/whip_4.jpg"
+    },
+    {
+     "video": "How a Mirror Rigged a Horse Race",
+     "K": false,
+     "t0": 54.3,
+     "t1": 54.47,
+     "skor": 59.757,
+     "arah": "horizontal",
+     "total_pct": 59.8,
+     "puncak_pct_s": 454.0,
+     "frame": 5,
+     "strip": "analisa_ref/kamera/contoh/whip_5.jpg"
+    }
+   ],
+   "terkuat": [
+    {
+     "video": "How a Mirror Rigged a Horse Race",
+     "K": false,
+     "t0": 56.97,
+     "t1": 57.8,
+     "skor": 129.831,
+     "arah": "horizontal",
+     "total_pct": -129.8,
+     "puncak_pct_s": 199.0,
+     "frame": 25
+    },
+    {
+     "video": "AhaTik_kacaurus_8e754a24-f0a8-4e80-97c9-c2ec98924b22_",
+     "K": true,
+     "t0": 61.3,
+     "t1": 61.9,
+     "skor": 117.227,
+     "arah": "horizontal",
+     "total_pct": 117.2,
+     "puncak_pct_s": 247.0,
+     "frame": 18
+    },
+    {
+     "video": "This Shape Saved Roller Coasters",
+     "K": false,
+     "t0": 35.53,
+     "t1": 36.07,
+     "skor": 94.618,
+     "arah": "horizontal",
+     "total_pct": -94.6,
+     "puncak_pct_s": 293.0,
+     "frame": 16
+    }
+   ]
+  }
+ }
+}

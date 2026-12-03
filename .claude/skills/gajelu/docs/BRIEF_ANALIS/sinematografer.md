@@ -1,28 +1,24 @@
-# Brief analis · Sinematografer (1 Des 2026)
+# Brief analis · Sinematografer (3 Des 2026, menggantikan versi 1 Des)
 
-Sumber: `ANALISA_KAMERA.md` (12 K + 8 E diukur per frame 60 fps), `ana/*.json`, `ANALISA_KACAURUS.md` (warna semua frame), uji `scripts/ukur_video.py` pada Kacaurus 431f05b1. K = Kacaurus, E = Inggris. Preferensi Irav menang: kamera pelan, tanpa whip/woosh, oren santai.
+Sumber baru: `analisa_ref/kamera/` (semua frame asli 34 video; fps rata-rata nyata ±30, tidak ada video 60 fps), resep lengkap `resep-kamera-ep4.md`, kode `web/gjcam.js`. K = 16 video Kacaurus unik (4 kompilasi/duplikat dikeluarkan), E = 14 video Inggris. Angka kamera lama (diam 57 %, push 4,6 %/s) diganti: lama dari 60 fps interpolasi dan fps 22,5 yang salah. Cahaya: lihat `resep-cahaya-ep4.md`.
 
-## Aturan terukur dari referensi
-1. **Kamera K diam 57 % waktu**, push-in 35 % dengan kecepatan median 4,6 %/s (rentang per video 3,9…6,3). Contoh: 431f05b1 12,0 s (4,7 s, 5,7 %/s), 77b2d48a 0,0 s (5,8 s, 4,1 %/s), c373d940 0–18 s (dua shot 5,0 dan 4,3 %/s).
-2. **Pull-out pendek dan cepat untuk kejutan**, 6 % waktu: 562d1202 5,9 s (−97 %/s), 6f162fc1 16,9 s (−70 %/s), faf6bea0 44,4 s (−51 %/s). Pakai satu kali per punchline, tanpa whip.
-3. **Pan/tilt jarang** (K 10 %/11 %, E 40 %/42 %), roll 9 %. Transisi efek K 0,4 per menit (hampir semua potong bersih); E 6,2 per menit whip: tidak dipakai di GajeLu.
-4. **Easing:** shot K >1,5 s mulai pelan lalu bertambah; E 43 % melambat di akhir. GajeLu: ease-in-out, perpindahan antar-subjek 1,5–2,5 s, diam 0,3–0,75 s sebelum klimaks.
-5. **Grade K (semua frame):** kecerahan 130, kontras p95−p5 119, saturasi 80, suhu R−B +28,6, titik tergelap luma 0,11–0,25, highlight p98 0,66–0,82. Uji ulang 431f05b1 dengan `ukur_video.py`: 128 / 107 / 86 / +41,6 / 0,19 / 0,68.
-6. **Cahaya tiga lapis:** key hangat lembut, rim dingin sekitar `#A9B4FF`, ambient lavender; bayangan luar `#433A50`/`#4A3F56`, dalam `#453111`. Satu cahaya praktis yang bercerita per shot.
-7. **Close-up = latar blur** (DOF), shot over-the-shoulder dengan bahu blur di depan.
+## (a) Aturan terukur (K)
+1. **1 kalimat = 1 shot.** 21,9 shot/menit, durasi median 2,63 s (p10 1,17, p90 4,50), 0,98 kalimat/shot. Potong 0,094 s (3 frame) sebelum kata pertama kalimat; 74,5 % potongan jatuh 0-0,6 s sebelum awal kalimat (acak 23,6 %).
+2. **Ukuran shot (bobot waktu):** CU+ECU 21 %, medium 29 %, wide 25 %, OTS 6 %, insert benda 19 % (label manual 259 shot).
+3. **Push pelan di hampir tiap shot bicara:** +7,2 % dalam 2,5 s, rata 3,1 %/s, puncak 5,4 %/s, `sineInOut` (316/496 fit). Contoh 219418f5 25,5 s, a3bf889d 82,5 s, 431f05b1 10,2 s.
+4. **Diam 20,8 % waktu**; pan 15 % dan tilt 11 % waktu, singkat (8 % layar dalam 1 s).
+5. **Aksen jolt** 2,4/menit (15/16 video): zoom 6 % / geser 2,5 % dalam 0,15-0,35 s dengan pantulan kecil. Contoh c3ca6f3f 90,8 s ("GENGSI").
+6. **Punchline:** snap-zoom +25,6 % dalam 0,44 s (b6fa4e3d 62,1 s) atau pull-out reveal −41 % dalam 1,15 s (43e088d8 66,9 s); masing-masing hanya 6/16 video, jadi jarang (≤ 0,3/menit).
+7. **Hook:** 12/16 dibuka dengan push sejak frame 0, 2,7 s, total 1,13.
+8. **Tanpa goyang:** sway rms 0,05-0,11 % (< 1 px). Whip 0,18/menit di K: tidak dipakai (Irav).
 
-## ep3 dibanding referensi
-- Kamera ep3: sekitar 35–41 segmen kamera dalam 96,5 s (dihitung dari `web/ep3/*.js`, bukan dari render). Persentase diam/push dan grade belum diukur karena video belum selesai (1885 dari sekitar 2316 frame pada 14:20).
-- Mood ep3 bergeser dari hangat ke dingin (`coolAt`: 48–72 s dan 86–90 s). Ini sesuai pola K (pindah warna untuk suasana), belum diukur angkanya.
-- Shake kamera dipakai di satu segmen (`shake`): pastikan hanya pada benturan.
-- Catatan lama: beberapa close-up menampilkan punggung atau topi, beberapa shot terlalu dekat untuk 9:16; qaScan s04 52,5–53,25 kamera menyentuh benda.
+## (b) ep4 Part 1 sekarang vs K (ukur `out/ep4_p1_final.mp4`)
+Shot 4,12 s vs 2,63; 12,7 vs 21,9 shot/menit; 2,02 vs 0,98 kalimat/shot; CU 0 % vs 21 %; insert 5 % vs 19 %; wide 50 % vs 25 %; diam 0 % vs 21 %; pan 54 % vs 15 % waktu. Push 2,19 %/s, total 1,099 (sudah sesuai K). Potong ke awal kalimat 90 % (baik). Kesimpulan: lajunya sudah benar, tetapi ukuran shot dan ritme masih seperti video dokumentasi.
 
-## Tiga perbaikan teratas
-1. Setelah render selesai, jalankan `nice -n 19 python3 -I scripts/ukur_video.py out/ep3_final*.mp4` dan sesuaikan grade sampai kecerahan, kontras, saturasi, dan suhu masuk rentang target (lihat brief QA).
-2. Batasi push-in 3–8 %/s, ditambah satu pull-out cepat (atau snap close-up) hanya di punchline "Tergantung orangnya." (73,4 s) dan reveal 92–96 s. Tidak ada whip.
-3. Periksa arah hadap karakter di setiap close-up: wajah harus terlihat (bukan topi/punggung).
+## (c) Tiga perbaikan teratas
+1. Pecah tiap shot jadi 1 kalimat. Pembicara mendapat CU/medium (target CU 20 %, medium 30 %), potong 3 frame sebelum kata pertama. Pakai `RESEP.bicara` (Irav: diam ±0,8 s lalu push sampai 1,15).
+2. Ganti pan terus-menerus dengan diam/drift + push. Pan hanya untuk mengikuti aksi (≤ 1,1/menit, 8 % layar, `sineInOut`).
+3. Tambah aksen: jolt pada kata tegas (±2/menit), insert benda saat disebut (±19 % waktu), dan satu snap atau pull-out per punchline.
 
-## Belum diketahui
-- Warna bayangan dan rim per video (angka per shot): baru dari pengamatan frame, belum diukur. Rencana fase 2 setelah render selesai.
-- Kalibrasi suhu R−B: 431f05b1 terbaca +41,6 dengan `ukur_video.py`, sedangkan rata-rata buku +28,6. Bisa variasi antar video atau definisi lama berbeda; perlu ukur ulang 3–5 video K saat CPU bebas.
-- Data kamera lama 219418f5 dan d625afb7 identik per shot (curiga salah salin di analisa lama); jangan pakai salah satunya sebagai contoh sampai diukur ulang.
+## (d) Belum diketahui
+Rack focus dan orbit belum terbukti dari 2D. Pemetaan pembicara → CU baru tafsiran dari strip. `gjcam_uji.html` belum dirender di browser (diuji tertutup dengan proyeksi three.js + cv2).

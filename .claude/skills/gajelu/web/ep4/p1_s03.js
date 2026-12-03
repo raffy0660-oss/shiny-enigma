@@ -1,8 +1,11 @@
-// ================= P1 S3 UCUP JOINS THE ADVENTURE (29.70 - 38.96): interior. Satria menguji ("kuat jalan jauh?"), Ucup membusungkan dada, "Ya udah", "Siap!" (hormat). Tidak pindah ke gudang. =================
-{ const LX = 300, A = V3(LX - 0.95, 1.0, -0.7);
-scn({ id: 'p1_s03', t0: 29.70, t1: 38.96, indoor: true,
+// ================= P1 S3 UCUP JOINS THE ADVENTURE (29.64 - 38.96): Satria menguji ("kuat jalan jauh?"), Ucup membusungkan dada, "Ya udah", "Siap!" (hormat). =================
+{
+scn({ id: 'p1_s03', t0: 29.64, t1: 38.96, indoor: true,
   segs: [
-    { t0: 29.70, t1: 35.52, keys: [K(29.70, V3(LX - 0.2, 1.35, 4.5), A, 36, 'inout'), K(35.52, V3(LX - 0.4, 1.32, 3.9), A, 36)] },                        // medium two-shot, slow push-in
-    { t0: 35.52, t1: 38.96, keys: [K(35.52, V3(LX - 0.9, 1.4, 4.2), V3(LX - 0.95, 1.0, -0.55), 36, 'inout'), K(38.96, V3(LX - 0.85, 1.38, 3.8), V3(LX - 0.95, 1.0, -0.6), 36)] },   // "Siap!" then Satria looks at the map / thinks whom to invite
+    CU('sat', 29.64, 31.88, { hf0: 1.36, hf1: 1.25, ang: 0.45 }),                                                                 // "Emang lu kuat jalan jauh?"
+    CU('ucup', 31.88, 33.7, { hf0: 1.64, hf1: 1.48, ang: 0.45 }),                                                                  // Ucup puffs his chest (medium close-up)
+    CU('ucup', 33.7, 35.46, { hf0: 1.48, hf1: 1.36, ang: 0.4, flip: true }),
+    CU('sat', 35.46, 38.08, { hf0: 1.33, hf1: 1.21, ang: 0.4, flip: true }),                                                      // "Ya udah, ..." (nods)
+    CU('ucup', 38.08, 38.96, { hf0: 1.56, hf1: 1.48, ang: 0.45 }),                                                                 // "Siap!" (salute)
   ],
   perform(t) { living(t); } }); }

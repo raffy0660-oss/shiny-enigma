@@ -1,5 +1,7 @@
 # Analisa kamera "Referensi Detektif" (29 Nov 2026)
 
+> **Diperbarui 3 Des 2026:** angka di tabel bawah berasal dari analisa 60 fps hasil interpolasi, dan fps 22,5 untuk 13 video ternyata salah (rata-rata nyata ±30). Angka resmi sekarang ada di `docs/BRIEF_ANALIS/resep-kamera-ep4.md` dan `analisa_ref/kamera/_agregat.json` (K: shot 2,63 s, diam 21 %, push 2,7 %/s, CU 21 %).
+
 Sumber: Drive Irav "Referensi Detektif.zip" = 34 video (20 Kacaurus berbahasa Indonesia + 14 video berbahasa Inggris, gaya animasi 3D stickman/voxel).
 Cara ukur: tiap video diputar di 60 fps, gerak kamera global diukur per frame (optical flow + fit similarity: pan, tilt, zoom/dolly, roll),
 potongan & transisi dideteksi, transkrip per kata dari ElevenLabs Scribe, lalu filmstrip 1 frame/detik dengan panah gerak + kata.

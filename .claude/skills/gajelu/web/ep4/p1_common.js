@@ -1,3 +1,64 @@
+// ================= v2 CINEMA (animator, 2 Des; Irav items 16-19): speaker close-ups, facing pairs, inserts, WhatsApp =================
+// cu(S, C, t0, t1, o) = keys of a slow push-in close-up on C (shoulders-up lens ~85 mm look: vertical fov 28); hf = frame height at the subject (m), fy = where the face sits from the top of the frame (0..1)
+// the camera sits in FRONT of the subject (its facing direction, rotated by `ang` for a 3/4 view; the sign is chosen toward `pref`), so the face is always visible; hat tops are never cropped (HTOP).
+const CIN_FACE = 0.09, lerpN = (a, b, u) => a + (b - a) * u, CINC = new Map();
+const FACEOFF = new Map([[sat, 0.10], [ucup, 0.03], [rey, 0.08], [adit, 0.10], [budi, 0.03], [mawar, 0.06], [amba, 0.10]]);      // face centre above the Head bone (measured from FACES x scale)
+const HTOP = new Map(CAST.map((C) => { C.root.updateMatrixWorld(true); return [C, new THREE.Box3().setFromObject(C.root).max.y - wpos(C, 'Head').y]; }));
+const NMC = () => ({ SATRIA: sat, UCUP: ucup, REYHAN: rey, ADIT: adit, BUDI: budi, MAWAR: mawar, 'PEMILIK RUMAH': amba });
+function cinSamp(S, t, C) {            // head position + facing of C at time t (+ everybody else on stage), by posing the scene itself (deterministic, cached)
+  const tt = Math.min(Math.max(t, S.t0), S.t1 - 0.02), key = S.id + '|' + tt.toFixed(2); let all = CINC.get(key);
+  if (!all) { const n = OVER.length, st = { ...STATE }; hideAll(); for (const f of RESETS) f(); S.perform(tt, null); OVER.length = n; Object.assign(STATE, st); scene.updateMatrixWorld(true); all = new Map();
+    for (const D of CAST) if (D.root.visible) all.set(D, { h: headOf(D).clone(), f: basis(D).f.clone(), p: D.root.position.clone(), chest: wpos(D, 'Spine02') }); CINC.set(key, all); }
+  const r = all.get(C) || { h: headOf(C).clone(), f: basis(C).f.clone(), p: C.root.position.clone(), chest: wpos(C, 'Spine02') }; return { ...r, others: [...all.entries()].filter(([D]) => D !== C).map(([, v]) => v) }; }
+let OBSL = null; const RCN = new THREE.Raycaster();
+function obsNear(c, R = 11) { if (!OBSL) { OBSL = []; const skip = new Set(); for (const C of CAST) { C.root.traverse((o) => skip.add(o)); skip.add(C.blob); } PROPS.forEach((m) => m.traverse((o) => skip.add(o))); STAGE_PROPS.forEach((m) => m && m.traverse((o) => skip.add(o))); scene.updateMatrixWorld(true);
+    scene.traverse((o) => { if (!o.isMesh || o.isSkinnedMesh || o.isSprite || skip.has(o) || !o.geometry || (o.material && o.material.side === THREE.BackSide) || (o.material && o.material.transparent && o.material.opacity < 0.6)) return;
+      if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const bs = o.geometry.boundingSphere, sc = Math.max(o.matrixWorld.getMaxScaleOnAxis(), 1e-3); if (bs.radius * sc > 25) return; OBSL.push({ o, c: bs.center.clone().applyMatrix4(o.matrixWorld), r: bs.radius * sc }); }); }
+  return OBSL.filter((e) => e.c.distanceTo(c) < R + e.r).map((e) => e.o); }
+const visO = (o) => { for (let p = o; p; p = p.parent) if (p.visible === false) return false; return true; };
+function lensBlocked(c, fc, list) { const d = fc.clone().sub(c), L = d.length(); RCN.set(c, d.normalize()); RCN.far = L - 0.25; for (const h of RCN.intersectObjects(list, false)) if (visO(h.object)) return true; return false; }
+const segDist = (a, b, p) => { const ab = b.clone().sub(a), u = Math.max(0, Math.min(1, p.clone().sub(a).dot(ab) / ab.lengthSq())); return a.clone().addScaledVector(ab, u).distanceTo(p); };
+function cu(S, C, t0, t1, o = {}) {
+  const { hf0 = 1.8, hf1 = hf0 * 0.88, fov = 28, ang = 0.5, dy = (C === sat || C === amba ? -0.12 : -0.03), fy = 0.36, move = false, pref = V3(0, 0, 1), yaw = null, off = null, chest = false, flip = false, noTop = false } = o;
+  const n = move ? Math.max(2, Math.round((t1 - t0) / 1.2)) : 1, tan = Math.tan(fov * Math.PI / 360), samples = [];
+  for (let i = 0; i <= n; i++) { const u = i / n, t = t0 + (t1 - t0) * u, r = cinSamp(S, t, C), hf = lerpN(hf0, hf1, u), fyy = chest ? r.chest.y : r.h.y + (FACEOFF.get(C) ?? CIN_FACE) + (off ? off.y : 0);
+    samples.push({ t, r, hf, fyy, f0: yaw === null ? r.f.clone() : V3(Math.sin(yaw), 0, Math.cos(yaw)), fc: V3(r.h.x + (off ? off.x : 0), fyy, r.h.z + (off ? off.z : 0)), dist: hf / (2 * tan) }); }
+  // the camera sits in front of the subject at `ang` (3/4 view); the side is chosen toward `pref`, and the angle is widened until no other character blocks the lens (over-the-shoulder at most)
+  const cands = []; for (const k of [1, 1.35, 0.7, 1.75, 2.2, 0.45]) { const a = ang * k; if (a > 1.25) continue; const sgn = [1, -1]; sgn.sort((x, y) => { const dx = samples[0].f0.clone().applyAxisAngle(upV, x * a).dot(pref), dy_ = samples[0].f0.clone().applyAxisAngle(upV, y * a).dot(pref); return (dy_ - dx) * (flip ? -1 : 1); }); for (const sg of sgn) cands.push(sg * a); }
+  const camAt = (sm, a, dyy) => { const d = sm.f0.clone().applyAxisAngle(upV, a); return V3(sm.fc.x + d.x * sm.dist, sm.fyy + dyy, sm.fc.z + d.z * sm.dist); };
+  const clear = (a, dyy) => { let m = 9; for (const sm of samples) { const c = camAt(sm, a, dyy), near = obsNear(sm.fc), dirv = sm.fc.clone().sub(c).setY(0).normalize(), rt = V3().crossVectors(upV, dirv).normalize(), hw = sm.hf * 0.5625 * 0.5, hh = sm.hf * 0.5;
+      for (const [ux, uy] of [[0, 0], [-1, 0], [1, 0], [-1, 0.6], [1, 0.6], [-1, -0.6], [1, -0.6]]) { const tp = sm.fc.clone().addScaledVector(rt, ux * hw).add(V3(0, uy * hh, 0)); if (lensBlocked(c, tp, near)) return -1; }      // nothing of the set stands inside the frame between the lens and the subject
+      for (const q of sm.r.others) for (const pt of [q.h, q.chest]) { const d = segDist(c, sm.fc, pt) - (pt === q.h ? 0.45 : 0.34); m = Math.min(m, d); const dc = c.distanceTo(pt) - 0.8; m = Math.min(m, dc); } } return m; };
+  let best = cands[0], bdy = dy, bm = -9; search: for (const dyy of [dy, dy + 0.3, dy + 0.6]) for (const a of cands) { const m = clear(a, dyy); if (m > 0.02) { best = a; bdy = dyy; bm = m; break search; } if (m > bm) { bm = m; best = a; bdy = dyy; } }
+  const ks = samples.map((sm) => { const c = camAt(sm, best, bdy), fyE = noTop ? fy : Math.max(fy, (HTOP.get(C) + 0.07 - (FACEOFF.get(C) ?? CIN_FACE)) / sm.hf);
+    return { t: sm.t, pos: c.toArray(), tgt: [sm.fc.x, sm.fyy - (0.5 - fyE) * sm.hf, sm.fc.z], fov, ease: move ? 'flow' : 'inout' }; });
+  cu.log = cu.log || []; cu.log.push({ id: S.id, who: C.name, t0, t1, ang: +best.toFixed(2), dy: +bdy.toFixed(2), clear: +bm.toFixed(2) });
+  return ks; }
+globalThis.cu = cu; globalThis.cinSamp = cinSamp;
+// segment helpers: who = 'sat' | 'ucup' | ... ; DOF is shallow in close-ups (dof/maxblur are read by camera())
+const CINW = { sat, ucup, rey, adit, budi, mawar, amba };
+const CU = (who, t0, t1, o0 = {}) => { const k = who === 'sat' && !o0.chest ? 1.12 : 1, o = { ...o0, hf0: (o0.hf0 ?? 1.5) * k, hf1: o0.hf1 !== undefined ? o0.hf1 * k : undefined }; return ({ t0, t1, keys: () => cu(sceneAt(t0 + 0.01), CINW[who], t0, t1, o), dof: o.dof ?? 0.0055, maxblur: o.maxblur ?? 0.0105, focusOn: 'tgt'  }); };
+// insert / wide with explicit points: INS(t0,t1,[pos0,tgt0,fov0],[pos1,tgt1,fov1]) (vectors or arrays)
+const INS = (t0, t1, a, b = a, o = {}) => ({ t0, t1, keys: [K(t0, a[0], a[1], a[2] ?? 28, 'inout'), K(t1, b[0], b[1], b[2] ?? a[2] ?? 28, 'inout')], dof: o.dof ?? 0.004, maxblur: o.maxblur ?? 0.008 });
+// ---- who talks to whom (data: audio4/partN_spk.json): the addressee of a line = previous speaker (<=1.2 s) else next speaker; everybody else listens to the speaker ----
+function dlgSpan(j) { const s = SPK[j]; if (!s || s[2] === 'NARASI') return null; const p = SPK[j - 1], n = SPK[j + 1]; let lis = null;
+  if (p && p[2] !== 'NARASI' && p[2] !== s[2] && s[0] - p[1] < 1.2) lis = p[2]; else if (n && n[2] !== 'NARASI' && n[2] !== s[2] && n[0] - s[1] < 1.2) lis = n[2];
+  return { spk: s[2], lis }; }
+function cinYaw(name, j, posOf, base, bias) { const d = dlgSpan(j); if (!d) return base; let tgt = null;
+  if (d.spk === name) tgt = d.lis; else if (d.lis === name) tgt = d.spk; else tgt = d.spk;                   // speaker -> addressee, addressee -> speaker, bystanders -> speaker
+  if (!tgt || tgt === name) return base; const a = posOf(name), b = posOf(tgt); if (!a || !b) return base; return lerpYaw(yawFrom(a, b), base, bias); }
+// body yaw of `name` at time t: faces the other person of the current line (body + head), blended back toward `base` (the camera side) by `bias`; changes smoothly around each line start
+function orientAt(name, t, posOf, base, bias = 0.2) { let j = 0; while (j + 1 < SPK.length && SPK[j + 1][0] - 0.25 <= t) j++;
+  const k = ss(SPK[j][0] - 0.25, SPK[j][0] + 0.3, t), y1 = cinYaw(name, j, posOf, base, bias), y0 = j > 0 ? cinYaw(name, j - 1, posOf, base, bias) : base; return lerpYaw(y0, y1, k); }
+// torso twist toward a world point while the legs keep walking (heads still use lookAtPoint)
+function twistTo(C, p, k = 1, max = 0.7) { const { f } = basis(C), d = p.clone().sub(wpos(C, 'Hip')).setY(0).normalize(); let a = Math.atan2(d.x, d.z) - Math.atan2(f.x, f.z); a = Math.atan2(Math.sin(a), Math.cos(a)); a = Math.max(-max, Math.min(max, a)) * k;
+  rotWorld(B(C, 'Spine01'), upV, a * 0.5); rotWorld(B(C, 'Spine02'), upV, a * 0.5); }
+
+// during a line the speaker and the addressee twist their torso toward each other (walking scenes: the legs keep going); `who` = map NAME -> character
+function dlgNow(t) { let j = 0; while (j + 1 < SPK.length && SPK[j + 1][0] - 0.05 <= t) j++; return dlgSpan(j); }
+function twistPairs(t, who, k = 1) { let j = 0; while (j + 1 < SPK.length && SPK[j + 1][0] - 0.2 <= t) j++; const d = dlgSpan(j), s = SPK[j]; if (!d || !d.lis) return; const w = k * ss(s[0] - 0.2, s[0] + 0.4, t) * (1 - ss(s[1] - 0.2, s[1] + 0.1, t)), A = who[d.spk], Bc = who[d.lis]; if (!A || !Bc || w < 0.01) return;
+  A.root.updateMatrixWorld(true); twistTo(A, headOf(Bc), w); twistTo(Bc, headOf(A), w * 0.8); }
+
 // ================= P1 common: the living room (S1-S3, 0-38.9 s) is ONE continuous choreography, living(t) poses Satria + Ucup + bottle + map for any t =================
 // Irav (2 Des): no gudang. Satria is already at home, puzzled, lifts the bottle with the map and looks at it, then opens it. Ucup is in the frame from the first second (on a stool, bored),
 // walks over while the map is on the table, and is at Satria's side at 14.1 ("Kak, itu apa, Kak?").
@@ -5,8 +66,9 @@
 const hand = (C, P, target, o = {}) => reachPalm(C, P, target, { stretch: true, ...o });
 const ML_ = MAPH.info.length, MW_ = MAPH.info.width;
 const LIV = { T: LVT.table, top: LVT.top, bt: LVT.bottle.clone(), mc: LVT.mapAnchor.clone().add(V3(0, 0.003, -ML_ / 2)), anchor: LVT.mapAnchor.clone(), cork: LVT.bottle.clone().add(V3(0, 0, 0.3)),
-  uStart: LVT.stool.clone().setY(0), uHome: LVW(-0.2, 0, -0.8), uYaw: -0.5, satYaw: 0 };
-LIV.walk = [LIV.uStart, LVW(-2.45, 0, 0.95), LVW(-0.3, 0, 0.95), LVW(-0.2, 0, 0.1), LIV.uHome];
+  uStart: LVT.stool.clone().setY(0), uHome: LVW(-0.02, 0, -0.5), uYaw: -1.3, satYaw: 0, satTurn: 1.3 };      // v2: after 14 s Satria (yaw +1.3 = toward +x) and Ucup (yaw -1.3 = toward -x) stand FACE TO FACE, both 3/4 to the lens
+LIV.walk = [LIV.uStart, LVW(-2.45, 0, 0.95), LVW(-0.02, 0, 1.0), LVW(-0.02, 0, 0.2), LIV.uHome];
+const satYawAt = (t) => lerpYaw(LIV.satYaw, LIV.satTurn, ss(13.0, 14.3, t));
 const _q1 = new THREE.Quaternion(), _p1 = V3();
 // the map lives inside the bottle (slot) until the roll is pulled out, then it is a free object on the table; poses are recomputed from t every frame (no state)
 function mapPose(t) {
@@ -18,11 +80,13 @@ function mapPose(t) {
   scene.add(MAPG); const k = ss(7.0, 7.7, t), tq = new THREE.Quaternion(), tp = LIV.anchor.clone().add(V3(0, 0.004, 0));
   MAPG.position.copy(p0).lerp(tp, k); MAPG.quaternion.copy(q0).slerp(tq, k); MAPG.visible = true; BB.map.setUnroll(ss(7.7, 10.0, t));
   BB.group.position.copy(BBp); BB.group.rotation.copy(BBr); BB.setScrollOut(ss(5.95, 6.9, t)); }
+const LVMV = LV.group.children.filter((c) => c.type === 'Group' && c.children.length > 1 && c.position.x < -2.3 && c.position.z > 1.2).map((o) => ({ o, z: o.position.z }));      // fan + plant stand in the camera's way: after the map scene they stand in the back corner
 function living(t, o = {}) {
+  for (const m of LVMV) m.o.position.z = t >= 11.5 ? -1.95 : m.z;
   const sp = LVT.satria.clone();
   // ---- Satria: startle (15.9), small lean-back; steps in place otherwise
   const startle = pulse(15.86, 16.5, t) * (1 - ss(16.2, 16.6, t)) + 0; const back = 0.14 * (ss(15.86, 16.05, t) - ss(16.5, 17.2, t));
-  place(sat, sp.clone().add(V3(0, 0, -back)), LIV.satYaw); play(sat, 'standing_relax', t * 0.8);
+  const sy = satYawAt(t); place(sat, sp.clone().addScaledVector(V3(Math.sin(sy), 0, Math.cos(sy)), -back), sy); play(sat, 'standing_relax', t * 0.8);
   const f = basis(sat).f;
   // bottle (art director's buildBottleMap) and hands
   const held = at(sat, 'Head', 0.34, -0.12, -0.14 + 0.025 * Math.sin(t * 1.3));      // right palm while he looks at the bottle
@@ -52,10 +116,11 @@ function living(t, o = {}) {
     if (ask > 0.01) hand(sat, 'L_', L0.clone().lerp(at(sat, 'Hip', 0.45, 0.32, 0.42), ask), { n: V3(0, 1, 0) });
     if (nod > 0.01) tiltHead(sat, 0, 0.1 * Math.sin((t - 35.5) * 7) * nod, 0); }
   // head: looks at the bottle, then at what the hands do, then at the map; startle turns to Ucup
-  const lookTgt = t < 3.4 ? base.clone().add(V3(0, 0.3, 0)) : t < 6 ? corkW : t < 15.86 ? LIV.mc : null;
-  if (t < 15.86) lookAtPoint(sat, lookTgt, 0.75);
-  else if (t >= 24.6 && t < 27.5) lookAtPoint(sat, LIV.mc, 0.7);
-  else lookAtPoint(sat, headOf(ucup), 0.45);
+  const lookTgt = t < 3.4 ? base.clone().add(V3(0, 0.3, 0)) : t < 6 ? corkW : LIV.mc;
+  if (t < 13.4) lookAtPoint(sat, lookTgt, 0.75);
+  else if (t < 14.1) lookAtPoint(sat, lookTgt.clone().lerp(headOf(ucup), ss(13.4, 14.0, t)), 0.75);
+  else if ((t >= 20.5 && t < 21.9) || (t >= 24.7 && t < 27.5)) lookAtPoint(sat, LIV.mc, 0.7);
+  else lookAtPoint(sat, headOf(ucup).add(V3(0, 0.16, 0)), 0.7);
   const puzzled = pulse(0.3, 2.4, t); if (puzzled > 0.01) tiltHead(sat, 0.14 * puzzled, 0.04, 0);
   const expr = t < 2.6 ? 'confused' : t < 6.0 ? 'thinking' : t < 13.8 ? (t > 9.4 ? 'excited' : 'surprised') : t < 15.86 ? 'neutral' : t < 16.8 ? 'surprised' : t < 17.9 ? 'annoyed' : t < 19.9 ? 'neutral' : t < 23.4 ? 'smug' : t < 29.7 ? 'excited' : t < 32.1 ? 'thinking' : t < 35.5 ? 'smug' : 'happy';
   face(sat, t, { expr, seed: 0.3 });
@@ -68,67 +133,108 @@ function living(t, o = {}) {
     if (t >= 23.5 && t < 24.6 || t >= 28.3 && t < 29.6) { const k = pulse(23.5, 24.5, t) + pulse(28.3, 29.5, t); for (const P of ['L_', 'R_']) hand(ucup, P, at(ucup, 'Head', 0.1, S_P(P) * 0.35, 0.2 * k)); }
     if (t >= 32.2 && t < 35.5) { const k = pulse(32.2, 33.2, t) * (1 - ss(35.0, 35.5, t)); if (k > 0.01) { handsOnHips(ucup); leanSpine(ucup, basis(ucup).f, -0.12 * k); } }
     if (t >= 38.15 && t < 38.9) { const k = pulse(38.15, 38.8, t); hand(ucup, 'R_', at(ucup, 'Head', 0.08, -0.12, 0.1).lerp(at(ucup, 'Hip', 0.2, -0.2, 0.2), 1 - k)); }
-    if (t < 15.9 || t > 17.7) lookAtPoint(ucup, t < 24 ? LIV.mc : headOf(sat), 0.6); else lookAtPoint(ucup, headOf(sat), 0.8);
+    { const gl = (t >= 12.6 && t < 14.0) || (t >= 18.0 && t < 18.9) ? 1 : 0; lookAtPoint(ucup, headOf(sat).lerp(LIV.mc, gl * 0.85), 0.8); }       // Ucup looks at Satria (the map only for a glance while he points)
     const ex = t < 14.1 ? 'curiga' : t < 15.9 ? 'bingung' : t < 17.7 ? 'malu' : t < 19.9 ? 'bingung' : t < 23.5 ? 'senang' : t < 24.6 ? 'kaget' : t < 28.3 ? 'senang' : t < 29.7 ? 'ketawa' : t < 32.1 ? 'normal' : t < 35.5 ? 'sokkeren' : 'senang'; face(ucup, t, { expr: ex }); }
   if (o.after) o.after(t);
 }
 
-// ================= outdoor: the yard in front of the yellow house (S4 invitation, S5 team) 38.96-84.42 =================
-// camera side = Gang Mawar (z -21), looking +z at the house: screen-RIGHT = world -x. Satria's friends are already in the yard doing their own thing when he steps out of the door (-7.8, -13.6).
-const YD = { U: V3(-3.3, 0, -17.4), S: V3(-4.5, 0, -16.6), R: V3(-5.7, 0, -17.6), A: V3(-6.7, 0, -16.4), Bd: V3(-7.8, 0, -17.7), M: V3(-9.0, 0, -16.6), door: V3(-7.8, 0, -13.2) };
+// ================= WHATSAPP GROUP (38.96-80.0, Irav 2 Des): Satria at home (kamar tamu, on the stool) with the phone; the friends only answer in the chat =================
+const WA4 = { title: 'GajeLu Gang', members: 'Satria, Budi Tubles, Reyhan WhatsApp, Adit Kalkulus, Mawar My Bini \u{1F495}\u{1F495}' };
+const WA4_MSGS = [     // t = start of the line in the VO (the bubble pops up exactly there); type = [start, end] of Satria typing in the input box
+  { who: 'Satria', mine: true, t: 45.26, type: [43.15, 45.2], time: '19:41', text: 'Oi, temen-temen! Gue punya sesuatu. Besok ikut gue nyari harta karun. Mau nggak?' },
+  { who: 'Reyhan WhatsApp', t: 49.66, typ: 48.85, time: '19:41', text: 'Harta karun? Gue siap! Akhirnya penderitaan gue selama ini akan berakhir!' },
+  { who: 'Adit Kalkulus', t: 54.82, typ: 54.0, time: '19:42', text: 'Jangan langsung percaya, bisa aja itu cuma peta biasa. Kita harus menganalisis dulu keasliannya.' },
+  { who: 'Budi Tubles', t: 60.76, typ: 60.05, time: '19:42', text: 'Kalau ketemu hartanya, boleh langsung dibagi.' },
+  { who: 'Satria', mine: true, t: 66.78, type: [65.1, 66.7], time: '19:43', text: 'Pokoknya besok kumpul, jangan ada yang telat.' },
+  { who: 'Mawar My Bini \u{1F495}\u{1F495}', t: 69.34, typ: 68.55, time: '19:43', text: 'Aku ikut, tapi ingat ya, jangan sampai perjalanan ini bikin penampilanku berantakan.' },
+];
+const WA4_COL = { 'Reyhan WhatsApp': '#f2c14e', 'Adit Kalkulus': '#c3c6cc', 'Budi Tubles': '#d2a47c', 'Mawar My Bini \u{1F495}\u{1F495}': '#ff9ccf', Satria: '#8fc6ff' };
+const WA4_WIN = [[42.9, 45.2], [48.8, 52.7], [53.9, 58.0], [60.0, 63.4], [64.9, 66.75], [68.5, 72.7]];       // full-frame chat windows (captions are off there: the bubbles carry the words)
+NOCAP.push(...WA4_WIN);
+function drawWA4(g, W, H, t, o = {}) {
+  const s = W / 1080, w = 1080, h = H / s, EF = ', "Noto Color Emoji", "Apple Color Emoji"', FONT = '400 43px Arial' + EF, maxW = 650, big = o.big || 1;
+  g.save(); g.clearRect(0, 0, W, H); g.scale(s, s);
+  if (big !== 1) { g.translate(w / 2, h / 2); g.scale(big, big); g.translate(-w / 2, -h / 2); }
+  g.fillStyle = '#0b141a'; g.fillRect(0, 0, w, h); g.globalAlpha = 0.06; g.strokeStyle = '#8fb2c0'; g.lineWidth = 3; for (let i = 0; i < 60; i++) { g.beginPath(); g.arc((i * 197) % w, (i * 331) % h, 18 + (i % 4) * 6, 0, 6.28); g.stroke(); } g.globalAlpha = 1;
+  g.fillStyle = '#1f2c34'; g.fillRect(0, 0, w, 235);
+  g.fillStyle = '#fff'; g.font = '500 30px Arial'; g.textAlign = 'left'; g.textAlign = 'center'; g.fillText('19:4' + (t > 60 ? 3 : t > 52 ? 2 : 1), 540, 62); g.textAlign = 'left'; g.textAlign = 'right'; g.fillText('5G  ▮▮▮  87%', w - 50, 62);
+  g.textAlign = 'left'; g.font = '600 56px Arial'; g.fillText('‹', 40, 165);
+  g.fillStyle = '#2f9a6a'; g.beginPath(); g.arc(165, 150, 48, 0, 6.28); g.fill(); g.fillStyle = '#fff'; g.font = '700 40px Arial'; g.textAlign = 'center'; g.fillText('GG', 165, 164);
+  g.textAlign = 'left'; g.font = '600 46px Arial'; g.fillText(WA4.title, 235, 142); g.font = '400 27px Arial' + EF; g.fillStyle = '#c9d4d9';
+  let mem = WA4.members; while (g.measureText(mem).width > 700 && mem.length > 4) mem = mem.slice(0, -2); if (mem !== WA4.members) mem += '…'; g.fillText(mem, 235, 188);
+  g.fillStyle = '#e9edef'; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(1010, 125 + i * 22, 4.5, 0, 6.28); g.fill(); }
+  // layout (incoming bubbles have an avatar + name)
+  g.font = FONT; const items = []; let y = 0;
+  for (const m of WA4_MSGS) { const words = m.text.split(' '), lines = []; let cur = ''; for (const wd of words) { const tt = cur ? cur + ' ' + wd : wd; if (g.measureText(tt).width > maxW && cur) { lines.push(cur); cur = wd; } else cur = tt; } lines.push(cur);
+    g.font = '600 31px Arial' + EF; const nw = m.mine ? 0 : g.measureText(m.who).width; g.font = FONT;
+    const bw = Math.max(...lines.map((l) => g.measureText(l).width), nw) + 66 + 60, bh = lines.length * 57 + (m.mine ? 66 : 112); items.push({ m, lines, bw, bh, y }); y += bh + 24; }
+  const view = h - 235 - 200, vis = items.filter((it) => t >= it.m.t), last = vis[vis.length - 1], bottom = (it) => it.y + it.bh;
+  let off = 0; if (last) { const k = ss(0, 0.35, t - last.m.t), prev = vis[vis.length - 2]; off = Math.max(0, bottom(prev || { y: 0, bh: 0 }) - view + 40) * (1 - k) + Math.max(0, bottom(last) - view + 40) * k; }
+  g.save(); g.beginPath(); g.rect(0, 235, w, view + 200); g.clip();
+  for (const it of vis) { const m = it.m, k = ss(0, 0.22, t - m.t), by = 262 + it.y - off + (1 - k) * 28, bx = m.mine ? w - 36 - it.bw : 36 + 82;
+    g.globalAlpha = k; const col = WA4_COL[m.who] || '#fff';
+    if (!m.mine) { g.fillStyle = col; g.globalAlpha = k * 0.9; g.beginPath(); g.arc(36 + 36, by + 40, 36, 0, 6.28); g.fill(); g.globalAlpha = k; g.fillStyle = '#1b1b22'; g.font = '700 36px Arial'; g.textAlign = 'center'; g.fillText(m.who[0], 72, by + 53); }
+    g.fillStyle = m.mine ? '#005c4b' : '#202c33'; g.beginPath(); g.roundRect(bx, by, it.bw, it.bh, 28); g.fill();
+    let ty = by + 58; g.textAlign = 'left';
+    if (!m.mine) { g.fillStyle = col; g.font = '600 31px Arial' + EF; g.fillText(m.who, bx + 32, ty); ty += 54; }
+    g.fillStyle = '#fff'; g.font = FONT; for (const l of it.lines) { g.fillText(l, bx + 32, ty); ty += 57; }
+    g.fillStyle = '#9fb3bb'; g.font = '400 24px Arial'; g.textAlign = 'right'; g.fillText(m.time + (m.mine ? '  ✓✓' : ''), bx + it.bw - 22, by + it.bh - 14); g.globalAlpha = 1; }
+  // "typing..." bubble of the next sender
+  const nxt = items.find((it) => t < it.m.t);
+  if (nxt && !nxt.m.mine && t >= nxt.m.typ) { const by = 262 + (last ? last.y + last.bh + 24 : 0) - off, bx = 118, a = ss(0, 0.2, t - nxt.m.typ);
+    g.globalAlpha = a; g.fillStyle = '#202c33'; g.beginPath(); g.roundRect(bx, by, 200, 84, 42); g.fill(); g.fillStyle = '#9fb3bb'; for (let i = 0; i < 3; i++) { const bn = Math.max(0, Math.sin(t * 6 - i * 0.9)); g.beginPath(); g.arc(bx + 58 + i * 42, by + 42 - bn * 9, 10, 0, 6.28); g.fill(); }
+    g.fillStyle = WA4_COL[nxt.m.who] || '#fff'; g.font = '500 26px Arial' + EF; g.textAlign = 'left'; g.fillText(nxt.m.who.split(' ')[0] + ' sedang mengetik…', bx + 12, by + 112); g.globalAlpha = 1; }
+  g.restore();
+  // input bar: Satria's own text is typed in here before it is sent
+  g.fillStyle = '#1f2c34'; g.fillRect(0, h - 200, w, 200); g.fillStyle = '#2a3942'; g.beginPath(); g.roundRect(36, h - 170, w - 190, 104, 52); g.fill();
+  const mine = WA4_MSGS.find((m) => m.mine && t >= m.type[0] - 0.4 && t < m.t); g.textAlign = 'left';
+  if (mine) { const u = cl((t - mine.type[0]) / (mine.type[1] - mine.type[0])), n = Math.floor(mine.text.length * (u * u * (3 - 2 * u) * 0.35 + u * 0.65)), tx = mine.text.slice(0, n); g.fillStyle = '#fff'; g.font = '400 40px Arial' + EF;
+    let shown = tx; while (g.measureText(shown).width > w - 330 && shown.length > 3) shown = shown.slice(2); if (shown !== tx) shown = '…' + shown; g.fillText(shown + (Math.floor(t * 2.2) % 2 ? '' : '|'), 90, h - 104); }
+  else { g.fillStyle = '#8696a0'; g.font = '400 40px Arial'; g.fillText('Ketik pesan', 90, h - 104); }
+  g.fillStyle = '#00a884'; g.beginPath(); g.arc(w - 78, h - 118, 52, 0, 6.28); g.fill(); g.fillStyle = '#0b141a'; g.beginPath(); g.moveTo(w - 98, h - 142); g.lineTo(w - 54, h - 118); g.lineTo(w - 98, h - 94); g.closePath(); g.fill();
+  g.restore(); }
+// the phone in Satria's hand (small copy of the chat on its screen)
+const PH4 = (() => { const g = new THREE.Group(); const body = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.155, 0.009), new THREE.MeshStandardMaterial({ color: '#1c1f24', roughness: 0.3, metalness: 0.4 })); g.add(body);
+  const c = document.createElement('canvas'); c.width = 270; c.height = 585; const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.068, 0.147), new THREE.MeshBasicMaterial({ map: tx, toneMapped: false })); scr.position.z = 0.0047; g.add(scr); g.userData = { c, tx, g2: c.getContext('2d') }; return g; })();
+prop(PH4);
+const WAY = { stool: LVT.stool, yaw: 0.3 };
+function wa(t, o = {}) {
+  for (const m of LVMV) m.o.position.z = -1.95;
+  sitOn(sat, WAY.stool, WAY.yaw, t); const f = basis(sat).f;
+  const out = ss(40.4, 41.3, t), tap = 0.5 + 0.5 * Math.sin(t * 9), typing = (t > 43.1 && t < 45.3) || (t > 65.0 && t < 66.8);
+  const pocket = at(sat, 'Hip', 0.26, -0.24, 0.14), pos = at(sat, 'Head', 0.4, -0.12, -0.30 + 0.015 * Math.sin(t * 1.4)), lift = pulse(47.0, 48.6, t) * 0.04;
+  const ph = pocket.clone().lerp(pos.clone().add(V3(0, lift, 0)), out);
+  armPalm(sat, 'R_', ph, 0.2, -0.4, 0.5);
+  if (t < 41.0) armPalm(sat, 'L_', at(sat, 'Hip', 0.26, 0.24, 0.14), 0.2, 0.4, -0.2); else armPalm(sat, 'L_', at(sat, 'R_Palm', 0.07, 0.03, 0.02 + (typing ? 0.025 * tap : 0.0)), 0.2, 0.4, -0.2);
+  PH4.visible = out > 0.02; PH4.position.copy(wpos(sat, 'R_Palm')).add(V3(0, 0.05, 0)); PH4.lookAt(wpos(sat, 'Head').add(V3(0, -0.02, 0))); PH4.scale.setScalar(1.9);
+  { const { c, tx, g2 } = PH4.userData; drawWA4(g2, c.width, c.height, t, {}); tx.needsUpdate = true; }
+  const sig = pulse(63.6, 66.0, t); if (sig > 0.01) { shrug(sat, sig * 0.6); tiltHead(sat, 0, 0.1 * sig, 0.1 * Math.sin((t - 63.6) * 3) * sig); }
+  const smile = pulse(75.6, 79.8, t); if (smile > 0.01) { tiltHead(sat, 0.14 * smile, 0, 0); shrug(sat, 0.5 * smile); }
+  if (t < 40.6) lookAtPoint(sat, headOf(sat).add(f.clone().multiplyScalar(1.5)).add(V3(0, 0.35 + 0.1 * Math.sin(t), 0)).addScaledVector(basis(sat).l, 0.6 * Math.sin(t * 0.6)), 0.6);
+  else if (t >= 70.0 && t < 74.6) lookAtPoint(sat, PH4.position.clone().lerp(headOf(sat).add(f.clone().multiplyScalar(1.5)), 0.25 * pulse(71, 73, t)), 0.6);
+  else lookAtPoint(sat, PH4.position, 0.62 - 0.12 * pulse(72.9, 74.8, t));
+  const expr = t < 41.0 ? 'thinking' : t < 43.0 ? 'tired' : t < 45.2 ? 'determined' : t < 49.6 ? 'happy' : t < 51.9 ? 'excited' : t < 54.8 ? 'happy' : t < 58.0 ? 'confused' : t < 60.7 ? 'annoyed' : t < 63.4 ? 'confused' : t < 66.7 ? 'tired' : t < 69.3 ? 'serious' : t < 72.4 ? 'embarrassed' : t < 75.4 ? 'tired' : 'happy';
+  face(sat, t, { expr, seed: 0.3 });
+  const win = WA4_WIN.some(([a, b]) => t >= a && t < b); if (win) STATE.full = (g, tt) => { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); drawWA4(g, W, H, tt, { big: 1 + 0.012 * (tt - (WA4_WIN.find(([a, b]) => tt >= a && tt < b) || [tt])[0]) }); };
+}
+// ================= outdoor: the yard in front of the yellow house, the NEXT MORNING (80.2-84.42): the team has gathered, Satria shows the map =================
+const YD = { U: V3(-3.4, 0, -17.2), S: V3(-5.6, 0, -19.4), R: V3(-5.9, 0, -16.7), A: V3(-7.5, 0, -17.2), Bd: V3(-8.9, 0, -18.0), M: V3(-4.2, 0, -15.9), door: V3(-7.8, 0, -13.2) };      // v2: Satria stands in FRONT of the team (toward the lens side, z -19.4); everybody faces him
 const PI = Math.PI, yawTo = (a, b) => yawFrom(a, b);
-// body 3/4 toward the lens, head on whoever matters (faces must be visible)
-const camYaw = (P, toward, k = 0.5) => PI + Math.sign(toward.x - P.x) * -k * -1;
 function holdMap(C, t, { show = true } = {}) {      // the opened map held upright in front of the waist/chest (front faces the viewer when show); anchor edge = bottom
   const f = basis(C).f, yaw = Math.atan2(f.x, f.z) + (show ? 0 : PI), p = at(C, 'Spine02', 0.26, 0, -0.3);
   MAPH.group.visible = true; MAPH.setUnroll(1); MAPH.group.position.copy(p); MAPH.group.quaternion.setFromAxisAngle(upV, yaw).multiply(new THREE.Quaternion().setFromAxisAngle(V3(1, 0, 0), PI / 2)); MAPH.group.scale.setScalar(0.8); }
-function yard(t) {
-  const S = YD.S, G = HERO.satria;
-  // ---- Satria steps out (39.1-43.6) and Ucup follows; the door opens first
-  if (G) G.setDoor(ss(38.7, 39.5, t) * (1 - 0));
-  const sp = [V3(-7.8, 0, -12.6), V3(-7.8, 0, -14.9), V3(-6.6, 0, -16.1), S.clone()], up = [V3(-7.8, 0, -12.0), V3(-7.8, 0, -14.9), V3(-5.6, 0, -16.3), YD.U.clone()];
-  const satYaw = PI + 0.6, ucYaw = PI + 0.45;
-  if (t < 44.0) { pathWalk(sat, sp, 39.1, 43.7, t, { yaw1: satYaw }); pathWalk(ucup, up, 39.8, 44.0, t, { yaw1: ucYaw }); }
-  else { idle(sat, S, satYaw, t); idle(ucup, YD.U, ucYaw, t); }
-  // ---- friends: each busy with their own little thing until Satria calls (45.26), then they turn to him
-  const call = ss(45.3, 46.0, t);
-  const act = (C, P, yaw0, clipName, off) => { place(C, P, lerpYaw(yaw0, yawTo(P, S) , 0)); play(C, clipName, t * 0.8 + off); };
-  // Reyhan: stretches / then excited jump at 49.7
-  place(rey, YD.R, PI - 0.45); if (t < 49.66) play(rey, t < 45.3 ? 'warm_up' : 'standing_relax', t * 0.8); else play(rey, 'cheer', Math.min(t - 49.66, 2.6) , { loop: false });
-  if (t > 52.8) play(rey, 'standing_relax', t * 0.8 + 2);
-  place(adit, YD.A, PI - 0.4); play(adit, 'standing_relax', t * 0.8 + 1); if (t < 45.3) { const k = pulse(41.5, 43.0, t); if (k > 0.01) hand(adit, 'R_', at(adit, 'Head', 0.12, -0.05, 0.0).lerp(at(adit, 'Hip', 0.2, -0.2, 0.3), 1 - k)); }
-  place(budi, YD.Bd, PI - 0.35); play(budi, t < 45.3 ? 'wait' : 'standing_relax', t * 0.8 + 3);
-  place(mawar, YD.M, PI - 0.3); play(mawar, 'standing_relax', t * 0.8 + 4);
-  if (t < 45.3) { const k = pulse(40.2, 41.8, t) + pulse(43.3, 44.6, t); if (k > 0.01) hand(mawar, 'R_', at(mawar, 'Head', 0.05, -0.1, 0.12).lerp(at(mawar, 'Hip', 0.2, -0.2, 0.3), 1 - Math.min(1, k))); }
-  // ---- 45.26-49.44 Satria calls them: open hand beckons; 66.8 points a finger "besok kumpul"
-  const beck = pulse(45.5, 48.9, t); if (beck > 0.01) hand(sat, 'L_', at(sat, 'Hip', 0.4, 0.15, 0.55 + 0.06 * Math.sin(t * 5)).lerp(at(sat, 'Hip', 0.1, 0.18, 0.1), 1 - beck), { n: V3(0, 1, 0) });
-  const fin = pulse(66.9, 69.0, t); if (fin > 0.01) pointAt(sat, 'R_', V3(YD.M.x, 1.0, YD.M.z));
-  const sigh = pulse(63.6, 66.2, t); if (sigh > 0.01) { shrug(sat, sigh * 0.8); tiltHead(sat, 0, 0, 0.12 * Math.sin((t - 63.6) * 4.5) * sigh); }
-  // ---- Reyhan 49.66: arms up (cheer clip). Adit 54.8-60.4: arms crossed, chin up. Budi 60.8-63.2: rubs hands. Mawar 69.3-74.7: tidies hair, brushes her skirt
-  const ac = pulse(54.9, 60.4, t); if (ac > 0.01) { armsCrossed(adit); tiltHead(adit, 0, -0.05 * ac, 0); }
-  const sg = pulse(57.6, 58.8, t); if (sg > 0.01) hand(adit, 'R_', at(adit, 'Head', 0.12, -0.06, -0.02).lerp(at(adit, 'Hip', 0.3, -0.1, 0.4), 1 - sg));
-  const rb = pulse(61.0, 63.0, t); if (rb > 0.01) rubHands(budi, t);
-  const hr = pulse(69.6, 72.0, t); if (hr > 0.01) { hand(mawar, 'R_', at(mawar, 'Head', 0.02, -0.12, 0.14 + 0.02 * Math.sin(t * 6)).lerp(at(mawar, 'Hip', 0.2, -0.2, 0.3), 1 - hr)); tiltHead(mawar, 0.1 * hr, 0, 0); }
-  const sk = pulse(72.2, 74.4, t); if (sk > 0.01) hand(mawar, 'L_', at(mawar, 'Hip', 0.14, 0.12, -0.05 + 0.04 * Math.sin(t * 7)).lerp(at(mawar, 'Hip', 0.1, 0.2, 0.1), 1 - sk));
-  // ---- gaze: everybody looks at the speaker (heads), Satria at whoever he addresses
-  const sp_ = spkAt(t + 0.02), who = { REYHAN: rey, ADIT: adit, BUDI: budi, MAWAR: mawar, UCUP: ucup, SATRIA: sat }[sp_];
-  const faceAt = (C) => { if (C === sat) { lookAtPoint(sat, who && who !== sat ? headOf(who) : cam.position, 0.7); return; } if (t < 45.3) return; lookAtPoint(C, who && who !== C ? headOf(who) : headOf(sat), 0.65); };
-  for (const C of [sat, ucup, rey, adit, budi, mawar]) if (C !== sat || t > 44) faceAt(C);
-  if (t < 44 && t > 41) lookAtPoint(sat, headOf(rey), 0.5);
-  // ---- ending of S5 (80.4-84.4): Satria shows the map to the team and points
-  if (t >= 80.2) { holdMap(sat, t, { show: true }); hand(sat, 'R_', at(sat, 'Spine02', 0.3, -0.28, -0.05), { n: V3(0, 0, 1) }); hand(sat, 'L_', at(sat, 'Spine02', 0.3, 0.28, -0.05), { n: V3(0, 0, 1) }); }
-  // ---- 75.2-80.0 narration: "tim paling nggak meyakinkan": every one keeps being themselves (Ucup bounces, Reyhan poses, Budi scratches, Adit adjusts glasses, Mawar checks her hair, Satria deadpan)
-  if (t >= 75.2 && t < 80.2) { const k = pulse(75.4, 79.8, t);
-    if (ucup.root.visible) { ucup.root.position.y += Math.abs(Math.sin((t - 75.2) * 4)) * 0.07 * k; ucup.root.updateMatrixWorld(true); }
-    scratchHead(budi, 'R_', t, pulse(76.0, 78.0, t)); const ad = pulse(76.4, 77.8, t); if (ad > 0.01) hand(adit, 'R_', at(adit, 'Head', 0.12, -0.06, -0.02).lerp(at(adit, 'Hip', 0.3, -0.1, 0.4), 1 - ad));
-    const mh = pulse(77.6, 79.4, t); if (mh > 0.01) hand(mawar, 'R_', at(mawar, 'Head', 0.02, -0.12, 0.14).lerp(at(mawar, 'Hip', 0.2, -0.2, 0.3), 1 - mh));
-    const rp = pulse(75.6, 77.6, t); if (rp > 0.01) { hand(rey, 'R_', at(rey, 'Hip', 0.2, -0.3, 0.3 * rp)); hand(rey, 'L_', at(rey, 'Hip', 0.2, 0.3, 0.3 * rp)); } if (t < 80.2) { armsCrossed(sat); } }
-  // ---- expressions
-  const ex = (C, o) => face(C, t, o);
-  ex(sat, { expr: t < 43.7 ? 'thinking' : t < 49.5 ? 'excited' : t < 63.4 ? 'happy' : t < 66.7 ? 'tired' : t < 69.3 ? 'serious' : t < 75.2 ? 'neutral' : t < 80.4 ? 'smug' : 'determined' });
-  ex(ucup, { expr: t < 45.3 ? 'senang' : t < 60 ? 'senang' : 'normal' });
-  ex(rey, { mouth: t < 49.66 ? 'smile' : 'open' }); ex(adit, { mouth: t > 54.8 && t < 60.4 ? 'flat' : 'smile', brows: t > 54.8 && t < 60.4 ? 'up' : undefined }); ex(budi, { mouth: 'flat' });
-  ex(mawar, { expr: t < 69.3 ? 'cuek' : t < 74.7 ? 'smug' : 'cuek' });
+const YDP = { SATRIA: YD.S, UCUP: YD.U, REYHAN: YD.R, ADIT: YD.A, BUDI: YD.Bd, MAWAR: YD.M };
+function yardMeet(t) {
+  const G = HERO.satria; if (G) G.setDoor(0);
+  const ords = { SATRIA: sat, UCUP: ucup, REYHAN: rey, ADIT: adit, BUDI: budi, MAWAR: mawar }, base = { SATRIA: PI + 0.2, UCUP: PI + 0.6, REYHAN: PI + 0.25, ADIT: PI + 0.1, BUDI: PI - 0.1, MAWAR: PI - 0.6 };
+  for (const [n, C] of Object.entries(ords)) { const P = YDP[n]; place(C, P, n === 'SATRIA' ? lerpYaw(base[n], yawTo(P, V3(-6.0, 0, -17.2)), ss(80.2, 80.9, t)) : lerpYaw(base[n], yawTo(P, YD.S), 0.8 * ss(80.2, 81.0, t))); play(C, n === 'REYHAN' && t > 81.1 && t < 82.2 ? 'cheer' : 'standing_relax', n === 'REYHAN' && t > 81.1 ? Math.min(t - 81.1, 2.6) : t * 0.8 + CAST.indexOf(C) * 1.3, n === 'REYHAN' && t > 81.1 ? { loop: false } : {}); }
+  const sp_ = spkAt(t + 0.02);
+  holdMap(sat, t, { show: true }); hand(sat, 'R_', at(sat, 'Spine02', 0.3, -0.28, -0.05), { n: V3(0, 0, 1) }); hand(sat, 'L_', at(sat, 'Spine02', 0.3, 0.28, -0.05), { n: V3(0, 0, 1) });
+  const pt = pulse(83.0, 84.3, t); if (pt > 0.01) hand(sat, 'R_', at(sat, 'Spine02', 0.36, -0.1, 0.18 * pt), { n: V3(0, 0, 1) });
+  for (const [n, C] of Object.entries(ords)) { if (n === 'SATRIA') lookAtPoint(sat, t < 82.2 ? V3(-6.6, 1.0, -17.4).lerp(headOf(ucup), 0.4) : cam.position, 0.6); else lookAtPoint(C, headOf(sat), 0.6); }
+  const nod = pulse(81.2, 82.2, t); for (const C of [ucup, rey, budi]) if (nod > 0.01) tiltHead(C, 0, 0.12 * Math.sin((t - 81.2) * 8) * nod, 0);
+  face(sat, t, { expr: t < 82.0 ? 'determined' : 'excited' }); face(ucup, t, { expr: 'senang' }); face(rey, t, { mouth: 'smile' }); face(adit, t, { mouth: 'smile', brows: 'up' }); face(budi, t, { mouth: 'smile' }); face(mawar, t, { expr: 'cuek' });
 }
 
 // ================= banyan clearing (S8-S10, 134-186 s): the team arrives, finds the X at the roots, digs, finds the pipe =================
@@ -136,7 +242,9 @@ const DP = DIG.pos;                       // dig centre (world), the pit is in f
 const CLR = { sat: V3(-0.95, 0, 1.0), ucup: V3(0.95, 0, 1.0), adit: V3(-2.1, 0, -0.1), rey: V3(2.1, 0, -0.1), budi: V3(-0.7, 0, -1.1), mawar: V3(3.5, 0, 1.9) };
 const CLY = { sat: 0.5, ucup: -0.5, adit: 0.75, rey: -0.75, budi: 0.3, mawar: -0.35 };      // yaw: faces the lens, turned toward the pit (3/4: faces visible)
 const clrPos = (n) => { const p = DP.clone().add(CLR[n]); p.y = gYb(p.x, p.z); return p; };
-const CCAST = { sat, ucup, adit, rey, budi, mawar };
+const CCAST = { sat, ucup, adit, rey, budi, mawar }, CNAME = { sat: 'SATRIA', ucup: 'UCUP', adit: 'ADIT', rey: 'REYHAN', budi: 'BUDI', mawar: 'MAWAR' };
+const clPosByName = (nm) => { const k = Object.keys(CNAME).find((x) => CNAME[x] === nm); return k ? DP.clone().add(CLR[k]) : null; };
+const DIGGER = (n, t) => t >= 164.4 && (n === 'sat' || n === 'ucup' || (n === 'rey' && t >= 176.3));
 const ARR = { sat: [136.1, 141.0], ucup: [136.5, 141.2], adit: [135.9, 140.7], rey: [136.3, 141.1], budi: [137.0, 141.7], mawar: [137.3, 142.1] };
 function shovelPose(g, tip, h, spin = 0) { g.visible = true; g.position.copy(tip); g.quaternion.setFromUnitVectors(V3(0, 1, 0), h.clone().normalize()); g.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(V3(0, 1, 0), spin)); g.updateMatrixWorld(true); }
 // one digging stroke cycle (period 1.5 s): lift (back) -> plunge into the pit -> lever -> toss to the mound (-x side)
@@ -157,7 +265,7 @@ function clearing(t) {
   const u = ss(164.6, 182.0, t); SITE.setDig(t < 163 ? 0 : u); XMARK.visible = t > 143 && t < 166;
   const tree = BG.c.clone().add(V3(0, 5.5, 0));
   for (const n of Object.keys(CCAST)) { const C = CCAST[n], a = ARR[n], tp = clrPos(n), start = V3(BG.c.x + 9.5 + CLR[n].x * 0.2, 0, DP.z + 4.5 + CLR[n].z * 0.5 + (n === 'mawar' ? 1 : 0)), lin = cl((t - a[0]) / (a[1] - a[0])), e = lin * lin * (3 - 2 * lin) * 0.3 + lin * 0.7, p = start.clone().lerp(tp, e); p.y = gYb(p.x, p.z); const mv = lin > 0 && lin < 1;
-    const trav = yawFrom(start, tp); const yaw = t < a[0] ? trav : lerpYaw(trav, CLY[n], ss(0.78, 1, lin)); place(C, t < a[0] ? start : p, yaw); if (mv) play(C, 'walk', (t - a[0]) * 1.1 + ['sat', 'ucup', 'adit', 'rey', 'budi', 'mawar'].indexOf(n) * 0.7); else play(C, 'standing_relax', t * 0.8 + ['sat', 'ucup', 'adit', 'rey', 'budi', 'mawar'].indexOf(n) * 1.3);
+    const trav = yawFrom(start, tp); const yFin = DIGGER(n, t) ? lerpYaw(CLY[n], yawFrom(p, DP) , 0.45) : orientAt(CNAME[n], t, clPosByName, CLY[n], 0.45), yaw = t < a[0] ? trav : lerpYaw(trav, yFin, ss(0.78, 1, lin)); place(C, t < a[0] ? start : p, yaw); if (mv) play(C, 'walk', (t - a[0]) * 1.1 + ['sat', 'ucup', 'adit', 'rey', 'budi', 'mawar'].indexOf(n) * 0.7); else play(C, 'standing_relax', t * 0.8 + ['sat', 'ucup', 'adit', 'rey', 'budi', 'mawar'].indexOf(n) * 1.3);
     if (t < 142.3) { if (t > 136.5) lookAtPoint(C, tree, 0.55); else lookAtPoint(C, tree, 0.3); } }
   // 134.2-142: nobody on screen before they walk in (they are placed far at the right edge until their start): hide the ones that have not started
   for (const n of Object.keys(CCAST)) if (t < ARR[n][0] - 0.01) CCAST[n].root.visible = CCAST[n].blob.visible = false;

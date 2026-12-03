@@ -1,8 +1,17 @@
-// ================= P1 S5 THE TREASURE HUNT TEAM (75.18 - 84.42): lanjutan S4. Narasi (75.2-80.0): enam karakter, tiap orang sibuk dengan wataknya; 80.4 Satria menunjukkan peta dan mengajak mulai. =================
+// ================= P1 S5 TIM LENGKAP (75.18 - 80.2): narasi "Akhirnya, lengkap sudah tim pencari harta karun paling nggak meyakinkan di Kampung Gajelu." Satria tersenyum pasrah (masih di rumah, memegang HP). =================
 {
-scn({ id: 'p1_s05', t0: 75.18, t1: 84.42, indoor: false,
+scn({ id: 'p1_s05', t0: 75.18, t1: 80.2, indoor: true,
   segs: [
-    { t0: 75.18, t1: 80.34, keys: [K(75.18, V3(-3.8, 2.1, -25.0), V3(-6.0, 1.0, -17.0), 42, 'flow'), K(80.34, V3(-7.4, 2.1, -24.6), V3(-6.0, 1.0, -17.0), 42)] },         // P1-13 slow orbit (6 characters, 2 rows deep, each doing their own thing)
-    { t0: 80.34, t1: 84.42, keys: [K(80.34, V3(-2.7, 1.45, -22.3), V3(-4.5, 1.1, -16.6), 36, 'inout'), K(84.42, V3(-2.9, 1.42, -21.4), V3(-4.5, 1.15, -16.6), 36)] },       // P1-14 Satria holds up the map
+    CU('sat', 75.18, 78.0, { hf0: 1.48, hf1: 1.33, ang: 0.45 }),
+    CU('sat', 78.0, 80.2, { hf0: 1.25, hf1: 1.09, ang: 0.4, flip: true }),
   ],
-  perform(t) { yard(t); } }); }
+  perform(t) { wa(t); } }); }
+// ================= P1 S5b ESOK PAGI (80.2 - 84.42): kelompok sudah kumpul di halaman rumah kuning; "Oke, semuanya udah siap? Kita mulai dari lokasi pertama yang ada di peta." =================
+{ const nz = V3(0, 0, -1);
+scn({ id: 'p1_s05b', t0: 80.2, t1: 84.42, indoor: false,
+  segs: [
+    CU('sat', 80.2, 82.1, { hf0: 1.40, hf1: 1.26, ang: 0.5 }),                                                          // "Oke, semuanya udah siap?"
+    CU('rey', 82.1, 83.1, { hf0: 1.45, hf1: 1.35, ang: 0.5, pref: nz }),                                                         // the team answers (Reyhan cheers, from Satria's side)
+    CU('sat', 83.1, 84.42, { hf0: 1.3, hf1: 1.1, ang: 0.5, chest: true, noTop: true, fy: 0.5, dy: 0.05 }),             // the map held up: "lokasi pertama yang ada di peta"
+  ],
+  perform(t) { yardMeet(t); } }); }

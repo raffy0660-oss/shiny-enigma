@@ -1,0 +1,250 @@
+{
+ "push-in-pelan": {
+  "target": {
+   "zoom_total_pct": 7.8,
+   "zoom_puncak_pct_s": 4.5,
+   "sumber": "K median 825 kejadian"
+  },
+  "ukur": {
+   "zoom_total_pct": 6.8,
+   "zoom_puncak_pct_s": 3.67,
+   "pan_total_pct": -0.0,
+   "pan_puncak_pct_s": 0.12,
+   "tilt_total_pct": 0.05,
+   "tilt_puncak_pct_s": 0.11,
+   "roll_total_deg": 0.03,
+   "sway_rms_pct": 0.008,
+   "sway_frek_puncak_hz": 0.89
+  }
+ },
+ "snap-zoom-in": {
+  "target": {
+   "zoom_total_pct": 24.6,
+   "zoom_puncak_pct_s": 75.5,
+   "sumber": "K median 11 kejadian"
+  },
+  "ukur": {
+   "zoom_total_pct": 24.6,
+   "zoom_puncak_pct_s": 69.1,
+   "pan_total_pct": 0.09,
+   "pan_puncak_pct_s": 0.29,
+   "tilt_total_pct": 0.03,
+   "tilt_puncak_pct_s": 0.12,
+   "roll_total_deg": -0.04,
+   "sway_rms_pct": 0.01,
+   "sway_frek_puncak_hz": 0.84
+  }
+ },
+ "pull-out-cepat": {
+  "target": {
+   "zoom_total_pct": -40.4,
+   "zoom_puncak_pct_s": 76,
+   "sumber": "K median 16 kejadian (dolly, parallax 12/16)"
+  },
+  "ukur": {
+   "zoom_total_pct": -38.65,
+   "zoom_puncak_pct_s": 59.89,
+   "pan_total_pct": -0.17,
+   "pan_puncak_pct_s": 0.49,
+   "tilt_total_pct": -1.17,
+   "tilt_puncak_pct_s": 1.61,
+   "roll_total_deg": -0.09,
+   "sway_rms_pct": 0.05,
+   "sway_frek_puncak_hz": 0.48
+  }
+ },
+ "pan": {
+  "target": {
+   "pan_total_pct": 8.2,
+   "pan_puncak_pct_s": 17.5,
+   "sumber": "K median 57"
+  },
+  "ukur": {
+   "zoom_total_pct": 0.01,
+   "zoom_puncak_pct_s": 0.19,
+   "pan_total_pct": -8.24,
+   "pan_puncak_pct_s": 14.2,
+   "tilt_total_pct": 0.01,
+   "tilt_puncak_pct_s": 0.03,
+   "roll_total_deg": -0.0,
+   "sway_rms_pct": 0.732,
+   "sway_frek_puncak_hz": 0.51
+  }
+ },
+ "tilt": {
+  "target": {
+   "tilt_total_pct": 6.85,
+   "tilt_puncak_pct_s": 12.8,
+   "sumber": "K median 46"
+  },
+  "ukur": {
+   "zoom_total_pct": -0.06,
+   "zoom_puncak_pct_s": 0.43,
+   "pan_total_pct": -0.02,
+   "pan_puncak_pct_s": 0.05,
+   "tilt_total_pct": 7.05,
+   "tilt_puncak_pct_s": 7.86,
+   "roll_total_deg": 0.04,
+   "sway_rms_pct": 0.351,
+   "sway_frek_puncak_hz": 0.42
+  }
+ },
+ "truck": {
+  "target": {
+   "pan_total_pct": 12.1,
+   "pan_puncak_pct_s": 17.9,
+   "sumber": "K median 103 (parallax)"
+  },
+  "ukur": {
+   "zoom_total_pct": 1.02,
+   "zoom_puncak_pct_s": 1.16,
+   "pan_total_pct": -12.51,
+   "pan_puncak_pct_s": 9.24,
+   "tilt_total_pct": 0.14,
+   "tilt_puncak_pct_s": 0.13,
+   "roll_total_deg": 2.11,
+   "sway_rms_pct": 0.324,
+   "sway_frek_puncak_hz": 0.34
+  }
+ },
+ "crane": {
+  "target": {
+   "tilt_total_pct": 9.6,
+   "tilt_puncak_pct_s": 13.1,
+   "sumber": "K median 72 (parallax)"
+  },
+  "ukur": {
+   "zoom_total_pct": 6.27,
+   "zoom_puncak_pct_s": 4.68,
+   "pan_total_pct": 0.07,
+   "pan_puncak_pct_s": 0.09,
+   "tilt_total_pct": 9.46,
+   "tilt_puncak_pct_s": 6.68,
+   "roll_total_deg": 0.23,
+   "sway_rms_pct": 0.227,
+   "sway_frek_puncak_hz": 0.34
+  }
+ },
+ "roll": {
+  "target": {
+   "roll_total_deg": 3.2,
+   "sumber": "K median 128"
+  },
+  "ukur": {
+   "zoom_total_pct": 0.01,
+   "zoom_puncak_pct_s": 0.31,
+   "pan_total_pct": -0.05,
+   "pan_puncak_pct_s": 0.17,
+   "tilt_total_pct": 0.01,
+   "tilt_puncak_pct_s": 0.07,
+   "roll_total_deg": 2.77,
+   "sway_rms_pct": 0.009,
+   "sway_frek_puncak_hz": 1.35
+  }
+ },
+ "handheld": {
+  "target": {
+   "sway_rms_pct": 0.047,
+   "sumber": "K shot wide (51 sampel berlabel) median 0,047 %; close-up 0,11 %"
+  },
+  "ukur": {
+   "zoom_total_pct": -0.08,
+   "zoom_puncak_pct_s": 0.27,
+   "pan_total_pct": 0.22,
+   "pan_puncak_pct_s": 0.69,
+   "tilt_total_pct": -0.08,
+   "tilt_puncak_pct_s": 0.57,
+   "roll_total_deg": 0.01,
+   "sway_rms_pct": 0.049,
+   "sway_frek_puncak_hz": 0.5
+  }
+ },
+ "jolt": {
+  "target": {
+   "pan_total_pct": 12.3,
+   "zoom_total_pct": 7,
+   "sumber": "c3ca6f3f 90,8 s (fit f 2,5 Hz, k 8/s)"
+  },
+  "ukur": {
+   "zoom_total_pct": 7.07,
+   "zoom_puncak_pct_s": 35.07,
+   "pan_total_pct": -12.6,
+   "pan_puncak_pct_s": 65.16,
+   "tilt_total_pct": 0.01,
+   "tilt_puncak_pct_s": 0.1,
+   "roll_total_deg": -0.04,
+   "sway_rms_pct": 2.671,
+   "sway_frek_puncak_hz": 1.02
+  }
+ },
+ "settle": {
+  "target": {
+   "pan_total_pct": 8.15,
+   "pan_puncak_pct_s": 15,
+   "sumber": "K median 25 (laju awal 15 %/s rata 0-0,6 s)"
+  },
+  "ukur": {
+   "zoom_total_pct": -0.05,
+   "zoom_puncak_pct_s": 0.3,
+   "pan_total_pct": -8.1,
+   "pan_puncak_pct_s": 35.2,
+   "tilt_total_pct": -0.01,
+   "tilt_puncak_pct_s": 0.08,
+   "roll_total_deg": -0.02,
+   "sway_rms_pct": 0.84,
+   "sway_frek_puncak_hz": 0.64
+  }
+ },
+ "kick": {
+  "target": {
+   "zoom_total_pct": 32,
+   "zoom_puncak_pct_s": 55.3,
+   "sumber": "K median 15 (diam 3,96 s dulu)"
+  },
+  "ukur": {
+   "zoom_total_pct": 31.64,
+   "zoom_puncak_pct_s": 44.91,
+   "pan_total_pct": 0.02,
+   "pan_puncak_pct_s": 0.25,
+   "tilt_total_pct": 0.05,
+   "tilt_puncak_pct_s": 0.11,
+   "roll_total_deg": 0.04,
+   "sway_rms_pct": 0.008,
+   "sway_frek_puncak_hz": 0.91
+  }
+ },
+ "arc": {
+  "target": {
+   "catatan": "orbit tidak bisa diukur langsung (kandidat parallax+pan, residu 4,6x)"
+  },
+  "ukur": {
+   "zoom_total_pct": -1.08,
+   "zoom_puncak_pct_s": 1.78,
+   "pan_total_pct": 14.32,
+   "pan_puncak_pct_s": 9.24,
+   "tilt_total_pct": 0.18,
+   "tilt_puncak_pct_s": 0.23,
+   "roll_total_deg": 7.89,
+   "sway_rms_pct": 0.312,
+   "sway_frek_puncak_hz": 0.34
+  }
+ },
+ "whip-ref": {
+  "target": {
+   "pan_total_pct": 47.75,
+   "pan_puncak_pct_s": 155,
+   "sumber": "K median 10 (JANGAN dipakai)"
+  },
+  "ukur": {
+   "zoom_total_pct": 0.56,
+   "zoom_puncak_pct_s": 2.48,
+   "pan_total_pct": -47.7,
+   "pan_puncak_pct_s": 197.79,
+   "tilt_total_pct": 0.05,
+   "tilt_puncak_pct_s": 0.21,
+   "roll_total_deg": 0.01,
+   "sway_rms_pct": 10.759,
+   "sway_frek_puncak_hz": 0.86
+  }
+ }
+}

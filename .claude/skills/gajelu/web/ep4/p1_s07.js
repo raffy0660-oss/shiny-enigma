@@ -1,21 +1,29 @@
-// ================= P1 S7 THE WRONG WAY (109.62 - 134.18): depan rumah warga (set buildWargaFront di (300,0,-90)). Kelompok berhenti canggung, pemilik rumah (amba.glb, label "PEMILIK RUMAH") menegur dari ambang pintu, Reyhan keceplosan, Adit "Gue tahu!". =================
+// ================= (v2 close-ups per speaker + facing pairs) P1 S7 THE WRONG WAY (109.62 - 134.18): depan rumah warga (set buildWargaFront di (300,0,-90)). Kelompok berhenti canggung, pemilik rumah (amba.glb, label "PEMILIK RUMAH") menegur dari ambang pintu, Reyhan keceplosan, Adit "Gue tahu!". =================
 { const Z0 = 8.0, FR = { sat: [-0.4, Z0], adit: [-1.6, Z0 + 0.2], rey: [-2.8, Z0], budi: [-3.8, Z0 + 1.0], mawar: [-5.0, Z0 + 0.8], ucup: [0.8, Z0 + 0.9] };
   const CS = { sat, adit, rey, budi, mawar, ucup }, PHS = { sat: 0.9, adit: 0, rey: 0.4, budi: 0.2, mawar: 0.1, ucup: 0.65 };
   const OWN = WARGA_SPOT.clone(), IN = WF.group.localToWorld(V3(WF.ownerSpot.x, 0.16, 0.9));
   const tgtW = (n) => WFW(FR[n][0], 0, FR[n][1]), arr = (n) => WFW(FR[n][0] + 7.5 + PHS[n] * 2, 0, FR[n][1] - 0.2 * (PHS[n] > 0.5 ? -1 : 1));
-  const H = (x, y, z) => WFW(x, y, z);
+  const H = (x, y, z) => WFW(x, y, z), NZ = V3(0, 0, -1);
+  const posS7 = (nm) => ({ SATRIA: tgtW('sat'), ADIT: tgtW('adit'), REYHAN: tgtW('rey'), BUDI: tgtW('budi'), MAWAR: tgtW('mawar'), UCUP: tgtW('ucup'), 'PEMILIK RUMAH': OWN })[nm];
 scn({ id: 'p1_s07', t0: 109.62, t1: 134.24, indoor: false,
   segs: [
-    { t0: 109.62, t1: 115.14, keys: [K(109.62, H(1.2, 1.5, 2.9), H(-2.0, 1.1, 8.3), 42, 'inout'), K(115.14, H(0.8, 1.5, 3.2), H(-2.0, 1.1, 8.3), 40)] },                       // P1-18 group stops awkwardly (house side: faces visible)
-    { t0: 115.14, t1: 117.7, keys: [K(115.14, H(3.4, 1.7, 12.0), H(-1.3, 1.5, 2.3), 32, 'inout'), K(117.7, H(3.2, 1.7, 11.4), H(-1.3, 1.5, 2.3), 31)] },                       // P1-19 over the group's shoulders: the owner at the door scolds
-    { t0: 117.7, t1: 124.52, keys: [K(117.7, H(0.4, 1.45, 2.8), H(-1.0, 1.15, 8.2), 38, 'inout'), K(124.52, H(0.2, 1.4, 3.3), H(-1.2, 1.15, 8.2), 38)] },                     // P1-20 Satria apologises, Reyhan blurts "harta karun"
-    { t0: 124.52, t1: 134.24, keys: [K(124.52, H(1.0, 1.5, 2.8), H(-2.4, 1.15, 8.4), 42, 'inout'), K(133.2, H(0.8, 1.45, 3.2), H(-2.4, 1.15, 8.4), 40), K(134.24, H(0.8, 1.45, 3.2), H(-2.4, 1.15, 8.4), 40)] },   // P1-21 punchlines held
+    CU('rey', 109.62, 112.55, { move: true, hf0: 1.52, hf1: 1.36, ang: 0.5, pref: NZ }),                                                   // "Dit, kok kita malah sampai depan rumah orang?" (he walks in and stops; the house is behind the lens)
+    CU('adit', 112.55, 115.1, { hf0: 1.40, hf1: 1.29, ang: 0.45, pref: NZ }),                                                               // "Ini mungkin jalur alternatif."
+    CU('amba', 115.1, 116.55, { hf0: 1.64, hf1: 1.48, ang: 0.35, pref: V3(0, 0, 1), dy: -0.45, fy: 0.38 }),                                  // "Woy! Kalian mau ngapain ..." the owner, low angle, from the team's side
+    CU('sat', 116.55, 120.1, { hf0: 1.40, hf1: 1.21, ang: 0.45, pref: NZ }),                                                                // Satria's shock, then "Maaf, Pak, kami cuma lagi nyari jalan."
+    CU('rey', 120.1, 122.3, { hf0: 1.44, hf1: 1.33, ang: 0.5, pref: NZ, flip: true }),                                                      // "Iya, Pak, kami nyari harta karun."
+    CU('sat', 122.3, 124.45, { hf0: 1.36, hf1: 1.25, ang: 0.5, pref: NZ, flip: true }),                                                     // "Reyhan! Nggak usah diumbar semuanya!"
+    CU('budi', 124.45, 126.5, { hf0: 1.44, hf1: 1.33, ang: 0.5, pref: NZ }),                                                                // "Lah, emang harta karunnya rahasia?"
+    CU('adit', 126.5, 128.3, { hf0: 1.40, hf1: 1.29, ang: 0.45, pref: NZ, flip: true }),                                                    // "Sepertinya kita salah mengambil jalur."
+    INS(128.3, 131.25, [H(1.6, 1.3, 6.4), OWN.clone().add(V3(0.2, 1.1, 0)), 28], [H(1.3, 1.3, 5.9), OWN.clone().add(V3(0.2, 1.1, 0)), 28]),       // cutaway: the owner goes in and the door closes (Adit's line goes on)
+    CU('rey', 131.25, 133.3, { hf0: 1.44, hf1: 1.33, ang: 0.5, pref: NZ }),                                                                 // "Bahasa gampangnya nyasar."
+    CU('adit', 133.3, 134.24, { hf0: 1.33, hf1: 1.17, ang: 0.4, pref: NZ, flip: true }),                                                     // "Gue tahu!"
   ],
   perform(t) {
     const T0 = 109.62; WF.H.setGate(0); const door = 0.8 * (1 - ss(129.4, 130.6, t)); WF.H.setDoor(door);
     // the team: walks in from the right and stops by 111.6, then stays; each turns to the house (-z), faces toward the lens
     for (const n of Object.keys(CS)) { const C = CS[n], a = arr(n), b = tgtW(n), lin = cl((t - (T0 - 1.2 - PHS[n] * 0.4)) / 3.2), u = lin * lin * (3 - 2 * lin) * 0.3 + lin * 0.7, p = a.clone().lerp(b, u), mv = lin > 0 && lin < 1;
-      const yaw = mv ? lerpYaw(-PI / 2, PI, ss(0.8, 1, lin)) : PI + (n === 'sat' ? 0.15 : n === 'rey' ? -0.12 : 0) ; place(C, p, yaw); if (mv) play(C, 'walk', (t - T0) * 1.1 + PHS[n] * 3); else play(C, 'standing_relax', t * 0.8 + PHS[n] * 4); }
+      const yaw = mv ? lerpYaw(-PI / 2, PI, ss(0.8, 1, lin)) : orientAt(({ sat: 'SATRIA', adit: 'ADIT', rey: 'REYHAN', budi: 'BUDI', mawar: 'MAWAR', ucup: 'UCUP' })[n], t, posS7, PI + (n === 'sat' ? 0.15 : n === 'rey' ? -0.12 : 0), 0.4); place(C, p, yaw); if (mv) play(C, 'walk', (t - T0) * 1.1 + PHS[n] * 3); else play(C, 'standing_relax', t * 0.8 + PHS[n] * 4); }
     holdMap(adit, t, { show: false }); hand(adit, 'L_', at(adit, 'Spine02', 0.3, 0.28, -0.05), { n: V3(0, 0, 1) }); hand(adit, 'R_', at(adit, 'Spine02', 0.3, -0.28, -0.05), { n: V3(0, 0, 1) });
     // ---- the owner (amba): stands at the door, arms crossed; scolds with the finger 115.2-117.4; goes in at 128.4-129.6 and the door closes
     const go = ss(128.3, 129.7, t); const op = OWN.clone().lerp(IN, go); place(amba, op, 0); play(amba, t > 115.1 && t < 117.6 ? 'angry_02' : 'standing_relax', t * 0.8);
@@ -34,7 +42,8 @@ scn({ id: 'p1_s07', t0: 109.62, t1: 134.24, indoor: false,
     const tw = pulse(133.4, 134.1, t); if (tw > 0.01) hand(adit, 'R_', at(adit, 'Head', 0.1, -0.12, 0.2 * tw + 0.1));
     // ---- gaze: house/owner first, then the speaker, Satria/Mawar glance at the lens
     const who = { ADIT: adit, REYHAN: rey, BUDI: budi, SATRIA: sat, MAWAR: mawar, UCUP: ucup }[spkAt(t + 0.02)], spkOwner = spkAt(t + 0.02) === 'PEMILIK RUMAH';
-    for (const n of Object.keys(CS)) { const C = CS[n]; if (spkOwner || (t > 115.1 && t < 117.8)) lookAtPoint(C, headOf(amba), 0.6); else if (who && who !== C) lookAtPoint(C, headOf(who), 0.55); else lookAtPoint(C, cam.position, 0.3); }
+    { const dn = dlgNow(t + 0.02), NMS = { ADIT: adit, REYHAN: rey, BUDI: budi, SATRIA: sat, MAWAR: mawar, UCUP: ucup, 'PEMILIK RUMAH': amba };
+    for (const n of Object.keys(CS)) { const C = CS[n]; if (spkOwner || (t > 115.1 && t < 117.8)) lookAtPoint(C, headOf(amba), 0.6); else if (who && who !== C) lookAtPoint(C, headOf(who), 0.6); else if (dn && dn.lis && NMS[dn.lis]) lookAtPoint(C, headOf(NMS[dn.lis]), 0.6); else lookAtPoint(C, cam.position, 0.3); } }
     face(adit, t, { mouth: t > 112.6 && t < 114.9 ? 'smile' : 'flat', brows: t > 133.3 ? 'up' : undefined }); face(rey, t, { mouth: t > 109.7 && t < 112 ? 'flat' : 'smile', brows: 'up' }); face(sat, t, { expr: t < 115.2 ? 'confused' : t < 117.7 ? 'shocked' : t < 122.4 ? 'embarrassed' : t < 124.5 ? 'annoyed' : 'tired' });
     face(budi, t, { mouth: 'flat' }); face(ucup, t, { expr: t < 115.2 ? 'bingung' : t < 117.7 ? 'kaget' : 'normal' }); face(mawar, t, { expr: t < 115.2 ? 'cuek' : t < 117.7 ? 'surprised' : t < 124 ? 'embarrassed' : 'annoyed' });
   } }); }
