@@ -23,3 +23,6 @@ Berlaku untuk semua staf. Menimpa storyboard bila bertabrakan.
 17. Setiap kali SATU orang bicara, kamera closeup ke karakter yang bicara (potong/geser ke pembicara berikutnya mengikuti VO; wide hanya untuk establishing dan aksi kelompok).
 18. HOOK (awal): zoom perlahan ke setengah badan Satria yang mengangkat botol/peta (medium/waist-up, bukan wide).
 19. Saat dua orang berinteraksi/bicara, mereka HARUS saling berhadapan (badan + kepala menghadap lawan bicara). Bug nyata: Satria menghadap sebaliknya saat bicara dengan Ucup.
+
+## Status 3 Des: render Part 1 v4 DITUNDA (Irav punya proyek lebih genting: animasi iman/islam/ihsan)
+Lanjutkan besok: cd /root/gajelu && nohup bash scripts/render_ep4.sh 1 3 > /tmp/ep4p1.log 2>&1 &  (resumable; 1014/4541 frame sudah ada di out/ep4_p1_frames_1080x1920; server: bash scripts/serve.sh 8771). Audio v2 siap: out/ep4_p1_audio.wav; lalu bash scripts/mux_ep4.sh 1. Part 2: scene sebagian ada (web/ep4/p2_*.js), tunggu kamera/gerak v4 diterapkan.

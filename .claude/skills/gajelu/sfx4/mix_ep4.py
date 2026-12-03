@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# v2 (3 Des): scene WhatsApp (38.96-77.6 indoors, no door / no steps), SFX per message, hook cork+map, selfie 77.6-80.2, gags; footfalls follow the distance-based walk (walkPhase) of web/_ep4_b.js.
 # Ep4 Part 1 "Berburu Harta Karun" (189.2 s): VO + music bed + ambience bed + foley tied to what is on screen.
 #   python3 sfx4/mix_ep4.py [--stems]     -> out/ep4_p1_audio.wav   (stereo 48 kHz, 24-bit, mastered to -14 LUFS, true peak <= -2 dBTP also AFTER the AAC encode used by mux)
 #   Work files (float32, same clock as the video): out/ep4_work/p1_{vo,music,ambience,sfx,pre}.wav + p1_fx_log.json (read by sfx4/measure_ep4.py)
@@ -19,7 +20,7 @@ TARGET_LUFS, TARGET_TP = -14.0, -2.0
 BED_BELOW = 19.0                                             # VO this many dB above the ducked bed (integrated)
 DUCK_DB = 4.5                                                # bed drops this much while the VO speaks (brief: 3-6 dB)
 FOLEY_LIFT = 10.0                                           # dB added to every foley level below (hits ~ 15-24 dB under the VO speech peaks, i.e. a few dB over the bed)
-ROOT = '/root/gajelu'; HERE = os.path.dirname(os.path.abspath(__file__)); G = [HERE + '/gen', ROOT + '/sfx3/gen']
+ROOT = '/root/gajelu'; HERE = os.path.dirname(os.path.abspath(__file__)); G = [HERE + '/gen', HERE + '/gen_wa', ROOT + '/sfx3/gen']
 VO = glob.glob(ROOT + '/ep4_bahan/c022893a-*.mp3')[0]
 OUT = ROOT + '/out/ep4_p1_audio.wav'; WORK = ROOT + '/out/ep4_work'; os.makedirs(WORK, exist_ok=True); os.makedirs(HERE + '/stems', exist_ok=True)
 NS = int(round(END * SR))
@@ -49,7 +50,8 @@ VO_END = len(VOM) / SR
 # seconds into the file where the visible contact is (only for files whose contact is not at 0)
 ANCH = {'cup_pick': 0.10, 'scratch': 0.03, 'paper': 0.05, 'paper_open': 0.03, 'paper_slide': 0.24, 'paper_slide1': 0.24, 'door_open': 0.0, 'door_close': 0.02,
         'cloth_rustle0': 0.15, 'cloth_rustle1': 0.12, 'cloth_rustle2': 0.08, 'cloth_swipe0': 0.17, 'cloth_swipe1': 0.14, 'cloth_swipe2': 0.17, 'cloth': 0.12,
-        'bottle_grab': 0.57, 'bottle_table': 11.88, 'cork_pop': 0.07, 'metal_hit1': 0.89, 'pipe_hits': 0.04}
+        'bottle_grab': 0.57, 'bottle_table': 11.88, 'cork_pop': 0.07, 'metal_hit1': 0.89, 'pipe_hits': 0.04,
+        'wa_in_c': 0.0, 'wa_out_a': 0.03, 'shutter': 0.07, 'creak0': 0.60}
 RNG = np.random.default_rng(4)
 BUF = np.zeros((NS + SR, 2), np.float64); LOG = []
 def place(x, t, g, anchor=0.0, rate=1.0, fo=0.04, pan=0.0, name='?', jit=True):
@@ -103,6 +105,25 @@ def walk(surface, tref, rate, off, a, b, g, pan=0.0):
             if t < max(a, 0.0) or t >= b: continue
             s = surface if isinstance(surface, str) else [nm for tf, nm in surface if t >= tf][-1]
             step(s, t, g, pan)
+# v2: the scene code now sets the stride phase from the DISTANCE walked (web/_ep4_b.js walkPhase/walkTab), not from time. One walk-clip cycle (2.333 s, 4 foot contacts) is spread over len = LEN0 * root scale metres
+# (LEN0 = planted-foot travel of the 'walk' clip per cycle measured with the same lower-sole rule as walkTab: 0.8706 skeleton units; checked by forward kinematics of mawar_motions.glb: the hip travels 1.008 per cycle).
+# The four heel strikes fall at these fractions of that distance (clip time 0.2708 / 0.7208 / 1.4375 / 1.9667 s of the clip, taken through the same table).
+LEN0 = 0.8706; CF = (0.1051, 0.3076, 0.6176, 0.8483)
+SCALE = {'sat': 1.75, 'adit': 1.75, 'rey': 1.75, 'budi': 1.75, 'mawar': 1.65, 'ucup': 1.38}              # loadChar scale of each character in web/_ep4_a.js
+_ss = lambda a, b, x: (lambda u: u * u * (3 - 2 * u))(np.clip((x - a) / (b - a), 0, 1))
+_ease = lambda lin: lin * lin * (3 - 2 * lin) * 0.3 + lin * 0.7
+def walkS(surface, who, a, b, Sfn, g, pan=0.0, wfn=None, minw=0.4):
+    """footfalls while the character walks in window (a, b): Sfn(t) = root distance walked (the scene's walkPhase argument, monotonic); wfn(t) = how much of the walk clip is still blended in (1 = full)."""
+    tt = np.arange(a, b, 0.002); S = np.asarray([Sfn(x) for x in tt]); ln = LEN0 * SCALE[who]; n0 = int(np.floor(S[0] / ln)) - 1; n1 = int(np.ceil(S[-1] / ln)) + 1; k = 0
+    for n in range(n0, n1 + 1):
+        for f in CF:
+            thr = (n + f) * ln
+            if thr <= S[0] or thr > S[-1]: continue
+            t = float(np.interp(thr, S, tt)); w = 1.0 if wfn is None else float(wfn(t))
+            if w < minw: continue
+            s = surface if isinstance(surface, str) else [nm for tf, nm in surface if t >= tf][-1]
+            step(s, t, g + 20 * np.log10(w), pan); k += 1
+    return k
 # digging: whole shovel strokes cut out of two CC0 recordings of a shovel in soil; the stroke's first transient (blade enters the soil) lands on the plunge frame
 def stroke_slices(name, thr, gap, pre, tail_cut=0.15, fixed=None):
     x = ST(name); m = x.mean(1); w = int(0.006 * SR); e = np.sqrt(np.convolve(m * m, np.ones(w) / w, 'same') + 1e-12)
@@ -123,17 +144,22 @@ def dig_cycle(ph, a, b, g, pan):                              # web/ep4/p1_commo
         dig_stroke(t, g, pan)
 
 # ---------------------------------------------------------------- the cue list (video seconds) ----------------------------------------------------------------
-# ===== S1 living room (0-13.84): Satria already holds the bottle; sets it on the table (2.6-3.45), pulls the cork (4.0-5.3), pop (~5.75), scroll out (5.95-6.9), map unrolls (7.7-10.0) =====
+# ===== S1 living room (0-14.04), v3 hook: Satria studies the bottle (0-2.55), sets it on the table (2.6-3.45), the right palm closes round the cork (3.45-4.0), twists and pulls it (cu 0.5*ss(4.0,5.3)),
+#       the cork leaves the neck (ss(5.5,6.0), pop ~5.78 in the 0.3 s gap between two VO phrases) and lies on the table (~5.95), the scroll slides out (ss(5.95,6.9)), is put on the table (ss(7.0,7.7)) and unrolls (7.7-10.0); the camera backs away =====
 fx('bottle_grab', 0.35, -26, off=0.25)                                    # bottle in hand at the start (he is turning it over)
 fx('cloth_swipe0', 0.9, -33)                                              # (arm adjusts while he is puzzled: pulse 0.3-2.4)
-fx('bottle_table', 3.40, -21, off=11.78, dur=0.9, fo=0.25, rate=1.0)      # bottle set on the table, contact at ss(2.6,3.45) end
+fx('bottle_table', 3.42, -21, off=11.78, dur=0.9, fo=0.25, rate=1.0)      # bottle set on the table, contact at the end of ss(2.6,3.45)
+fx('bottle_grab', 3.62, -34, off=0.25, dur=0.5, fo=0.2, pan=0.1)          # the palm comes down and closes round the cork (hand() n = down, curl 0.95 from 3.45)
 fx('cork_squeak', 4.00, -22, off=0.45, dur=1.95, fo=0.25)                 # cork twisted/pulled slowly: cu = 0.5*ss(4.0,5.3), five squeaks over 1.4 s
 fx('cork_pop', 5.78, -17)                                                 # cork leaves the neck: cu 0.5 -> 1.0 over ss(5.5,6.0)
+fx('es_knock%d' % 3, 5.95, -33, rj=0.06)                                  # the cork settles on the table beside the bottle (setCork(1): y = 0.03 by t = 6.0)
 fx('parchment', 5.98, -24, off=0.35, dur=1.2, fo=0.3)                     # scroll slides out of the neck: setScrollOut ss(5.95,6.9)
+fx('paper_slide', 7.62, -26)                                              # the roll is put down on the table (mapPose: ss(7.0,7.7), touches ~7.6)
 fx('parchment', 7.70, -23, off=3.0, dur=2.9, fo=0.5)                      # the map unrolls on the table: setUnroll ss(7.7,10.0)
 fx('paper_slide', 10.45, -27)                                             # both hands flatten the map (10.0-10.8)
-cloth(10.85, -28)                                                         # Ucup gets off the stool (10.8)
-walk('tile', 10.8, 1.15, 0.3, 11.0, 13.9, -27, pan=-0.2)                  # Ucup walks to Satria (pathWalk 10.8-13.9, rate 1.15)
+fx('creak0', 10.82, -34, off=0.45, dur=0.6, fo=0.2, pan=-0.3)             # Ucup gets up from the stool (sitOn until 10.8)
+cloth(10.85, -28)                                                         # ... and walks to Satria
+walkS('tile', 'ucup', 10.8, 13.9, lambda t: _ease((t - 10.8) / 3.1) * 5.957 + 0.4, -27, pan=-0.2, wfn=lambda t: 1 - max(_ss(13.6, 13.9, t), 1 - _ss(10.8, 11.05, t)))   # pathWalk(ucup, LIV.walk 5.957 m, 10.8-13.9): stride phase = distance + 0.4
 cloth(15.88, -26)                                                         # Satria startles (15.86-16.5), small lean back
 cloth(18.05, -32, 'cloth_rustle2', pan=0.2)                               # Ucup leans in and points at the map (17.9-19.7)
 for k in range(5): knock(20.30 + 0.5712 * k, -29 if k in (0, 4) else -26) # Satria taps the map: |sin((t-20.3)*5.5)| contacts every 0.571 s (pulse 20.3-22.8)
@@ -141,30 +167,43 @@ cloth(24.75, -33); step('tile', 24.0, -27, pan=0.2); step('tile', 24.5, -27, pan
 cloth(26.65, -30); cloth(29.8, -30, pan=-0.2)                             # sweep (26.6-28.2) and "ask" (29.75) gestures
 step('tile', 28.9, -27, pan=0.2); step('tile', 29.5, -27, pan=0.2)        # Ucup's second hop (28.3-29.5)
 cloth(32.25, -30, pan=0.2); cloth(35.1, -34, pan=0.2); cloth(38.2, -32, pan=0.2)   # Ucup hands on hips (32.2), lets go (35.0), hand to head (38.15)
-# ===== S4-S5 yard (38.96-84.42): door opens, they step out, friends do their own thing =====
-fx('door_open', 38.75, -22, rate=1.4, dur=1.7, fo=0.3)                    # HERO.satria.setDoor(ss(38.7,39.5)); the cut to the yard lands mid-creak
-walk([(39.1, 'tile'), (40.9, 'dirt')], 39.1, 1.15, 0.3, 39.1, 43.7, -26, pan=-0.2)    # Satria (pathWalk 39.1-43.7: porch, then the yard)
-walk([(39.8, 'tile'), (41.4, 'dirt')], 39.8, 1.15, 0.3, 39.8, 44.0, -27, pan=0.3)      # Ucup follows (39.8-44.0)
-cloth(40.5, -34, pan=0.4); cloth(41.7, -34, pan=0.1); cloth(43.5, -34, pan=0.4)  # Mawar (40.2) / Adit (41.5) hand-to-head gestures, Mawar again (43.3)
-cloth(45.55, -30, pan=-0.2)                                               # Satria's open hand beckons (45.5-48.9)
-cloth(49.70, -26, pan=0.3); cloth(50.7, -33, pan=0.3)                     # Reyhan's cheer clip starts (49.66): arms up
-cloth(54.95, -30, pan=0.1); cloth(57.75, -35, pan=0.1)                    # Adit crosses his arms (54.9) / pushes his glasses (57.6-58.8)
-fx('es_rub1', 61.10, -27, off=0.8, dur=1.9, fo=0.3, pan=0.0)              # Budi rubs his hands (rubHands 61.0-63.0)
-cloth(63.9, -30, pan=-0.2); cloth(65.1, -32, pan=-0.2); cloth(66.95, -33, pan=-0.2)   # Satria's sigh / shrug (63.6-66.2), points a finger (66.9)
-cloth(70.2, -33, 'cloth_swipe1', pan=0.5); cloth(72.6, -33, 'cloth_swipe2', pan=0.5); cloth(73.4, -34, 'cloth_swipe0', pan=0.5); cloth(74.1, -34, 'cloth_swipe1', pan=0.5)   # Mawar fixes her hair (69.6-72) and brushes her skirt (72.2-74.4)
-cloth(75.3, -30, pan=-0.2); cloth(75.7, -30, pan=-0.5)                    # Satria crosses his arms (75.2), Reyhan strikes a pose (75.6)
-for k in range(1, 7): step('grass', 75.2 + 0.7854 * k, -28 - (0 if 1 < k < 6 else 3), pan=0.3)   # Ucup bounces, |sin((t-75.2)*4)| lands every 0.785 s (pulse 75.4-79.8)
-fx('scratch', 76.4, -32, rate=1.0, dur=1.0, fo=0.25, pan=-0.1); fx('scratch', 77.3, -34, rate=0.93, dur=0.7, fo=0.2, pan=-0.1)   # Budi scratches his head (76-78)
-cloth(76.6, -36, pan=0.2); cloth(78.0, -36, pan=0.5)                      # Adit glasses (76.4-77.8), Mawar hair (77.6-79.4)
-fx('parchment', 80.25, -26, off=0.35, dur=1.1, fo=0.3)                    # Satria takes the opened map in both hands (holdMap 80.2)
-# ===== S6 walk east (84.42-109.62): six characters on the road, clip time = (t-84.42)*1.08 + 3.1*PH =====
+# ===== S4-S5 WhatsApp (38.96-77.6, v2): Satria sits on the stool INSIDE the house with the phone; no door, no steps, no friends on screen (they only answer in the chat). Indoor bed only. =====
+cloth(40.55, -31, pan=0.1)                                                # the phone comes out of the pocket (out = ss(40.4,41.3))
+fx('creak0', 41.1, -36, off=0.45, dur=0.6, fo=0.2, pan=-0.2)              # he shifts on the stool while the left hand comes up to the phone (41.0)
+WA_TXT = ['Oi, temen-temen! Gue punya sesuatu. Besok ikut gue nyari harta karun. Mau nggak?', 'Pokoknya besok kumpul, jangan ada yang telat.']
+def typing(a, b, text, g):                                                # drawWA4: characters n = floor(len*(u*u*(3-2u)*0.35+u*0.65)) appear in the input box; every 3rd one gets a soft tap (about 13 a second)
+    L = len(text); seen = 0; ts = np.arange(a, b, 0.004)
+    for t in ts:
+        u = (t - a) / (b - a); n = int(np.floor(L * (u * u * (3 - 2 * u) * 0.35 + u * 0.65)))
+        if n > seen:
+            if n % 3 == 0 or n == L: fx('tap%d' % int(RNG.integers(3)), t, g + RNG.uniform(-3, 0), rj=0.08, pan=0.05)
+            seen = n
+typing(43.15, 45.2, WA_TXT[0], -26)                                       # full-frame chat 42.9-45.2: the invitation is typed
+fx('wa_out_a', 45.26, -21, pan=0.0)                                       # message SENT (Satria): the green bubble pops up with the line (45.26): a soft pop
+for t_in in (49.66, 54.82, 60.76, 69.34):                                 # messages RECEIVED (Reyhan, Adit, Budi, Mawar): a gentle two-note ting at the moment each bubble appears
+    fx('wa_in_c', t_in, -20, dur=1.1, fo=0.5, pan=0.0)
+cloth(63.9, -33, pan=-0.2); fx('creak0', 64.05, -36, off=0.45, dur=0.6, fo=0.2, pan=-0.2)   # Satria's sigh / shrug (pulse 63.6-66.0)
+typing(65.1, 66.7, WA_TXT[1], -26)                                        # the reply is typed (65.1-66.7)
+fx('wa_out_a', 66.78, -21, pan=0.0)                                       # message SENT (66.78)
+cloth(75.8, -34, pan=-0.2)                                                # smile + small shrug at the long message (pulse 75.6-79.8)
+# ===== S5c SELFIE (77.6-80.2): next morning in the yard, the six squeeze together facing the lens =====
+cloth(77.75, -31, 'cloth_rustle0', pan=-0.3); cloth(77.9, -32, 'cloth_rustle1', pan=0.3); cloth(78.05, -33, 'cloth_swipe0', pan=0.0)   # bodies press together, arms round shoulders (k = ss(77.6,78.1)), Reyhan's arms go up
+for t_ in (78.42, 78.94): step('grass', t_ + RNG.uniform(-0.01, 0.01), -34, pan=0.35)   # Ucup's little hops land every 0.5236 s (|sin((t-77.9)*6)|, 5 cm, strongest 78.5-79.0)
+fx('shutter', 78.9, -27, pan=0.0)                                         # the photo is taken (suggested by the animator for 78.9; the scene code shows no flash)
+fx('parchment', 80.25, -26, off=0.35, dur=1.1, fo=0.3)                    # S5b yard: Satria holds the opened map upright in both hands (holdMap 80.2)
+cloth(81.2, -31, pan=0.3)                                                 # Reyhan's cheer clip starts (81.1-82.2), arms up
+fx('parchment', 83.1, -29, off=1.5, dur=0.9, fo=0.3)                      # "lokasi pertama yang ada di peta": the map is held up and his hand points at it (pt = pulse 83.0-84.3)
+# ===== S6 walk east (84.42-109.62): six characters on the road; stride phase = root distance S = 0.92*(t-84.42) + 0.12*sin(0.7 t + 9 PH) + 2 PH (walkPhase argument in web/ep4/p1_s06.js) =====
 for nm, ph, pn in (('adit', 0.0, 0.3), ('rey', 0.4, 0.5), ('sat', 0.9, -0.3), ('budi', 0.2, 0.1), ('ucup', 0.65, -0.2), ('mawar', 0.1, 0.4)):
-    walk('gravel', 84.42, 1.08, ph * 3.1, 84.42, 109.62, -32, pan=pn)
+    walkS('gravel', nm, 84.42, 109.62, lambda t, ph=ph: 0.92 * (t - 84.42) + 0.12 * np.sin(t * 0.7 + ph * 9) + ph * 2.0, -34.5, pan=pn)
 cloth(85.9, -30, pan=0.1); cloth(98.55, -32, pan=0.1)                     # Adit points east (85.8-88.6, 98.5)
 cloth(89.0, -30, pan=0.4); cloth(92.1, -34, pan=0.1); cloth(95.5, -33, pan=0.1); cloth(99.7, -35, pan=-0.2)   # Reyhan's praise gesture, Adit leans back, Budi scratches, Satria nods
+cloth(93.15, -34, 'cloth_swipe1', pan=0.3)                                # GAG 93.0-94.3: Adit pushes his glasses up (hand to the head and back)
+cloth(103.45, -35, 'cloth_swipe2', pan=0.5); cloth(104.7, -36, 'cloth_rustle2', pan=0.5)   # GAG 103.2-105.2: Mawar straightens her hat while walking (hand up, hand down)
 # ===== S7 the wrong house (109.62-134.24): group arrives and stops (~111.5), the owner scolds, door closes =====
-for nm, ph, pn in (('sat', 0.9, -0.1), ('adit', 0.0, 0.1), ('rey', 0.4, -0.4), ('budi', 0.2, -0.6), ('mawar', 0.1, -0.7), ('ucup', 0.65, 0.4)):
-    walk('dirt', 109.62, 1.1, ph * 3.0, 109.62, 109.62 + 2.0 - 0.4 * ph, -30, pan=pn)     # clip time (t-T0)*1.1 + 3*PH; the walk-in ends at T0 - 1.2 - 0.4*PH + 3.2
+for nm, ph, pn in (('sat', 0.9, -0.1), ('adit', 0.0, 0.1), ('rey', 0.4, -0.4), ('budi', 0.2, -0.6), ('mawar', 0.1, -0.7), ('ucup', 0.65, 0.4)):      # arrival: lin = (t - (T0 - 1.2 - 0.4 PH))/3.2, S = ease(lin) * hypot(4 + 1.2 PH, 0.2) + 1.5 PH, walk clip blended out over lin 0.86-1
+    lin = lambda t, ph=ph: np.clip((t - (109.62 - 1.2 - ph * 0.4)) / 3.2, 0, 1)
+    walkS('dirt', nm, 109.62, 109.62 - 1.2 - ph * 0.4 + 3.2, lambda t, ph=ph, lin=lin: _ease(lin(t)) * np.hypot(4.0 + ph * 1.2, 0.2) + ph * 1.5, -30, pan=pn, wfn=lambda t, lin=lin: 1 - _ss(0.86, 1.0, lin(t)))
 cloth(115.25, -26, pan=0.0); cloth(115.4, -30, 'cloth_swipe1', pan=-0.3)  # everybody flinches at the owner's scolding (angry_02 115.1-117.6)
 for pn in (-0.6, -0.3, 0.0, 0.3, 0.6): step('dirt', 115.83 + RNG.uniform(-0.02, 0.02), -31, pan=pn)   # their startled hop lands at 115.83 (|sin((t-115.2)*5)|)
 for pn in (-0.4, 0.2): step('dirt', 116.42, -36, pan=pn)
@@ -172,8 +211,11 @@ cloth(117.85, -30, pan=-0.2); cloth(120.35, -30, pan=-0.5); cloth(122.45, -33, p
 fx('door_open', 129.45, -31, rate=1.7, dur=0.95, fo=0.3)                  # the owner has gone in; the door starts swinging shut (setDoor(0.8*(1-ss(129.4,130.6))))
 fx('door_close', 130.46, -20)                                             # latch / thud when the door reaches the frame
 # ===== S8-S10 banyan clearing (134.24-186.2) =====
+CLRP = {'sat': (-0.95, 1.0), 'ucup': (0.95, 1.0), 'adit': (-2.1, -0.1), 'rey': (2.1, -0.1), 'budi': (-0.7, -1.1), 'mawar': (3.5, 1.9)}
 for nm, a0, a1, i, pn in (('sat', 136.1, 141.0, 0, -0.3), ('ucup', 136.5, 141.2, 1, 0.3), ('adit', 135.9, 140.7, 2, -0.6), ('rey', 136.3, 141.1, 3, 0.6), ('budi', 137.0, 141.7, 4, -0.1), ('mawar', 137.3, 142.1, 5, 0.7)):
-    walk('earth', a0, 1.1, i * 0.7, a0, a1, -30, pan=pn)                  # ARR windows (clearing(): walk clip time = (t-a0)*1.1 + 0.7*index)
+    cx, cz = CLRP[nm]; dist = np.hypot(5.3 - 0.8 * cx, 4.5 - 0.5 * cz + (1.0 if nm == 'mawar' else 0.0))          # clearing(): start - target; S = ease((t - a0)/(a1 - a0)) * dist + 0.5 * index
+    lin = lambda t, a0=a0, a1=a1: np.clip((t - a0) / (a1 - a0), 0, 1)
+    walkS('earth', nm, a0, a1, lambda t, lin=lin, dist=dist, i=i: _ease(lin(t)) * dist + 0.5 * i, -31.5, pan=pn, wfn=lambda t, lin=lin: 1 - _ss(0.86, 1.0, lin(t)))
 fx('parchment', 142.30, -26, off=0.35, dur=1.1, fo=0.3)                   # Satria holds the map against the tree (holdMap 142.3)
 fx('paper_slide1', 142.42, -28)                                           # the 2D map card pops in (insertCard 142.4-144.5); nothing whoosh-like
 fx('parchment', 145.25, -29, off=0.35, dur=1.0, fo=0.3, pan=-0.4)         # Adit takes the map (holdMap 145.2)
@@ -187,6 +229,7 @@ cloth(166.35, -29, pan=0.6); fx('es_thump%d' % 2, 166.6, -33, pan=0.6)    # Reyh
 dig_cycle(0.0, 164.5, 181.6, -26, 0.3)                                    # Ucup digs (ph 0)
 dig_cycle(0.45, 164.4, 181.6, -26, -0.3)                                  # Satria digs (ph 0.45)
 dig_cycle(0.2, 176.4, 181.6, -27, 0.6)                                    # Reyhan joins at 176.4 (ph 0.2)
+fx('es_rub1', 177.0, -31, off=0.8, dur=1.8, fo=0.4, pan=-0.1)                # GAG 176.8-179.4: Budi counts the share on his fingers (rubHands, hands rubbing)
 cloth(170.4, -33, pan=-0.6); cloth(171.7, -33, pan=-0.6); cloth(173.5, -30, pan=0.6); cloth(174.3, -35, pan=-0.6)   # Adit's lecture (169.9-173.2), Reyhan crosses his arms (173.4), Adit's glasses (174.2)
 fx('pipe_hits', 181.50, -16, dur=1.7, fo=0.6)                             # the shovel rings on the buried pipe: digging stops at 181.6, "ada besi" 182.2
 cloth(181.85, -30, pan=-0.1)                                              # Budi's arm shoots out toward the pit (181.7-182.9)
@@ -242,12 +285,12 @@ mus('mus_mystery', 133.4, 146.8, good=MYST, off=9.0, lev=True, fi=1.8, fo=1.6)
 mus('mus_comedy', 145.2, 177.2, off=9.0, lev=True, fi=1.6, fo=1.6)
 mus('mus_mystery', 175.8, MUSIC_END, good=MYST, off=3.0, lev=True, fi=1.8, fo=0.02, ramp=3.0)      # suspense swells toward the pipe, then the cut
 # ambience, by place (morning-noon kampung): birds are real CC0 recordings (Freesound) + an earshot forest bed; room tone is generated; leaves/crickets from earshot
-amb('amb_room', 0.0, 40.4, -4.0, fi=0.5, fo=1.8)                                                    # S1-S3 inside: room tone
-amb('birds_tree', 0.0, 40.4, 1.0, fi=0.6, fo=1.8, off=3.0, lp=2800, hp=500)                           # ... and birds outside the window (low-passed: through the wall)
-amb('amb_forest', 0.0, 40.4, -4.0, fi=0.6, fo=1.8, off=6.0, lp=2600)
-amb('birds_tree', 38.8, 85.6, 1.0, fi=1.8, fo=1.8, off=14.0, hp=500)                                # yard in front of the house: open air
-amb('amb_forest', 38.8, 85.6, -3.0, fi=1.8, fo=1.8, off=2.0)
-amb('amb_street', 38.8, 85.6, -9.0, fi=1.8, fo=1.8, off=3.0, hp=90)
+amb('amb_room', 0.0, 78.8, -4.0, fi=0.5, fo=1.8)                                                    # S1-S5 inside Satria's house (the WhatsApp scene is indoors too, 38.96-77.6): room tone
+amb('birds_tree', 0.0, 78.8, 1.0, fi=0.6, fo=1.8, off=3.0, lp=2800, hp=500)                           # ... and birds outside the window (low-passed: through the wall)
+amb('amb_forest', 0.0, 78.8, -4.0, fi=0.6, fo=1.8, off=6.0, lp=2600)
+amb('birds_tree', 77.2, 85.6, 1.0, fi=1.6, fo=1.8, off=14.0, hp=500)                                # selfie (77.6) and S5b: the yard in front of the house, next morning: open air
+amb('amb_forest', 77.2, 85.6, -3.0, fi=1.6, fo=1.8, off=2.0)
+amb('amb_street', 77.2, 85.6, -9.0, fi=1.6, fo=1.8, off=3.0, hp=90)
 amb('amb_street', 83.4, 111.0, -4.0, fi=1.8, fo=1.8, off=7.0, hp=90)                                # S6 the road
 amb('birds_tree', 83.4, 111.0, 0.0, fi=1.8, fo=1.8, off=22.0, hp=500)
 amb('amb_kampung', 83.4, 111.0, -8.0, fi=1.8, fo=1.8, off=1.0)

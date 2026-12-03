@@ -13,3 +13,4 @@ birds_morning.mp3: "Birds Ambience Atmosphere early morning field slight breeze.
 birds_tree.mp3: "Tree Bird Ambience" by EminYILDIRIM is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.
 bottle_table.mp3: "Beer Bottle, move side-to-side on wood table.wav" by SpliceSound is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.
 bottles_move.mp3: "Moving Bottles.wav" by danielad is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.
+gen_wa/*.wav (3 Des, v2 mix): earshot 1.0.0 `make` (notify/pair on harp, pop/soft, camera/shutter, tap/soft, floor/creak): new takes of public-domain recordings / code-made tonal figure, free to use without credit. Not brand sounds.
