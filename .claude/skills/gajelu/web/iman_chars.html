@@ -1,0 +1,81 @@
+<!doctype html><html><body style="margin:0;background:#cfc8d0">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Halaman uji karakter film "Tiga Unsur dalam Satu Cahaya".
+//  ?mode=sheet   : lembar 6 karakter (badan penuh, berjajar)           -> docs/ref/iman_chars_sheet.jpg
+//  ?mode=mouth   : tiap karakter 4 bentuk mulut (close-up)              -> docs/ref/iman_mulut_sheet.jpg
+//  ?mode=expr&e=neutral,senang,...  : ekspresi 6 karakter (close-up)
+//  ?mode=motion&m=standing_relax,agree,...&n=rafi : lembar gerak
+import * as THREE from 'three'; import { loadMotions, clipPose, resetPose, FACES } from './jrig.js'; import { IMAN, IMAN_NAMES, loadIman, actAt } from './gjiman.js'; import { holdProp, releaseProp, applyCurl, holdTwo, shoulderBag, pointAt, GRIP_PRESETS } from './gjgrip.js'; import { reachPalm, resetStretch, gripCurl, buildCollider, palmFrame } from './gjinteract.js'; import * as SCH from './gjschool.js'; import { nameTag, loadNameTagFonts } from './gjnametag.js';
+const Q = new URLSearchParams(location.search), mode = Q.get('mode') || 'sheet';
+const names = (Q.get('n') || IMAN_NAMES.join(',')).split(',');
+const M = await loadMotions();
+const sc = (bg = '#cfc8d0') => { const s = new THREE.Scene(); s.background = new THREE.Color(bg); s.add(new THREE.HemisphereLight('#fff', '#a99', 2.2)); const d = new THREE.DirectionalLight('#fff', 1.4); d.position.set(0.6, 1.2, 3); s.add(d); return s; };
+const out = document.createElement('canvas'), g = out.getContext('2d');
+const rd = (w, h) => { const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(w, h); r.setPixelRatio(1); return r; };
+const label = (t, x, y, sz = 22) => { g.fillStyle = '#222'; g.font = `bold ${sz}px sans-serif`; g.textAlign = 'center'; g.fillText(t, x, y); };
+const stand = (C, t = 0.6) => { resetPose(C); clipPose(C, M, 'standing_relax', t); C.root.updateMatrixWorld(true); };
+const chars = {}; for (const n of names) chars[n] = await loadIman(n);
+const faceCam = (C, n, dist = 0.95, fov = 22) => { const F = FACES[n], fy = (F.y0 + F.y1) / 2 + 0.005; C.root.updateMatrixWorld(true);
+  const head = C.bones.Head.getWorldPosition(new THREE.Vector3()), p = new THREE.PerspectiveCamera(fov, 1, 0.01, 10); const k = C.root.scale.x;
+  p.position.set(0, fy * k, dist * k); p.lookAt(0, fy * k, 0); return p; };
+
+if (mode === 'sheet') {
+  const W = 2000, H = 760; out.width = W; out.height = H; const r = rd(W, H), s = sc(); const cam = new THREE.PerspectiveCamera(20, W / H, 0.1, 30);
+  const gap = 1.0; names.forEach((n, i) => { const C = chars[n]; stand(C, 0.3 + i * 0.4); C.setFace({ expr: n === 'butuha' ? 'tersenyum' : 'neutral' }); C.root.position.set((i - (names.length - 1) / 2) * gap, 0, 0); s.add(C.root); });
+  cam.position.set(0, 0.95, 7.5); cam.lookAt(0, 0.85, 0); r.render(s, cam); g.drawImage(r.domElement, 0, 0);
+  names.forEach((n, i) => { const x = W / 2 + (i - (names.length - 1) / 2) * gap * (H / (2 * 7.5 * Math.tan(10 * Math.PI / 180))); label(`${IMAN[n].label}  ${(0.98 * IMAN[n].scale).toFixed(2)} m`, x, H - 22, 24); });
+} else if (mode === 'mouth') {
+  const SH = [{ n: 'tertutup', f: { expr: 'neutral', open: 0 } }, { n: 'kecil', f: { expr: 'neutral', open: 0.5 } }, { n: 'lebar', f: { expr: 'senang', open: 1 } }, { n: 'o', f: { expr: 'kaget', open: 0.6, round: 1 } }];
+  const S = 360, cols = SH.length; out.width = S * cols; out.height = S * names.length; const r = rd(S, S);
+  for (let j = 0; j < names.length; j++) { const n = names[j], C = chars[n]; C.root.scale.setScalar(1); const s = sc(); s.add(C.root); const cam = faceCam(C, n, +(Q.get('d') || 0.7));
+    for (let i = 0; i < cols; i++) { C.setFace(SH[i].f); r.render(s, cam); g.drawImage(r.domElement, i * S, j * S); g.fillStyle = 'rgba(255,255,255,.8)'; g.font = 'bold 20px sans-serif'; g.textAlign = 'left'; g.fillText(`${IMAN[n].label} ${SH[i].n}`, i * S + 8, j * S + 24); } }
+} else if (mode === 'expr') {
+  const E = (Q.get('e') || 'neutral,senang,khawatir,serius,lega,kaget').split(','); const S = 300; out.width = S * E.length; out.height = S * names.length; const r = rd(S, S);
+  for (let j = 0; j < names.length; j++) { const n = names[j], C = chars[n]; C.root.scale.setScalar(1); const s = sc(); s.add(C.root); const cam = faceCam(C, n, +(Q.get('d') || 0.8));
+    for (let i = 0; i < E.length; i++) { C.setFace({ expr: E[i], open: Q.get('open') ? +Q.get('open') : 0, blink: Q.get('blink') ? +Q.get('blink') : 0 }); r.render(s, cam); g.drawImage(r.domElement, i * S, j * S); g.fillStyle = 'rgba(255,255,255,.85)'; g.font = 'bold 18px sans-serif'; g.textAlign = 'left'; g.fillText(`${IMAN[n].label} ${E[i]}`, i * S + 8, j * S + 22); } }
+} else if (mode === 'motion') {
+  const ms = (Q.get('m') || 'standing_relax,agree,walk,sit,greet_03').split(','), n = names[0], C = chars[n], S = 220, u = +(Q.get('u') || 0.45), cols = Math.min(ms.length, +(Q.get('cols') || 8)), rows = Math.ceil(ms.length / cols);
+  out.width = S * cols; out.height = S * 1.4 * rows; const r = rd(S, S * 1.4); const s = sc(); s.add(C.root);
+  const cam = new THREE.PerspectiveCamera(30, 1 / 1.4, 0.01, 20); cam.position.set(0.9, 0.9, 3.9); cam.lookAt(0, 0.85, 0);
+  ms.forEach((m, i) => { resetPose(C); const cl = M.clips[m]; if (cl) clipPose(C, M, m, cl.duration * u); C.root.updateMatrixWorld(true); r.render(s, cam); g.drawImage(r.domElement, (i % cols) * S, Math.floor(i / cols) * S * 1.4); g.fillStyle = '#222'; g.font = 'bold 15px sans-serif'; g.textAlign = 'center'; g.fillText(m + (cl ? '' : ' ?'), (i % cols) * S + S / 2, Math.floor(i / cols) * S * 1.4 + 18); });
+} else if (mode === 'xfade') {
+  // uji kehalusan: urutan klip dengan crossfade, ukur lompatan sudut maksimum antar-frame (24 fps) di tulang atas, dengan dan tanpa crossfade
+  const C = chars[names[0]], track = [{ t: 0, clip: 'standing_relax' }, { t: 4, clip: 'agree' }, { t: 8, clip: 'greet_02' }, { t: 12, clip: 'idle' }, { t: 16, clip: 'walk' }, { t: 20, clip: 'sit' }];
+  const B = ['Head', 'Spine02', 'L_Upperarm', 'R_Upperarm', 'L_Forearm', 'R_Forearm', 'L_Thigh', 'R_Thigh', 'Neck'].filter((b) => C.bones[b]);
+  const run = (xf) => { let prev = null, worst = 0, at = 0, sum = 0, n = 0, hipJ = 0; for (let f = 0; f <= 24 * 24; f++) { const t = f / 24; actAt(C, M, track, t, xf); const cur = {}; for (const b of B) cur[b] = C.bones[b].quaternion.clone(); const hy = C.bones.Hip.position.y;
+      if (prev) { for (const b of B) { const a = 2 * Math.acos(Math.min(1, Math.abs(cur[b].dot(prev.q[b])))) * 180 / Math.PI; sum += a; n++; if (a > worst) { worst = a; at = t; } } if (Math.abs(hy - prev.hy) > 0.03) (window.HJ = window.HJ || []).push([+t.toFixed(3), +(hy - prev.hy).toFixed(3), xf]); hipJ = Math.max(hipJ, Math.abs(hy - prev.hy)); } prev = { q: cur, hy }; }
+    return { xf, maxDegPerFrame: +worst.toFixed(2), at, meanDegPerFrame: +(sum / n).toFixed(3), maxHipDy_m: +hipJ.toFixed(4) }; };
+  window.RESULT = [run(0.0001), run(0.5), run(0.8)]; window.RESULT.push(window.HJ); out.width = out.height = 2;
+} else if (mode === 'grip') {
+  const n = names[0], C = chars[n], S = 400; resetPose(C); buildCollider(C); const TL = SCH.buildTools(), MK = SCH.buildMaket({ state: 0 }), BAG = SCH.buildBag(3); const s = sc(); s.add(C.root); const scene = s;
+  const mk = () => ({ glue: TL.glue.group, scis: TL.scissors.group, card: TL.cardboard.group, tree: MK.anchors.tree, scrap: MK.anchors.scraps[1], lap: TL.cloth.group, eraser: TL.eraser.group });
+  const O = mk(); for (const o of Object.values(O)) { s.add(o); o.visible = false; } s.add(BAG); BAG.visible = false;
+  const left = new THREE.Vector3(1, 0, 0), fwd = new THREE.Vector3(0, 0, 1);
+  const PL = [['gunting', 'scis', 0.0, 0.3], ['botol_lem', 'glue', 0.0, 0.0], ['karton', 'card', 0.0, 0.0], ['kecil', 'tree', 0.0, 0.0], ['kecil', 'scrap', 0.0, 0.0], ['lap', 'lap', 0.0, 0.0], ['penghapus', 'eraser', 0.0, 0.0], ['tas', 'bag', 0, 0], ['karton', 'card2', 0, 0]];
+  const cols = 3, rows = Math.ceil(PL.length / cols); out.width = S * cols; out.height = S * rows; const r = rd(S, S);
+  PL.forEach(([pre, key, a, b], i) => { resetPose(C); resetStretch(C); clipPose(C, M, 'standing_relax', 0.4); C.root.updateMatrixWorld(true); for (const o of Object.values(O)) { releaseProp(o, s); o.visible = false; } BAG.visible = false; BAG.removeFromParent(); s.add(BAG);
+    const sp = C.bones.Spine02.getWorldPosition(new THREE.Vector3()), tgt = sp.clone().addScaledVector(fwd, 0.30 * C.root.scale.x).addScaledVector(left, -0.10 * C.root.scale.x).add(new THREE.Vector3(0, -0.05, 0));
+    let aim = tgt;
+    if (key === 'bag') { BAG.visible = true; shoulderBag(C, BAG, 'R'); BAG.updateMatrixWorld(true); const strap = BAG.localToWorld(new THREE.Vector3(0, 0.36, 0.0)); reachPalm(C, 'R_', strap, { n: left, f: new THREE.Vector3(0, -1, 0) }); gripCurl(C, 'R_', 0.8); aim = strap.clone().add(new THREE.Vector3(0, -0.2, 0)); }
+    else if (key === 'card2') { const c = O.card; c.visible = true; c.position.copy(tgt).add(new THREE.Vector3(0, 0.02, 0.1)); c.rotation.set(0, 0.2, 0); c.updateMatrixWorld(true); holdTwo(C, c, [[-0.2, 0.002, -0.1], [-0.2, 0.002, 0.1]], { curl: 0.7 }); aim = c.getWorldPosition(new THREE.Vector3()); }
+    else { const o = O[key]; o.visible = true; const pz = GRIP_PRESETS[pre].pose === 'palmUp'; reachPalm(C, 'R_', tgt, { n: pz ? new THREE.Vector3(0, 1, 0) : left, f: fwd }); C.root.updateMatrixWorld(true); holdProp(C, 'R_', o, pre); applyCurl(C, 'R_', o); aim = tgt; }
+    C.root.updateMatrixWorld(true); const cam = new THREE.PerspectiveCamera(26, 1, 0.01, 20); cam.position.copy(aim).add(new THREE.Vector3(-0.45, 0.25, 0.75).multiplyScalar(key === 'bag' ? 2.2 : key === 'card' || key === 'card2' ? 1.6 : 1)); cam.lookAt(aim); r.render(s, cam); g.drawImage(r.domElement, (i % cols) * S, Math.floor(i / cols) * S);
+    g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect((i % cols) * S, Math.floor(i / cols) * S, 190, 24); g.fillStyle = '#fff'; g.font = 'bold 16px sans-serif'; g.textAlign = 'left'; g.fillText(pre + ' / ' + key, (i % cols) * S + 6, Math.floor(i / cols) * S + 17); });
+} else if (mode === 'palm') {
+  const n = names[0], C = chars[n], S = 480; resetPose(C); buildCollider(C); const s = sc(); s.add(C.root); const left = new THREE.Vector3(1, 0, 0), fwd = new THREE.Vector3(0, 0, 1);
+  import('./gjinteract.js').then(() => {});
+  resetPose(C); resetStretch(C); clipPose(C, M, 'standing_relax', 0.4); C.root.updateMatrixWorld(true);
+  const sp = C.bones.Spine02.getWorldPosition(new THREE.Vector3()), tgt = sp.clone().addScaledVector(fwd, 0.30 * C.root.scale.x).addScaledVector(left, -0.10 * C.root.scale.x).add(new THREE.Vector3(0, -0.05, 0));
+  const nn = Q.get('n2') === 'up' ? new THREE.Vector3(0, 1, 0) : left; reachPalm(C, 'R_', tgt, { n: nn, f: fwd }); if (Q.get('curl')) gripCurl(C, 'R_', +Q.get('curl')); C.root.updateMatrixWorld(true);
+  const F = palmFrame(C, 'R_'); window.RESULT = { pos: F.pos.toArray(), f: F.f.toArray(), n: F.n.toArray(), z: F.z.toArray() };
+  for (const [v, c] of [[F.f, 0xff0000], [F.n, 0x00aa00], [F.z, 0x0000ff]]) s.add(new THREE.ArrowHelper(v.clone().normalize(), F.pos, 0.18, c, 0.04, 0.025));
+  out.width = S * 3; out.height = S; const r = rd(S, S); [[0.5, 0.25, 0.7], [-0.7, 0.2, 0.3], [0.0, 0.8, 0.5]].forEach((o, i) => { const cam = new THREE.PerspectiveCamera(24, 1, 0.01, 20); cam.position.copy(F.pos).add(new THREE.Vector3(...o)); cam.lookAt(F.pos); r.render(s, cam); g.drawImage(r.domElement, i * S, 0); });
+} else if (mode === 'nametag') {
+  await loadNameTagFonts(); const W2 = 960, H2 = 540, ts = (Q.get('ts') || '0.1,0.25,0.4,1.5,2.5,2.75').split(',').map(Number), cols = 3; out.width = W2 * cols; out.height = H2 * Math.ceil(ts.length / cols); const r = rd(W2, H2);
+  const s = sc(); const C = chars[names[0]]; stand(C, 0.5); C.setFace({ expr: 'tersenyum' }); s.add(C.root); const NT = nameTag(C, IMAN[names[0]].label, 0.0, { role: IMAN[names[0]].role, accent: IMAN[names[0]].accent }); s.add(NT.sprite);
+  const cam = new THREE.PerspectiveCamera(30, W2 / H2, 0.1, 30); cam.position.set(0.6, 1.25, 3.2); cam.lookAt(0, 1.05, 0); window.RESULT = [];
+  ts.forEach((t, i) => { NT.update(t, cam); r.render(s, cam); g.drawImage(r.domElement, (i % cols) * W2, Math.floor(i / cols) * H2); g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect((i % cols) * W2, Math.floor(i / cols) * H2, 150, 24); g.fillStyle = '#fff'; g.font = 'bold 16px sans-serif'; g.textAlign = 'left'; g.fillText('t=' + t + (NT.sprite.visible ? ' opa ' + NT.sprite.material.opacity.toFixed(2) : ' -'), (i % cols) * W2 + 6, Math.floor(i / cols) * H2 + 17); window.RESULT.push({ t, vis: NT.sprite.visible, op: +NT.sprite.material.opacity.toFixed(3), hpx: +(NT.sprite.scale.y / (2 * cam.position.distanceTo(NT.sprite.position) * Math.tan(15 * Math.PI / 180)) * 1080).toFixed(1) }); });
+}
+window.OUT = out.toDataURL('image/jpeg', 0.9); window.DONE = true;
+</script></body></html>

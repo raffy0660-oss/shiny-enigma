@@ -1,0 +1,53 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:SchoolO;src:url(Oswald.ttf)}html,body{margin:0;background:#222}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// Halaman uji set + properti film "Tiga Unsur dalam Satu Cahaya" (web/gjschool.js). Satu halaman, banyak panel -> satu foto (window.OUT), window.DONE, window.INFO.
+//  ?sheet=class  | maket | exterior | window | tools | light | grip   &w=960&h=540 &u=<cahaya 0..1> &t=<detik>
+import * as THREE from 'three';
+import * as S from './gjschool.js';
+const Q = new URLSearchParams(location.search), W = +(Q.get('w') || 960), H = +(Q.get('h') || 540), SHEET = Q.get('sheet') || 'class', U = +(Q.get('u') || 0), T0 = +(Q.get('t') || 3);
+await S.ensureSchoolFonts(); const INFO = { sheet: SHEET }; const errs = []; window.addEventListener('error', (e) => errs.push(String(e.message)));
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); r.setPixelRatio(1);
+r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = +(Q.get('ex') || 0.78);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#c9ced8');
+{ const es = new THREE.Scene(); es.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 p; void main(){ p = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+  fragmentShader: 'varying vec3 p; void main(){ float h = p.y; vec3 c = mix(vec3(.62,.58,.55), vec3(.85,.86,.9), smoothstep(-.3, .3, h)); c = mix(c, vec3(.72,.78,.92), smoothstep(.2, .9, h)); gl_FragColor = vec4(c, 1.); }' })));
+  const pm = new THREE.PMREMGenerator(r); scene.environment = pm.fromScene(es, 0.03).texture; scene.environmentIntensity = 0.45; pm.dispose(); }
+const out = document.createElement('canvas'), g = out.getContext('2d'); const cams = []; const cam = (p, t, fov = 50, label = '') => cams.push({ p, t, fov, label });
+let tick = (t) => {}; const grabs = [];
+function layout(cols, n) { const c = Math.min(cols, n), rows = Math.ceil(n / c); out.width = W * c; out.height = H * rows; return c; }
+if (SHEET === 'class' || SHEET === 'light' || SHEET === 'window') {
+  const C = S.buildClassroom(); scene.add(C.group); const M = S.buildMaket({ state: 0 }); C.putMaket(M); window.CLS = C; window.MAKET = M;
+  C.setLight(U); tick = (t) => { C.update(t); };
+  if (SHEET === 'class') { cam([3.3, 2.0, 3.35], [-0.8, 1.0, -1.2], 58, 'sudut belakang-kanan'); cam([3.4, 1.9, -3.2], [-1.2, 1.1, 1.6], 60, 'dari depan'); cam([2.0, 1.5, 0.9], [-4, 1.7, -0.2], 62, 'ke jendela kiri'); cam([-1.6, 1.3, 2.9], [0.4, 0.9, -0.4], 50, 'meja utama + maket'); cam([-3.2, 1.7, -3.2], [1.6, 1.4, 2.2], 60, 'sudut papan'); cam([0.4, 1.9, 3.0], [0.2, 1.7, -3.6], 52, 'papan tulis'); cams.splice(+(Q.get('n') || 6)); layout(3, cams.length); }
+  if (SHEET === 'light') { for (let i = 0; i < 5; i++) cam([3.3, 2.0, 3.35], [-0.8, 1.0, -1.2], 58, 'u'); layout(3, 5); }
+  if (SHEET === 'window') { cam([-1.6, 1.8, -0.2], [-4, 1.9, 0.2], 40, 'jendela dalam'); cam([-3.2, 1.75, -0.4], [-4, 1.9, 0.1], 28, 'close kaca'); cam([-3.35, 1.7, 0.4], [-4, 1.85, 0.7], 18, 'close tetes'); cam([-3.55, 1.5, 1.5], [-4, 1.6, 2.3], 22, 'kaca sudut'); layout(2, 4); }
+}
+if (SHEET === 'exterior') {
+  const E = S.buildSchoolExterior(); scene.add(E.group); const C = S.buildClassroom(); E.mountClassroom(C); const M = S.buildMaket({ state: 0 }); C.putMaket(M); window.EXT = E; window.CLS = C; E.setLight(U); C.setLight(U); scene.background = new THREE.Color('#c4c8d2'); scene.fog = new THREE.Fog('#c9ccd4', 40, 170);
+  tick = (t) => { E.update(t, CAMERA); C.update(t); };
+  cam([14, 4.2, 36], [0, 2.2, -2], 40, 'establishing halaman'); cam([-4, 2.4, 14], [0, 2.0, 0], 46, 'gedung + genangan'); cam([3.5, 1.9, 5.5], [0, 1.8, -2.5], 40, 'mendekati jendela'); cam([0.3, 1.75, 1.6], [0, 1.7, -4], 62, 'melewati jendela'); cam([0.3, 1.8, -1.2], [-0.2, 1.1, -5.8], 66, 'dalam kelas'); cam([-3, 1.2, 9], [-2, 0.2, 3], 50, 'genangan + hujan'); cam([-10, 3, 20], [-12, 5, 14], 50, 'pohon'); cam([20, 9, 20], [0, 3, 0], 38, 'udara'); cams.splice(+(Q.get('n') || 8)); layout(4, cams.length);
+}
+if (SHEET === 'maket' || SHEET === 'tools') {
+  const mat = new THREE.MeshStandardMaterial({ color: '#b88a5b', roughness: 0.8 }); const table = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.05, 1.4), mat); table.position.y = -0.025; table.receiveShadow = true; scene.add(table); scene.background = new THREE.Color('#d8cdbd');
+  scene.add(new THREE.HemisphereLight('#c3cfff', '#a99d90', 1.2)); const sun = new THREE.DirectionalLight('#ffe3c4', 2.2); sun.position.set(-2.5, 4, 3); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -1.5, right: 1.5, top: 1.5, bottom: -1.5, near: 0.5, far: 12 }); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.01; scene.add(sun);
+  if (SHEET === 'maket') { const M = S.buildMaket({ state: 0 }); scene.add(M.group); window.MAKET = M; const us = [0, 0.25, 0.45, 0.65, 0.85, 1];
+    us.forEach((u) => cam([0.35, 0.55, 0.95], [0, 0.1, 0], 38, 'u=' + u)); cam([0.0, 0.28, 0.6], [0, 0.08, 0.05], 36, 'rusak dekat'); cam([0.0, 0.28, 0.6], [0, 0.08, 0.05], 36, 'selesai dekat'); cam([-0.35, 0.22, 0.4], [-0.05, 0.1, 0.1], 34, 'tiang+pintu dekat');
+    tick = (t) => {}; layout(3, 9); window.MAKET_US = [0, 0.25, 0.45, 0.65, 0.85, 1, 0, 1, 1]; }
+  else { const TL = S.buildTools(); scene.add(TL.glue.group, TL.cardboard.group, TL.scissors.group, TL.eraser.group, TL.cloth.group); TL.glue.group.position.set(-0.25, 0, 0.1); TL.cardboard.group.position.set(0.1, 0, -0.05); TL.scissors.group.position.set(0.32, 0, 0.12); TL.scissors.group.rotation.y = 0.6; TL.eraser.group.position.set(-0.05, 0, 0.3); TL.cloth.group.position.set(-0.3, 0, -0.2); window.TOOLS = TL;
+    cam([0.1, 0.5, 0.7], [0, 0.03, 0.05], 40, 'alat'); cam([-0.25, 0.2, 0.35], [-0.25, 0.06, 0.1], 24, 'lem'); cam([0.32, 0.18, 0.35], [0.32, 0.01, 0.1], 24, 'gunting'); cam([-0.1, 0.18, 0.45], [-0.15, 0.02, 0.2], 28, 'lap+penghapus'); layout(2, 4); }
+}
+const tiles = []; let CAMERA = null;
+async function run() {
+  for (let i = 0; i < cams.length; i++) { const c = cams[i], t = T0 + (SHEET === 'window' ? i * 0.9 : 0); const camera = new THREE.PerspectiveCamera(c.fov, W / H, 0.05, 500); camera.position.set(...c.p); camera.lookAt(new THREE.Vector3(...c.t)); CAMERA = camera; if (window.MAKET_US) window.MAKET.setState(window.MAKET_US[i]); if (SHEET === 'tools' && i === 1) window.TOOLS.glue.setSqueeze(0.8);
+    if (SHEET === 'exterior') { window.EXT.setRain(1); }
+    if (SHEET === 'light') { const us = [0, 0.3, 0.55, 0.8, 1]; window.CLS.setLight(us[i]); window.CLS.setRain(1 - 0.8 * ss(0.7, 1, us[i])); r.toneMappingExposure = S.lightAt(us[i]).ex; c.label = 'u=' + us[i]; }
+    tick(t); r.render(scene, camera); g.drawImage(r.domElement, (i % Math.round(out.width / W)) * W, Math.floor(i / Math.round(out.width / W)) * H);
+    g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect((i % Math.round(out.width / W)) * W, Math.floor(i / Math.round(out.width / W)) * H, 260, 26); g.fillStyle = '#fff'; g.font = 'bold 16px sans-serif'; g.fillText(c.label, (i % Math.round(out.width / W)) * W + 8, Math.floor(i / Math.round(out.width / W)) * H + 18); }
+}
+const ss = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+await run(); INFO.errs = errs; INFO.calls = r.info.render.calls; INFO.tris = r.info.render.triangles; window.INFO = INFO; window.OUT = out.toDataURL('image/jpeg', 0.9); window.DONE = true;
+</script></body></html>

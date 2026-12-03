@@ -39,6 +39,19 @@ export const FACES = {
   masbakso: { x0: -0.085, x1: 0.085, y0: 0.665, y1: 0.8, eyes: [[0.29, 0.42], [0.71, 0.42]], eyeW: 0.21, eyeH: 0.14, mouth: [0.5, 0.8], skin: '#7c4a33', probeY: 0.75, beam: true, skinTint: [0.66, 0.6, 0.64] },
   // ep4 (2 Des): Mawar (gebetan Satria). Rig Tripo sendiri (78 tulang, tanpa donor). Diukur lewat rasterizer bind-pose: kulit wajah x -0.06..0.062, dagu y 0.63; poni tengah menggantung sampai y 0.682 (z 0.13), kulit z 0.10-0.115 -> bidang wajah di z kulit (probeY 0.645). Mata ditaruh di celah kulit di bawah poni; benjol bibir merah muda bawaan model ditutup (cover) lalu mulut kecil digambar
   mawar:  { x0: -0.06, x1: 0.062, y0: 0.63, y1: 0.728, eyes: [[0.21, 0.54], [0.79, 0.54]], eyeW: 0.17, eyeH: 0.22, mouth: [0.5, 0.745], skin: '#fcd1c6', probeY: 0.645, mawar: true, cover: [0.37, 0.58, 0.61, 0.86], skinProbe: [0.03, 0.645] },
+  // ---- film "Tiga Unsur dalam Satu Cahaya" (3 Des): 5 siswa + Bu Tuha, donor Satria srcRotY -PI/2. Mata/alis sudah ada di model, jadi hanya kelopak/alis pengganti + MULUT yang digambar (cfg.iman). Diukur di facegrid.html (satuan model) ----
+  rafi:     { x0: -0.105, x1: 0.105, y0: 0.668, y1: 0.775, skin: '#d98f66', probeY: 0.69, skinProbe: [-0.075, 0.702],
+              iman: { eyes: [[-0.050, 0.741], [0.052, 0.741]], ew: 0.062, eh: 0.028, brows: [[-0.050, 0.757], [0.052, 0.757]], bw: 0.07, bh: 0.012, mouth: [0.002, 0.690], mw: 0.04, mh: 0.016, cheeks: [[-0.08, 0.705], [0.08, 0.705]] } },
+  erlangga: { x0: -0.105, x1: 0.105, y0: 0.688, y1: 0.822, skin: '#d98f66', probeY: 0.702, skinProbe: [-0.08, 0.725],
+              iman: { eyes: [[-0.051, 0.773], [0.049, 0.773]], ew: 0.062, eh: 0.032, brows: [[-0.051, 0.809], [0.049, 0.809]], bw: 0.075, bh: 0.014, mouth: [0.0, 0.708], mw: 0.04, mh: 0.014, cheeks: [[-0.08, 0.73], [0.08, 0.73]] } },
+  aqifu:    { x0: -0.105, x1: 0.105, y0: 0.686, y1: 0.822, skin: '#d98f66', probeY: 0.705, skinProbe: [-0.08, 0.722],
+              iman: { eyes: [[-0.049, 0.766], [0.054, 0.766]], ew: 0.066, eh: 0.034, brows: [[-0.049, 0.808], [0.054, 0.808]], bw: 0.075, bh: 0.014, mouth: [0.002, 0.708], mw: 0.042, mh: 0.02, cheeks: [[-0.08, 0.73], [0.085, 0.73]] } },
+  arip:     { x0: -0.105, x1: 0.105, y0: 0.712, y1: 0.84, skin: '#e0976c', probeY: 0.728, skinProbe: [-0.075, 0.76],
+              iman: { eyes: [[-0.048, 0.792], [0.050, 0.792]], ew: 0.058, eh: 0.034, brows: [[-0.048, 0.82], [0.050, 0.82]], bw: 0.07, bh: 0.014, mouth: [0.0, 0.726], mw: 0.04, mh: 0.014, cheeks: [[-0.075, 0.755], [0.078, 0.755]] } },
+  asadun:   { x0: -0.105, x1: 0.105, y0: 0.686, y1: 0.822, skin: '#dc9a72', probeY: 0.712, skinProbe: [-0.08, 0.73],
+              iman: { eyes: [[-0.052, 0.775], [0.049, 0.775]], ew: 0.066, eh: 0.032, brows: [[-0.052, 0.805], [0.049, 0.805]], bw: 0.08, bh: 0.015, mouth: [0.0, 0.713], mw: 0.044, mh: 0.02, cheeks: [[-0.08, 0.74], [0.08, 0.74]] } },
+  butuha:   { x0: -0.115, x1: 0.115, y0: 0.712, y1: 0.866, skin: '#f0b48c', probeY: 0.74, skinProbe: [-0.07, 0.752],
+              iman: { eyes: [[-0.055, 0.789], [0.052, 0.789]], ew: 0.07, eh: 0.056, brows: [[-0.055, 0.836], [0.052, 0.836]], bw: 0.075, bh: 0.012, mouth: [0.0, 0.737], mw: 0.05, mh: 0.02, cover: [-0.036, 0.726, 0.036, 0.75], cheeks: [[-0.075, 0.752], [0.075, 0.752]], lip: '#a0463c', arc: true, brow: '#3a2420', lidProbe: [0, 0.772], browProbe: [0, 0.832] } },
   wowo:   { x0: -0.09, x1: 0.08, y0: 0.625, y1: 0.742, eyes: [[0.3, 0.17], [0.72, 0.17]], eyeW: 0.2, eyeH: 0.2, mouth: [0.5, 0.84], skin: '#eda07a', funny: true, probeY: 0.645 },
 };
 
@@ -192,6 +205,69 @@ function drawMawarFace(F, cfg, f) {
   else if (M === 'frown') { g.beginPath(); g.moveTo(mx - 4.5 * px, my + px); g.quadraticCurveTo(mx, my - 2.2 * px, mx + 4.5 * px, my + px); g.stroke(); }
   else { g.beginPath(); g.moveTo(mx - 3.6 * px, my); g.lineTo(mx - 1.2 * px, my - 0.5 * px); g.lineTo(mx + 1.2 * px, my - 0.5 * px); g.lineTo(mx + 3.6 * px, my); g.stroke(); }   // flat: tiny, slightly downturned line (cuek)
   F.t.needsUpdate = true;
+}
+
+// ---------------- IMAN face (film "Tiga Unsur dalam Satu Cahaya", 3 Des): Rafi, Erlangga, Aqifu, Arip, Asadun, Bu Tuha ----------------
+// Model Tripo mereka SUDAH punya mata + alis (3D/tekstur) dan kadang kumis/senyum; desain tidak diubah. Overlay hanya:
+//  - kelopak (tambalan warna kulit + garis bulu mata) untuk kedip / setengah tertutup  -> bidang depan C.lens
+//  - alis pengganti (alis asli ditutup kulit) hanya bila ekspresi mengubah alis        -> C.lens
+//  - MULUT yang terbaca jelas dan bisa lip-sync (kurva halus, kontinu: open 0..1, round 0..1, smile -1..1) -> C.face
+// Semua koordinat cfg.iman dalam satuan model (x, y), dikonversi ke kanvas kotak wajah. setFace({expr, expr2, mix, open, round, smile, blink 0..1, blush}).
+const IMAN_EXPR = {   // sm: lengkung sudut mulut (-1 sedih .. +1 senyum lebar); w: lebar mulut; br: kemiringan alis (+ = ujung luar turun = sedih/khawatir, - = marah/tegas); bd: alis naik (+) / turun (-) (x tinggi alis); lid: tutup kelopak atas 0..1; bl: pipi merona
+  neutral:   { sm: 0.12, w: 1,    br: 0,     bd: 0,    lid: 0,    bl: 0 },
+  senang:    { sm: 0.75, w: 1.12, br: 0,     bd: 0.4,  lid: 0.1,  bl: 0.35 },
+  tersenyum: { sm: 0.55, w: 1.05, br: 0,     bd: 0.15, lid: 0.06, bl: 0.2 },
+  lebar:     { sm: 1,    w: 1.25, br: 0,     bd: 0.5,  lid: 0.18, bl: 0.4 },
+  lega:      { sm: 0.5,  w: 1,    br: 0.12,  bd: 0.1,  lid: 0.3,  bl: 0.25 },
+  khawatir:  { sm: -0.35, w: 0.85, br: 0.5,  bd: 0.45, lid: 0,    bl: 0 },
+  panik:     { sm: -0.2, w: 0.8,  br: 0.6,   bd: 0.8,  lid: 0,    bl: 0 },
+  serius:    { sm: -0.05, w: 0.9, br: -0.12, bd: -0.2, lid: 0.08, bl: 0 },
+  tegas:     { sm: -0.15, w: 0.95, br: -0.25, bd: -0.3, lid: 0.12, bl: 0 },
+  tidaksetuju: { sm: -0.3, w: 0.9, br: -0.3, bd: -0.15, lid: 0.15, bl: 0 },
+  santai:    { sm: 0.3,  w: 1.05, br: 0,     bd: 0.05, lid: 0.22, bl: 0 },
+  merenung:  { sm: -0.15, w: 0.85, br: 0.25, bd: 0.05, lid: 0.35, bl: 0 },
+  sedih:     { sm: -0.5, w: 0.85, br: 0.5,   bd: 0.1,  lid: 0.3,  bl: 0 },
+  kaget:     { sm: 0,    w: 0.7,  br: 0,     bd: 0.9,  lid: 0,    bl: 0 },
+  penasaran: { sm: 0.1,  w: 0.9,  br: 0,     bd: 0.5,  lid: 0,    bl: 0 },
+};
+function drawIFace(F, L, cfg, f) {
+  const I = cfg.iman, A = IMAN_EXPR[f.expr] || IMAN_EXPR.neutral, B = f.expr2 ? (IMAN_EXPR[f.expr2] || A) : A, k = Math.max(0, Math.min(1, f.mix || 0));
+  const ex = {}; for (const key of Object.keys(A)) ex[key] = A[key] + (B[key] - A[key]) * k;
+  if (f.smile != null) ex.sm = f.smile; if (f.blush != null) ex.bl = f.blush; if (f.lid != null) ex.lid = f.lid; if (f.browTilt != null) ex.br = f.browTilt; if (f.browUp != null) ex.bd = f.browUp;
+  const sk = cfg.coverColor || cfg.skin, skL = I.lidColor || sk, skB = I.browColor || sk, dark = I.dark || '#2a1a16', brow = I.brow || '#241714';
+  const sx = F.W / (cfg.x1 - cfg.x0), sy = F.H / (cfg.y1 - cfg.y0), X = (x) => (x - cfg.x0) * sx, Y = (y) => (cfg.y1 - y) * sy, S = sx;     // S: piksel per meter
+  // ---- mulut + pipi (bidang kulit) ----
+  { const g = F.g; g.clearRect(0, 0, F.W, F.H); g.lineCap = 'round'; g.lineJoin = 'round';
+    if (I.cover) { const [x0, y0, x1, y1] = I.cover; g.filter = `blur(${0.0035 * S}px)`; g.fillStyle = sk; g.fillRect(X(x0), Y(y1), (x1 - x0) * sx, (y1 - y0) * sy); g.filter = 'none'; }       // tutup senyum bawaan model (Bu Tuha), tepi dilembutkan
+    if (ex.bl > 0.02) for (const [x, y] of I.cheeks || []) { const r = 0.02 * S, gr = g.createRadialGradient(X(x), Y(y), 0, X(x), Y(y), r); gr.addColorStop(0, `rgba(235,110,100,${0.5 * ex.bl})`); gr.addColorStop(1, 'rgba(235,110,100,0)'); g.fillStyle = gr; g.fillRect(X(x) - r, Y(y) - r, 2 * r, 2 * r); }
+    const o = Math.max(0, Math.min(1, f.open || 0)), rd = Math.max(0, Math.min(1, f.round || 0)), [mx0, my0] = I.mouth, cx = X(mx0), cy = Y(my0);
+    const w = I.mw * ex.w * (1 - 0.5 * rd) * (1 + 0.1 * o) * S, hMax = I.mh * S; let h = hMax * o; if (rd > 0.2) h = Math.min(Math.max(h, w * 0.85 * Math.min(1, o * 1.6) * rd), hMax * 1.3);               // lebar dan tinggi bukaan (px)
+    const lift = ex.sm * 0.34 * I.mh * S, lw = Math.max(2.2, 0.0034 * S);                                    // sudut mulut naik/turun
+    g.strokeStyle = I.lip || '#8a3b32'; g.lineWidth = lw;
+    if (h < lw * 0.9) {                                                                                          // tertutup: garis melengkung
+      g.beginPath(); g.moveTo(cx - w / 2, cy - lift); g.quadraticCurveTo(cx, cy + lift * 1.7 + 0.3 * hMax * o, cx + w / 2, cy - lift); g.stroke();
+    } else {                                                                                                     // terbuka: bibir atas lebih datar, bawah menggantung; gigi atas + lidah
+      const topY = cy - h * 0.38, botY = cy + h * 0.62, cr = Math.min(lift, w * 0.2);
+      g.beginPath(); g.moveTo(cx - w / 2, topY - cr * 0.6); g.quadraticCurveTo(cx, topY - h * 0.1 + cr * 0.6, cx + w / 2, topY - cr * 0.6); g.quadraticCurveTo(cx + w / 2 * (0.9 + 0.1 * rd), botY + cr * 0.2, cx, botY + cr * 0.4); g.quadraticCurveTo(cx - w / 2 * (0.9 + 0.1 * rd), botY + cr * 0.2, cx - w / 2, topY - cr * 0.6); g.closePath();
+      g.fillStyle = '#4a1818'; g.fill(); g.save(); g.clip();
+      g.fillStyle = '#f3eee4'; g.fillRect(cx - w / 2, topY - h * 0.2, w, Math.min(h * 0.34, 0.012 * S));
+      g.fillStyle = '#d9606a'; g.beginPath(); g.ellipse(cx, botY, w * 0.3, h * 0.3, 0, 0, 6.2832); g.fill(); g.restore();
+      g.stroke(); }
+    F.t.needsUpdate = true; }
+  // ---- kelopak + alis (bidang depan) ----
+  { const g = L.g; g.clearRect(0, 0, L.W, L.H); g.lineCap = 'round';
+    const blink = Math.max(0, Math.min(1, (f.blink || 0))), lid = Math.max(ex.lid, blink);
+    I.eyes.forEach(([x, y], i) => { const side = i === 0 ? -1 : 1, ew = I.ew * S + 0.009 * S, eh = I.eh * S + 0.006 * S, cx = X(x), cy = Y(y);
+      if (lid > 0.03) { const ch = eh * lid;
+        g.filter = `blur(${0.0016 * S}px)`; g.fillStyle = skL; g.fillRect(cx - ew / 2, cy - eh / 2 - 2, ew, ch + 2); g.filter = 'none';
+        g.strokeStyle = dark; g.lineWidth = Math.max(2.4, 0.0036 * S); g.beginPath(); g.moveTo(cx - ew / 2 + 2, cy - eh / 2 + ch); g.lineTo(cx + ew / 2 - 2, cy - eh / 2 + ch); g.stroke();
+        if (lid > 0.85) { g.lineWidth = Math.max(1.6, 0.0022 * S); g.beginPath(); g.moveTo(cx + side * (ew / 2 - 2), cy - eh / 2 + ch); g.lineTo(cx + side * (ew / 2 + 3), cy - eh / 2 + ch - 3); g.stroke(); } } });
+    if (Math.abs(ex.br) > 0.02 || Math.abs(ex.bd) > 0.02) I.brows.forEach(([x, y], i) => { const side = i === 0 ? -1 : 1, bw = I.bw * S, bh = I.bh * S, cx = X(x), cy = Y(y);
+      g.filter = `blur(${0.0035 * S}px)`; g.fillStyle = skB; g.fillRect(cx - bw / 2 - 0.006 * S, cy - bh / 2 - 0.006 * S, bw + 0.012 * S, bh + 0.012 * S); g.filter = 'none';   // alis asli ditutup (tepi lembut)
+      g.save(); g.translate(cx, cy - ex.bd * 0.011 * S); g.rotate(ex.br * 0.42 * side); g.fillStyle = brow; g.strokeStyle = brow;
+      if (I.arc) { g.lineWidth = bh * 1.1; g.beginPath(); g.moveTo(-bw / 2, bh * 0.5 - 0.1 * bh); g.quadraticCurveTo(0, -bh * 1.1, bw / 2, bh * 0.45); g.stroke(); } else g.fillRect(-bw / 2, -bh / 2, bw, bh);
+      g.restore(); });
+    L.t.needsUpdate = true; }
 }
 
 // ---------------- chibi expression set (Irav's Ucup sheet): normal senang ketawa kaget shock marah malu lelah sedih kesal bingung curiga cemas sokkeren putusasa ----------------
@@ -437,16 +513,19 @@ export async function loadChar(name, { scale = 1.75, rotY = 0, donor = null, src
         const u = h.uv.x, v = map.flipY ? 1 - h.uv.y : h.uv.y, d = g.getImageData(Math.floor(u * (im.width - 1)) - 2, Math.floor(v * (im.height - 1)) - 2, 5, 5).data; let r = 0, gg = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; }
         return `rgb(${Math.round(r / 25)},${Math.round(gg / 25)},${Math.round(b / 25)})`; } return fallback;
     };
-    if (cfg.cover && cfg.skinProbe) cfg.coverColor = sampleAt(...cfg.skinProbe, cfg.skin);
+    if ((cfg.cover || cfg.iman) && cfg.skinProbe) cfg.coverColor = sampleAt(...cfg.skinProbe, cfg.skin);
+    if (cfg.iman) { const I = cfg.iman; I.lidColor = sampleAt(...(I.lidProbe || [0, I.eyes[0][1]]), cfg.coverColor || cfg.skin); I.browColor = sampleAt(...(I.browProbe || [0, I.brows[0][1]]), I.lidColor); }
     if (cfg.hairProbe) cfg.bangsColor = sampleAt(...cfg.hairProbe, '#4a2a28');
     C.face = mk(cfg, 0.002);
     if (cfg.screen) { const sc = cfg.screen; C.screen = mk(sc, 0.004, probe((sc.x0 + sc.x1) / 2, (sc.y0 + sc.y1) / 2)); }
     if (cfg.chibi) { let z = -1e9; for (let i = 0; i <= 6; i++) for (let j = 0; j <= 4; j++) z = Math.max(z, probe(cfg.x0 + (cfg.x1 - cfg.x0) * i / 6, cfg.y0 + (cfg.y1 - cfg.y0) * j / 4)); C.lens = mk(cfg, 0.004, z); }   // marks plane in front of the fringe
+    else if (cfg.iman) { let z = -1e9; for (const [x, y] of cfg.iman.eyes) for (const dx of [-0.02, 0, 0.02]) for (const dy of [-0.008, 0, 0.008]) z = Math.max(z, probe(x + dx, y + dy));   // bidang depan: kelopak + alis, di atas mata/kacamata
+      C.lens = mk(cfg, 0.003, Math.min(z, probe(cfg.x0 / 2 + cfg.x1 / 2, cfg.probeY ?? cfg.y0) + (cfg.iman.lensMax ?? 0.02))); }
     else if (cfg.eyesFront) { let z = -1e9; const ey = cfg.y1 - (cfg.y1 - cfg.y0) * cfg.eyes[0][1];
       for (const [u] of cfg.eyes) for (const dx of [-0.012, 0, 0.012]) for (const dy of [-0.008, 0, 0.008]) z = Math.max(z, probe(cfg.x0 + (cfg.x1 - cfg.x0) * u + dx, ey + dy));
       C.lens = mk(cfg, 0.002, z); }
     else if (cfg.glasses) { C.lens = mk(cfg, 0.003, probe(cfg.x0 + (cfg.x1 - cfg.x0) * cfg.eyes[0][0], cfg.y1 - (cfg.y1 - cfg.y0) * cfg.eyes[0][1])); }
-    C.setFace = (f) => { if (cfg.mawar) { drawMawarFace(C.face, cfg, f); return; } if (cfg.beam) { drawBeamFace(C.face, cfg, f); return; } if (f.expr && cfg.exprStyle) { drawExprFace(C.face, cfg, f); return; } if (cfg.chibi) { drawChibiEyes(C.face, cfg, f, 'face'); drawChibiMouth(C.face, cfg, f); if (C.lens) drawChibiEyes(C.lens, cfg, f, 'marks'); return; } if (C.lens) { drawFace(C.face, { ...cfg, eyes: null }, f); drawFace(C.lens, cfg, { ...f, mouth: 'none' }); } else drawFace(C.face, cfg, f); if (C.screen) drawScreen(C.screen, f); };
+    C.setFace = (f) => { if (cfg.iman) { drawIFace(C.face, C.lens, cfg, f); return; } if (cfg.mawar) { drawMawarFace(C.face, cfg, f); return; } if (cfg.beam) { drawBeamFace(C.face, cfg, f); return; } if (f.expr && cfg.exprStyle) { drawExprFace(C.face, cfg, f); return; } if (cfg.chibi) { drawChibiEyes(C.face, cfg, f, 'face'); drawChibiMouth(C.face, cfg, f); if (C.lens) drawChibiEyes(C.lens, cfg, f, 'marks'); return; } if (C.lens) { drawFace(C.face, { ...cfg, eyes: null }, f); drawFace(C.lens, cfg, { ...f, mouth: 'none' }); } else drawFace(C.face, cfg, f); if (C.screen) drawScreen(C.screen, f); };
     C.setFace({});
   }
   return C;
