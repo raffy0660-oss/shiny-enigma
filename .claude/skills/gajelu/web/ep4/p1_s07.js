@@ -24,8 +24,8 @@ scn({ id: 'p1_s07', t0: 109.62, t1: 134.24, indoor: false,
     const T0 = 109.62; WF.H.setGate(0); const door = 0.8 * (1 - ss(129.4, 130.6, t)); WF.H.setDoor(door);
     // the team: walks in from the right and stops by 111.6, then stays; each turns to the house (-z), faces toward the lens
     for (const n of Object.keys(CS)) { const C = CS[n], a = arr(n), b = tgtW(n), lin = cl((t - (T0 - 1.2 - PHS[n] * 0.4)) / 3.2), u = lin * lin * (3 - 2 * lin) * 0.3 + lin * 0.7, p = a.clone().lerp(b, u), mv = lin > 0 && lin < 1;
-      const yaw = mv ? lerpYaw(-PI / 2, PI, ss(0.8, 1, lin)) : orientAt(({ sat: 'SATRIA', adit: 'ADIT', rey: 'REYHAN', budi: 'BUDI', mawar: 'MAWAR', ucup: 'UCUP' })[n], t, posS7, PI + (n === 'sat' ? 0.15 : n === 'rey' ? -0.12 : 0), 0.4); place(C, p, yaw); if (mv) play(C, 'walk', (t - T0) * 1.1 + PHS[n] * 3); else play(C, 'standing_relax', t * 0.8 + PHS[n] * 4); }
-    holdMap(adit, t, { show: false }); hand(adit, 'L_', at(adit, 'Spine02', 0.3, 0.28, -0.05), { n: V3(0, 0, 1) }); hand(adit, 'R_', at(adit, 'Spine02', 0.3, -0.28, -0.05), { n: V3(0, 0, 1) });
+      const yaw = mv ? lerpYaw(-PI / 2, PI, ss(0.8, 1, lin)) : orientAt(({ sat: 'SATRIA', adit: 'ADIT', rey: 'REYHAN', budi: 'BUDI', mawar: 'MAWAR', ucup: 'UCUP' })[n], t, posS7, PI + (n === 'sat' ? 0.15 : n === 'rey' ? -0.12 : 0), 0.4); place(C, p, yaw); if (mv) play(C, 'walk', u * a.distanceTo(b) / walkVf(C) * WALKK + PHS[n] * 3); else play(C, 'standing_relax', t * 0.8 + PHS[n] * 4); }
+    holdMap(adit, t, { show: false }); hand(adit, 'L_', at(adit, 'Spine02', 0.3, 0.12, -0.05), { n: V3(0, 0, 1) }); hand(adit, 'R_', at(adit, 'Spine02', 0.3, -0.12, -0.05), { n: V3(0, 0, 1) });
     // ---- the owner (amba): stands at the door, arms crossed; scolds with the finger 115.2-117.4; goes in at 128.4-129.6 and the door closes
     const go = ss(128.3, 129.7, t); const op = OWN.clone().lerp(IN, go); place(amba, op, 0); play(amba, t > 115.1 && t < 117.6 ? 'angry_02' : 'standing_relax', t * 0.8);
     if (t < 115.1 || t > 117.6) { if (go < 0.5) armsCrossed(amba); } else hand(amba, 'R_', at(amba, 'Head', 0.5 + 0.05 * Math.sin(t * 9), -0.2, -0.1), { n: V3(0, 1, 0) });

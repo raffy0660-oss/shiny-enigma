@@ -75,7 +75,7 @@ function gY(x, z) { const k = Math.round(x * 20) + ',' + Math.round(z * 20); if 
 const gYs = (x, z) => (gY(x, z) * 2 + gY(x + 0.15, z) + gY(x - 0.15, z) + gY(x, z + 0.15) + gY(x, z - 0.15)) / 6;
 function place(C, P, yaw = 0) { resetPose(C); C.root.visible = C.blob.visible = true; C.root.position.copy(P); if (P.y === 0 && P.x < 100 && P.x > -100) C.root.position.y = gYs(P.x, P.z); C.root.rotation.set(0, yaw, 0); C.root.updateMatrixWorld(true);
   C.blob.position.set(P.x, C.root.position.y + 0.006, P.z); C.blob.scale.setScalar(0.55); }
-const play = (C, name, t, o = {}) => clipPose(C, MOTIONS, name, t, o);
+const play = (C, name, t, o = {}) => { clipPose(C, MOTIONS, name, t, o); if (name !== 'sit' || !(o.loop === false)) groundFix(C, !AIRCLIP.has(name)); };       // soles on the ground right after the clip (before hands/props are placed)
 // mouth: only while THIS character's own line runs (never during NARASI, never a mumble)
 const talking = (t, who) => { const s = spkSpan(t); return s[2] === who && t >= s[0] - 0.03 && t <= s[1] + 0.08 && (VW.some(([a, b]) => t >= a - 0.02 && t <= b + 0.08) || env(t) > 0.15); };
 const WHO = new Map([[sat, 'SATRIA'], [ucup, 'UCUP'], [rey, 'REYHAN'], [adit, 'ADIT'], [budi, 'BUDI'], [mawar, 'MAWAR'], [amba, 'PEMILIK RUMAH']]);
@@ -131,7 +131,7 @@ function walkTo(C, from, to, t0, t1, t, { yaw0 = null, yaw1 = null, rate = 1.15,
   const lin = cl((t - t0) / (t1 - t0)), u = lin * lin * (3 - 2 * lin) * 0.3 + lin * 0.7, P = from.clone().lerp(to, u), travel = yawFrom(from, to);
   let yaw = yaw0 === null ? travel : lerpYaw(yaw0, travel, ss(t0, t0 + 0.3, t)); if (yaw1 !== null) yaw = lerpYaw(yaw, yaw1, ss(t1 - 0.35, t1, t));
   place(C, P, yaw); const moving = t > t0 && t < t1;
-  if (moving) play(C, 'walk', (t - t0) * rate + 0.3); else play(C, idle, t * 0.8 + CAST.indexOf(C));
+  if (moving) play(C, 'walk', u * from.distanceTo(to) / walkVf(C) * WALKK + 0.3); else play(C, idle, t * 0.8 + CAST.indexOf(C));
   return { u, moving, P, yaw }; }
 function pathWalk(C, pts, t0, t1, t, { yaw1 = null, rate = 1.15, idle = 'standing_relax' } = {}) {
   const L = []; let tot = 0; for (let i = 1; i < pts.length; i++) { const d = pts[i].distanceTo(pts[i - 1]); L.push(d); tot += d; }
@@ -139,7 +139,7 @@ function pathWalk(C, pts, t0, t1, t, { yaw1 = null, rate = 1.15, idle = 'standin
   const P = pts[i].clone().lerp(pts[i + 1], Math.min(1, s / L[i])), dir = pts[i + 1].clone().sub(pts[i]); let yaw = Math.atan2(dir.x, dir.z);
   const nx = pts[Math.min(pts.length - 1, i + 2)].clone().sub(pts[i + 1]); if (nx.lengthSq() > 1e-6) yaw = lerpYaw(yaw, Math.atan2(nx.x, nx.z), ss(L[i] - 0.35, L[i], s));
   if (yaw1 !== null) yaw = lerpYaw(yaw, yaw1, ss(t1 - 0.35, t1, t));
-  place(C, P, yaw); const moving = t > t0 && t < t1; if (moving) play(C, 'walk', (t - t0) * rate + 0.3); else play(C, idle, t * 0.8 + CAST.indexOf(C)); return { P, moving, yaw }; }
+  place(C, P, yaw); const moving = t > t0 && t < t1; if (moving) play(C, 'walk', u / walkVf(C) * WALKK + 0.3); else play(C, idle, t * 0.8 + CAST.indexOf(C)); return { P, moving, yaw }; }       // stride phase = distance walked / planted-foot speed of the clip: no foot sliding
 // idle standing with life: relax clip, offset per character, optional look-at
 function idle(C, P, yaw, t, { lookAt = null, clip = 'standing_relax', w = 0.7 } = {}) { place(C, P, yaw); play(C, clip, t * 0.8 + CAST.indexOf(C) * 1.3); if (lookAt) lookAtPoint(C, lookAt, w); }
 const { lookAtPoint, leanSpine } = await import('./gjinteract.js');
@@ -157,3 +157,25 @@ const S_P = (P) => (P === 'L_' ? 1 : -1);
 const WA_NAMES = { MAWAR: 'Mawar My Bini \u{1F495}\u{1F495}' };                        // emoji = U+1F495 x2
 const emojiFont = (px, w = 700) => `${w} ${px}px O, "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;   // canvas font that can show the emoji (Oswald has none -> falls back)
 globalThis.WA_NAMES = WA_NAMES; globalThis.emojiFont = emojiFont;
+
+// ---- locomotion (Irav 3 Des, F): the soles stand ON the ground under them every frame; the walk clip phase follows the distance walked ----
+const VFW = new Map(), WALKK = +(Q.get('wk') || 0.6);
+function walkVf(C) { if (VFW.has(C)) return VFW.get(C);       // planted-foot backward speed of the 'walk' clip in the root frame (m per clip second): moving the root at this speed cancels foot sliding
+  const rp = C.root.position.clone(), rr = C.root.rotation.clone(); C.root.position.set(0, 0, 0); C.root.rotation.set(0, 0, 0); const dt = 1 / 24; let prev = null, sum = 0, n = 0;
+  for (let k = 0; k <= 36; k++) { resetPose(C); clipPose(C, MOTIONS, 'walk', k * dt, {}); C.root.updateMatrixWorld(true); const Lp = wpos(C, 'L_Sole'), Rp = wpos(C, 'R_Sole'), low = Math.min(Lp.y, Rp.y);
+    if (prev) for (const [cur, pv] of [[Lp, prev.L], [Rp, prev.R]]) if (cur.y < low + 0.012 && pv.y < prev.low + 0.015) { sum += -(cur.z - pv.z) / dt; n++; } prev = { L: Lp, R: Rp, low }; }
+  resetPose(C); C.root.position.copy(rp); C.root.rotation.copy(rr); C.root.updateMatrixWorld(true); const v = n > 4 ? Math.max(0.3, sum / n) : 1.0; VFW.set(C, v); return v; }
+// lowest point of the feet = the lowest of ~400 skinned vertices in the foot region (measured at rest); the sole sockets of Adit/Mawar sit 10-25 cm above their meshes, so they are NOT used for the height
+const FOOTV = new Map(CAST.map((C) => { C.root.updateMatrixWorld(true); const sk = C.skinned, v = V3(), idx = []; const n = sk.geometry.attributes.position.count; let minY = 9;
+  for (let i = 0; i < n; i += 3) { sk.getVertexPosition(i, v); v.applyMatrix4(sk.matrixWorld); if (v.y < minY) minY = v.y; }
+  for (let i = 0; i < n; i += 3) { sk.getVertexPosition(i, v); v.applyMatrix4(sk.matrixWorld); if (v.y < minY + 0.09) idx.push(i); }
+  const step = Math.max(1, Math.floor(idx.length / 400)); return [C, idx.filter((_, k) => k % step === 0)]; }));
+const _fv = V3();
+function soleLow(C) { const sk = C.skinned; sk.skeleton.update(); let m = 9; for (const i of FOOTV.get(C)) { sk.getVertexPosition(i, _fv); _fv.applyMatrix4(sk.matrixWorld); if (_fv.y < m) m = _fv.y; } return m; }
+globalThis.soleLow = soleLow; globalThis.walkVf = (C) => walkVf(C);
+const GROUNDH = (x, z) => (x < -200 ? gYb(x, z) : gYs(x, z));
+const AIRCLIP = new Set(['cheer', 'jump', 'jump_down', 'fall', 'flip', 'dive', 'climb', 'run_upstairs']);
+function groundFix(C, full = true) { if (!C.root.visible || (C.blob && !C.blob.visible)) return; C.root.updateMatrixWorld(true);
+  const g = GROUNDH(C.root.position.x, C.root.position.z), low = soleLow(C) - g; let dy = 0;
+  if (low < 0) dy = Math.min(0.3, -low); else if (full) dy = -Math.min(0.35, low); else if (low < 0.06) dy = -low * (1 - ss(0.015, 0.06, low));           // sunk: lift; floating a little: set down; a real jump (> 6 cm) is left alone
+  if (Math.abs(dy) > 1e-4) { C.root.position.y += dy; C.root.updateMatrixWorld(true); if (C.blob) C.blob.position.y = C.root.position.y + 0.006; } }
