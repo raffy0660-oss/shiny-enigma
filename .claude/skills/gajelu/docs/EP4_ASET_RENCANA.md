@@ -132,3 +132,20 @@ Kantor tidak mewajibkan kiriman Irav; semua di bawah punya cadangan prosedural. 
 3. Foto/video referensi air terjun yang Irav suka (1-3 gambar) untuk mencocokkan warna dan komposisi.
 4. Tekstur (opsional, urutan 1-3 di bagian 5).
 5. Foto referensi wajah Mawar versi final (jika `docs/ref/mawar_referensi.png` bukan yang dimaksud) dan model Mawar mentah bila folder lama hilang.
+
+## 8. API hutan + air terjun Part 3 (sinematografer, 4 Des 2026; `web/gjforest.js`)
+```js
+import { buildForestWaterfall, timeOfDay, FOREST_GRADE, applyForestGrade, TOD_KEYS } from './gjforest.js';
+const F = await buildForestWaterfall({ scene, renderer, quality: 1, seed: 7, beringin: true, beringinHeight: 9, shadow: 2048, shadowR: 30, keys: TOD_KEYS });
+scene.add(F.group);                                              // bingkai lokal: titik jatuh (0,0,0), tirai menghadap +z, tebing di -z, jalur setapak datang dari +z
+const grade = new ShaderPass(FOREST_GRADE());                    // pasang SEBELUM OutputPass (grade resep ep4, deterministik)
+// tiap frame(t), t = detik VO Part 3:
+const T = F.update(t, camera, focusVec3);                        // matahari, hemisphere, rim, kabut, langit, env, tirai, kabut hutan, berkas cahaya, serbuk, daun jatuh: SEMUA fungsi t
+renderer.toneMappingExposure = T.exp;  applyForestGrade(grade.uniforms, T);
+// GTAO / Bokeh: bungkus sekali: p.render = (...a) => { F.setTransparentVisible(false); r(...a); F.setTransparentVisible(true); }
+```
+Bagian lain API: `F.heightAt(x,z)` (tinggi tanah; JALUR NAIK ke +2 m, kamera/tokoh wajib relatif ke sini), `F.pathX(z)` (poros setapak; z=80 awal, z=30 gerbang, z=10 tepi kolam), `F.gateZ` (30,5), `F.symbolStone` ({x:5.6,z:7.4}, batu tiga gelombang), `F.WF` (air terjun: `lip`, `wallZ`, `parts`), `F.timeOfDay(t)`, `F.stats()`, `F.sun/hemi/rim`. Zona berdiri tokoh = lingkaran bebas `clear` (x 0, z 10,6, r 3,6); kamera kolam di z 12-24.
+
+`timeOfDay(t)` (kunci di `TOD_KEYS`, interpolasi smoothstep, murni t; nilai ukur): t <= 42,64 PAGI (el 13, az +62 timur-depan, #ffe6cf x2,5, kabut #cdd3ee 3..56 m pekat, mist 0,95, god rays 0,55, exp 0,66) -> 47,5 SIANG (el 58, kabut tipis 0,25) -> 51,5 SORE AWAL (el 33, az -52, #ffd8a6) -> **54,86 SORE PEAK** (el 19, az -128 kiri-belakang tirai, #ffb676 x3,3, hemisphere #a8b2ff x1,0, kabut #e6c8c6 9..66 m, mist 1,0, god rays 1,0, glow tirai 1,0, exp 0,72) -> 90 PEAK lanjut (el 16) -> 124,34 SENJA (el 11, #ff9e66 x2,8). Azimut 0 = matahari di +z (belakang kamera), -90 kiri, 180 di belakang tebing.
+
+Isi: tebing berundak + sungai atas bibir, tirai 3 lapis (variasi aliran, bagian tipis, alur gelap, buih), kolam + buih cincin, 3 beringin Tripo, ~38 pohon tinggi berlapis, semak, pakis (220), keladi, bambu (7 rumpun), batu berlumut (26), batang tumbang, akar, liana, serasah 5200, kabut hutan 70 sprite, serbuk cahaya 420, daun jatuh 24, berkas cahaya 16. Daun dekat lensa (< 3,6 m) memudar berdither (tak ada daun raksasa menutup frame). Segitiga total ±755 rb (beringin 3 x 140 rb). Uji: `web/ep4_forest.html` (`?still=1..6&t=`, `?cam=` bebas, `?off=nama_mesh`), `scripts/forest_still.js`, `forest_cams.js`, `forest_probe.js`.

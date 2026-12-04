@@ -1,0 +1,101 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// Halaman uji HUTAN + AIR TERJUN ep4 Part 3 (sinematografer, 4 Des 2026). Semua keadaan = fungsi murni t (timeOfDay di gjforest.js).
+// URL: ep4_forest.html?w=540&h=960&t=54.9&still=3    still 1..6 = kamera uji (lihat STILLS); ?chars=0 tanpa tokoh; ?ao=0 ?dof=0 ?bloom=0 ?raw=1 ?q=0.7
+//      ?cam=x,y,z,tx,ty,tz,fov kamera bebas; ?off=canopy,ferns,... sembunyikan mesh (nama anak forest.group); ?nober=1 tanpa beringin
+import * as THREE from 'three';
+import { loadChar, resetPose, loadMotions, clipPose } from './jrig.js';
+import { buildForestWaterfall, timeOfDay, FOREST_GRADE, applyForestGrade } from './gjforest.js';
+import { applyCamera } from './camtrack.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+
+const Q = new URLSearchParams(location.search);
+const W = +(Q.get('w') || 540), H = +(Q.get('h') || 960);
+const _q = (k, d) => (Q.get(k) !== null ? +Q.get(k) : d);
+const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1); renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+const scene = new THREE.Scene(); scene.fog = new THREE.Fog('#cdd3ee', 4, 60);
+const cam = new THREE.PerspectiveCamera(46, W / H, 0.05, 220);
+const T0 = performance.now();
+const F = await buildForestWaterfall({ scene, renderer, quality: _q('q', 1), beringin: Q.get('nober') !== '1' });
+scene.add(F.group); window.F = F; const BUILD_S = (performance.now() - T0) / 1000;
+for (const k of (Q.get('off') || '').split(',').filter(Boolean)) { const m = F.group.getObjectByName(k); if (m) m.visible = false; }
+const WF = F.WF;
+
+// ---------- tokoh (skala + cek Ucup) ----------
+const CAST = []; let MOTIONS = null;
+if (Q.get('chars') !== '0') {
+  const donor = { donor: 'satria', srcRotY: -Math.PI / 2 };
+  const sat = await loadChar('satria'), ucup = await loadChar('ucup', { ...donor, scale: 1.38 }), mawar = await loadChar('mawar', { scale: 1.65 });
+  CAST.push(sat, mawar, ucup); window.CAST = CAST;
+  for (const C of CAST) { scene.add(C.root); scene.add(C.blob);
+    C.root.traverse((o) => { if (!o.isMesh || !o.material) return; for (const m of (Array.isArray(o.material) ? o.material : [o.material])) { if (!m.isMeshStandardMaterial) continue;
+      m.roughness = 0.75; m.envMap = scene.environment; m.envMapIntensity = 0.5;      // resep cahaya ep4: kain matte
+      m.onBeforeCompile = (sh) => { sh.uniforms.rimColor = { value: new THREE.Color('#c9d4ff') }; sh.uniforms.rimK = { value: 0.95 * 0.15 }; sh.uniforms.rimP = { value: 2.3 }; sh.uniforms.coolB = { value: 1.2 }; sh.uniforms.coolR = { value: 0.5 };
+        sh.fragmentShader = 'uniform vec3 rimColor; uniform float rimK; uniform float rimP; uniform float coolB; uniform float coolR;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>',
+          '#include <emissivemap_fragment>\n float rimF = pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), rimP);\n totalEmissiveRadiance += rimColor * rimF * rimK;\n vec3 nW = inverseTransformDirection(normalize(normal), viewMatrix); float dn = clamp(-nW.y * 0.8 + 0.2, 0.0, 1.0); float up = clamp(nW.y, 0.0, 1.0);\n totalEmissiveRadiance += diffuseColor.rgb * vec3(0.70, 0.80, 1.0) * (dn * dn * coolB + rimF * coolR) * (1.0 - 0.6 * up);'); };
+      m.customProgramCacheKey = () => 'gajelu-rim4'; m.needsUpdate = true; } }); }
+  MOTIONS = await loadMotions();
+}
+const STAND = [[-1.2, 10.4, 0.5], [0.3, 10.9, 0.0], [1.7, 10.2, -0.45]];
+function placeCast(t, still) {
+  CAST.forEach((C, i) => { const [x, z, dy] = STAND[i]; resetPose(C); C.root.visible = C.blob.visible = true; const yaw = Math.PI + (still >= 4 ? dy * 0.35 : dy * 0.35);
+    const y = F.heightAt(x, z); C.root.position.set(x, y, z); C.root.rotation.set(0, yaw, 0); C.root.updateMatrixWorld(true);
+    try { clipPose(C, MOTIONS, i === 1 ? 'idle' : 'standing_relax', t + i * 0.9); } catch (e) {}
+    try { C.setFace(i === 0 ? { expr: 'happy' } : i === 1 ? { expr: 'happy' } : { expr: 'senang' }); } catch (e) {}
+    C.blob.position.set(x, y + 0.01, z); C.blob.scale.setScalar(0.55); });
+}
+
+// ---------- pasca-proses: resep cahaya ep4 (lift .04/.045/.065, top .84/.83/.81, bloom sempit, saturasi di nada tengah) ----------
+const composer = new EffectComposer(renderer); composer.setSize(W, H);
+composer.addPass(new RenderPass(scene, cam));
+const ao = new GTAOPass(scene, cam, W, H); ao.blendIntensity = 0.6; ao.updateGtaoMaterial({ radius: 0.18, distanceExponent: 1.5, thickness: 0.6, scale: 1.0, samples: 16 }); ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 12, rings: 3, samples: 16 }); if (Q.get('ao') !== '0') composer.addPass(ao);
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), _q('bs', 0.07), 0.3, _q('bt', 1.0)); if (Q.get('bloom') !== '0') composer.addPass(bloom);
+const dof = new BokehPass(scene, cam, { focus: 8, aperture: 0, maxblur: 0.0045 }); if (Q.get('dof') !== '0') composer.addPass(dof);
+const wrap = (p) => { const r = p.render.bind(p); p.render = (...a) => { F.setTransparentVisible(false); r(...a); F.setTransparentVisible(true); }; }; wrap(ao); wrap(dof);
+const grade = new ShaderPass(FOREST_GRADE());   // grade resmi hutan (gjforest.js): sama untuk scene Part 3
+composer.addPass(grade); composer.addPass(new OutputPass());
+
+// ---------- kamera uji ----------
+const px = F.pathX, hh = (x, z, dy) => F.heightAt(x, z) + dy;   // kamera selalu relatif ke tanah (tanah naik ke +2 m di jalur)
+const STILLS = [   // t, cam, tgt, fov, fokus kolam?
+  { t: 43.5, pos: () => [px(76), hh(px(76), 76, 1.7), 76], tgt: () => [px(58), hh(px(58), 58, 1.9), 58], fov: 50, name: 'hutan_pagi' },
+  { t: 50.0, pos: () => [px(46), hh(px(46), 46, 1.6), 46], tgt: () => [px(26), hh(px(26), 26, 2.2), 26], fov: 50, name: 'jalan_menuju' },
+  { t: 54.9, pos: () => [px(30.5) + 0.4, hh(px(30.5), 30.5, 1.5), 30.5], tgt: () => [0, 5.0, 0], fov: 46, name: 'reveal_air_terjun' },
+  { t: 62.0, pos: () => [0.6, hh(0.6, 24, 1.6), 24], tgt: () => [0, 5.6, 0], fov: 50, name: 'golden_hour_puncak' },
+  { t: 70.0, pos: () => [8.6, hh(8.6, 12.8, 1.35), 12.8], tgt: () => [-0.2, 1.0, 8.6], fov: 38, name: 'kolam' },
+  { t: 122.0, pos: () => [5.0, hh(5.0, 21, 1.5), 21], tgt: () => [0, 5.8, 0], fov: 48, name: 'akhir_sore' },
+];
+window.STILLS = STILLS.map((s) => ({ t: s.t, name: s.name }));
+const KEYS = STILLS.map((s) => ({ t: s.t, pos: s.pos(), tgt: s.tgt(), fov: s.fov, ease: 'inout' }));
+const stat = { ao: 0, other: 0 };
+window.frame = async (t, still) => {
+  let tt = t; const S = still ? STILLS[still - 1] : null; if (S) tt = t || S.t;
+  let tgt;
+  if (S) { cam.position.set(...S.pos()); tgt = V3(...S.tgt()); cam.fov = S.fov; cam.lookAt(tgt); cam.updateProjectionMatrix(); } else { const c = applyCamera(cam, KEYS, tt); tgt = c.tgt; }
+  const CQ = window.CAMOVR || Q.get('cam'); if (CQ) { const v = CQ.split(',').map(Number); cam.position.set(v[0], v[1], v[2]); tgt = V3(v[3], v[4], v[5]); cam.lookAt(tgt); cam.fov = v[6] || 40; cam.updateProjectionMatrix(); }
+  if (CAST.length) placeCast(tt, S ? still : 4);
+  const Tn = F.update(tt, cam, V3(0, 1.5, 9)); renderer.toneMappingExposure = Tn.exp * _q('exm', 1);
+  applyForestGrade(grade.uniforms, Tn); if (Q.get('sk') !== null) grade.uniforms.sk.value = _q('sk', 0.62); if (Q.get('sc') !== null) grade.uniforms.sc.value = _q('sc', 0.10);
+  const d = cam.position.distanceTo(V3(0, 1.5, 10)); dof.uniforms.focus.value = S && still >= 5 ? d : cam.position.distanceTo(tgt); dof.uniforms.aperture.value = S && still >= 5 ? 0.0022 : 0.0;
+  window.TOD = { t: tt, name: Tn.name, el: Tn.el, az: Tn.az, sunI: Tn.sunI, exp: Tn.exp };
+  if (Q.get('raw') === '1') renderer.render(scene, cam); else composer.render();
+  return renderer.domElement.toDataURL('image/jpeg', 0.92);
+};
+window.__R = { renderer, scene, cam, composer, BUILD_S };
+document.body.appendChild(renderer.domElement);
+await window.frame(+(Q.get('t') || 0), +(Q.get('still') || 0));
+window.DONE = true;
+</script></body></html>
