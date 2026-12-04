@@ -67,7 +67,7 @@ const dof = new BokehPass(scene, cam, { focus: 8, aperture: 0, maxblur: 0.0045 }
 const wrap = (p) => { const r = p.render.bind(p); p.render = (...a) => { F.setTransparentVisible(false); r(...a); F.setTransparentVisible(true); }; }; wrap(ao); wrap(dof);
 const grade = new ShaderPass(FOREST_GRADE());   // grade resmi hutan (gjforest.js): sama untuk scene Part 3
 composer.addPass(grade); composer.addPass(new OutputPass());
-if (Q.get('outline') === '1') { const { installOutline } = await import('./gjoutline.js'); window.OUTLINE = installOutline({ renderer, scene, cam, composer, ao, dof, W, H, Q, hideExtra: (v) => F.setTransparentVisible(v) }); }   // outline hitam (default MATI)
+if (Q.get('outline') === '1') { const { installOutline } = await import('./gjoutline.js'); window.OUTLINE = installOutline({ renderer, scene, cam, composer, ao, dof, W, H, Q }); }   // outline hitam (default MATI)
 
 // ---------- kamera uji ----------
 const px = F.pathX, hh = (x, z, dy) => F.heightAt(x, z) + dy;   // kamera selalu relatif ke tanah (tanah naik ke +2 m di jalur)
