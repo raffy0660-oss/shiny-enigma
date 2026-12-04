@@ -302,7 +302,7 @@ export async function buildForest(opts = {}) {
       const cs = Math.cos(a), sn = Math.sin(a); for (const [qx, qz] of [[-s, -s * 0.6], [s, -s * 0.6], [s, s * 0.6], [-s, s * 0.6]]) { P.push(x + qx * cs - qz * sn, y + tx * qx + tz * qz, z + qx * sn + qz * cs); Nn.push(0, 1, 0); Cc.push(c.r, c.g, c.b); }
       I.push(n, n + 2, n + 1, n, n + 3, n + 2); n += 4; }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3)); g.setIndex(I);
-    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.receiveShadow = true; m.name = 'litter'; m.frustumCulled = false; group.add(m); stats.tris.litter = n / 2; }
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.receiveShadow = true; m.name = 'litter'; m.userData.noOutline = true; m.frustumCulled = false; group.add(m); stats.tris.litter = n / 2; }
 
   // ---------- beringin Tripo (buildBeringin({height: 9})): dua besar di sisi jalur + satu kecil di tepi kolam kiri ----------
   const beringins = [];

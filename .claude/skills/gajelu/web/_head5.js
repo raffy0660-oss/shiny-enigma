@@ -72,5 +72,7 @@ const grade = new ShaderPass({
 });
 composer.addPass(grade);
 composer.addPass(new OutputPass());
+if (Q.get('outline') === '1') { const { installOutline } = await import('./gjoutline.js'); window.OUTLINE = installOutline({ renderer, scene, cam, composer, ao, dof, W, H, Q }); }   // outline hitam (default MATI; lihat gjoutline.js)
+if (Q.get('fastaux') === '1') for (const q of [ao, dof]) { const o = q.render.bind(q); q.render = (r, ...a) => { const sa = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; o(r, ...a); r.shadowMap.autoUpdate = sa; }; }   // opsional: pass bantu GTAO/Bokeh tidak merender ulang shadow map (piksel identik, -0,6 s/frame di 1080x1920 p1)
 
 
