@@ -5,6 +5,7 @@
 // Every pose is a pure function of t (frame order does not matter).  The scene files (p2_sNN.js) only hold the camera keys; world2(t) does the rest.
 const FP = EP4P, { poseOf, blendPose } = await import('./gjinteract.js');
 // camera accents of Part 2 (jolt on hard words, snap-zoom on the two punchlines); read by CU() in p1_common.js
+globalThis.GROUND_OVR = (x, z) => { const dx = x - BG.c.x, dz = z - BG.c.z; return Math.hypot(dx - 0.2, dz - 5.0) < 9 ? gYb(x, z) : FLOOR.heightAt(dx, dz); };      // groundFix: the forest floor under the route
 globalThis.P2JOLT = [5.78, 26.94, 82.48, 83.06, 89.6, 126.0, 183.2]; globalThis.P2SNAP = [102.2, 157.6];
 const RPTS = [[-3.5, 9.5], [0.2, 6.8], [6, 5.2], [11, -1], [15, -10], [19, -20], [23, -30], [27, -39], [29.5, -49], [27.5, -58], [29, -67], [33, -76], [36, -86], [34, -96], [38, -106], [44, -116], [50, -126], [57, -136], [64, -146]];
 const ROUTE = FP.makeRoute(RPTS, { pit: [0.2, 6.8] });
@@ -23,6 +24,10 @@ const CHLEN = ROUTE.length * (0.985 - uS(RS.chan0));
 const CH = FP.buildChannel({ route: ROUTE, u0: uS(RS.chan0), u1: 0.985, offset: -1.5, wide: 0.95, symAt: (RS.sym - RS.chan0) / CHLEN, textAt: (RS.txt - RS.chan0) / CHLEN, text: TXT2, ferns: 150, seed: 9, pathSideFerns: false }); FOREST.add(CH.group);
 const HOSE = FP.buildHose(); scene.add(HOSE.group); HOSE.group.visible = false; PROPS.push(HOSE.group);
 FOREST.updateMatrixWorld(true);
+// bamboo stalks are instanced (too big for the lens-clearance test of cu()): invisible proxy cylinders on layer 5 make the close-up lens keep clear of them (RCN sees layer 5, the cameras do not)
+{ RCN.layers.enable(5); const geo = new THREE.CylinderGeometry(0.15, 0.15, 3, 5); geo.translate(0, 1.5, 0); const mat = new THREE.MeshBasicMaterial(), M4 = new THREE.Matrix4(), PG = new THREE.Group(); PG.name = 'bambooProxy';
+  for (const B of [BAMBOO, BAMBOO2]) B.group.traverse((o) => { if (o.isInstancedMesh && o.geometry.attributes.color) for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, M4); M4.premultiply(o.matrixWorld); const m = new THREE.Mesh(geo, mat); m.position.setFromMatrixPosition(M4); m.layers.set(5); m.matrixAutoUpdate = false; m.updateMatrix(); PG.add(m); } });
+  scene.add(PG); PG.updateMatrixWorld(true); }
 // the ring trees of the clearing that stand on the route are hidden; own sky follows the camera (the sky sphere of the clearing is only 90 m wide)
 { const smp = []; for (let i = 0; i <= 500; i++) { const p = ROUTE.at(i / 500); smp.push([BG.c.x + p.x, BG.c.z + p.z]); }
   const keep = new Set([FOREST, SITE.group, BER.group, ...CAST.map((c) => c.root), ...CAST.map((c) => c.blob)]);
@@ -44,7 +49,7 @@ const PIPE = SITE.pipe;
 const BOX = FP.buildMetalBox({ w: 0.2, h: 0.075, d: 0.1 }); prop(BOX.group); const PHOTO = FP.buildOldPhoto({ w: 0.13 }); prop(PHOTO.group); const NOTE = FP.buildClueNote(TXT1, { width: 0.13, size: 0.085 }); prop(NOTE.group);
 const TEXT_CARD = FP.drawNoteCanvas(TXT1, { W: 768, Hh: 1024, size: 0.075, seed: 72 });
 const MUD = []; { const mm = new THREE.MeshStandardMaterial({ color: '#5b4633', roughness: 0.4, metalness: 0, polygonOffset: true, polygonOffsetFactor: -3 }); for (let i = 0; i < 16; i++) { const s = 54 + i * 0.95 + hsh(i) * 0.4, lat = (hsh(i * 3.3) - 0.5) * 1.6, F = rFrame(s), x = F.p.x + F.n.x * lat, z = F.p.z + F.n.z * lat, m = new THREE.Mesh(new THREE.CircleGeometry(0.28 + hsh(i * 9) * 0.32, 28), mm);
-  m.rotation.x = -Math.PI / 2; m.scale.set(1.6, 1, 1); m.rotation.z = hsh(i) * 3; m.position.set(BG.c.x + x, FLOOR.heightAt(x, z) + 0.022, BG.c.z + z); m.receiveShadow = true; scene.add(m); m.visible = false; MUD.push(m); } }
+  m.rotation.x = -Math.PI / 2; m.scale.set(1.6, 1, 1); m.rotation.z = hsh(i) * 3; m.position.set(BG.c.x + x, FLOOR.heightAt(x, z) + 0.004, BG.c.z + z); m.receiveShadow = true; scene.add(m); m.visible = false; MUD.push(m); } }
 const STAGE2 = [BOX.group, PHOTO.group, NOTE.group, HOSE.group];
 
 // ================= helpers =================
@@ -65,6 +70,7 @@ const Sv = (t) => (Sg(t + 0.06) - Sg(t - 0.06)) / 0.12;
 // formations: lateral (+ = right of travel = +x side) / longitudinal (+ = ahead) metres relative to the group centre
 const FORMS = {
   wide:    { adit: [0.0, 1.9], sat: [-0.95, 0.5], ucup: [0.95, 0.4], rey: [-0.9, -1.2], budi: [0.9, -1.3], mawar: [0.0, -3.0] },
+  bam:     { adit: [0.0, 1.9], sat: [-0.55, 0.5], ucup: [0.55, 0.4], rey: [-0.5, -1.2], budi: [0.5, -1.3], mawar: [0.0, -3.0] },      // first bamboo stretch: a tighter bunch (stalks stand 1+ m from the path)
   narrow:  { adit: [0.35, 3.0], rey: [-0.4, 1.8], sat: [0.35, 0.6], ucup: [-0.35, -0.6], mawar: [0.4, -1.8], budi: [-0.35, -3.0] },
   cluster: { adit: [0.55, -0.1], sat: [-0.45, 0.7], ucup: [0.6, 1.1], rey: [-0.6, -0.8], budi: [0.5, -1.3], mawar: [-0.55, -2.0] },
   back:    { adit: [0.55, -0.6], sat: [-0.45, 0.3], ucup: [0.6, 0.6], rey: [-0.6, -1.4], budi: [0.5, -1.9], mawar: [-0.55, -2.4] },         // S7 after the scare: pulled back from the hose
@@ -72,7 +78,7 @@ const FORMS = {
   chan2:   { adit: [0.9, 2.0], sat: [1.4, 0.0], ucup: [0.5, 0.3], rey: [2.2, -0.9], budi: [1.0, -1.1], mawar: [1.9, -2.0] },       // by the text stone
   march:   { adit: [0.95, 1.2], sat: [1.7, 0.1], ucup: [0.55, -0.1], rey: [2.2, -1.3], budi: [1.25, -1.6], mawar: [1.6, -2.7] },    // along the channel (path right of the channel wall)
 };
-const FKEYS = [[0, 'wide'], [72.5, 'narrow', 1.4], [82.6, 'back', 1.0], [103.0, 'cluster', 1.4], [104.4, 'wide', 1.0], [111.5, 'chan', 1.6], [129.0, 'chan2', 1.4], [159.0, 'march', 1.5]];
+const FKEYS = [[0, 'wide'], [53.0, 'bam', 0.5], [72.5, 'narrow', 1.4], [82.6, 'back', 1.0], [103.0, 'cluster', 1.4], [104.4, 'narrow', 1.0], [111.5, 'chan', 1.6], [129.0, 'chan2', 1.4], [159.0, 'march', 1.5]];
 function formAt(t) { let a = FKEYS[0][1], b = a, k = 0; for (const [t0, name, dur = 1] of FKEYS) { if (t >= t0) { a = b; b = name; k = e01((t - t0) / dur); } } const A = FORMS[a], B = FORMS[b], o = {}; for (const n of ORDER2) o[n] = OVR(n, t, [lerp(A[n][0], B[n][0], k), lerp(A[n][1], B[n][1], k)]); return o; }
 const OVR = (n, t, f) => { if (n === 'rey') { const k = e01((t - 89.7) / 1.2) * (1 - e01((t - 102.0) / 1.3)); if (k > 0) return [lerp(f[0], -0.4, k), lerp(f[1], 2.0, k)]; } return f; };
 const ORDER2 = ['adit', 'sat', 'ucup', 'rey', 'budi', 'mawar'], CN = { sat, ucup, adit, rey, budi, mawar }, IDX = { adit: 0, sat: 1, ucup: 2, rey: 3, budi: 4, mawar: 5 };
@@ -81,7 +87,7 @@ const WALK_K = 1.17;       // clip phase per metre walked (P1: 1.08 phase/s at 0
 const CL2 = { sat: [0.5, 0.95], ucup: [1.4, 0.95], adit: [-1.7, 0.15], rey: [1.7, 0.2], budi: [-0.6, -0.9], mawar: [3.3, 1.9] };       // relative to the pit (x, z): where everybody stands in S2-S3
 const CLY2 = { sat: 0.4, ucup: -0.55, adit: 0.7, rey: -0.7, budi: 0.3, mawar: -0.35 };
 const clW = (n) => { const p = DP.clone().add(V3(CL2[n][0], 0, CL2[n][1])); p.y = gYb(p.x, p.z); return p; };
-function posOn(n, t) { const f = formAt(t)[n], s = Sg(t) + f[1], P = rW(s, f[0]), k = e01((t - 47.95 - 0.14 * IDX[n]) / 2.4); if (k < 1) P.lerp(clW(n), 1 - k); return { P, s, lat: f[0], k }; }
+function posOn(n, t) { const f = formAt(t)[n], s = Sg(t) + f[1], P = rW(s, f[0]), k = e01((t - 47.95 - 0.14 * IDX[n]) / 4.0); if (k < 1) P.lerp(clW(n), 1 - k); return { P, s, lat: f[0], k }; }
 // cumulative walked distance per character on a 0.1 s grid from 47.5 s (jumps at cuts > 2.5 m are not counted): drives the walk-clip phase (no sliding feet) and "is it moving"
 const DT0 = 47.5, DTN = 1500, DTAB = {};
 for (const n of ORDER2) { const a = new Float32Array(DTN + 1); let prev = posOn(n, DT0).P; for (let i = 1; i <= DTN; i++) { const q = posOn(n, DT0 + i * 0.1).P, d = q.distanceTo(prev); a[i] = a[i - 1] + (d > 2.5 ? 0 : d); prev = q; } DTAB[n] = a; }
@@ -114,7 +120,7 @@ function clr2(t) {
   // ---- places: P1 end -> S2/S3 positions (Satria steps in first, then Adit, Reyhan, Budi, Mawar a little closer)
   const MV = { sat: [0.5, 2.3], ucup: [3.8, 5.0], adit: [1.5, 3.4], rey: [1.0, 3.0], budi: [1.8, 3.8], mawar: [3.0, 6.0] };
   for (const n of ORDER2) { const C = CN[n], A = clrPos(n), Bp = clW(n); walkTo(C, A, Bp, MV[n][0], MV[n][1], t, { yaw0: CLY[n], yaw1: CLY2[n] }); }
-  for (const n of ORDER2) upright(CN[n]); twistPairs(t, SPKR);      // body upright; speaker and listener turn the torso toward each other (butir 19-20)
+  for (const n of ORDER2) upright(CN[n]); { const dn = dlgNow(t + 0.02); twistPairs(t, SPKR, dn && t < 10 && (dn.spk === 'UCUP' || dn.lis === 'UCUP') ? 0.15 : 1.0); }      // body upright; speaker and listener turn toward each other (butir 19-20), 3/4 to the lens: faces stay readable
   boxPoseAt(t);
   // ---- shovels: stand in the ground where Part 1 left them; hands stay on the handles at the very start, Ucup and Reyhan dig the pipe end wider 6.9-9.2
   const hA = [0, 1, 2].map(shovelAtRest);
@@ -191,7 +197,7 @@ const M2 = (t, n, d, dx = 1.2, fov = 36, ease = 'flow', ty = 1.1) => { const p =
 const DPK = (t, cx, cy, cz, tx, ty, tz, fov = 36, ease = 'flow') => K(t, V3(DP.x + cx, cy, DP.z + cz), V3(DP.x + tx, ty, DP.z + tz), fov, ease);
 const lerpHex = (a, b, k) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString();
 // light: P1's banyan preset (siang) drifting to a warmer afternoon; the forest is moister and the haze closes in (fogNear/fogFar); every number is a function of t
-const LIGHTT = (t) => { const p = cl(t / 196), f = ss(46, 50, t); return { sunCol: lerpHex('#ffd9b0', '#ffbb88', p), sun: lerp(0.85, 0.95, p), fog: lerpHex('#cfd0dc', '#dccdd2', p), sat: lerp(0.45, 0.52, p), ex: 0.83, liftR: 0.01, liftG: 0.012, liftB: 0.024, shA: 0.05, fogNear: lerp(24, 16, f) - 5 * ss(100, 196, t), fogFar: lerp(110, 92, f) - 26 * ss(100, 196, t) }; };
+const LIGHTT = (t) => { const p = cl(t / 196), f = ss(46, 50, t); return { sunCol: lerpHex('#ffd9b0', '#ffc294', p), sun: lerp(0.85, 0.95, p), fog: lerpHex('#cfd0dc', '#dccdd2', p), sat: lerp(0.40, 0.46, p), ex: 0.83, liftR: 0.01, liftG: 0.012, liftB: 0.024, shA: 0.05, fogNear: lerp(24, 16, f) - 5 * ss(100, 196, t), fogFar: lerp(110, 92, f) - 26 * ss(100, 196, t) }; };
 const LIGHT2 = { cool: 0.1 };
 // ================= world dispatch: one call per frame from every scene's perform() =================
 const SUN_EL = (t) => lerp(0.68, 0.46, cl(t / 196));              // sun elevation (rad): noon-ish -> afternoon, slow
@@ -203,6 +209,7 @@ function world2(t, c) {
   // sun: its direction drifts a little (shadows lengthen); the shadow camera is re-aimed at the same target
   { const sd = globalThis.SKYMESH && globalThis.SKYMESH.material.uniforms.sun.value, el = SUN_EL(t), h = Math.cos(el); if (sd) { sd.set(Math.cos(SUN_AZ) * h, Math.sin(el), Math.sin(SUN_AZ) * h); if (c) WORLD.focus(c.tgt.x, c.tgt.z, 9); } }
   if (t < 47.5) clr2(t); else trk(t);
+  if ((t >= 108.0 && t < 111.09) || (t >= 114.03 && t < 116.4) || (t >= 132.17 && t < 135.89)) for (const n of ORDER2) { CN[n].root.visible = CN[n].blob.visible = false; }      // object inserts (carved stones): nobody stands between the lens and the stone
 }
 
 // ---- camera helpers for the forest: everything relative to the route (s, lateral), so the scene files stay short ----
@@ -224,7 +231,7 @@ function trk(t) {
   CH.group.updateMatrixWorld(true); const symW = CH.symbolWorld(V3()), txtW = CH.textStone.getWorldPosition(V3()), hoseW = rW(RS.hose, -1.0).add(V3(0, 0.1, 0));
   const foc = t < 82.0 ? null : t < 103.5 ? hoseW : t < 111.5 ? null : t < 129.0 ? symW : t < 159 ? txtW : null, R = {};
   for (const n of ORDER2) R[n] = onRoute(CN[n], n, t, { focus: foc });
-  twistPairs(t, SPKR);      // torso yaw before maps/hands/gestures (otherwise the twist drags the hands off)
+  twistPairs(t, SPKR, 0.75);      // torso yaw before maps/hands/gestures (otherwise the twist drags the hands off)
   const who = speaker(t), px = (a, b) => t >= a && t < b;
   const F = (C) => basis(C).f;
   // ---- the map: Adit leads with it (47.6-82.4) and compares it with the symbol (114.2-117.8)
@@ -252,7 +259,7 @@ function trk(t) {
     const pa = pulse(83.0, 86.0, t); if (pa > 0.01) { for (const P of ['L_', 'R_']) { hand(rey, P, at(rey, 'Head', 0.2, S_P(P) * 0.3, 0.1 + 0.1 * Math.abs(Math.sin(t * 9))).lerp(at(rey, 'Hip', 0.2, S_P(P) * 0.3, 0.2), 1 - pa), { n: V3(0, 1, 0) }); hand(mawar, P, at(mawar, 'Head', 0.18, S_P(P) * 0.12, -0.08).lerp(at(mawar, 'Hip', 0.2, S_P(P) * 0.3, 0.2), 1 - pa), { n: V3(0, 1, 0) }); hand(budi, P, at(budi, 'Spine02', 0.25, S_P(P) * 0.12, 0.0).lerp(at(budi, 'Hip', 0.2, S_P(P) * 0.3, 0.2), 1 - pa), { n: V3(0, 1, 0) }); } shrug(adit, 0.0); }
     const ca = pulse(85.9, 88.2, t); if (ca > 0.01) { for (const P of ['L_', 'R_']) hand(sat, P, at(sat, 'Hip', 0.2, S_P(P) * 0.3, 0.2).lerp(at(sat, 'Spine02', 0.5, S_P(P) * 0.28, 0.0), ca), { n: V3(0, -1, 0) }); }
     const pu2 = pulse(88.0, 89.5, t); if (pu2 > 0.01) pointAt(ucup, 'R_', hoseW);
-    const H = at(rey, 'Hip', 0.5, -0.28, 0.85 + 0.12 * Math.sin(t * 3.1) * pulse(91, 98, t)); const lift = e01((t - 90.0) / 0.9) * (1 - e01((t - 99.3) / 0.9)); if (lift > 0.01) { reach(rey, 'R_', at(rey, 'Hip', 0.3, -0.3, 0.2).lerp(H, lift)); hoseUpdate(t, H); } else hoseUpdate(t, null);
+    const H = at(rey, 'Hip', 0.35, -0.55, 0.8 + 0.12 * Math.sin(t * 3.1) * pulse(91, 98, t)); const lift = e01((t - 90.0) / 0.9) * (1 - e01((t - 99.3) / 0.9)); if (lift > 0.01) { reach(rey, 'R_', at(rey, 'Hip', 0.3, -0.3, 0.2).lerp(H, lift)); hoseUpdate(t, H); } else hoseUpdate(t, null);
     const dr = pulse(91.4, 94.2, t); if (dr > 0.01) { hand(rey, 'L_', at(rey, 'Spine02', 0.1, 0.0, 0.1).lerp(at(rey, 'Hip', 0.3, 0.3, 0.3), 1 - dr), { n: V3(0, 1, 0) }); tiltHead(rey, 0.2 * dr, 0.2 * dr, 0); }
     const sn = pulse(95.4, 97.4, t); if (sn > 0.01) hand(ucup, 'R_', at(ucup, 'Hip', 0.4, -0.15, 0.5 + 0.1 * Math.sin(t * 7)).lerp(at(ucup, 'Hip', 0.2, -0.3, 0.2), 1 - sn), { n: V3(0, 1, 0) });
     const sc = pulse(98.0, 100.2, t); if (sc > 0.01) { pointAt(adit, 'R_', wpos(adit, 'Head').add(V3(0, 0.9, 0.2))); tiltHead(adit, 0, -0.1 * sc, 0); }
@@ -309,6 +316,6 @@ function trk(t) {
 
 // ---- camera helpers of v2 (cinematic): CUw = close-up that walks with the group (camera ahead of the travel direction), inserts at the route / pipe ----
 const PRF = (t) => { const f = rFrame(Math.max(0, Sg(t))).t; return V3(f.x, 0, f.z); };
-const CUw = (who, t0, t1, o = {}) => CU(who, t0, t1, { move: true, pref: PRF((t0 + t1) / 2), ...o });
+const CUw = (who, t0, t1, o = {}) => CU(who, t0, t1, { move: true, pref: PRF((t0 + t1) / 2), ...(who === 'rey' ? { yaw: rYaw(Sg((t0 + t1) / 2)) } : {}), ...o });      // Reyhan: the lens ahead along the travel direction (his TV screen is the face)
 const PIPEEND = () => { const e = capW(); return e.clone(); };
-const PHOTOC = () => PHOTO.group.getWorldPosition(V3());
+function freshPose(S, t) { hideAll(); for (const f of RESETS) f(); S.perform(t, null); scene.updateMatrixWorld(true); }
