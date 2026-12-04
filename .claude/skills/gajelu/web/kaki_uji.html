@@ -1,0 +1,39 @@
+<!doctype html><html><body style="margin:0;background:#cfc8d0">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Lembar uji KAKI: kaki_uji.html?n=satria,ucup,...&mode=old|new&S=300  -> baris per karakter: samping, 3/4, lalu 3 frame jalan (menapak).  ?feet=1 / ?nofeet=1 juga dihormati oleh installFeet.
+import * as THREE from 'three'; import { loadChar, resetPose, wpos, loadMotions, clipPose } from './jrig.js';
+import { installFeet } from './gjfeet.js';
+const Q = new URLSearchParams(location.search), ALL = 'satria,ucup,reyhan,adit,budi,mawar,amba,wati,pakrt,wowo,masbakso'.split(','), names = (Q.get('n') || ALL.join(',')).split(','), mode = Q.get('mode') || 'new', S = +(Q.get('S') || 280), info = Q.get('info') === '1';
+const DON = { donor: 'satria', srcRotY: -Math.PI / 2 }; const CFG = { satria: {}, reyhan: { rotY: -Math.PI / 2 }, adit: {}, wowo: { scale: 1.95 }, mawar: { scale: 1.65 }, ucup: { ...DON, scale: 1.38 }, budi: DON, budi2: DON, amba: { ...DON, scale: 1.8 }, wati: { ...DON, scale: 1.68 }, pakrt: { ...DON, scale: 1.8 }, masbakso: { ...DON, scale: 1.7 } };
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const sc = new THREE.Scene(); sc.background = new THREE.Color('#d9d0d6'); sc.add(new THREE.HemisphereLight('#fff', '#a98', 2.0)); const d = new THREE.DirectionalLight('#fff', 1.8); d.position.set(-1.5, 3, 2.5); sc.add(d);
+const gr = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.MeshStandardMaterial({ color: '#8d9a78', roughness: 1 })); gr.rotation.x = -Math.PI / 2; sc.add(gr);
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(S, S);
+const cols = 5, out = document.createElement('canvas'); out.width = S * cols; out.height = S * names.length; const g = out.getContext('2d'); const cam = new THREE.PerspectiveCamera(28, 1, 0.01, 20);
+console.log('start'); const M = await loadMotions(); console.log('motions'); const stats = {}; const lowest = (C) => { C.skinned.skeleton.update(); let m = 9; const v = V(); const sk = C.skinned, p = sk.geometry.attributes.position; for (let i = 0; i < p.count; i += 2) { sk.getVertexPosition(i, v); v.applyMatrix4(sk.matrixWorld); if (v.y < m) m = v.y; } return m; };
+
+// ---- QA jalan (tanpa render): ?qa=1 -> STATS[nm] = {slide, float, jump, ...} untuk mode old/new. Akar maju dengan kecepatan kaki tumpu (seperti walkVf di ep4), root.y dijepit ke titik terendah.
+function oldPts(C) { const o = { L_: [], R_: [] }; const sk = C.skinned, si = sk.geometry.attributes.skinIndex, sw = sk.geometry.attributes.skinWeight, B = sk.skeleton.bones; for (const P of ['L_', 'R_']) { const is = B.map((b) => new RegExp('^' + P + '(Foot|ToeBase)').test(b.name)); const N = si.count; for (let i = 0; i < N; i++) { let w = 0; for (let k = 0; k < 4; k++) if (is[si.getComponent(i, k)]) w += sw.getComponent(i, k); if (w > 0.5) o[P].push(i); } const st = Math.max(1, Math.floor(o[P].length / 700)); o[P] = o[P].filter((_, q) => q % st === 0); } return o; }
+function contactsOf(C, F, op) { C.root.updateMatrixWorld(true); const r = {}; if (F) { for (const P of ['L_', 'R_']) r[P] = F.contact(P); } else { C.skinned.skeleton.update(); const v = V(); for (const P of ['L_', 'R_']) { let y = 9, id = -1, ix = 0, iz = 0; for (const i of op[P]) { C.skinned.getVertexPosition(i, v); v.applyMatrix4(C.skinned.matrixWorld); if (v.y < y) { y = v.y; id = i; ix = v.x; iz = v.z; } } r[P] = { y, id, ix, iz }; } } return r; }
+// metrik: (1) tekan = |dy akar| per frame akibat jepit-tanah (titik terendah melompat -> badan naik-turun = tenggelam/melayang), (2) slide = kecepatan xz titik terendah YANG SAMA (id tetap) kaki tumpu, akar maju dengan kecepatan kaki tumpu
+function runQA(C, F, M) { const op = F ? null : oldPts(C), D = M.clips.walk.duration, dt = 1 / 24, N = Math.round(2 * D / dt); C.root.rotation.set(0, 0, 0);
+  const seq = (vz) => { const rows = []; let prev = null; for (let k = 0; k <= N; k++) { resetPose(C); clipPose(C, M, 'walk', k * dt, {}); C.root.position.set(0, 0, vz * k * dt); C.root.updateMatrixWorld(true); let c = contactsOf(C, F, op); const lo = Math.min(c.L_.y, c.R_.y); C.root.position.y = -lo; C.root.updateMatrixWorld(true); c = contactsOf(C, F, op);
+      const row = { c, lo, P: c.L_.y <= c.R_.y ? 'L_' : 'R_' }; if (prev) { row.dRoot = Math.abs(-lo - prev.rootY); const q = c[row.P], o = prev.c[row.P]; row.same = q.id === o.id; row.sl = row.same ? Math.hypot(q.ix - o.ix, q.iz - o.iz) / dt : null; row.dz = row.same ? (q.iz - o.iz) / dt : null; row.dx = row.same ? (q.ix - o.ix) / dt : null; } row.rootY = -lo; rows.push(row); prev = row; } return rows; };
+  const base = seq(0), r0 = base.filter((x) => x.dz != null && x.c[x.P].y < 0.03), p = (a, q) => { a = a.slice().sort((x, y) => x - y); return a.length ? a[Math.floor(q * (a.length - 1))] : 0; };
+  let vz = 0, best = 1e9; for (let v = -2; v <= 2.0001; v += 0.02) { const m = p(r0.map((x) => Math.hypot(x.dx, x.dz + v)), 0.5); if (m < best) { best = m; vz = v; } }       // akar maju vz (m/s) yang paling mendiamkan kaki tumpu (sama untuk old/new)
+  const rows = base, sl = rows.filter((x) => x.dz != null).map((x) => Math.hypot(x.dx, x.dz + vz) * 100), dr = rows.filter((x) => x.dRoot != null).map((x) => x.dRoot * 100);
+  return { vz: +vz.toFixed(2), n: rows.length, slide_p95_cms: +p(sl, 0.95).toFixed(1), slide_max_cms: +Math.max(...sl).toFixed(1), clamp_jump_p95_cm: +p(dr, 0.95).toFixed(2), clamp_jump_max_cm: +Math.max(...dr).toFixed(2), clamp_jump_gt1p5cm: dr.filter((x) => x > 1.5).length, contact_id_changes: rows.filter((x) => x.same === false).length }; }
+for (let ri = 0; ri < names.length; ri++) { const nm = names[ri], C = await loadChar(nm, CFG[nm] || {}); sc.add(C.root); let F = null; console.log('loaded', nm); if (mode === 'new') F = installFeet(C, { on: true }); console.log('feet', !!F); C.root.updateMatrixWorld(true);
+  stats[nm] = F ? { removed: F.removed, total: F.total, colors: Object.fromEntries(Object.entries(F.sides.R_.colors).map(([k, c]) => [k, '#' + c.getHexString()])), L: +F.sides.R_.Lf.toFixed(3), W: +F.sides.R_.Wf.toFixed(3), H: +F.sides.R_.Hs.toFixed(3) } : { bones: Object.keys(C.bones).filter((b) => /Foot|Toe|Sole/.test(b)) };
+  if (Q.get('qa') === '1') { stats[nm] = runQA(C, F, M); sc.remove(C.root); continue; }
+  const shots = [{ kind: 'side' }, { kind: 'q3' }, { kind: 'walk', t: 0.15 }, { kind: 'walk', t: 0.4 }, { kind: 'walk', t: 0.65 }];
+  for (let ci = 0; ci < shots.length; ci++) { const sh = shots[ci]; resetPose(C); C.root.position.set(0, 0, 0); C.root.rotation.set(0, 0, 0); C.root.updateMatrixWorld(true);
+    if (sh.kind === 'walk') { clipPose(C, M, 'walk', sh.t, {}); C.root.updateMatrixWorld(true); const lo = F ? F.soleLow() : lowest(C); C.root.position.y = -lo; C.root.position.z = 0; C.root.updateMatrixWorld(true); }
+    else { const lo = F ? F.soleLow() : lowest(C); C.root.position.y = -lo; C.root.updateMatrixWorld(true); }
+    const k = C.root.scale.x, a = wpos(C, 'L_Foot'), b = wpos(C, 'R_Foot'), c = a.add(b).multiplyScalar(0.5); c.y = 0.1 * k * 0.6; let dir = sh.kind === 'q3' ? V(-0.8, 0.45, 0.9) : V(-1, 0.25, 0.05); if (sh.kind === 'walk') dir = V(-1, 0.22, 0.12);
+    const dist = sh.kind === 'walk' ? 1.5 * Math.max(0.9, k * 0.8) : 0.78 * Math.max(0.85, k * 0.75); cam.position.copy(c).add(dir.normalize().multiplyScalar(dist)); cam.lookAt(c.x, c.y + (sh.kind === 'walk' ? 0.12 : 0), c.z); r.render(sc, cam);
+    g.drawImage(r.domElement, ci * S, ri * S); g.fillStyle = '#111'; g.font = 'bold 15px sans-serif'; g.fillText(nm + ' · ' + mode + ' · ' + (sh.kind === 'walk' ? 'jalan ' + sh.t : sh.kind), ci * S + 6, ri * S + 18); }
+  sc.remove(C.root); }
+window.STATS = stats; window.OUT = out.toDataURL('image/jpeg', 0.88); window.DONE = true;
+</script></body></html>

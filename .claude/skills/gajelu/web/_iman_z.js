@@ -6,14 +6,14 @@ let CUR_S = null;
 Object.assign(globalThis, { HTOP, segAt, sceneAt, cam, cls, MK, ext, TL, CHARS, CAST, NAMES, M, dof, THREE_: THREE, wpos, SCENES, DURATION, W, H, grade });
 window.DURATION = DURATION;
 window.frame = async (t) => {
-  const { S, c } = stage(t); S.perform(t, c); scene.updateMatrixWorld(true);
+  const { S, c } = stage(t); S.perform(t, c); if (globalThis.SOLID) globalThis.SOLID.solve(CAST.filter((C) => C.root.visible)); scene.updateMatrixWorld(true);
   const done = t >= DURATION - 1e-6; const raw = Q.get('raw') === '1';
   if (raw) renderer.render(scene, cam); else composer.render();
   renderer.autoClear = false; for (const N of NTS) N.update(t, cam); if (!Q.get('tags') || Q.get('tags') !== '0') renderer.render(tagScene, cam); renderer.autoClear = true;
   og.clearRect(0, 0, W, H); og.drawImage(renderer.domElement, 0, 0); caption(t); ending(t); fadeBlack(done ? 1 : 0);
   return out.toDataURL('image/jpeg', 0.92);
 };
-window.pose = (t) => { const { S, c } = stage(t); S.perform(t, c); scene.updateMatrixWorld(true); cam.updateMatrixWorld(true); return S.id; };
+window.pose = (t) => { const { S, c } = stage(t); S.perform(t, c); if (globalThis.SOLID) globalThis.SOLID.solve(CAST.filter((C) => C.root.visible)); scene.updateMatrixWorld(true); cam.updateMatrixWorld(true); return S.id; };
 const RCQ = new THREE.Raycaster(), DIRS = [V3(1, 0, 0), V3(-1, 0, 0), V3(0, 1, 0), V3(0, -1, 0), V3(0, 0, 1), V3(0, 0, -1)];
 let OBS = null;
 function obstacles() { if (OBS) return OBS; const skip = new Set(); for (const C of CAST) { C.root.traverse((o) => skip.add(o)); skip.add(C.blob); } OBS = []; scene.traverse((o) => { if (o.isMesh && !o.isSkinnedMesh && !o.isSprite && !skip.has(o) && !(o.material && (o.material.side === THREE.BackSide || o.material.transparent && o.material.opacity < 0.95)) && !(o.geometry && o.geometry.type === 'PlaneGeometry' && (o.geometry.parameters.width > 40 || o.geometry.parameters.height > 40)) && !(o.geometry && o.geometry.type === 'CircleGeometry')) OBS.push(o); }); return OBS; }

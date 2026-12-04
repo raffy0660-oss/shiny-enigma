@@ -171,7 +171,7 @@ const FOOTV = new Map(CAST.map((C) => { C.root.updateMatrixWorld(true); const sk
   for (let i = 0; i < n; i += 3) { sk.getVertexPosition(i, v); v.applyMatrix4(sk.matrixWorld); if (v.y < minY + 0.09) idx.push(i); }
   const step = Math.max(1, Math.floor(idx.length / 400)); return [C, idx.filter((_, k) => k % step === 0)]; }));
 const _fv = V3();
-function soleLow(C) { const sk = C.skinned; sk.skeleton.update(); let m = 9; for (const i of FOOTV.get(C)) { sk.getVertexPosition(i, _fv); _fv.applyMatrix4(sk.matrixWorld); if (_fv.y < m) m = _fv.y; } return m; }
+function soleLow(C) { if (C.feet) return C.feet.soleLow(); const sk = C.skinned; sk.skeleton.update(); let m = 9; for (const i of FOOTV.get(C)) { sk.getVertexPosition(i, _fv); _fv.applyMatrix4(sk.matrixWorld); if (_fv.y < m) m = _fv.y; } return m; }
 globalThis.soleLow = soleLow; globalThis.walkVf = (C) => walkVf(C);
 const GROUNDH = (x, z) => (globalThis.GROUND_OVR ? globalThis.GROUND_OVR(x, z) : x < -200 ? gYb(x, z) : gYs(x, z));      // Part 2: the forest floor of the route (p2_common.js)
 const AIRCLIP = new Set(['cheer', 'jump', 'jump_down', 'fall', 'flip', 'dive', 'climb', 'run_upstairs']);

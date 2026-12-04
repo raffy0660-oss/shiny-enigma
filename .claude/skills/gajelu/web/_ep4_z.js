@@ -6,7 +6,7 @@ window.DURATION = DURATION;
 function stage(t) { hideAll(); OVER.length = 0; for (const f of RESETS) f(); STATE.flash = STATE.black = STATE.whip = 0; STATE.full = null;
   const S = sceneAt(t); if (S !== CUR) { CUR = S; if (S.setup) S.setup(); } const c = camera(t, S); mood(t, S, c); return { S, c }; }
 window.frame = async (t) => {
-  const { S, c } = stage(t); S.perform(t, c);
+  const { S, c } = stage(t); S.perform(t, c); if (globalThis.SOLID) globalThis.SOLID.solve(CAST.filter((C) => C.root.visible));
   LV.update(t); BER.update(t); SITE.update(t);
   grade.uniforms.flash.value = STATE.flash; whip.uniforms.amt.value = STATE.whip;
   if (STATE.full) { og.clearRect(0, 0, W, H); STATE.full(og, t); }
@@ -15,7 +15,7 @@ window.frame = async (t) => {
   return out.toDataURL('image/jpeg', 0.92);
 };
 // ---- QA (no rendering): pose a time, scan for camera inside geometry / in a head / actors walking through walls / Mawar's hat brim through things ----
-window.pose = (t) => { const { S, c } = stage(t); S.perform(t, c); LV.update(t); BER.update(t); SITE.update(t); scene.updateMatrixWorld(true); cam.updateMatrixWorld(true); return S.id; };
+window.pose = (t) => { const { S, c } = stage(t); S.perform(t, c); if (globalThis.SOLID) globalThis.SOLID.solve(CAST.filter((C) => C.root.visible)); LV.update(t); BER.update(t); SITE.update(t); scene.updateMatrixWorld(true); cam.updateMatrixWorld(true); return S.id; };
 // Mawar's hat brim: 8 outermost hat vertices expressed in the Head bone frame (measured once at the bind pose)
 const HAT = (() => { restInfo(mawar); mawar.root.position.set(0, 0, 0); mawar.root.rotation.set(0, 0, 0); resetPose(mawar); mawar.root.updateMatrixWorld(true); mawar.skinned.skeleton.update();
   const sk = mawar.skinned, p = sk.geometry.attributes.position, head = mawar.bones.Head, v = V3(), pts = [], hy = wpos(mawar, 'Head').y + 0.05; let best = new Array(8).fill(null), br = new Array(8).fill(0);

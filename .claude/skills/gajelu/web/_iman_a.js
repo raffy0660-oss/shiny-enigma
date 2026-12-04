@@ -81,6 +81,7 @@ const STUDENTS = NAMES.filter((n) => n !== 'butuha');
 for (const n of NAMES) { const C = CHARS[n]; scene.add(C.root); scene.add(C.blob); C.root.visible = C.blob.visible = false; C.root.position.set(0, 0, 0); C.root.rotation.set(0, 0, 0); resetPose(C); C.root.updateMatrixWorld(true); buildCollider(C);
   const hip = wpos(C, 'Hip'), sh = wpos(C, 'L_Upperarm'), el = wpos(C, 'L_Forearm'), ha = wpos(C, 'L_Hand'); C.hipY = hip.y; C.armL = sh.distanceTo(el) + el.distanceTo(ha); C.footY = wpos(C, 'L_Foot').y; }
 const CAST = NAMES.map((n) => CHARS[n]);
+if (/[?&]solid=1/.test(location.search)) { const { SOLID } = await import('./gjsolid.js'); globalThis.SOLID = SOLID; }      // ?solid=1: gjsolid.js, default MATI
 const NAME_OF = new Map(NAMES.map((n) => [CHARS[n], n]));
 const tagScene = new THREE.Scene();
 

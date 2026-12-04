@@ -1,0 +1,3 @@
+const { launch } = require('../../scripts/launch.js');
+(async () => { const [page, q = ''] = process.argv.slice(2); const b = await launch(); const p = await b.newPage(); p.on('pageerror', (e) => console.log('PAGEERROR', e.message)); p.on('console', (m) => { const t = m.text(); if (!/GL Driver/.test(t)) console.log('C:', t.slice(0, 300)); });
+  await p.goto(`http://127.0.0.1:${process.env.PORT || 8779}/${page}?${q}`); const t0 = Date.now(); try { await p.waitForFunction(() => window.DONE === true, null, { timeout: 90000 }); console.log('DONE', Date.now() - t0); } catch (e) { console.log('TIMEOUT'); } await b.close(); })();

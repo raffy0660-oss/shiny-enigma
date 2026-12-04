@@ -40,6 +40,7 @@ const lerpPose = (a, b, u) => ({ f: a.f.map((j, i) => j.map((v, k) => v + (b.f[i
 const _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), AX = V(1, 0, 0), AZ = V(0, 0, 1);
 
 function applyPose(S, p) {
+  if (S.round) return applyRound(S, p);
   const sg = S.sgn;
   for (let i = 0; i < 4; i++) { const F = S.fingers[i]; _qa.setFromAxisAngle(AZ, -sg * p.sp * SPREAD[i]); _qb.setFromAxisAngle(AX, p.f[i][0]); F.p0.quaternion.copy(_qa.multiply(_qb)); F.p1.rotation.set(p.f[i][1], 0, 0); F.p2.rotation.set(p.f[i][2], 0, 0); }
   _qa.setFromAxisAngle(AZ, -sg * p.th[0]); _qb.setFromAxisAngle(AX, p.th[1]); S.th0.quaternion.copy(_qa.multiply(_qb)); S.th1.rotation.set(p.th[2], 0, 0); S.th2.rotation.set(p.th[3], 0, 0);
@@ -65,6 +66,36 @@ function sampleColor(mesh, idx) {
   const map = mesh.material.map, uv = mesh.geometry.attributes.uv; if (!map || !map.image || !uv || !idx.length) return new THREE.Color(mesh.material.color || '#e8b48a'); const D = texData(map), R = [], G = [], B = [], st = Math.max(1, Math.floor(idx.length / 200));
   for (let q = 0; q < idx.length; q += st) { const i = idx[q], u = uv.getX(i), v = map.flipY ? 1 - uv.getY(i) : uv.getY(i), d = D.g.getImageData(clamp(Math.floor(u * (D.w - 1)), 1, D.w - 2), clamp(Math.floor(v * (D.h - 1)), 1, D.h - 2), 1, 1).data; R.push(d[0]); G.push(d[1]); B.push(d[2]); }
   const med = (a) => a.sort((x, y) => x - y)[Math.floor(a.length * 0.6)]; return new THREE.Color().setRGB(med(R) / 255, med(G) / 255, med(B) / 255, THREE.SRGBColorSpace);
+}
+
+
+// ================= Tangan BULAT (4 Des 2026, Irav: "tangan bulat sederhana ala Kacaurus, tanpa jari, supaya tidak ada bug jari") =================
+// ?hands=round -> installHands memasang SATU bola/elipsoid membulat mulus (smooth shading, warna kulit disampel dari tekstur tangan lama) + jempol bola kecil + tonjolan telunjuk (hanya pose 'tunjuk')
+// di tulang Hand, tanpa artikulasi jari. API sama (setHand/setHandMix/handAnim/pinchPoint/tipWorld/soket Palm); pose = skala bola: terbuka = pipih lebar, kepal = bulat kecil, tunjuk = bola + tonjolan.
+// Benda yang dipegang menempel di soket Palm (permukaan telapak bola), jari tidak perlu menutup.
+const ROUND = () => globalThis.HANDS_ROUND !== undefined ? !!globalThis.HANDS_ROUND : typeof location !== 'undefined' && /[?&]hands=round/.test(location.search);
+function applyRound(S, p) {
+  const c = clamp((p.f[1][0] + p.f[2][0] + p.f[3][0]) / 3 / 1.5, 0, 1), pt = p.f[0][0] < 0.35 && c > 0.5 ? 1 : 0, sg = S.sgn, k = S.k0, th = p.th, pinch = p.f[0][0] > 0.4 && p.f[0][0] < 1.0 && th[1] > 0.5 ? 1 : 0;
+  const open = 1 - c;                                   // terbuka = pipih lebar; kepal = bulat padat
+  S.ball.scale.set(k.x * (1 + 0.05 * open - 0.1 * c), k.y * (1 + 0.1 * open - 0.14 * c), k.z * (1 - 0.3 * open + 0.4 * c)); S.ball.position.set(0, k.cy - 0.06 * k.y * c, 0);
+  S.bump.visible = !!pt; S.bump.scale.setScalar(pt ? 1 : 0.001);
+  S.th0.rotation.set(0, 0, -sg * (0.15 + th[0] * 0.5)); S.th0.position.set(sg * k.x * 0.78, k.cy - k.y * 0.2 + th[1] * k.y * 0.15, k.z * (0.2 + th[1] * 0.55)); S.th0.scale.setScalar(0.75 + 0.35 * clamp(th[1], 0, 1) + 0.0 * open);
+  S.fingers[0].tip.position.set(sg * k.x * 0.35, k.cy + k.y * (pt ? 1.55 : 0.8), k.z * 0.35); S.cur = p;
+}
+function buildRound(C, P, Hb, H, X, f, n, xc, ymin, zc, L, W, T, s, color, sgn, per, ymaxLocal) {
+  const mat = new THREE.MeshStandardMaterial({ color: color.clone(), roughness: 0.62, metalness: 0 }); addRim(mat);
+  const mk = (geo) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = false; m.frustumCulled = false; return m; };
+  const k0 = { x: W * 0.52, y: L * 0.46, z: T * 0.62, cy: 0.42 * L };       // radius elipsoid (nominal): ≈ 0.45 x lebar pergelangan, sedikit pipih
+  const ball = mk(new THREE.SphereGeometry(1, 28, 20)); ball.name = 'ball'; H.add(ball);
+  const wrist = mk(new THREE.CylinderGeometry(1, 1, 0.3 * L, 18, 1)); wrist.scale.set(W * 0.34, 1, T * 0.46); wrist.position.set(0, -0.05 * L, 0); H.add(wrist);      // manset: menutup ujung lengan bersih
+  const bump = mk(new THREE.CapsuleGeometry(W * 0.15, L * 0.3, 6, 12)); bump.position.set(sgn * W * 0.2, k0.cy + k0.y * 1.0, 0); bump.visible = false; H.add(bump);
+  const th0 = new THREE.Group(); th0.add(mk(new THREE.SphereGeometry(W * 0.17, 14, 10))); H.add(th0);
+  const tip = new THREE.Object3D(), ttip = new THREE.Object3D(); ttip.name = 'tip'; H.add(tip); const th1 = new THREE.Group(), th2 = new THREE.Group(); th0.add(th1); th1.add(th2); th2.add(ttip); ttip.position.set(0, W * 0.15, W * 0.1);
+  const stubF = []; for (let i = 0; i < 4; i++) stubF.push({ p0: new THREE.Group(), p1: new THREE.Group(), p2: new THREE.Group(), tip: i === 0 ? tip : new THREE.Object3D() });
+  Hb.add(H);
+  const sock = C.bones[P + 'Palm']; if (sock) { const q = V(0, k0.cy, k0.z * 1.05 + 0.015 / s); sock.position.copy(q.applyQuaternion(H.quaternion).add(H.position)); }
+  const S = { Hb, H, round: true, ball, bump, fingers: stubF, th0, th1, th2, sgn, W, L, T, ft: T * 0.78, fw: W / 4 * 0.88, s, seg: [[L * 0.2, L * 0.15, L * 0.1], [L * 0.2, L * 0.15, L * 0.1], [L * 0.2, L * 0.15, L * 0.1], [L * 0.2, L * 0.15, L * 0.1]], color, per, cur: null, k0 };
+  return S;
 }
 
 // ---- membangun satu tangan
@@ -98,6 +129,7 @@ function buildSide(C, P, meshes) {
   const box = (w, l, t, mi, y0 = 0) => { const rr = Math.min(w, t) * 0.2, g = new RoundedBoxGeometry(w, l, t, 2, rr); g.translate(0, y0 + l / 2, 0); const m = new THREE.Mesh(g, mats[mi]); m.castShadow = true; m.receiveShadow = false; m.frustumCulled = false; return m; };
   const H = new THREE.Group(); H.name = P + 'VoxHand';
   const basis = new THREE.Matrix4().makeBasis(X, f, n); H.quaternion.setFromRotationMatrix(basis); H.position.copy(X.clone().multiplyScalar(xc)).addScaledVector(f, ymin).addScaledVector(n, zc);
+  if (ROUND()) return buildRound(C, P, Hb, H, X, f, n, xc, ymin, zc, L, W, T, s, color, sgn, per);
   const palm = box(W * 1.0, 0.6 * L, T, 0, -0.1 * L); H.add(palm);
   const frac = [0.96, 1.0, 0.93, 0.76], seg = [], fingers = [], ratio = [0.42, 0.32, 0.26], kn = 0.5 * L;
   for (let i = 0; i < 4; i++) {
