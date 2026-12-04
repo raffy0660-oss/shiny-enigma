@@ -29,6 +29,15 @@ function armRest(C, P) { let r = _arm.get(C); if (!r) { r = {}; _arm.set(C, r); 
 export function stretchArm(C, P, k) { const r = armRest(C, P); C.bones[P + 'Forearm'].position.copy(r.fo).multiplyScalar(k); C.bones[P + 'Hand'].position.copy(r.ha).multiplyScalar(k); C.root.updateMatrixWorld(true); }
 export function resetStretch(C) { for (const P of ['L_', 'R_']) { const r = _arm.get(C); if (r && r[P]) stretchArm(C, P, 1); } }
 export const STRETCH_MAX = 3.0;
+// batas sendi (?arms=rigid): puntiran lengan atas dibatasi ±80 derajat dari rest (swing-twist) supaya bahu tidak memutar tak wajar; siku tidak boleh menekuk ke belakang (hiperekstensi dikembalikan ke lurus)
+const _qt = new THREE.Quaternion(), _qr = new THREE.Quaternion(), _qd = new THREE.Quaternion();
+export function limitArm(C, P, maxTwist = 80 * Math.PI / 180) {
+  const up = C.bones[P + 'Upperarm'], lo = C.bones[P + 'Forearm'], rest = C.rest && C.rest[P + 'Upperarm']; if (!up || !lo || !rest) return 0; const ax = lo.position.clone().normalize(); if (ax.lengthSq() < 0.5) return 0;
+  _qd.copy(rest).invert().multiply(up.quaternion);                                  // delta dalam bingkai tulang (q = rest * delta)
+  const proj = V(_qd.x, _qd.y, _qd.z).dot(ax); _qt.set(ax.x * proj, ax.y * proj, ax.z * proj, _qd.w); const l = _qt.length(); if (l < 1e-6) return 0; _qt.set(_qt.x / l, _qt.y / l, _qt.z / l, _qt.w / l);
+  let ang = 2 * Math.atan2(Math.hypot(_qt.x, _qt.y, _qt.z), _qt.w); if (ang > Math.PI) ang -= 2 * Math.PI; if (Math.abs(ang) <= maxTwist) return 0;
+  const sgn = Math.sign(ang), tw = new THREE.Quaternion().setFromAxisAngle(ax, sgn * maxTwist), swing = _qd.clone().multiply(_qt.clone().invert()); up.quaternion.copy(rest).multiply(swing.multiply(tw)); C.root.updateMatrixWorld(true); return Math.abs(ang) - maxTwist;
+}
 
 // ---- palm frame ------------------------------------------------------------------------------------------------------
 export function palmFrame(C, P) {
@@ -52,13 +61,14 @@ const defaultPole = (C, P) => { const b = basisOf(C), sh = wpos(C, P + 'Upperarm
 export function reachPalm(C, P, target, { n = null, f = null, pole = null, w = 1, stretch = true } = {}) {
   const up = C.bones[P + 'Upperarm'], lo = C.bones[P + 'Forearm'], ha = C.bones[P + 'Hand'], pl = pole || defaultPole(C, P), T = target.clone();
   if (stretch) { const sh = wpos(C, P + 'Upperarm'), palmLen = wpos(C, P + 'Palm').distanceTo(wpos(C, P + 'Hand')); armRest(C, P);
-    const need = Math.max(0, T.distanceTo(sh) - palmLen * 0.85), k = Math.min(STRETCH_MAX, Math.max(1, need / (C.col.armL * 0.97))); stretchArm(C, P, k); }
+    const need = Math.max(0, T.distanceTo(sh) - palmLen * 0.85), k = Math.min(globalThis.ARMS_RIGID ? +globalThis.ARMS_RIGID : STRETCH_MAX, Math.max(1, need / (C.col.armL * 0.97))); stretchArm(C, P, k); }
   for (let k = 0; k < 4; k++) {
     if (n) orientPalm(C, P, n, f || basisOf(C).f, w);
     C.root.updateMatrixWorld(true); const off = wpos(C, P + 'Palm').sub(wpos(C, P + 'Hand'));
     ik(up, lo, ha, T.clone().sub(off), pl); ha.updateMatrixWorld(true);
   }
   if (n) { orientPalm(C, P, n, f || basisOf(C).f, w); C.root.updateMatrixWorld(true); }
+  if (globalThis.ARMS_RIGID) limitArm(C, P);
   return wpos(C, P + 'Palm').distanceTo(T);                       // reach error in metres (QA)
 }
 // the palm that is already in place keeps tracking a moving point (used after the pose filter smoothed a contact)

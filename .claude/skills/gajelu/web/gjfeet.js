@@ -33,6 +33,7 @@ function noiseNormal(seed, scale = 1, size = 96) {
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { const H = (xx, yy) => h[((yy + size) % size) * size + ((xx + size) % size)], dx = (H(x + 1, y) - H(x - 1, y)) * scale * 4, dy = (H(x, y + 1) - H(x, y - 1)) * scale * 4, l = Math.hypot(dx, dy, 1), o = (y * size + x) * 4; im.data[o] = (-dx / l * 0.5 + 0.5) * 255; im.data[o + 1] = (dy / l * 0.5 + 0.5) * 255; im.data[o + 2] = (1 / l * 0.5 + 0.5) * 255; im.data[o + 3] = 255; }
   g2.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
+export const clothNormal = () => NM().cloth;
 let _NM = null; const NM = () => _NM || (_NM = { cloth: noiseNormal(7, 0.7), rubber: noiseNormal(21, 1.3) });
 
 // ---- warna dari tekstur
