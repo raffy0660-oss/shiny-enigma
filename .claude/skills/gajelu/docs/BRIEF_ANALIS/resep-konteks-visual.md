@@ -1,40 +1,45 @@
-# Resep "setiap kata ada konteks di video" (analis, 5 Des 2026)
+# Resep "setiap kata ada konteks di video" (analis, v2 5 Des 2026, n = 24 video, 1.980 frasa)
 
-Sumber: 8 video unik `ref_video/v2/`, transkrip faster-whisper small (CPU, kata ber-timestamp) + deteksi cut 30 fps.
-Alat: `scripts/ukur_konteks.py` (`transkrip`, `visual`, `tabel`, `sheet`). Data: `analisa_ref/konteks/<id>_words.json`, `<id>_visual.json`, `anotasi_manual.json` (78 frasa, anotasi tangan dari lembar 1 fps), `konteks_tabel.json`. Bukti: `sheet_b87_kata.jpg`, `sheet_e908_kata.jpg` (5 frame -0,4..+0,4 s di sekitar kata).
-Kalibrasi: kata whisper vs pergantian caption terbakar = selisih median 0,01 s (IQR ±0,15 s), jadi timestamp kata cukup akurat untuk ukuran ±0,2 s.
+**Sumber v2:** 24 isi unik Kacaurus (dedup: `resep-gerak-karakter.md`). Transkrip faster-whisper small per kata untuk SEMUA 24 (7 dari analisis lama, 3 dari analis audio, 14 baru; `analisa_ref/konteks2/*_words.json` atau sumber yang tercatat di `<id>_frasa.json`). 10.227 kata, **1.980 frasa** (frasa = jeda ≥ 0,25 s atau tanda baca, maks 3,5 s; median 5 kata, 1,8 s). Cut dari `gerak2` (cut beruntun < 0,25 s digabung; cocok 97–100 % dengan cut `ana/` lama, ditambah cut gelap yang dulu terlewat, dicek di strip c373d940).
+**Alat:** `scripts/ukur_konteks2.py` (`transkrip`, `frasa`, `lembar`, `agregat`). Data: `analisa_ref/konteks2/<id>_frasa.json`, `_agregat.json`, `anotasi_semantik.json`, lembar bukti `lembar_00..14.jpg` (144 frasa, 4 frame: awal −0,3 s, awal +0,3 s, tengah, akhir).
+**Setiap statistik waktu dibandingkan dengan KONTROL waktu acak** (cut yang sama, waktu seragam), supaya kebetulan tidak dibaca sebagai pola.
 
-## 1. Fakta terukur
-| Ukuran | Nilai | Contoh |
+## 0. KOREKSI terhadap versi 8 video
+| Klaim lama | Masalah | Angka v2 |
 |---|---|---|
-| Kecepatan bicara | **2,0–2,24 kata/s** (8/8 video) | |
-| Cut per menit | **15–21** (median 18,6); shot p50 **2,4–3,0 s**, p90 3,7–5,7 s | b87 21,3/menit |
-| Cut terhadap awal frasa VO | median **+0,26 s** setelah frasa mulai (IQR +0,06..+0,47); 76 % dalam ±0,5 s (n 485) | |
-| Cut jatuh di tengah kata (bukan di jeda) | **75 %** | gambar ganti di kata pertama frasa baru |
-| Frasa yang punya visual sesuai isi (sampel 2 video, batas bawah) | b87 **35/43 (81 %)**, e908 46/73 (63 %, tidak semua frasa dianotasi) | |
-| Waktu visual vs kata kunci (n 72) | median **−0,17 s** (visual lebih dulu), IQR −0,53..+0,60; 60 % visual muncul sebelum kata; 21 % dalam 0–0,3 s sebelum kata | |
-| Per jenis (median cut − kata) | reaksi −0,49, tempat −0,26, aksi −0,25, benda insert −0,18, tokoh −0,13, gestur +0,03, kertas +0,22, teks papan +0,16, layar HP +1,16 | |
-| Durasi insert benda/kertas/HP | ±1,3–4,0 s, median ±2,6 s (dari batas cut) | sepatu e908 9,5–12,2 s; celengan b87 68,2–70,9 s |
-| Jenis visual (78 frasa) | aksi 17, tokoh 15, insert benda 14, tempat 8, reaksi 6, dialog 6, HP 3, gestur 3, kertas 2, teks 1 | |
+| 81 % frasa tervisual (b87, n 43) | 1 video, n 43 (± 12 %), definisi "cocok" longgar | **70 %** frasa menampilkan isi kata secara harfiah [CI95 63–78 %], n 144 dari 24 video (6/video, acak); 100 % minimal menampilkan pembicara/adegan terkait. **Frasa narasi: 101/102 (99 %) harfiah**; 42 frasa dialog menampilkan wajah pembicara |
+| Visual muncul **−0,17 s** sebelum kata kunci (n 72) | Tidak ada kontrol. Waktu acak dengan cut yang sama memberi p50 +0,07 s, |Δ| ≤ 0,5 s 36 % vs 46 % (z ≈ 1,7, p ≈ 0,09) | **Tidak terbukti.** Tidak bisa dibedakan dari kebetulan; hapus angka −0,17 s |
+| Cut +0,26 s setelah frasa, 76 % dalam ±0,5 s (n 485) | Tanpa kontrol | Cut terhadap awal frasa p50 **+0,03 s** [IQR −0,61..+0,44]; 50 % dalam ±0,5 s vs **36 % acak**. Terkunci ke frasa, tetapi longgar (1,4x kebetulan). Hanya **51 %** frasa punya cut di [−0,5, +0,8] s (acak 43 %) |
+| 15–21 cut/menit, shot 2,4–3,0 s | | **20 cut/menit** [16..23], shot p50 **2,7 s** [2,0..3,3] |
+| 2,0–2,24 kata/s | 8 video | **2,19 kata/s** [IQR 2,08–2,26], 23/24 video 2,0–2,4 (f8bf7f4e 0,95: video hujan dengan sedikit dialog) |
 
-## 2. Pola yang konsisten (semua dicek di lembar)
-1. **Kata benda = gambar benda itu, close-up, layar penuh.** "sepatu" → CU sepatu (e908 9,5 s), "celengan ayam" → celengan + tangan memasukkan koin (b87 68,2 s), "karet gelang" → CU karet (e908 82,6 s), "jam 8 lewat 5" → jam dinding (e908 84,5 s), "kaos kuning" → CU kaos (b87 29,9 s).
-2. **Tempat/waktu = establishing wide** pada kata itu: "minggu sore" → bengkel sepi (b87 52,3 s), "jam 10 mol buka" → mal (e908 108,4 s).
-3. **Angka/uang/dokumen = insert 2D layar penuh**: buku catatan "info kakak 5000" (b87 4,4 s), layar HP panggilan "Bos Ayam" (e908 33,9 s), toko online "Rp200.000" (e908 46,2 s). HP muncul sedikit SETELAH kata (+1,2 s): kata memperkenalkan, layar membuktikan.
-4. **Kata kerja = tokoh melakukannya** dalam shot itu: "nunjuk" → lengan menunjuk (b87 12,3 s), "dilem" → mengelem (e908 22,6 s), "ngejar" → lari (b87 77,2 s), "tangannya mulur" → tangan menjulur (e908 117,7 s).
-5. **Reaksi datang paling awal** (−0,5 s): wajah sudah tampil sebelum kalimat yang menjelaskannya.
-6. **Flashback = desaturasi abu-abu** (e908 55,5–66 s, b87 18–21 s), ganti seketika.
-7. Caption tetap 1–3 kata putih tengah-bawah; label pil nama untuk dialog.
+## 1. Fakta terukur (v2)
+| Ukuran | Kacaurus | ep4 p1/p3 (skrip sama) |
+|---|---|---|
+| Kata per detik | 2,19 | 2,31 |
+| Cut per menit / shot p50 | 20 / 2,7 s | 26,6 / 1,9 s; 16,5 / 3,3 s |
+| Cut dalam ±0,5 s dari awal frasa (kontrol acak) | 50 % (36 %) | 55 % (40 %) |
+| Frasa dengan visual harfiah (anotasi mata, n 144) | **70 %**; narasi 99 %, dialog = wajah pembicara | belum dianotasi |
+| Jenis visual harfiah (n 101) | aksi 31, insert kertas/HP/teks 22, benda 20, tempat 14, tokoh 10, reaksi 5 | – |
+| Gerak karakter tersinkron kata (n 1.234 kata) | hampir nol (0,9 % area, puncak +0,1 s) | – |
+| Gestur mulai dalam ±0,3 s awal frasa | 13,8 % (acak 12,4 %) | – |
 
-## 3. Resep untuk storyboard dan animator
-- Dari `*_words.json`, tandai setiap **benda, tempat, waktu, angka, nama, kata kerja**. Target: ≥ **80 %** frasa punya visual yang cocok.
-- **Cut atau gerak kamera ke visual itu 0–0,3 s sebelum kata kunci** (benda/tempat/aksi/reaksi). Untuk layar HP/kertas/angka: boleh 0,2–1,2 s sesudah kata.
-- Satu shot = satu frasa: **2,4–3,0 s**, maksimum ±5,7 s. 15–21 cut/menit. Cut di kata pertama frasa baru (+0,1..+0,5 s), bukan di jeda.
-- Insert benda: CU layar penuh 1,3–4 s (target 2,6 s), kamera diam atau push-in pelan, plus satu aksi tangan (memasukkan, mengambil, menunjuk).
-- Kata kerja diperagakan oleh pembicara/tokoh yang dibicarakan, dengan stroke mulai **0–0,1 s sebelum** kata (lihat `resep-gerak-karakter.md`, ease poin 4).
-- Penyesuaian Irav: Irav tidak ingin terlalu banyak potongan. Kalau cut dikurangi, ganti dengan gerak kamera pelan ke benda yang sama pada waktu yang sama (−0,3..0 s).
+## 2. Pola yang konsisten (dilihat di lembar; poin 1–4 muncul di ≥ 12 dari 24 video)
+1. **Narasi = gambar harfiah** dari kata benda/kerja/tempat/angka di frasa itu: "kacang hijau ditebar di lantai" (c373d940 114,5 s), "sol sepatu Abah copot di bawah meja" (a8306360 6,6 s), "gue lari lagi ke parkiran" (8b5df92b 94,4 s), "dari 32 jadi 41" = layar grup HP (86e02a8a 77,8 s), "jam 3"/"6.50" = jam dinding (b87be9c7 91,9 s).
+2. **Dialog = wajah pembicara** dengan label nama; tidak ada ilustrasi untuk kalimat dialog (42/42).
+3. **Insert 2D (kertas, HP, papan tulisan) 22 % dari visual harfiah**: kartu utang (8b5df92b 55,2 s), tagihan (faf6bea0 50,7 s), papan "kata kak Dimas" (abf8fb0e 193,7 s).
+4. Banyak visual harfiah berganti **di dalam satu shot** (zoom ke simbol π 562d1202 299,6 s; tangan menunjuk papan e1c80cfa 106,2 s), jadi tidak semua konteks butuh cut: separuh frasa tidak punya cut.
+5. *Bukan aturan (hanya 3 video):* flashback putih pudar/desaturasi (4c5c89ef 26,0 s dan 228,4 s; b87be9c7, e9082f99 di analisis lama).
+
+## 3. Resep untuk storyboard dan editor
+- Tandai tiap frasa NARASI: benda, tempat, waktu, angka, nama, kata kerja → **satu visual harfiah per frasa narasi** (target ≥ 95 %). Frasa DIALOG → wajah pembicara + label.
+- Cut **di awal frasa** (0 ± 0,3 s), tetapi hanya ±50 % frasa butuh cut; sisanya ganti visual di dalam shot (gerak kamera pelan, tangan, insert). 18–22 cut/menit, shot p50 2,5–3 s. Irav: kurangi cut → ganti dengan gerak kamera pelan ke benda.
+- Insert kertas/HP/papan untuk angka, jam, daftar, pesan (±1 dari 5 visual).
+- **KOREKSI:** tidak perlu menaruh visual 0,17 s SEBELUM kata (tidak terbukti); cukup jatuh di awal frasa.
+- Tokoh tidak bergerak per kata; satu gestur di awal frasa (lihat `resep-gerak-karakter.md`).
 
 ## 4. Belum diketahui
-- Anotasi "apa yang tampak" dibuat manual dari lembar 1 fps untuk 2 dari 8 video (78 frasa). Lead/lag diambil dari cut terdekat (±2 s), sehingga visual di dalam shot (gestur) kurang terwakili.
-- Whisper small salah mendengar sebagian kata ("bankel", "loangan"); kata/s mungkin sedikit terlalu rendah karena VAD.
-- Ikon/overlay grafis selain caption dan insert 2D tidak ditemukan dalam sampel, tetapi belum dihitung otomatis.
+- Anotasi semantik: 144 frasa oleh satu penilai (analis), 0/1/2 (harfiah / pembicara-adegan / tidak cocok); belum ada penilai kedua. Tidak ditemukan frasa bernilai 0.
+- Whisper small salah dengar sebagian kata (Sunda, nama: "Sebelak" = seblak, "Ipadua" = IPA dua); frasa kadang menyambung lintas pembicara.
+- ep4 belum dianotasi semantik; segmentasi frasa ep4 (kata dari VO bertanda baca, 3 kata/frasa) tidak sama dengan whisper (5 kata/frasa), jadi hanya statistik cut yang dibandingkan.
+- Reaksi pendengar (waktu reaksi setelah kata kunci) belum terukur otomatis.

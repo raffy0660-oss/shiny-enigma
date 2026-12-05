@@ -24,8 +24,8 @@ Shot 4,12 s vs 2,63; 12,7 vs 21,9 shot/menit; 2,02 vs 0,98 kalimat/shot; CU 0 % 
 Rack focus dan orbit belum terbukti dari 2D. Pemetaan pembicara → CU baru tafsiran dari strip. `gjcam_uji.html` belum dirender di browser (diuji tertutup dengan proyeksi three.js + cv2).
 
 ## Update 5 Des 2026 (v2, `resep-gerak-karakter.md`, `resep-bayangan.md`)
-- Kamera Kacaurus diam 49 % frame, p90 35 px/s @720; ep4 p3 diam 6 %, p90 174 px/s (7 px/frame = judder). Target: ≥ 40 % diam, p90 ≤ 40 px/s. Render 30 fps bila memungkinkan.
-- Bayangan: tint dingin-netral (G tidak turun), kontak per kaki warna tanah ×0,3, PCF radius 3, kurangi bercak daun di sekitar pembicara.
+- **KOREKSI v2 (n=24, skrip & ambang per detik sama untuk kita):** kamera K diam **64 %** [41..80], p90 **0,077 W/s** (55 px/s @720, 1,8 px/frame); ep4 p1 34 % / 0,27 W/s (8,3 px/frame), p3 41 % / 0,24 W/s (7,2 px/frame). Target: ≥ 60 % diam, p90 ≤ 0,08 W/s. Kamera = penyebab #1 (langkah 3,6x lebih besar; 24→30 fps hanya 1,25x). **Tetap 24 fps**, perbaiki kamera dulu.
+- Bayangan: tint umum kita sudah G > R (0,85/0,94/1,0); masalah tinggal ungu di bawah kaki (G 0,52) dan kontak terlalu lebar (33 vs 18 px). Resep lama "kontak warna tanah x0,3, kegelapan 3,5–4" dibatalkan.
 
 ## Update 5 Des 2026 (analisa dalam, `gap-analysis-kacaurus.md`)
 - QA oklusi: P1 173,2–175,8 s (badan/lengan) dan P2 70,6–72,0 s (batang bambu) menutup kamera. Wajib bersih.

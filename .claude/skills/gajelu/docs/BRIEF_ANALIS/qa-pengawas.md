@@ -63,3 +63,15 @@ Alat baru: `scripts/ukur_dalam_frame.py <mp4> <id>` lalu `ukur_dalam_analisa.py`
 | Headroom subjek | ≥ 0,08 (K 0,14) | 0,034 GAGAL | 0,031 GAGAL | 0,037 GAGAL |
 | Oklusi kamera (dicek mata) | 0 | 173,2–175,8 s GAGAL | 70,6–72,0 s GAGAL | tidak ditemukan di sampel |
 | Tinggi huruf caption | ±60 px | 53,8 | 53,8 | 53,8 |
+
+## Update 5 Des 2026 (gerak v2, n=24, skrip sama untuk kita: `scripts/ukur_gerak2.py` + `ringkas_gerak2.py`)
+| Ukuran (kamera diam = < 0,021 W/s) | K target | ep4 p1 hp | ep4 p3 hp |
+|---|---|---|---|
+| Kamera diam | ≥ 60 % (K 64 %) | 34 % | 41 % |
+| Kamera p90 (W/s) / px per frame @720 | ≤ 0,08 / ≤ 2,4 | 0,27 / 8,3 | 0,24 / 7,2 |
+| Karakter bergerak p50 saat kamera diam | ≤ 2 % (K 1,7 %) | 1,3 % | 16 % |
+| Karakter diam total saat kamera diam | ≥ 40 % (K 43 %) | 49 % | 21 % |
+| Close-up: karakter bergerak p90 | ≤ 15 % (K 11 %) | 55 % | 44 % |
+| Latar bergerak p90 | ≤ 10 % (K 9 %) | 12 % | 40 % |
+| Cut/menit | 18–22 (K 20) | 26,6 | 16,5 |
+Cara: `nice -n 19 python3 -I scripts/ukur_gerak2.py run <video> --id ep5_x` lalu `python3 -I scripts/ringkas_gerak2.py` (id berawalan `ep` masuk bagian `kita`). Butuh `tools/models/u2netp.onnx` (lihat README di folder itu). ±1,5x durasi video pada 1 core.

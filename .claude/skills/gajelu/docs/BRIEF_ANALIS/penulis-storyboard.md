@@ -28,7 +28,7 @@ Sumber: `_aggregate.json` dan `ana/*.json` (potongan + transkrip lama, 12 K + 8 
 - Kata per detik untuk 14 video K lain (yang tidak masuk `_aggregate.json`).
 
 ## Update 5 Des 2026 (v2, `resep-konteks-visual.md`)
-- 81 % frasa Kacaurus punya visual yang cocok; visual tiba median 0,17 s SEBELUM kata kunci; cut +0,26 s setelah frasa mulai; shot 2,4–3,0 s; insert benda CU ±2,6 s; HP/kertas boleh +0,2..1,2 s sesudah kata.
+- **KOREKSI v2 (24 video, 1.980 frasa, `resep-konteks-visual.md`):** frasa NARASI 99 % bergambar harfiah (101/102), dialog = wajah pembicara; total 70 % harfiah [CI 63–78 %] (lama 81 %, n 43). "Visual 0,17 s sebelum kata" tidak terbukti (sama dengan acak). Cut di awal frasa (p50 +0,03 s), hanya ±50 % frasa butuh cut; 20 cut/menit, shot 2,7 s; 2,19 kata/s. Insert kertas/HP/papan = 22 % visual harfiah.
 
 ## Update 5 Des 2026 (analisa dalam, `gap-analysis-kacaurus.md`)
 - Beat jeda: K punya 2,6/menit jeda ≥0,7 s yang diakhiri potongan ke reaksi (21/22 video); ep4 0. Tulis `(jeda 0.9)` sebelum punchline, 2–3 kali per menit. Jeda terpanjang 1–2 s ditaruh di 70–95 % durasi (17/22).

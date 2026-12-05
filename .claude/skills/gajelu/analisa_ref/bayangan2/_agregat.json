@@ -1,0 +1,247 @@
+{
+ "K_siang": {
+  "frame": 182,
+  "video": 23,
+  "kaki_terdeteksi": 52,
+  "kaki_valid": 38,
+  "frame_dengan_kaki": 49,
+  "darkness_p25_50_75": [
+   1.195,
+   1.615,
+   2.998
+  ],
+  "soft_px1080_p25_50_75": [
+   7.75,
+   16.5,
+   62.0
+  ],
+  "jenis": {
+   "kontak": 14,
+   "jatuh": 19,
+   "tidak ada": 5
+  },
+  "ext_maks_per_lebar_alas_p50": [
+   1.55
+  ],
+  "tint_bayangan_per_tanah_p50": [
+   1.0,
+   0.785,
+   0.88
+  ],
+  "n_tint": 33,
+  "sat_bayangan_p50": [
+   0.372
+  ],
+  "hue_bayangan_p50": [
+   38.0
+  ],
+  "darkness_per_video_p50": {
+   "0ec5ae22": 1.75,
+   "431f05b1": 1.47,
+   "43e088d8": 3.65,
+   "4c5c89ef": 2.51,
+   "4cbca7ef": 1.03,
+   "562d1202": 1.38,
+   "6f162fc1": 1.17,
+   "8b5df92b": 1.48,
+   "8e754a24": 2.42,
+   "90f7fa0e": 1.82,
+   "abf8fb0e": 1.17,
+   "b6fa4e3d": 1.53,
+   "b87be9c7": 2.43,
+   "c373d940": 6.74,
+   "c3ca6f3f": 1.05,
+   "d625afb7": 1.53,
+   "e1c80cfa": 2.22,
+   "e9082f99": 8.93
+  },
+  "tepi_penumbra_px1080_p25_50_75": [
+   3.28,
+   5.06,
+   10.12
+  ],
+  "tepi_rasio_lit_shadow_p50": 1.86,
+  "tepi_tint_shadow_per_lit": [
+   0.923,
+   0.973,
+   1.0
+  ],
+  "tepi_n": 36971
+ },
+ "K_malam": {
+  "frame": 34,
+  "video": 8,
+  "kaki_terdeteksi": 7,
+  "kaki_valid": 5,
+  "frame_dengan_kaki": 7,
+  "darkness_p25_50_75": [
+   1.68,
+   2.3,
+   2.93
+  ],
+  "soft_px1080_p25_50_75": [
+   6.25,
+   17.0,
+   31.5
+  ],
+  "jenis": {
+   "kontak": 2,
+   "jatuh": 3,
+   "tidak ada": 0
+  },
+  "ext_maks_per_lebar_alas_p50": [
+   1.87
+  ],
+  "tint_bayangan_per_tanah_p50": [
+   0.789,
+   0.848,
+   1.0
+  ],
+  "n_tint": 5,
+  "sat_bayangan_p50": [
+   0.337
+  ],
+  "hue_bayangan_p50": [
+   222.0
+  ],
+  "darkness_per_video_p50": {
+   "90f7fa0e": 2.3,
+   "d625afb7": 1.68,
+   "f8bf7f4e": 2.93
+  },
+  "tepi_penumbra_px1080_p25_50_75": [
+   3.93,
+   7.62,
+   12.33
+  ],
+  "tepi_rasio_lit_shadow_p50": 1.88,
+  "tepi_tint_shadow_per_lit": [
+   0.984,
+   0.919,
+   1.0
+  ],
+  "tepi_n": 8482
+ },
+ "K_semua": {
+  "frame": 216,
+  "video": 24,
+  "kaki_terdeteksi": 59,
+  "kaki_valid": 43,
+  "frame_dengan_kaki": 56,
+  "darkness_p25_50_75": [
+   1.255,
+   1.68,
+   3.045
+  ],
+  "soft_px1080_p25_50_75": [
+   7.0,
+   16.5,
+   47.25
+  ],
+  "jenis": {
+   "kontak": 16,
+   "jatuh": 22,
+   "tidak ada": 5
+  },
+  "ext_maks_per_lebar_alas_p50": [
+   1.57
+  ],
+  "tint_bayangan_per_tanah_p50": [
+   0.986,
+   0.804,
+   0.888
+  ],
+  "n_tint": 38,
+  "sat_bayangan_p50": [
+   0.369
+  ],
+  "hue_bayangan_p50": [
+   40.0
+  ],
+  "darkness_per_video_p50": {
+   "0ec5ae22": 1.75,
+   "431f05b1": 1.47,
+   "43e088d8": 3.65,
+   "4c5c89ef": 2.51,
+   "4cbca7ef": 1.03,
+   "562d1202": 1.38,
+   "6f162fc1": 1.17,
+   "8b5df92b": 1.48,
+   "8e754a24": 2.42,
+   "90f7fa0e": 2.06,
+   "abf8fb0e": 1.17,
+   "b6fa4e3d": 1.53,
+   "b87be9c7": 2.43,
+   "c373d940": 6.74,
+   "c3ca6f3f": 1.05,
+   "d625afb7": 1.68,
+   "e1c80cfa": 2.22,
+   "e9082f99": 8.93,
+   "f8bf7f4e": 2.93
+  },
+  "tepi_penumbra_px1080_p25_50_75": [
+   3.35,
+   5.37,
+   10.75
+  ],
+  "tepi_rasio_lit_shadow_p50": 1.87,
+  "tepi_tint_shadow_per_lit": [
+   0.888,
+   0.944,
+   1.0
+  ],
+  "tepi_n": 45453
+ },
+ "ep4": {
+  "frame": 44,
+  "video": 2,
+  "kaki_terdeteksi": 16,
+  "kaki_valid": 15,
+  "frame_dengan_kaki": 13,
+  "darkness_p25_50_75": [
+   1.58,
+   2.07,
+   3.31
+  ],
+  "soft_px1080_p25_50_75": [
+   18.75,
+   36.5,
+   85.5
+  ],
+  "jenis": {
+   "kontak": 5,
+   "jatuh": 9,
+   "tidak ada": 1
+  },
+  "ext_maks_per_lebar_alas_p50": [
+   1.855
+  ],
+  "tint_bayangan_per_tanah_p50": [
+   0.537,
+   0.475,
+   1.0
+  ],
+  "n_tint": 14,
+  "sat_bayangan_p50": [
+   0.329
+  ],
+  "hue_bayangan_p50": [
+   334.0
+  ],
+  "darkness_per_video_p50": {
+   "ep4p3": 2.07
+  },
+  "tepi_penumbra_px1080_p25_50_75": [
+   3.55,
+   6.69,
+   13.71
+  ],
+  "tepi_rasio_lit_shadow_p50": 1.63,
+  "tepi_tint_shadow_per_lit": [
+   0.851,
+   0.942,
+   1.0
+  ],
+  "tepi_n": 5398
+ }
+}

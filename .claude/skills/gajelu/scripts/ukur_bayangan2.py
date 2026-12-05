@@ -206,6 +206,25 @@ def periksa(out, prefix):
         while len(T) % 8: T.append(np.zeros((180, 150, 3), np.uint8))
         cv2.imwrite(os.path.join(out, f'{prefix}_{s // 48:02d}.jpg'), np.vstack([np.hstack(T[i:i + 8]) for i in range(0, len(T), 8)]), [cv2.IMWRITE_JPEG_QUALITY, 82])
     print(len(items), 'deteksi')
+def ringkas_valid(out):
+    # hanya deteksi yang lolos verifikasi visual (periksa.json)
+    K = json.load(open(os.path.join(out, 'kaki.json'))); idx = json.load(open(os.path.join(out, 'periksa_index.json'))); ok = set(json.load(open(os.path.join(out, 'periksa.json')))['valid'])
+    sel = [K[b]['feet'][j] | dict(night=K[b]['night'], frame=b) for q, (b, j) in enumerate(idx) if q in ok]
+    res = dict(deteksi_total=len(idx), valid=len(sel), presisi=round(len(sel) / max(1, len(idx)), 3))
+    for grp, f in (('K', lambda x: not x['frame'].startswith('ep4')), ('ep4', lambda x: x['frame'].startswith('ep4'))):
+        A = [x for x in sel if f(x)]; tint = []
+        for x in A:
+            s_, g_ = np.array(x['shadow_rgb_lin']), np.array(x['ground_rgb_lin'])
+            if np.all(np.isfinite(g_)) and g_.min() > 1e-3 and x['shadow_px'] > 0: t = s_ / g_; tint.append(t / t.max())
+        tint = np.array(tint)
+        res[grp] = dict(n=len(A), video=len(set(x['frame'].split('_')[0] for x in A)), malam=sum(x['night'] for x in A),
+                        darkness_p25_50_75=stat([x['darkness'] for x in A]), soft_px1080_p25_50_75=stat([x['soft_px1080'] for x in A]),
+                        jenis={j: sum(1 for x in A if x['jenis'] == j) for j in ('kontak', 'jatuh', 'tidak ada')},
+                        luas_bayangan_per_lebar_alas_p50=stat([max(x['ext_x'], x['ext_y']) for x in A if x['shadow_px'] > 0], (25, 50, 75)),
+                        tint_rgb_p50=np.median(tint, 0).round(3).tolist() if len(tint) else None, n_tint=int(len(tint)),
+                        sat_p50=stat([x['sat'] for x in A], (25, 50, 75)), hue_p50=stat([x['hue'] for x in A], (25, 50, 75)),
+                        hex_contoh=['#%02x%02x%02x' % tuple(int(v * 255) for v in enc(np.array(x['shadow_rgb_lin']))) for x in A[:6]])
+    json.dump(res, open(os.path.join(out, '_agregat_terverifikasi.json'), 'w'), indent=1, ensure_ascii=False); print(json.dumps(res, indent=1, ensure_ascii=False))
 def lembar(out, dst, sel='', n=24):
     K = json.load(open(os.path.join(out, 'kaki.json')))
     items = [(b, x) for b, d in sorted(K.items()) if b.startswith(sel) or (sel == 'K' and not b.startswith('ep4')) for x in d['feet'] if x['darkness'] >= 1][:: max(1, 1)]
@@ -225,6 +244,7 @@ if __name__ == '__main__':
     if c == 'ambil': ambil(sys.argv[2], int(sys.argv[3]), sys.argv[4] if len(sys.argv) > 4 else OUT)
     elif c == 'ambil_lebar': ambil_lebar(int(sys.argv[2]), sys.argv[3] if len(sys.argv) > 3 else OUT, ids=sys.argv[4].split(',') if len(sys.argv) > 4 else None)
     elif c == 'periksa': periksa(sys.argv[2], sys.argv[3])
+    elif c == 'ringkas_valid': ringkas_valid(sys.argv[2])
     elif c == 'ukur': ukur(sys.argv[2] if len(sys.argv) > 2 else OUT)
     elif c == 'ringkas': ringkas(sys.argv[2] if len(sys.argv) > 2 else OUT)
     elif c == 'lembar': lembar(sys.argv[2], sys.argv[3], sys.argv[4] if len(sys.argv) > 4 else '', int(sys.argv[5]) if len(sys.argv) > 5 else 24)

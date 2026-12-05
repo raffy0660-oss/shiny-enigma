@@ -27,9 +27,10 @@ Sumber: `ANALISA_KACAURUS.md` §4 (wajah), `ANALISA_KAMERA.md` (akting, potongan
 - Berapa kali ekspresi berganti per kalimat di K (diamati, belum dihitung).
 
 ## Update 5 Des 2026 (9 video v2, `resep-gerak-karakter.md`)
-- Kacaurus 30 fps on ones (hold 2,7 %), stroke gestur 0,27 s, ease puncak/rata 1,67 di 46 %; kita 1,78–1,97. Pakai `cubic-bezier(0,33,0,0,55,1)`, overlap lengan 40/80 ms, overshoot hanya 1 dari 5 gestur.
-- Hanya 3,7 % layar yang bergerak di Kacaurus (kita 32–39 %): tokoh yang tidak bicara diam total. Ekspresi wajah ganti seketika 1 frame.
-- Bayangan kontak per kaki pekat (kegelapan 3,9 vs kita 1,9), lihat `resep-bayangan.md`.
+- ~~3,7 % vs 32–39 % layar bergerak; kontak 3,9 vs 1,9~~ **KOREKSI (v2 n=24, lihat `resep-gerak-karakter.md` bagian 0):** angka lama tercampur paralaks kamera dan sampel kaki manual. Saat kamera diam: bagian karakter bergerak K 1,7 % p50, ep4 p1 1,3 %, **p3 16 %**; karakter diam total K 43 %, p3 21 %. Close-up K 1,9 % / p90 11 %, kita 6–18 % / 44–55 %.
+- Gerak per kata K hampir nol (n 1.234 kata, amplitudo 0,9 %): 1 gestur di awal frasa lalu hold 0,1–0,25 s. Turunkan denyut kepala per kata/suku kata di CU ke ≤ 1/3.
+- Kecepatan tokoh kita sudah setara K (0,12–0,14 H/s p50). Jalan K 1,5 Hz, bobbing 0,5 % tinggi (p1 2,9 Hz terlalu cepat). Wajah K ganti ekspresi ±7/menit, kedip ±2/menit (proksi); p1 ±34 perubahan/menit.
+- Kontak kaki: K TIDAK lebih pekat (1,34 vs kita 1,91); yang salah warna ungu di bawah kaki (G 0,52 vs K 0,83), lihat `resep-bayangan.md`.
 
 ## Update 5 Des 2026 (analisa dalam, `gap-analysis-kacaurus.md`)
 - Frame bergerak: K 5,9 %, ep4 30–55 %. Hilangkan idle wobble; tahan pose 0,4–0,7 s 1–3 kali/menit pada wajah reaksi.

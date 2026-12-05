@@ -1,43 +1,51 @@
-# Resep bayangan (analis, 5 Des 2026)
+# Resep bayangan (analis, v2 5 Des 2026, n = 24 video)
 
-Sumber: 105 frame (1 per 15 s) dari 8 video unik `ref_video/v2/` (96 frame 3D dipakai) vs 71 frame ep4 (p1–p3 final, 1 per 8 s). Semua diukur di 540x960; px ditulis untuk 1080.
-Alat: `scripts/ukur_bayangan.py` (`tepi`, `kontak`, `garis`, `ringkas`). Data: `analisa_ref/bayangan/tepi_*.json`, `kontak.json`, `garis_*.json`, `_agregat.json`, titik kaki manual `titik_kaki.json`. Bukti: `analisa_ref/bayangan/contoh_bayangan_k_vs_ep4.jpg`.
-Resep cahaya lama (`resep-cahaya-ep4.md`: wajah lit:shadow linear 1,86, pengisi ±50 %) tetap berlaku; dokumen ini hanya bayangan.
+**Sumber v2:** 24 isi unik Kacaurus (lihat `resep-gerak-karakter.md` bagian dedup). Dua sampel:
+(a) **216 frame seragam** (9 per video, 6–94 % durasi) untuk tepi bayangan dan tint; 182 siang/sore, 34 malam/biru (dipisah).
+(b) **270 frame "seluruh tubuh"** dipilih otomatis dari masker gerak2 (kotak karakter atas > 3 %, bawah < 93 %, tinggi 15–70 %), 10 per video, untuk bayangan di bawah kaki. Pembanding: ep4 p1/p3 `final_hp`, 44 frame seragam + 44 frame seluruh tubuh, skrip sama.
+**Alat:** `scripts/ukur_bayangan2.py` (`ambil`, `ambil_lebar`, `ukur`, `ringkas`, `periksa`, `ringkas_valid`). Kaki: masker u2netp → alas komponen → pita kontak di bawah sol, acuan tanah di samping (1–1,8 lebar alas), daerah bayangan = piksel < 0,7 x tanah yang terhubung ke pita. Tepi: metode v1 (`ukur_bayangan.py tepi`). Data: `analisa_ref/bayangan2/_agregat.json`, `lebar/_agregat_terverifikasi.json`, `lebar/periksa_*.jpg` (bukti, bernomor), `lebar/periksa.json` (nomor yang valid).
+**Verifikasi:** detektor kaki otomatis hanya **34 % tepat** (48 dari 141 deteksi; sisanya meja, wajah, caption, badan terpotong). Semua angka kontak di bawah hanya dari 48 deteksi yang dicek mata satu per satu (K 35 dari 18 video, ep4 13).
 
-## 1. Fakta terukur
-| Ukuran | Kacaurus | ep4 | Arti |
+## 0. KOREKSI terhadap versi 8 video
+| Klaim lama | Masalah | Angka v2 |
+|---|---|---|
+| Kontak K **3,9x** lebih gelap dari tanah vs kita 1,9 ("2x lebih pekat") | 9 titik kaki manual dari 4 video; 30 % frame sampel K malam/hujan | Kontak K **1,34** [IQR 1,11–1,91] (n 35, 18 video) vs ep4 **1,91** [1,23–2,89] (n 13). **Kontak K TIDAK lebih pekat; 29 % kaki K tanpa bayangan kontak terukur** |
+| Tint bayangan K 0,83/1,00/0,99 vs kita 0,91/0,91/1,00 (magenta) | Sampel K 29 % malam/biru; frame ep4 lama (sebelum `final_hp`) | Tepi bayangan umum, siang: K **0,92/0,97/1,00**, ep4 hp **0,85/0,94/1,00**: G > R di kedua set, **bukan magenta** lagi |
+| Warna kontak K coklat (hue 36°) vs kita ungu (275°) | n kecil | Tetap benar arahnya: di bawah kaki K 0,91/**0,83**/1,00, ep4 0,86/**0,52**/1,00. Hijau kita turun jauh = **magenta/ungu di bawah kaki** |
+| Penumbra K 6,0 px vs kita 4,7 | | Tepi umum: K 5,4 px [3,4–10,8] @1080, ep4 6,7 px; rasio lit:shadow K 1,87, ep4 1,63 |
+
+## 1. Fakta terukur (v2)
+| Ukuran | Kacaurus | ep4 hp | Arti |
 |---|---|---|---|
-| Tepi bayangan (penumbra 10→90 %) p25/p50/p75 | 3,5 / **6,0** / 11,8 px | 3,2 / 4,7 / 11,8 px | Kacaurus sedikit lebih lunak; di tanah 6,6 vs 4,6 px |
-| Tepi sangat tajam (≤ 2 px) | 5 % | 2 % | keduanya tidak tajam |
-| Rasio lit:shadow di tepi (linear) p50 | **1,78** [1,47..2,63] | 1,80 | kegelapan bayangan jatuh SAMA |
-| Warna sisi bayangan / sisi terang | `#63605f` / `#938381` | `#4c3e40` / `#675554` | kita lebih gelap dan merah-ungu |
-| Tint bayangan ÷ terang (R,G,B) | **0,83 / 1,00 / 0,99** (dingin netral, merah turun) | 0,91 / 0,91 / 1,00 (hijau turun = magenta) | penyebab bayangan ungu kita |
-| Saturasi sisi bayangan | 0,04 (terang 0,12) | 0,18 | bayangan K hampir abu |
-| Bayangan kontak di bawah kaki: kegelapan (Y tanah / Y kontak), titik valid | **3,9** (n 9) | **1,9** (n 15) | kontak K 2x lebih pekat |
-| Lebar setengah kontak | 18 px | 14 px | sempit, menempel di sol |
-| Warna kontak | coklat tua hue 36°, sat 0,38 (`#3a2b0e`…`#694216`) | ungu hue 275°, sat 0,25 (`#382837`…`#4a4656`) | kontak K = warna tanah digelapkan |
-| Garis gelap tipis (outline) per tepi kuat | 5,5 % | 4,5 % | **tidak ada outline tinta** di Kacaurus |
+| Rasio terang:bayangan di tepi (linear) p50, siang | **1,86** | 1,63 | bayangan jatuh kita sedikit lebih terang |
+| Penumbra tepi p25/50/75 (px @1080) | 3,4 / **5,4** / 10,8 | 3,6 / 6,7 / 13,7 | setara |
+| Tint tepi bayangan ÷ terang (R,G,B), siang | **0,92 / 0,97 / 1,00** | 0,85 / 0,94 / 1,00 | K sedikit dingin; kita sedikit lebih biru, tetap G > R |
+| Kegelapan di bawah sol (Y tanah ÷ Y kontak) | **1,34** [1,11–1,91] | 1,91 [1,23–2,89] | K lembut; kita sudah cukup gelap |
+| Kaki tanpa bayangan kontak terukur | **29 %** (10/35) | 15 % (2/13) | K tidak selalu memberi kontak |
+| Bentuk: kontak / bayangan jatuh memanjang | 10 / 15 | 4 / 7 | K 43 % bayangan jatuh terbaca dari kaki |
+| Luas bayangan di kaki ÷ lebar alas p50 | 1,9 | 2,2 | setara |
+| Kelembutan tepi kontak (10→90 %) | **18 px** [9–57] @1080 | **33 px** [26–63] | kontak kita lebih melebar/kabur |
+| Tint di bawah kaki (R,G,B) | 0,91 / **0,83** / 1,00 | 0,86 / **0,52** / 1,00 | selisih terbesar: G kita turun 2x lebih banyak |
+| Saturasi bayangan di kaki p50 | 0,25 | 0,27 | setara |
 
-Dilihat sendiri (contoh_bayangan): bayangan jatuh Kacaurus berupa bentuk besar sederhana (tokoh, motor, pagar) yang terbaca jelas di aspal, tepi lunak tetapi berbentuk; ada pita gelap tipis tepat di bawah sol. Lantai keramik dalam ruangan memantulkan tokoh. Di ep4, bayangan di batu/rumput pecah menjadi bercak daun, bayangan di bawah kaki samar dan keunguan, sehingga tokoh terlihat melayang. Tepi tangan Kacaurus diberi garis terang tipis (rim), bukan outline hitam.
+Dilihat sendiri (`lebar/periksa_00..02.jpg`): kaki K menapak dengan pita gelap tipis tepat di bawah sol, kadang hampir tidak ada (lantai keramik terang, aspal malam). Kaki ep4 (103–130) duduk di genangan ungu yang lebar.
 
-## 2. Parameter three.js (nilai awal, uji dengan still dulu)
+## 2. Parameter three.js (nilai awal, uji dengan still)
 | # | Bagian | Nilai |
 |---|---|---|
-| 1 | Bayangan kontak | per kaki: decal/plane `MeshBasicMaterial` tekstur radial, warna = **albedo tanah × 0,30** (aspal ≈ `#2e2414`, rumput ≈ `#24301a`), opacity **0,65**, jari-jari **0,10–0,12 m**, falloff `smoothstep(1, 0,35, r)`; plus blob badan r 0,35 m opacity 0,25. JANGAN `ShadowMaterial` dengan warna ungu |
-| 2 | Bayangan matahari | `renderer.shadowMap.type = PCFShadowMap`, `shadow.radius = 3` (VSM gagal di llvmpipe), `mapSize 2048` dengan frustum dipusatkan pada aktor (`focus()`), lebar frustum ≤ 12 m supaya 1 texel ≤ 6 mm; `bias -0.0004`, `normalBias 0.02`. Target penumbra 5–8 px di tanah |
-| 3 | Bayangan daun | di area 3 m sekitar pembicara: kurangi daun yang memberi bayangan (castShadow off pada semak kecil) supaya bayangan jatuh tokoh terbaca sebagai bentuk utuh |
-| 4 | Warna pengisi bayangan | hemisphere sky **`#e4f2f2`** (dingin netral, G = B > R), bukan lavender; tint target bayangan ÷ terang = **0,83 / 1,0 / 1,0**; di grade, pengali bayangan `vec3(.92,1.0,1.0)` dan **jangan menurunkan G** |
-| 5 | Saturasi bayangan tanah | ≤ 0,08 (abu hangat); ep4 0,18 terlalu ungu |
-| 6 | Kegelapan | biarkan rasio lit:shadow 1,6–2,0 (sudah sama); turunkan kabut ungu yang menggelapkan bayangan ke `#4c3e40` |
-| 7 | Rim | garis tepi terang tipis di tangan/kepala (fresnel 0,15, warna `#ffe6cc`), tanpa outline gelap |
-| 8 | Indoor | lantai keramik roughness 0,25 + pantulan samar (envMap) agar tokoh punya "jangkar" |
+| 1 | **Warna kontak** (prioritas 1) | jangan menurunkan hijau: tint kontak target **0,9 / 0,85 / 1,0** (sekarang 0,86/0,52/1,0). Decal/blob kontak `color` = albedo tanah x 0,6, bukan ungu; cek pengali bayangan di `_post2.js`/grade: G ≥ 0,85 x B |
+| 2 | **Ukuran kontak** | sempitkan: tepi 10→90 % ≈ 15–20 px @1080 (sekarang 33); jari-jari blob ≈ 0,6–0,8 x lebar telapak, falloff cepat |
+| 3 | Kegelapan kontak | 1,3–1,9 x lebih gelap dari tanah (kita 1,9 sudah di batas atas; jangan dinaikkan). **KOREKSI: resep lama "kegelapan 3,5–4" dibatalkan** |
+| 4 | Bayangan matahari | biarkan (penumbra dan rasio sudah setara); rasio lit:shadow boleh naik sedikit ke 1,8–1,9 |
+| 5 | Tint bayangan umum | sudah G > R; jangan tambah biru lagi (kita 0,85/0,94/1,0 vs K 0,92/0,97/1,0) |
 
 ## 3. Tiga prioritas
-1. Bayangan kontak per kaki yang pekat (kegelapan 3,5–4) dan berwarna tanah.
-2. Tint bayangan dari ungu ke dingin-netral (G tidak turun).
-3. Bayangan jatuh tokoh dibiarkan terbaca (kurangi bercak daun di sekitar pembicara).
+1. Hilangkan ungu di bawah kaki (G kontak 0,52 → ≥ 0,8).
+2. Persempit kontak (33 → ±18 px tepi), jangan tambah pekat.
+3. Sisanya (tint umum, penumbra, rasio) sudah dalam rentang K: jangan diubah besar.
 
 ## 4. Belum pasti
-- Titik kaki ditandai manual (n 9 valid K, 15 ep4), jadi kontak hanya indikatif; 9 titik K < 1 (meleset) dibuang.
-- Detektor tepi ikut menghitung terminator bayangan-diri dan tepi benda berwarna sama; diterapkan sama ke kedua set.
-- Banyak frame Kacaurus v2 adalah malam/hujan (biru); AO di lipatan belum diukur terpisah.
+- Kontak hanya 35 kaki K / 13 kaki ep4 yang terverifikasi (presisi detektor 34 %); IQR lebar. Ep4 hanya 2 video.
+- 7 dari 35 kaki K malam/hujan; tidak dipisah (n terlalu kecil).
+- AO di lipatan badan dan bayangan-diri di wajah tidak diukur.
+- u2netp kadang memasukkan bayangan ke masker karakter, sehingga sebagian bayangan jatuh tidak terhitung.

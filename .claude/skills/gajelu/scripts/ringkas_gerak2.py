@@ -143,7 +143,7 @@ def main():
         try:
             r = one(js); out.append(r); json.dump(r, open(js[:-5] + '_ringkas.json', 'w'), indent=1, ensure_ascii=False)
         except Exception as e: print('gagal', b, e)
-    K = [r for r in out if not r['video'].startswith('ep4')]
+    K = [r for r in out if not r['video'].startswith('ep')]
     keys = ['kamera_diam', 'kamera_diam_ambang_x2', 'kamera_px_per_frame720_p90', 'luas_bergerak_semua_p50', 'luas_bergerak_semua_saat_kamera_diam_p50', 'luas_bergerak_saat_kamera_gerak_p50',
             'karakter_diam_total', 'karakter_bergerak_frac_ambang2x_p50', 'latar_bergerak_ambang2x_p50', 'hold_n_per_menit', 'hold_pendek_le_0_2s', 'frame_duplikat_saat_bergerak', 'duplikat_semua_gerak', 'lag1_corr_luas',
             'wajah_ganti_per_menit', 'kedip_per_menit', 'kedip_lama_s_p50', 'ekspresi_ganti_per_menit', 'wajah_ganti_1frame_frac', 'wajah_ganti_lama_frame_p50', 'langkah_per_frame_pct_tinggi_karakter_p90', 'kepala_badan_serempak_le_1frame', 'blur_kontrol_arah_sama', 'cut_per_menit', 'shot_p50']
@@ -168,8 +168,8 @@ def main():
     for r in K:
         for k, (v, c) in r['blur_par_perp'].items(): bl.setdefault(k, []).append(v)
     med['blur_par_perp'] = {k: round(float(np.median(v)), 3) for k, v in sorted(bl.items())}
-    json.dump(dict(n_video=len(K), median_kacaurus=med, kita={r['video']: r for r in out if r['video'].startswith('ep4')}, per_video=out), open(os.path.join(D, '_agregat.json'), 'w'), indent=1, ensure_ascii=False)
+    json.dump(dict(n_video=len(K), median_kacaurus=med, kita={r['video']: r for r in out if r['video'].startswith('ep')}, per_video=out), open(os.path.join(D, '_agregat.json'), 'w'), indent=1, ensure_ascii=False)
     print(json.dumps(dict(n=len(K), med=med), indent=1, ensure_ascii=False)[:6000])
     for r in out:
-        if r['video'].startswith('ep4'): print(json.dumps({k: r[k] for k in keys + ['kec_karakter_tinggi_per_s_p50_p90', 'kamera_Wps_p50_p90', 'blur_par_perp', 'stroke_badan_tangan', 'per_jenis_shot', 'jalan'] if k in r}, ensure_ascii=False))
+        if r['video'].startswith('ep'): print(json.dumps({k: r[k] for k in keys + ['kec_karakter_tinggi_per_s_p50_p90', 'kamera_Wps_p50_p90', 'blur_par_perp', 'stroke_badan_tangan', 'per_jenis_shot', 'jalan'] if k in r}, ensure_ascii=False))
 main()
