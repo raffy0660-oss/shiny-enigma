@@ -81,13 +81,14 @@ const FF = { ucup: [-0.66, 11.15], budi: [0.0, 11.2], mawar: [0.66, 11.15], sat:
 const CROUCH = { ucup: 0.2, budi: 0.4, mawar: 0.38 };          // kedalaman jongkok (m) baris depan
 const TRIPSAT = [-1.9, 12.4];                  // Satria berdiri di sebelah tripod
 // ---- foto bersama v4 (Irav 5 Des): TERSEBAR -> LARI-LARIAN ke titik foto (185.1-187.5) -> menata/geser (187.9-188.9) -> jongkok baris depan (188.45-189.0) -> CHEESE.
-const SC = { sat: TRIPSAT, budi: [-2.0, 8.0], ucup: [-3.0, 9.4], mawar: [3.0, 9.8], adit: [1.7, 7.9], rey: [-3.0, 7.7] };
+const SC = { sat: TRIPSAT, budi: [1.0, 9.0], ucup: [-3.0, 9.4], mawar: [3.0, 9.8], adit: [1.7, 7.9], rey: [-3.0, 7.7] };
 const AR = (n) => (n === 'sat' ? [-1.12, FF.sat[1] + 0.35] : [FF[n][0] * 1.32, FF[n][1] + 0.2]);       // titik tiba (renggang), lalu digeser rapat ke FF
 const ezOf = (g, k) => (g.run ? g.ez * k * k * (3 - 2 * k) + (1 - g.ez) * k : k * k * (3 - 2 * k) * 0.3 + k * 0.7);
 function RUNLEG(t0, t1, a, b, { bend = 0, ez = 0.9, weave = 0, wc = 2 } = {}) { const dx = b[0] - a[0], dz = b[1] - a[1], L0 = Math.hypot(dx, dz), nx = -dz / L0, nz = dx / L0, cx = (a[0] + b[0]) / 2 + nx * bend, cz = (a[1] + b[1]) / 2 + nz * bend, n = Math.max(8, Math.ceil(L0 * 1.4 / 0.2)), pts = [];
   for (let i = 0; i <= n; i++) { const s = i / n, q = 1 - s; const wv = weave * Math.sin(2 * Math.PI * wc * s) * Math.sin(Math.PI * s); pts.push(AW(q * q * a[0] + 2 * q * s * cx + s * s * b[0] + nx * wv, q * q * a[1] + 2 * q * s * cz + s * s * b[1] + nz * wv)); }
   const g = mkLeg(t0, t1, pts); g.run = true; g.ez = ez; return g; }
 const SHUF = (t0, t1, a, b) => { const g = LGa(t0, t1, a, b); g.side = true; return g; };          // geser kecil, badan tetap menghadap kamera
+const UWALK = (t0, t1, a, b, bend = 0.9) => { const g = RUNLEG(t0, t1, a, b, { bend }); g.run = false; return g; };          // jalan melengkung (menghindari Mawar yang berdiri di BF)
 const L = {
   sat: { start: PW(-0.1, 48.6), legs: [LGp(0.0, 4.3, [-0.1, 48.6], AF.sat), LGp(42.74, 54.3, AF.sat, GF.sat)] },
   ucup: { start: PW(1.85, 44.65), legs: [LGp(42.7, 54.3, AF.ucup, GF.ucup)] },
@@ -97,16 +98,16 @@ const L = {
   budi: { start: PW(1.6, 53.5), legs: [LGp(3.5, 12.5, [1.6, 53.5], AF.budi), LGp(43.0, 54.5, AF.budi, GF.budi)] },
 };
 L.sat.legs.push(LGa(165.8, 168.5, BF.sat, TRIPSAT));
-L.ucup.legs.push(LGa(75.9, 78.8, BF.ucup, SYMSTAND.ucup), LGa(88.0, 91.0, SYMSTAND.ucup, BF.ucup), LGa(181.4, 184.0, BF.ucup, SC.ucup));
-L.adit.legs.push(LGa(77.0, 79.6, BF.adit, SYMSTAND.adit), LGa(88.0, 91.0, SYMSTAND.adit, BF.adit), LGa(176.0, 179.6, BF.adit, SC.adit));
-L.rey.legs.push(LGa(170.5, 172.8, BF.rey, [1.4, 10.7]), LGa(178.6, 180.8, [1.4, 10.7], SC.rey));
+L.ucup.legs.push(LGa(75.9, 78.8, BF.ucup, SYMSTAND.ucup), LGa(88.0, 91.0, SYMSTAND.ucup, BF.ucup), UWALK(179.7, 181.6, BF.ucup, SC.ucup));
+L.adit.legs.push(LGa(77.0, 79.6, BF.adit, SYMSTAND.adit), LGa(88.0, 91.0, SYMSTAND.adit, BF.adit), LGa(177.2, 179.6, BF.adit, SC.adit));
+L.rey.legs.push(LGa(170.5, 172.8, BF.rey, [1.4, 10.7]), UWALK(175.9, 178.6, [1.4, 10.7], SC.rey, 0.7));
 L.mawar.legs.push(LGa(172.2, 174.2, BF.mawar, [-2.1, 11.6]), LGa(174.4, 177.0, [-2.1, 11.6], [0.9, 11.9]), LGa(177.1, 178.8, [0.9, 11.9], BF.mawar), LGa(181.0, 183.4, BF.mawar, SC.mawar));
-L.budi.legs.push(LGa(177.2, 180.6, BF.budi, SC.budi));
-L.ucup.legs.push(RUNLEG(185.35, 186.85, SC.ucup, AR('ucup'), { bend: 0.7, weave: 0.3 }), SHUF(187.7, 188.45, AR('ucup'), FF.ucup));
-L.rey.legs.push(RUNLEG(185.45, 187.35, SC.rey, AR('rey'), { bend: -1.2, weave: 0.3 }), SHUF(187.8, 188.55, AR('rey'), FF.rey));
-L.adit.legs.push(RUNLEG(185.6, 186.85, SC.adit, AR('adit'), { bend: 0.4 }), SHUF(187.75, 188.5, AR('adit'), FF.adit));
-L.mawar.legs.push(RUNLEG(185.55, 187.2, SC.mawar, AR('mawar'), { bend: -0.6 }), SHUF(187.9, 188.65, AR('mawar'), FF.mawar));
-L.budi.legs.push(RUNLEG(185.1, 187.0, SC.budi, AR('budi'), { bend: -0.5, ez: 0.8, weave: 0.2 }), SHUF(187.95, 188.7, AR('budi'), FF.budi));
+L.budi.legs.push(LGa(178.55, 180.2, BF.budi, SC.budi));
+L.ucup.legs.push(RUNLEG(186.3, 187.65, SC.ucup, AR('ucup'), { bend: 0.7, weave: 0.3 }), SHUF(187.7, 188.45, AR('ucup'), FF.ucup));
+L.rey.legs.push(RUNLEG(186.3, 187.7, SC.rey, AR('rey'), { bend: -1.2, weave: 0.3 }), SHUF(187.8, 188.55, AR('rey'), FF.rey));
+L.adit.legs.push(RUNLEG(186.4, 187.65, SC.adit, AR('adit'), { bend: 0.4 }), SHUF(187.75, 188.5, AR('adit'), FF.adit));
+L.mawar.legs.push(RUNLEG(186.4, 187.7, SC.mawar, AR('mawar'), { bend: -0.6 }), SHUF(187.9, 188.65, AR('mawar'), FF.mawar));
+L.budi.legs.push(RUNLEG(186.3, 187.6, SC.budi, AR('budi'), { bend: -0.5, ez: 0.8, weave: 0.2 }), SHUF(187.95, 188.7, AR('budi'), FF.budi));
 L.sat.legs.push(RUNLEG(187.45, 188.3, TRIPSAT, AR('sat'), { bend: -1.3, ez: 0.85 }), SHUF(188.35, 188.9, AR('sat'), FF.sat));
 // kelompok B muncul di tepi kolam (teleport tersembunyi di shot reveal 54,86-58,14): posisi awal B = BF
 for (const n of ORD3) { const g = L[n].legs; L[n].B = AW(BF[n][0], BF[n][1]); L[n].legs = g.filter((x) => x.len > 0.01); }
@@ -115,10 +116,12 @@ function posOf(n, t) { const E = L[n]; let P = t < 55.0 ? E.start.clone() : E.B.
   P.y = F3.heightAt(P.x, P.z); return P; }
 function headingAt(n, t) { for (const g of L[n].legs) { if (g.side) continue;
     if (g.run) { if (t >= g.t0 - 0.3 && t < g.t1 + 0.5) { const k = cl((t - g.t0) / (g.t1 - g.t0)), d = polyAt(g, ezOf(g, k)).dir; return { yaw: Math.atan2(d.x, d.z), mv: ss(g.t0 - 0.3, g.t0 + 0.25, t) * (1 - ss(g.t1 - 0.05, g.t1 + 0.5, t)) }; } continue; }       // lari: badan menghadap arah lari (putar 0,55 s sebelum/awal), balik menghadap kamera 0,5 s setelah tiba
-    if (t >= g.t0 && t < g.t1) { const k = cl((t - g.t0) / (g.t1 - g.t0)), u = k * k * (3 - 2 * k) * 0.3 + k * 0.7, d = polyAt(g, u).dir; return { yaw: Math.atan2(d.x, d.z), mv: ss(g.t0, g.t0 + 1.2, t) * (1 - ss(g.t1 - 1.4, g.t1, t)) }; } } return null; }
+    if (t >= g.t0 && t < g.t1) { const k = cl((t - g.t0) / (g.t1 - g.t0)), u = k * k * (3 - 2 * k) * 0.3 + k * 0.7, d = polyAt(g, u).dir; return { yaw: Math.atan2(d.x, d.z), mv: ss(g.t0, g.t0 + 1.2, t) * (1 - ss(g.t1 - 1.4, g.t1, t)), sgn: turnSgn(n, g) }; } } return null; }
+// arah putar badan ke arah jalan DIKUNCI per langkah (tanda selisih di tengah langkah): tanpa ini yaw berbalik 180 derajat dalam 1 frame saat selisih menyeberangi +-pi (Adit 177,8 s, v5)
+const TSG = new Map(); function turnSgn(n, g) { const key = n + g.t0; if (TSG.has(key)) return TSG.get(key); const tr = (g.t0 + g.t1) / 2, hd = polyAt(g, 0.5).dir, dd = Math.atan2(hd.x, hd.z) - restYaw(n, tr); const v = Math.abs(Math.atan2(Math.sin(dd), Math.cos(dd))) > 1.5 ? Math.sign(Math.atan2(Math.sin(dd), Math.cos(dd))) : 0; TSG.set(key, v); return v; }
 const restYaw = (n, t, bias = 0.72) => orientAt(NM[n], t, (nm) => (INV[nm] ? posOf(INV[nm], t) : null), 0, bias);
-function yawOf(n, t) { let r = restYaw(n, t); { const P = posOf(n, t); r = lerpYaw(r, Math.atan2(0.05 - P.x, 20.2 - P.z), ss(185.0, 187.0, t)); }          // foto: semua menghadap kamera foto
-  const h = headingAt(n, t); return h ? lerpYaw(r, h.yaw, h.mv) : r; }
+function yawOf(n, t) { let r = restYaw(n, t); { const P = posOf(n, t); r = lerpYaw(r, Math.atan2(0.05 - P.x, 20.2 - P.z), n === 'sat' ? ss(184.2, 184.95, t) : ss(185.0, 187.0, t)); }          // foto: semua menghadap kamera foto
+  const h = headingAt(n, t); if (!h) return r; let dd = Math.atan2(Math.sin(h.yaw - r), Math.cos(h.yaw - r)); if (h.sgn && Math.abs(dd) > 1.5 && dd * h.sgn < 0) dd += 2 * PHI * h.sgn; return r + dd * h.mv; }
 // langkah: jarak tempuh kumulatif per tokoh (grid 0,1 s; loncatan > 2,5 m = teleport, tidak dihitung) -> fase klip jalan = jarak (tanpa kaki meluncur)
 const DTN = Math.ceil(DURATION * 10), DTAB = {};
 for (const n of ORD3) { const a = new Float32Array(DTN + 2); let prev = posOf(n, 0); for (let i = 1; i <= DTN + 1; i++) { const q = posOf(n, i * 0.1), d = Math.hypot(q.x - prev.x, q.z - prev.z); a[i] = a[i - 1] + (d > 2.5 ? 0 : d); prev = q; } DTAB[n] = a; }
@@ -143,6 +146,13 @@ function CUP3(who, t0, t1, { hf0 = 1.5, hf1 = null, ang: angIn = 0.4, auto = tru
   hf1 = hf1 ?? hf0; return { kind, t0, t1, dof, maxblur: 0.009, keys: () => { const tt = tm ?? (t0 + t1) / 2, fc = faceP(who, tt), yw = yawOf(who, tt), dl = dlgNow(tt), lisN = dl && dl.spk === NM[who] && dl.lis && INV[dl.lis], lp = lisN ? posOf(lisN, tt) : null, ang = lp && auto ? Math.abs(angIn) * (lp.x >= fc.x ? 1 : -1) : angIn, dist = Math.max(hf0, hf1) / (2 * Math.tan(fov * PHI / 360)), d = V3(Math.sin(yw + ang), 0, Math.cos(yw + ang)),
     pos = fc.clone().addScaledVector(d, dist).add(V3(0, dy, 0)), tg = V3(fc.x, fc.y - (0.5 - fy) * Math.max(hf0, hf1), fc.z);
     return zoomKeys(t0, t1, pos, tg, sfov(hf0, dist), sfov(hf1, dist), hold); } }; }
+// close-up PELACAK (v5, 5 Des): seperti CUP3 tapi kamera mengikuti wajah (rata-rata bergerak +-0,5 s, kunci tiap 0,25 s) dan tetap di sisi +z; sudut `ang` dari arah hadap badan ke sisi lawan bicara
+function CUT3(who, t0, t1, { hf0 = 1.7, hf1 = null, ang: angIn = 0.45, side = 0, fov = 30, fy = 0.4, dy = 0.0, kind = 'cu', dof = 0.0045 } = {}) {
+  hf1 = hf1 ?? hf0; return { kind, t0, t1, dof, maxblur: 0.009, keys: () => { const tm = (t0 + t1) / 2, yv0 = V3(), fc0 = faceP(who, tm), dl = dlgNow(tm), lisN = dl && dl.spk === NM[who] && dl.lis && INV[dl.lis], lp = lisN ? posOf(lisN, tm) : null, ang = side ? Math.abs(angIn) * side : lp ? Math.abs(angIn) * (lp.x >= fc0.x ? 1 : -1) : angIn, ks = [], n = Math.max(1, Math.round((t1 - t0) / 0.25)); for (let j = 0; j <= 8; j++) { const y = yawOf(who, t0 + 0.3 + (t1 - t0 - 0.3) * j / 8); yv0.x += Math.sin(y); yv0.z += Math.cos(y); }
+    for (let i = 0; i <= n; i++) { const t = t0 + (t1 - t0) * i / n, fc = V3(); for (let j = -5; j <= 5; j++) fc.add(faceP(who, Math.max(0, Math.min(DURATION, t + j * 0.1))));
+      fc.multiplyScalar(1 / 11); let a = Math.atan2(yv0.x, yv0.z) + ang; if (Math.cos(a) < 0.5) a = Math.sign(Math.sin(a)) * Math.acos(0.5);
+      const hf = lerp(hf0, hf1, (t - t0) / (t1 - t0)), dist = hf / (2 * Math.tan(fov * PHI / 360)); ks.push(K(+t.toFixed(3), fc.clone().addScaledVector(V3(Math.sin(a), 0, Math.cos(a)), dist).add(V3(0, dy, 0)), V3(fc.x, fc.y - (0.5 - fy) * hf, fc.z), fov, i === n ? 'hold' : 'flow')); }
+    return ks; } }; }
 // dua tokoh dalam satu bingkai (two-shot / OTS ringan): kamera tegak lurus garis a-b di sisi +z
 function TWO(a, b, t0, t1, { w0 = null, w1 = null, ang = 0.0, dy = 0.0, fov = 30, tm = null, fy = 0.42, pad = 1.05, kind = 'med', dof = 0.0035, hold = false } = {}) {
   return { kind, t0, t1, dof, maxblur: 0.008, keys: () => { const tt = tm ?? (t0 + t1) / 2, fa = faceP(a, tt), fb = faceP(b, tt), mid = fa.clone().add(fb).multiplyScalar(0.5), ab = fb.clone().sub(fa).setY(0), sp = ab.length(); let nrm = V3(-ab.z, 0, ab.x).normalize(); if (nrm.z < 0) nrm.negate();
@@ -167,6 +177,7 @@ function gazeOf0(n, t) { const C = CN3[n], sp = INV[spkAt(t + 0.02)], me = sp ==
   else if (t < 55) { const P = posOf(n, t); tg = V3(F3.pathX(P.z - 9), P.y + 1.2, P.z - 9); w = 0.4; if (t > 53.4) { tg = FALLS; w = 0.5; } }
   else if (t < 58.14) { tg = FALLS; w = 0.5; }
   else if (t >= 189.4) { tg = cam.position.clone(); w = 0.95; }
+  else if (n === 'sat' && t >= 184.5 && t < 187.4) { tg = cam.position.clone(); w = 0.85; }
   else if (t >= 185.0 && t < 187.4) { tg = V3(0.0, 1.25, 10.9); w = 0.65; }
   else if (t >= 187.4) { tg = cam.position.clone(); w = 0.8; }
   else if (me) { const d = dlgNow(t + 0.02); tg = d && d.lis && INV[d.lis] ? faceP(INV[d.lis], t) : cam.position.clone(); w = d && d.lis ? 0.55 : 0.4; }
@@ -263,6 +274,8 @@ function world3(t, c) {
     const ac = pls(159.4, 161.9, tt, 0.5); if (ac > 0.01) { armsCrossed(adit); tiltHead(adit, 0, -0.08 * ac, 0); }
     const sj = pls(162.6, 165.6, tt, 0.6); if (sj > 0.01) { reachK(sat, 'R_', chest3(sat, 0.34, -0.2, 0.15), sj); const sw2 = pls(163.6, 166.6, tt); if (sw2 > 0.01) pointAt(sat, 'L_', V3(0, 4.0, 0)); } }
   // ---------- S9 foto: Satria mengambil kamera, memasang di tripod, atur; Reyhan berpose, Mawar mencari posisi, Budi ke tengah, Ucup ke sisi Satria ----------
+  // reachCur = tangan menuju target DARI posisi telapak klip saat ini (tanpa lompat dari lengan klip lari ke IK)
+  const reachCur = (C, P, tgt, k, n = V3(0, 1, 0)) => { if (k > 0.02) { const cur = wpos(C, P + 'Palm'); hand(C, P, cur.lerp(tgt, k), { n }); } };
   { const tg = e01((tt - 168.0) / 0.7); CAMP.userData.led.visible = tt < 191.34 ? (Math.floor(tt * (tt > 187 ? 6 : 2.5)) % 2 === 0) : true;
     TRIPOD.visible = tt >= 166.8; const ct = TRIP.clone().add(V3(0, TRIPH + 0.075, 0));
     if (tt >= 164.6 && tt < 168.9) { const pk = e01((tt - 164.6) / 0.5);
@@ -273,22 +286,20 @@ function world3(t, c) {
     const pr = pls(168.9, 170.0, tt, 0.3); if (pr > 0.01) reachK(sat, 'R_', ct.clone().add(V3(0.05, 0.03, 0.08)), pr);
     const pz = pls(169.4, 172.2, tt, 0.4); if (pz > 0.01) { const w = Math.sin((tt - 169.4) * 3.2); for (const P of ['L_', 'R_']) reachK(rey, P, at(rey, 'Head', 0.04, S_P(P) * (0.2 + 0.1 * w), 0.06 + 0.1 * Math.max(0, w * S_P(P))), pz); tiltHead(rey, 0.16 * w * pz, 0, 0); }
     const mp = pls(172.4, 174.4, tt, 0.4); if (mp > 0.01) { reachK(mawar, 'R_', at(mawar, 'Head', 0.06, -0.14, 0.1), mp); tiltHead(mawar, 0.14 * mp, 0.06 * mp, 0.1 * mp); }
-    const fr = pls(175.6, 177.0, tt, 0.3); if (fr > 0.01) { armsCrossed(adit); tiltHead(adit, 0, -0.1 * fr, 0.12 * fr); }
-    const rb = pls(178.9, 181.0, tt, 0.4); if (rb > 0.01) { reachK(rey, 'R_', chest3(rey, 0.3, -0.15, 0.2), rb); shrug(rey, 0.5 * rb); }
-    const ub = pls(182.2, 184.9, tt, 0.4); if (ub > 0.01) { for (const P of ['L_', 'R_']) reachK(ucup, P, at(ucup, 'Head', 0.04, S_P(P) * 0.3, 0.14 + 0.08 * Math.sin(tt * 7)), ub * 0.7); }
-    const bw = pls(177.4, 180.6, tt, 0.5); if (bw > 0.01) { reachK(budi, 'R_', chest3(budi, 0.3, -0.12, 0.08), bw); tiltHead(budi, 0.1 * bw, 0, 0.1 * bw * Math.sin(tt * 2)); } }
+    const fr = pls(175.33, 177.7, tt, 0.2); if (fr > 0.01) { armsCrossed(adit); tiltHead(adit, 0, -0.1 * fr, 0.12 * fr); }
+    const rb = pls(177.9, 181.0, tt, 0.4); if (rb > 0.01) { reachK(rey, 'R_', chest3(rey, 0.3, -0.15, 0.2), rb); shrug(rey, 0.5 * rb); }
+    const ub = pls(182.2, 184.9, tt, 0.4); if (ub > 0.01) tiltHead(ucup, 0.07 * ub * Math.sin(tt * 2.3), 0.05 * ub * Math.sin(tt * 1.7), 0.1 * ub * Math.sin(tt * 1.9));       // v5: gestur tangan di kepala dihapus (IK tangan dekat kepala membalik telapak 120-157 derajat per frame; terlihat di closeup)
+    const bw = pls(177.4, 180.6, tt, 0.5); if (bw > 0.01) { reachCur(budi, 'R_', chest3(budi, 0.3, -0.12, 0.08), bw); tiltHead(budi, 0.1 * bw, 0, 0.1 * bw * Math.sin(tt * 2)); } }
   // ---------- S10a 184.9-188.9: Satria mengatur kamera/timer dan memanggil; lima orang LARI-LARIAN ke titik foto (lebay / jaim / tergopoh), lalu menata ----------
-  // reachCur = tangan menuju target DARI posisi telapak klip saat ini (tanpa lompat dari lengan klip lari ke IK)
-  const reachCur = (C, P, tgt, k, n = V3(0, 1, 0)) => { if (k > 0.02) { const cur = wpos(C, P + 'Palm'); hand(C, P, cur.lerp(tgt, k), { n }); } };
   { const ctp = TRIP.clone().add(V3(0, TRIPH + 0.075, 0)), adj = pls(185.0, 185.95, tt, 0.3); if (adj > 0.01) reachK(sat, 'R_', ctp.clone().add(V3(0.05, 0.03, 0.08)), adj);
     const bk = pls(185.9, 187.0, tt, 0.25); if (bk > 0.01) { const w = Math.sin((tt - 185.9) * 11.0); reachK(sat, 'R_', at(sat, 'Head', 0.1, -0.34 - 0.06 * w, 0.2 + 0.12 * w), bk); tiltHead(sat, 0.1 * w * bk, 0, 0.08 * bk); }       // lambai: "sini, kumpul"
     const pr2 = pls(186.95, 187.42, tt, 0.15); if (pr2 > 0.01) reachK(sat, 'R_', ctp.clone().add(V3(0.05, 0.03, 0.08)), pr2);                                   // pencet timer, lalu lari
-    const rr = pls(185.55, 187.35, tt, 0.35); if (rr > 0.01) { for (const P of ['L_', 'R_']) reachCur(rey, P, at(rey, 'Head', -0.05, S_P(P) * 0.5, 0.34 + 0.05 * Math.sin(tt * 9 + S_P(P) * 1.6)), rr * 0.9); tiltHead(rey, 0.2 * Math.sin(tt * 6.0) * rr, 0, 0.16 * rr); leanSpine(rey, basis(rey).f, -0.1 * rr); }           // Reyhan lebay: tangan terangkat panik
-    const bu = pls(185.1, 187.75, tt, 0.4); if (bu > 0.01) { leanSpine(budi, basis(budi).f, 0.2 * bu); tiltHead(budi, 0.08 * Math.sin(tt * 8) * bu, 0.1 * Math.sin(tt * 5.5) * bu, 0); }       // Budi tergopoh: condong, kepala goyang (lengan = klip lari)
-    const bm = pls(187.3, 187.9, tt, 0.15); if (bm > 0.01) leanSpine(budi, basis(budi).f, 0.18 * bm);       // Budi terdorong sedikit saat Reyhan tiba (tabrak ringan)
-    const mh = pls(185.7, 187.0, tt, 0.35); if (mh > 0.01) { tiltHead(mawar, 0.14 * mh, 0.1 * mh, 0.12 * mh); leanSpine(mawar, basis(mawar).f, -0.06 * mh); }       // Mawar jaga topi
-    const ag2 = pls(185.7, 186.9, tt, 0.3); if (ag2 > 0.01) reachCur(adit, 'R_', at(adit, 'Head', 0.17, -0.19, 0.02), ag2 * 0.8);                                 // Adit pegang kacamata
-    const hp = pls(186.7, 187.5, tt, 0.15); if (hp > 0.01) hop3(ucup, 186.7, 187.5, 0.07, 2);
+    const rr = pls(186.3, 187.7, tt, 0.35); if (rr > 0.01) { for (const P of ['L_', 'R_']) reachCur(rey, P, at(rey, 'Head', -0.05, S_P(P) * 0.5, 0.34 + 0.05 * Math.sin(tt * 9 + S_P(P) * 1.6)), rr * 0.9); tiltHead(rey, 0.2 * Math.sin(tt * 6.0) * rr, 0, 0.16 * rr); leanSpine(rey, basis(rey).f, -0.1 * rr); }           // Reyhan lebay: tangan terangkat panik
+    const bu = pls(186.3, 187.8, tt, 0.4); if (bu > 0.01) { leanSpine(budi, basis(budi).f, 0.2 * bu); tiltHead(budi, 0.08 * Math.sin(tt * 8) * bu, 0.1 * Math.sin(tt * 5.5) * bu, 0); }       // Budi tergopoh: condong, kepala goyang (lengan = klip lari)
+    const bm = pls(187.6, 188.2, tt, 0.15); if (bm > 0.01) leanSpine(budi, basis(budi).f, 0.18 * bm);       // Budi terdorong sedikit saat Reyhan tiba (tabrak ringan)
+    const mh = pls(186.4, 187.7, tt, 0.35); if (mh > 0.01) { tiltHead(mawar, 0.14 * mh, 0.1 * mh, 0.12 * mh); leanSpine(mawar, basis(mawar).f, -0.06 * mh); }       // Mawar jaga topi
+    const ag2 = pls(186.4, 187.6, tt, 0.3); if (ag2 > 0.01) reachCur(adit, 'R_', at(adit, 'Head', 0.17, -0.19, 0.02), ag2 * 0.8);                                 // Adit pegang kacamata
+    const hp = pls(187.0, 187.7, tt, 0.15); if (hp > 0.01) hop3(ucup, 187.0, 187.7, 0.07, 2);
     const dm = pls(187.95, 188.8, tt, 0.25); if (dm > 0.01) { reachK(mawar, 'R_', at(mawar, 'Head', 0.02, -0.22, 0.14), dm * 0.7); reachK(adit, 'L_', at(adit, 'Head', 0.14, 0.15, 0.0), dm * 0.7); } }          // merapikan rambut/kacamata
   // ---------- S10 foto bersama: pose gaya "lengkap sudah" (dempet, menghadap kamera, tangan merangkul / V / telinga kelinci) ----------
   { for (const n of ['ucup', 'budi', 'mawar']) { const d = CROUCH[n] * e01((tt - 188.45) / 0.55); if (d > 0.002) crouch3(CN3[n], d); }      // jongkok halus 0,5 s (kaki tetap di tanah lewat IK)
