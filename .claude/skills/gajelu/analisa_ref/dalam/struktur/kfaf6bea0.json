@@ -1,0 +1,91 @@
+{
+ "dur": 76.0,
+ "kata": 155,
+ "kata_per_s": 2.18,
+ "kalimat": 21,
+ "t_kata_pertama": 0.34,
+ "t_kalimat1_selesai": 6.84,
+ "kata_0_5s": 15,
+ "potong_0_5s": 1,
+ "t_potong_pertama": 2.4,
+ "t_caption_pertama": 0.33,
+ "kalimat1": "Gue lagi nempelin kuping ke tembok, soalnya gue curiga guru les online gue yang namanya Kak Pih itu kakak gue sendiri.",
+ "kalimat_akhir": "satu kelas sudah tahu.",
+ "potong_per_menit_desil": [
+  23.7,
+  23.7,
+  31.6,
+  15.8,
+  23.7,
+  23.7,
+  23.7,
+  31.6,
+  7.9,
+  23.7
+ ],
+ "potong_per_menit_10s_awal": [
+  18.0,
+  36.0,
+  18.0,
+  24.0,
+  24.0,
+  24.0
+ ],
+ "potong_per_menit_total": 22.9,
+ "shot_p10_50_90": [
+  1.157,
+  2.567,
+  3.871
+ ],
+ "shot_terakhir_s": 2.43,
+ "kata_isi_baru_per_10s_p10_50_90": [
+  7.8,
+  10.0,
+  13.6
+ ],
+ "kata_isi_baru_per_10s_awal_vs_akhir": [
+  11.3,
+  10.0
+ ],
+ "jeda_05_per_menit": 15.01,
+ "jeda_s_p50_90": [
+  0.64,
+  1.02
+ ],
+ "jeda_dengan_potong": 0.74,
+ "jeda_sebelum_kalimat_akhir": 0.92,
+ "ekor_setelah_kata_terakhir": 4.41,
+ "jeda_terpanjang": [
+  1.1,
+  0.709,
+  "Dari"
+ ],
+ "jeda_ge1s_per_menit": 2.37,
+ "jeda07_potong_di_akhir_jeda": 0.5,
+ "jeda07_potong_di_awal_jeda": 0.0,
+ "twist_per_menit": 0.0,
+ "twist_posisi_relatif": [],
+ "ganti_pembicara_per_menit": 2.37,
+ "dE_antar_shot_p50_90": [
+  18.431,
+  79.107
+ ],
+ "reset_warna_per_menit": 12.64,
+ "jarak_reset_s_p50": 3.618,
+ "desaturasi_segmen": [
+  [
+   0.0,
+   1.6
+  ],
+  [
+   13.2,
+   19.2
+  ],
+  [
+   49.1,
+   52.8
+  ]
+ ],
+ "id": "kfaf6bea0",
+ "kompilasi": false
+}

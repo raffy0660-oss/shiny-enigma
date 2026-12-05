@@ -1,0 +1,87 @@
+{
+ "dur": 114.3,
+ "kata": 252,
+ "kata_per_s": 2.3,
+ "kalimat": 43,
+ "t_kata_pertama": 0.0,
+ "t_kalimat1_selesai": 2.76,
+ "kata_0_5s": 14,
+ "potong_0_5s": 1,
+ "t_potong_pertama": 3.2,
+ "t_caption_pertama": 0.33,
+ "kalimat1": "Di atas pohon mangga, Pak RT ada kain putih.",
+ "kalimat_akhir": "Sekarang yang nangis di pohon mangga Pak RT ada dua.",
+ "potong_per_menit_desil": [
+  15.7,
+  21.0,
+  10.5,
+  31.5,
+  15.7,
+  21.0,
+  31.5,
+  15.7,
+  21.0,
+  21.0
+ ],
+ "potong_per_menit_10s_awal": [
+  12.0,
+  24.0,
+  18.0,
+  18.0,
+  24.0,
+  18.0
+ ],
+ "potong_per_menit_total": 20.5,
+ "shot_p10_50_90": [
+  1.724,
+  2.55,
+  4.574
+ ],
+ "shot_terakhir_s": 2.47,
+ "kata_isi_baru_per_10s_p10_50_90": [
+  5.0,
+  10.0,
+  12.0
+ ],
+ "kata_isi_baru_per_10s_awal_vs_akhir": [
+  13.3,
+  6.0
+ ],
+ "jeda_05_per_menit": 12.07,
+ "jeda_s_p50_90": [
+  0.66,
+  0.952
+ ],
+ "jeda_dengan_potong": 0.78,
+ "jeda_sebelum_kalimat_akhir": 1.1,
+ "ekor_setelah_kata_terakhir": 4.57,
+ "jeda_terpanjang": [
+  1.1,
+  0.913,
+  "Sekarang"
+ ],
+ "jeda_ge1s_per_menit": 0.52,
+ "jeda07_potong_di_akhir_jeda": 0.88,
+ "jeda07_potong_di_awal_jeda": 0.0,
+ "twist_per_menit": 4.72,
+ "twist_posisi_relatif": [
+  0.15,
+  0.19,
+  0.22,
+  0.4,
+  0.41,
+  0.42,
+  0.56,
+  0.74,
+  0.74
+ ],
+ "dE_antar_shot_p50_90": [
+  14.425,
+  33.703
+ ],
+ "reset_warna_per_menit": 9.97,
+ "jarak_reset_s_p50": 4.067,
+ "desaturasi_segmen": [],
+ "id": "v1b9c82b1",
+ "kompilasi": false
+}

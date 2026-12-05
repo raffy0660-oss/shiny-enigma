@@ -335,3 +335,26 @@ Format entri:
 - Hasil: LRA K 3,6 vs ep4 6,5 / 5,4 / 8,5; LUFS 5 s p95−p5 K 3,4 vs 7,0 / 5,6 / 9,4; penyebabnya level VO stem yang berayun −10…−27 LUFS per 5 s (simulasi gain riding 70 %, jendela 1,5 s, +12/−9 dB: LRA 3,7 / 2,9 / 4,5). VO−bed K 16,2 vs ours 19,1 / 19,6 / 17,9 (estimator terkalibrasi: benar 19,0). Bed K rendah-gelap-tonal (43 % energi < 250 Hz, centroid 913 Hz) vs ours 5-22 %, 1,8-2,2 kHz. Jeda ≥ 0,5 s: K 12/menit, ep4 stem 0,5; potongan dalam 0,15 s dari awal frasa K 89 % vs 35-47 %; K memotong keras di jeda (87 %), J-cut 5 %, L-cut 3 %. K: sting penutup 1,6 s setelah kata terakhir (tidak diadopsi: aturan Irav). VO EQ/kompresi/ruang sudah sama dengan K. 15 tindakan dengan parameter `mix_ep4.py` ada di brief.
 - Masih kurang: kedalaman duck, attack/release K dan SFX di bawah VO tidak terukur dari campuran (tanpa stem; detektor SFX ep4 hanya cocok 16-79 % di jeda); tempo/kunci K tidak dapat dipastikan (estimator salah 2 dari 3 pada campuran ep4); kelas SFX dari bentuk spektrogram, belum didengar; transkrip whisper menutup jeda sehingga angka jeda/potongan K hanya dari 16 video Scribe.
 - Perbaikan berikutnya: sound designer terapkan #1 (VO leveler) lalu #2 (BED_BELOW 16,5) di `mix_ep4.py` dan ukur ulang LRA dengan `measure_ep4.py` (target ≤ 4,5, LUFS 5 s p95−p5 ≤ 5); Irav dengar daftar detik di brief; kalau perlu duck K pasti, minta stem atau uji dengar.
+
+## 5 Des 2026 · analis · ANALISA DALAM: cerita/retensi, komedi, teks, komposisi, VFX + gap ep4 (`docs/BRIEF_ANALIS/gap-analysis-kacaurus.md`, `resep-cerita-retensi.md`, `resep-komedi-ekspresi.md`, `resep-teks-grafis.md`, `resep-komposisi-visual.md`, `resep-vfx-kartun.md`)
+- **Dicoba:** `scripts/ukur_dalam_frame.py`, satu lintasan per frame: CFR dipaksa karena 5 video K VFR 22,5/30 fps sehingga waktu lama meleset. Pengukurannya: potongan (dikalibrasi ke `kamera/cuts_t`, recall 0,93–0,95), baris caption, dan setiap 0,5 s palet, saliency, tepi, serta ketajaman. Lalu `ukur_dalam_analisa.py` untuk 4 lapis + `_ringkasan.json`, dan `ukur_dalam_contoh.py` untuk lembar hook/akhir/jeda/ekspresi. Ada juga koding manual hook dan akhir (`analisa_ref/dalam/cerita_manual.json`). Total 22 video K (2 kompilasi dikeluarkan) + ep4 P1–P3.
+- **Hasil ukur:**
+  - Jeda ≥0,7 s yang diakhiri potongan ke reaksi: K 2,6/menit (21/22), ep4 0. Jeda ≥0,5 s: K 11,2/menit, ep4 1,6–2,5. Jeda terpanjang ada di 30 % terakhir pada 17/22 video.
+  - Frame bergerak: K 5,9 %, ep4 30–55 %. Potongan/menit: K 20,2, ep4 30,4 / 32,4 / 18,0. Shot < 0,5 s: K 0, ep4 12 / 22 / 3.
+  - Ganti pembicara: K 3,8/menit (narator 83 %), ep4 14–16 (narator 26 %).
+  - Headroom subjek: K 0,14, ep4 0,03. Ketajaman pita atas/tengah: K 0,375, ep4 0,53–0,86. L dominan: K 147, ep4 104–122.
+  - Caption: K 59,5 px pada y 0,70, ep4 53,8 px pada y 0,755. Ritme caption setara.
+  - Kartu judul 0–1 s ada di 8/22 (opsi). Flashback sepia/abu ada di 18/22. Rantai akhir→awal: 6 pasangan.
+  - K tidak memakai squash/smear/speed lines/emoji; ekspresi hanya wajah + tetes keringat + blush.
+  - Oklusi kamera terbukti di P1 173,2–175,8 s dan P2 70,6–72,0 s.
+- **Masih kurang:**
+  - Caption ep4 hanya terdeteksi di ±45 % frame (pakai logika `CAPS`).
+  - Saliency hanya proksi subjek. Ekspresi per kata belum otomatis.
+  - Transkrip v2 memakai whisper small.
+  - Gag visual murni belum dihitung.
+- **Perbaikan berikutnya:**
+  - Naskah ep5 dengan beat jeda (2–3/menit), hold, dan CU reaksi.
+  - QA oklusi + headroom di `qa.js`.
+  - Grading oren dengan L dominan ≥140.
+  - Caption 58·W/720 pada y 0,70.
+  - Ukur ulang setiap render dengan `ukur_dalam_frame.py`.

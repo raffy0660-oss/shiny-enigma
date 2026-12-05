@@ -1,0 +1,30 @@
+{
+ "frac_caption_tampil": 0.89,
+ "cy_p10_50_90": [
+  0.699,
+  0.7,
+  0.718
+ ],
+ "tinggi_huruf_frac_p50": 0.031,
+ "tinggi_huruf_px_1920": 59.5,
+ "frac_teks_berwarna": 0.117,
+ "tampilan_per_menit": 68.6,
+ "durasi_tampilan_s_p10_50_90": [
+  0.336,
+  0.833,
+  1.366
+ ],
+ "kata_per_tampilan_p10_50_90": [
+  0.0,
+  2.0,
+  3.0
+ ],
+ "lebar_teks_frac_p50": 0.42,
+ "awal_tampilan_minus_kata_s_p50": [
+  -0.168,
+  -0.033,
+  0.09
+ ],
+ "id": "ve9082f99",
+ "kompilasi": false
+}

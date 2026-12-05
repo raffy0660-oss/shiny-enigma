@@ -1,0 +1,110 @@
+{
+ "dur": 123.5,
+ "kata": 277,
+ "kata_per_s": 2.34,
+ "kalimat": 40,
+ "t_kata_pertama": 0.36,
+ "t_kalimat1_selesai": 5.04,
+ "kata_0_5s": 14,
+ "potong_0_5s": 1,
+ "t_potong_pertama": 0.07,
+ "t_caption_pertama": 0.33,
+ "kalimat1": "Yang tiap malam nyetor duit ke kaleng Kak Sari ternyata Abah gue, kebungkus selimut.",
+ "kalimat_akhir": "Bulan depan, tuyulnya bakal setor lebih banyak.",
+ "potong_per_menit_desil": [
+  19.4,
+  9.7,
+  14.6,
+  24.3,
+  24.3,
+  14.6,
+  24.3,
+  14.6,
+  24.3,
+  14.6
+ ],
+ "potong_per_menit_10s_awal": [
+  12.0,
+  18.0,
+  18.0,
+  18.0,
+  24.0,
+  18.0
+ ],
+ "potong_per_menit_total": 18.5,
+ "shot_p10_50_90": [
+  1.797,
+  2.839,
+  5.064
+ ],
+ "shot_terakhir_s": 2.47,
+ "kata_isi_baru_per_10s_p10_50_90": [
+  5.2,
+  9.0,
+  15.5
+ ],
+ "kata_isi_baru_per_10s_awal_vs_akhir": [
+  12.7,
+  6.3
+ ],
+ "jeda_05_per_menit": 11.66,
+ "jeda_s_p50_90": [
+  0.611,
+  0.794
+ ],
+ "jeda_dengan_potong": 0.67,
+ "jeda_sebelum_kalimat_akhir": 0.44,
+ "ekor_setelah_kata_terakhir": 4.75,
+ "jeda_terpanjang": [
+  1.06,
+  0.873,
+  "Oh"
+ ],
+ "jeda_ge1s_per_menit": 0.49,
+ "jeda07_potong_di_akhir_jeda": 1.0,
+ "jeda07_potong_di_awal_jeda": 0.0,
+ "twist_per_menit": 2.91,
+ "twist_posisi_relatif": [
+  0.02,
+  0.33,
+  0.38,
+  0.4,
+  0.68,
+  0.76
+ ],
+ "ganti_pembicara_per_menit": 3.89,
+ "dE_antar_shot_p50_90": [
+  27.892,
+  62.753
+ ],
+ "reset_warna_per_menit": 12.63,
+ "jarak_reset_s_p50": 3.441,
+ "desaturasi_segmen": [
+  [
+   18.4,
+   29.2
+  ],
+  [
+   39.4,
+   43.3
+  ],
+  [
+   45.5,
+   47.4
+  ],
+  [
+   52.9,
+   56.2
+  ],
+  [
+   58.2,
+   60.4
+  ],
+  [
+   64.4,
+   69.1
+  ]
+ ],
+ "id": "k431f05b1",
+ "kompilasi": false
+}

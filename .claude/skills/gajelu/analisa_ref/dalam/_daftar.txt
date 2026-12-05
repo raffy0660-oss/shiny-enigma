@@ -1,0 +1,26 @@
+/root/gajelu/ref_video/v/Referensi Detektif/AhaTik_kacaurus_0ec5ae22-0955-44bf-b8de-e196f98ed844_.mp4|k0ec5ae22
+/root/gajelu/ref_video/v/Referensi Detektif/AhaTik_kacaurus_219418f5-8ed1-4d1e-8272-ca0edd8b34d7_.mp4|k219418f5
+/root/gajelu/ref_video/v/Referensi Detektif/AhaTik_kacaurus_431f05b1-9c14-40b7-9f5c-ead8ac8b5a83_.mp4|k431f05b1
+/root/gajelu/ref_video/v/Referensi Detektif/AhaTik_kacaurus_43e088d8-080f-4c46-b0af-3ac59f7b0eea_.mp4|k43e088d8
+/root/gajelu/ref_video/v/Referensi Detektif/AhaTik_kacaurus_4c5c89ef-0137-43ed-90a6-39ed3a7f41f6_.mp4|k4c5c89ef
+/root/gajelu/ref_video/v/Referensi Detektif/AhaTik_kacaurus_6f162fc1-6114-44a3-bad9-b10f4b6339f0_.mp4|k6f162fc1
+/root/gajelu/ref_video/v/Referensi Detektif/AhaTik_kacaurus_77b2d48a-6f7b-42da-91d6-ab9bc1410cd9_.mp4|k77b2d48a
+/root/gajelu/ref_video/v/Referensi Detektif/AhaTik_kacaurus_8b5df92b-b513-4987-bae7-a759e35a6d7b_.mp4|k8b5df92b
+/root/gajelu/ref_video/v/Referensi Detektif/AhaTik_kacaurus_8e754a24-f0a8-4e80-97c9-c2ec98924b22_.mp4|k8e754a24
+/root/gajelu/ref_video/v/Referensi Detektif/AhaTik_kacaurus_a3bf889d-4a87-4690-811e-e34442b8b294_.mp4|ka3bf889d
+/root/gajelu/ref_video/v/Referensi Detektif/AhaTik_kacaurus_b6fa4e3d-c3ed-4898-9a3f-392a1dbb1d16_.mp4|kb6fa4e3d
+/root/gajelu/ref_video/v/Referensi Detektif/AhaTik_kacaurus_c373d940-e359-43bc-82a8-90a580a37bd1_.mp4|kc373d940
+/root/gajelu/ref_video/v/Referensi Detektif/AhaTik_kacaurus_c3ca6f3f-5587-481a-9d63-8228d6353e9b_.mp4|kc3ca6f3f
+/root/gajelu/ref_video/v/Referensi Detektif/AhaTik_kacaurus_e1c80cfa-2f9b-4927-8492-d9df184b0ac0_.mp4|ke1c80cfa
+/root/gajelu/ref_video/v/Referensi Detektif/AhaTik_kacaurus_faf6bea0-6daf-4e0f-b022-cf12754f64b7_.mp4|kfaf6bea0
+/root/gajelu/ref_video/v2/1b9c82b1-AhaTik_kacaurus_fa6b0fbc-996a-4c8b-81f9-4aaa0238bee2_.mp4|v1b9c82b1
+/root/gajelu/ref_video/v2/4cbca7ef-AhaTik_kacaurus_8969024c-8d5d-4dc5-8025-c353c9aa8fbb_.mp4|v4cbca7ef
+/root/gajelu/ref_video/v2/61c4cbe9-AhaTik_kacaurus_429f8668-5bf3-4ebc-a6bf-f34346de021d_.mp4|v61c4cbe9
+/root/gajelu/ref_video/v2/90f7fa0e-AhaTik_kacaurus_f33a284d-4940-449e-8004-cac9137b6814_.mp4|v90f7fa0e
+/root/gajelu/ref_video/v2/a8306360-AhaTik_kacaurus_0a1d5b9a-1a7a-4fdf-bd0f-e085d3000829_.mp4|va8306360
+/root/gajelu/ref_video/v2/b87be9c7-AhaTik_kacaurus_5514294e-9561-40ea-884b-dce94f97c99e_.mp4|vb87be9c7
+/root/gajelu/ref_video/v2/da72808e-AhaTik_kacaurus_838a69ff-33ac-45a0-8a8a-afeb92d72d55_.mp4|vda72808e
+/root/gajelu/ref_video/v2/e9082f99-AhaTik_kacaurus_b4669d06-3aa3-4921-8741-7d37d4e58ce2_.mp4|ve9082f99
+/root/gajelu/out/ep4_p1_final_hp.mp4|ep4_p1
+/root/gajelu/out/ep4_p2_final_hp.mp4|ep4_p2
+/root/gajelu/out/ep4_p3_final_hp.mp4|ep4_p3

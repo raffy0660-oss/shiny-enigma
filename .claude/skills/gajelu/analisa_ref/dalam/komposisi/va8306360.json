@@ -1,0 +1,81 @@
+{
+ "vignette_sudut_per_tengah_p50": [
+  0.663,
+  0.843,
+  1.021
+ ],
+ "kepadatan_tepi_rata_p50": [
+  0.043,
+  0.079,
+  0.111
+ ],
+ "tepi_atas_tengah_bawah": [
+  0.0613,
+  0.088,
+  0.0877
+ ],
+ "tepi_tengah_per_pinggir": 1.65,
+ "subjek_x_p10_50_90": [
+  0.38,
+  0.489,
+  0.623
+ ],
+ "subjek_y_p10_50_90": [
+  0.445,
+  0.565,
+  0.641
+ ],
+ "headroom_atas_subjek_p50": [
+  0.047,
+  0.144,
+  0.359
+ ],
+ "jarak_ke_garis_sepertiga_x_p50": 0.091,
+ "subjek_di_tengah_frac": 0.537,
+ "kontras_subjek_latar_dE_p50": [
+  7.0,
+  16.4,
+  30.33
+ ],
+ "tajam_subjek_per_latar_p50": 10.95,
+ "tajam_pita_atas_per_tengah_p50": 0.45,
+ "simetri_p50": 0.322,
+ "grain_p50": 0.89,
+ "clip_putih_hitam_p50": [
+  0.0035,
+  0.0
+ ],
+ "ruang_negatif_frac_p50": [
+  0.0,
+  0.125,
+  0.292
+ ],
+ "chroma_rata_p50": [
+  5.418,
+  14.331,
+  22.639
+ ],
+ "rentang_L_palet_p50": 126.85,
+ "warna_dominan_Lab_p50": [
+  123.3,
+  132.6,
+  127.9
+ ],
+ "bobot_warna_dominan_p50": 0.376,
+ "hue_dominan_hist_30deg": [
+  6,
+  13,
+  75,
+  2,
+  9,
+  2,
+  42,
+  15,
+  4,
+  19,
+  31,
+  0
+ ],
+ "id": "va8306360",
+ "kompilasi": false
+}

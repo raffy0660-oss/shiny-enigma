@@ -1,0 +1,94 @@
+{
+ "dur": 111.9,
+ "kata": 233,
+ "kata_per_s": 2.16,
+ "kalimat": 35,
+ "t_kata_pertama": 0.38,
+ "t_kalimat1_selesai": 4.5,
+ "kata_0_5s": 11,
+ "potong_0_5s": 1,
+ "t_potong_pertama": 2.53,
+ "t_caption_pertama": 0.37,
+ "kalimat1": "Gue udah dinyatain menang sayembara got, tapi airnya enggak turun sesentipun.",
+ "kalimat_akhir": "Biar ingat, besok beliin mamah saringan baru, pakai uang jajan kamu.",
+ "potong_per_menit_desil": [
+  21.4,
+  21.4,
+  32.2,
+  26.8,
+  16.1,
+  26.8,
+  21.4,
+  10.7,
+  21.4,
+  16.1
+ ],
+ "potong_per_menit_10s_awal": [
+  24.0,
+  18.0,
+  24.0,
+  30.0,
+  30.0,
+  18.0
+ ],
+ "potong_per_menit_total": 21.4,
+ "shot_p10_50_90": [
+  1.167,
+  2.6,
+  4.633
+ ],
+ "shot_terakhir_s": 2.43,
+ "kata_isi_baru_per_10s_p10_50_90": [
+  6.0,
+  9.0,
+  14.0
+ ],
+ "kata_isi_baru_per_10s_awal_vs_akhir": [
+  12.3,
+  6.7
+ ],
+ "jeda_05_per_menit": 14.47,
+ "jeda_s_p50_90": [
+  0.58,
+  0.836
+ ],
+ "jeda_dengan_potong": 0.74,
+ "jeda_sebelum_kalimat_akhir": 0.56,
+ "ekor_setelah_kata_terakhir": 3.82,
+ "jeda_terpanjang": [
+  1.4,
+  0.729,
+  "Hadiahnya"
+ ],
+ "jeda_ge1s_per_menit": 0.54,
+ "jeda07_potong_di_akhir_jeda": 0.83,
+ "jeda07_potong_di_awal_jeda": 0.0,
+ "twist_per_menit": 1.07,
+ "twist_posisi_relatif": [
+  0.02,
+  0.69
+ ],
+ "ganti_pembicara_per_menit": 3.75,
+ "dE_antar_shot_p50_90": [
+  21.128,
+  50.383
+ ],
+ "reset_warna_per_menit": 13.94,
+ "jarak_reset_s_p50": 3.217,
+ "desaturasi_segmen": [
+  [
+   6.7,
+   9.2
+  ],
+  [
+   31.2,
+   33.3
+  ],
+  [
+   38.9,
+   42.1
+  ]
+ ],
+ "id": "k43e088d8",
+ "kompilasi": false
+}

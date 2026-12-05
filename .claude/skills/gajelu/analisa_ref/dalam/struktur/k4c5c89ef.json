@@ -1,0 +1,140 @@
+{
+ "dur": 538.6,
+ "kata": 1216,
+ "kata_per_s": 2.28,
+ "kalimat": 139,
+ "t_kata_pertama": 0.38,
+ "t_kalimat1_selesai": 7.82,
+ "kata_0_5s": 13,
+ "potong_0_5s": 1,
+ "t_potong_pertama": 2.47,
+ "t_caption_pertama": 0.37,
+ "kalimat1": "Gue lagi bengong ngeliatin kolom \"Mau jadi apa?\" di angket gue, yang udah kosong dari Senin pas guru BK masuk ke kelas gue.",
+ "kalimat_akhir": "Gambarnya masih kosong, tapi sekarang Abah ada di situ, ikut bengong di sebelah gue.",
+ "potong_per_menit_desil": [
+  27.8,
+  23.4,
+  21.2,
+  20.1,
+  25.6,
+  27.8,
+  18.9,
+  17.8,
+  22.3,
+  17.8
+ ],
+ "potong_per_menit_10s_awal": [
+  24.0,
+  24.0,
+  18.0,
+  42.0,
+  36.0,
+  24.0
+ ],
+ "potong_per_menit_total": 22.3,
+ "shot_p10_50_90": [
+  0.267,
+  2.534,
+  4.668
+ ],
+ "shot_terakhir_s": 2.47,
+ "kata_isi_baru_per_10s_p10_50_90": [
+  3.0,
+  6.0,
+  12.0
+ ],
+ "kata_isi_baru_per_10s_awal_vs_akhir": [
+  13.3,
+  2.7
+ ],
+ "jeda_05_per_menit": 10.69,
+ "jeda_s_p50_90": [
+  0.62,
+  0.96
+ ],
+ "jeda_dengan_potong": 0.86,
+ "jeda_sebelum_kalimat_akhir": 0.34,
+ "ekor_setelah_kata_terakhir": 4.56,
+ "jeda_terpanjang": [
+  2.38,
+  0.163,
+  "Angket"
+ ],
+ "jeda_ge1s_per_menit": 1.0,
+ "jeda07_potong_di_akhir_jeda": 0.96,
+ "jeda07_potong_di_awal_jeda": 0.07,
+ "twist_per_menit": 2.23,
+ "twist_posisi_relatif": [
+  0.04,
+  0.09,
+  0.15,
+  0.17,
+  0.35,
+  0.37,
+  0.44,
+  0.44,
+  0.46,
+  0.46,
+  0.5,
+  0.53,
+  0.58,
+  0.65,
+  0.72,
+  0.78,
+  0.84,
+  0.86,
+  0.96,
+  0.98
+ ],
+ "ganti_pembicara_per_menit": 5.57,
+ "dE_antar_shot_p50_90": [
+  19.227,
+  49.066
+ ],
+ "reset_warna_per_menit": 11.92,
+ "jarak_reset_s_p50": 3.401,
+ "desaturasi_segmen": [
+  [
+   27.1,
+   47.4
+  ],
+  [
+   49.9,
+   54.5
+  ],
+  [
+   126.3,
+   130.5
+  ],
+  [
+   228.6,
+   234.9
+  ],
+  [
+   366.5,
+   370.5
+  ],
+  [
+   414.2,
+   418.5
+  ],
+  [
+   424.9,
+   426.6
+  ],
+  [
+   432.0,
+   434.1
+  ],
+  [
+   472.8,
+   474.9
+  ],
+  [
+   528.8,
+   536.3
+  ]
+ ],
+ "id": "k4c5c89ef",
+ "kompilasi": false
+}

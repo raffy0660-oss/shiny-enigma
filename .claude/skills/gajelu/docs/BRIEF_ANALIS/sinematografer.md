@@ -26,3 +26,8 @@ Rack focus dan orbit belum terbukti dari 2D. Pemetaan pembicara → CU baru tafs
 ## Update 5 Des 2026 (v2, `resep-gerak-karakter.md`, `resep-bayangan.md`)
 - Kamera Kacaurus diam 49 % frame, p90 35 px/s @720; ep4 p3 diam 6 %, p90 174 px/s (7 px/frame = judder). Target: ≥ 40 % diam, p90 ≤ 40 px/s. Render 30 fps bila memungkinkan.
 - Bayangan: tint dingin-netral (G tidak turun), kontak per kaki warna tanah ×0,3, PCF radius 3, kurangi bercak daun di sekitar pembicara.
+
+## Update 5 Des 2026 (analisa dalam, `gap-analysis-kacaurus.md`)
+- QA oklusi: P1 173,2–175,8 s (badan/lengan) dan P2 70,6–72,0 s (batang bambu) menutup kamera. Wajib bersih.
+- Headroom: puncak subjek K 0,14 dari atas, ep4 0,03. Target 0,08–0,14, maksimal 2 tokoh tajam per shot dialog. Latar pita atas K lembut (rasio tajam 0,375; kita 0,53–0,86).
+- Potongan 17–23/menit, shot minimal 0,8 s (P2 punya 22 shot < 0,5 s). Detail: `resep-komposisi-visual.md`.

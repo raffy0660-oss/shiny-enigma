@@ -1,0 +1,88 @@
+{
+ "dur": 108.9,
+ "kata": 220,
+ "kata_per_s": 2.1,
+ "kalimat": 41,
+ "t_kata_pertama": 0.0,
+ "t_kalimat1_selesai": 4.54,
+ "kata_0_5s": 13,
+ "potong_0_5s": 1,
+ "t_potong_pertama": 4.97,
+ "t_caption_pertama": 0.33,
+ "kalimat1": "Taba howan cara kerja dan yang howan cara mantan anak magamnya sendiri.",
+ "kalimat_akhir": "Terus gue angkat.",
+ "potong_per_menit_desil": [
+  11.0,
+  16.5,
+  11.0,
+  16.5,
+  16.5,
+  11.0,
+  16.5,
+  22.0,
+  16.5,
+  22.0
+ ],
+ "potong_per_menit_10s_awal": [
+  12.0,
+  12.0,
+  12.0,
+  18.0,
+  18.0,
+  12.0
+ ],
+ "potong_per_menit_total": 16.0,
+ "shot_p10_50_90": [
+  2.167,
+  3.001,
+  5.631
+ ],
+ "shot_terakhir_s": 2.43,
+ "kata_isi_baru_per_10s_p10_50_90": [
+  7.9,
+  10.0,
+  14.3
+ ],
+ "kata_isi_baru_per_10s_awal_vs_akhir": [
+  15.0,
+  9.7
+ ],
+ "jeda_05_per_menit": 11.02,
+ "jeda_s_p50_90": [
+  0.6,
+  1.064
+ ],
+ "jeda_dengan_potong": 0.55,
+ "jeda_sebelum_kalimat_akhir": 0.46,
+ "ekor_setelah_kata_terakhir": 4.01,
+ "jeda_terpanjang": [
+  2.13,
+  0.863,
+  "Hp"
+ ],
+ "jeda_ge1s_per_menit": 2.2,
+ "jeda07_potong_di_akhir_jeda": 0.71,
+ "jeda07_potong_di_awal_jeda": 0.0,
+ "twist_per_menit": 0.55,
+ "twist_posisi_relatif": [
+  0.58
+ ],
+ "dE_antar_shot_p50_90": [
+  15.68,
+  49.157
+ ],
+ "reset_warna_per_menit": 8.82,
+ "jarak_reset_s_p50": 4.351,
+ "desaturasi_segmen": [
+  [
+   5.0,
+   11.3
+  ],
+  [
+   11.4,
+   15.6
+  ]
+ ],
+ "id": "va8306360",
+ "kompilasi": false
+}

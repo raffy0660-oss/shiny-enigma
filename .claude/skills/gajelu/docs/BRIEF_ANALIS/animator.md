@@ -30,3 +30,7 @@ Sumber: `ANALISA_KACAURUS.md` §4 (wajah), `ANALISA_KAMERA.md` (akting, potongan
 - Kacaurus 30 fps on ones (hold 2,7 %), stroke gestur 0,27 s, ease puncak/rata 1,67 di 46 %; kita 1,78–1,97. Pakai `cubic-bezier(0,33,0,0,55,1)`, overlap lengan 40/80 ms, overshoot hanya 1 dari 5 gestur.
 - Hanya 3,7 % layar yang bergerak di Kacaurus (kita 32–39 %): tokoh yang tidak bicara diam total. Ekspresi wajah ganti seketika 1 frame.
 - Bayangan kontak per kaki pekat (kegelapan 3,9 vs kita 1,9), lihat `resep-bayangan.md`.
+
+## Update 5 Des 2026 (analisa dalam, `gap-analysis-kacaurus.md`)
+- Frame bergerak: K 5,9 %, ep4 30–55 %. Hilangkan idle wobble; tahan pose 0,4–0,7 s 1–3 kali/menit pada wajah reaksi.
+- Reaksi = CU terpisah setelah jeda; pakai 8 ekspresi K (datar setengah kelopak + blush paling sering), tanda hanya tetes keringat. Detail: `resep-komedi-ekspresi.md`, `resep-vfx-kartun.md`.

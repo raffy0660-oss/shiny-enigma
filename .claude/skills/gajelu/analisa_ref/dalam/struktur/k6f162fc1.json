@@ -1,0 +1,98 @@
+{
+ "dur": 106.9,
+ "kata": 254,
+ "kata_per_s": 2.49,
+ "kalimat": 25,
+ "t_kata_pertama": 0.4,
+ "t_kalimat1_selesai": 5.32,
+ "kata_0_5s": 15,
+ "potong_0_5s": 1,
+ "t_potong_pertama": 2.8,
+ "t_caption_pertama": 0.4,
+ "kalimat1": "Gue lagi gantiin Dimas jagain dua adiknya, dan baru tiga jam, adiknya udah hilang satu.",
+ "kalimat_akhir": "Ini emang kata gue.\"",
+ "potong_per_menit_desil": [
+  16.8,
+  28.1,
+  22.5,
+  22.5,
+  16.8,
+  22.5,
+  22.5,
+  22.5,
+  28.1,
+  16.8
+ ],
+ "potong_per_menit_10s_awal": [
+  18.0,
+  24.0,
+  24.0,
+  24.0,
+  18.0,
+  24.0
+ ],
+ "potong_per_menit_total": 21.9,
+ "shot_p10_50_90": [
+  1.81,
+  2.667,
+  3.767
+ ],
+ "shot_terakhir_s": 2.47,
+ "kata_isi_baru_per_10s_p10_50_90": [
+  7.7,
+  10.0,
+  13.0
+ ],
+ "kata_isi_baru_per_10s_awal_vs_akhir": [
+  11.3,
+  8.3
+ ],
+ "jeda_05_per_menit": 13.47,
+ "jeda_s_p50_90": [
+  0.6,
+  0.828
+ ],
+ "jeda_dengan_potong": 0.83,
+ "jeda_sebelum_kalimat_akhir": 1.2,
+ "ekor_setelah_kata_terakhir": 4.42,
+ "jeda_terpanjang": [
+  1.2,
+  0.937,
+  "Ini"
+ ],
+ "jeda_ge1s_per_menit": 0.56,
+ "jeda07_potong_di_akhir_jeda": 1.0,
+ "jeda07_potong_di_awal_jeda": 0.0,
+ "twist_per_menit": 5.61,
+ "twist_posisi_relatif": [
+  0.09,
+  0.11,
+  0.17,
+  0.28,
+  0.28,
+  0.34,
+  0.48,
+  0.56,
+  0.78,
+  0.8
+ ],
+ "ganti_pembicara_per_menit": 0.56,
+ "dE_antar_shot_p50_90": [
+  13.078,
+  28.792
+ ],
+ "reset_warna_per_menit": 10.1,
+ "jarak_reset_s_p50": 5.467,
+ "desaturasi_segmen": [
+  [
+   59.7,
+   62.6
+  ],
+  [
+   104.6,
+   106.9
+  ]
+ ],
+ "id": "k6f162fc1",
+ "kompilasi": false
+}

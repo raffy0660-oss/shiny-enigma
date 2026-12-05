@@ -1,0 +1,88 @@
+{
+ "dur": 120.4,
+ "kata": 283,
+ "kata_per_s": 2.45,
+ "kalimat": 33,
+ "t_kata_pertama": 0.34,
+ "t_kalimat1_selesai": 2.96,
+ "kata_0_5s": 13,
+ "potong_0_5s": 1,
+ "t_potong_pertama": 1.94,
+ "t_caption_pertama": 0.17,
+ "kalimat1": "Gue lagi ngambil ponco di gantungan dekat pos satpam.",
+ "kalimat_akhir": "Dan buat pertama kalinya sejak gue nyicil, Nadia enggak datang.",
+ "potong_per_menit_desil": [
+  14.9,
+  24.9,
+  14.9,
+  29.9,
+  19.9,
+  24.9,
+  19.9,
+  14.9,
+  19.9,
+  14.9
+ ],
+ "potong_per_menit_10s_awal": [
+  12.0,
+  24.0,
+  18.0,
+  18.0,
+  30.0,
+  24.0
+ ],
+ "potong_per_menit_total": 19.9,
+ "shot_p10_50_90": [
+  1.603,
+  2.672,
+  4.475
+ ],
+ "shot_terakhir_s": 2.47,
+ "kata_isi_baru_per_10s_p10_50_90": [
+  6.1,
+  12.0,
+  14.9
+ ],
+ "kata_isi_baru_per_10s_awal_vs_akhir": [
+  14.7,
+  7.0
+ ],
+ "jeda_05_per_menit": 9.47,
+ "jeda_s_p50_90": [
+  0.62,
+  0.748
+ ],
+ "jeda_dengan_potong": 0.95,
+ "jeda_sebelum_kalimat_akhir": 0.86,
+ "ekor_setelah_kata_terakhir": 4.68,
+ "jeda_terpanjang": [
+  1.08,
+  0.816,
+  "Makasih"
+ ],
+ "jeda_ge1s_per_menit": 0.5,
+ "jeda07_potong_di_akhir_jeda": 1.0,
+ "jeda07_potong_di_awal_jeda": 0.0,
+ "twist_per_menit": 1.99,
+ "twist_posisi_relatif": [
+  0.09,
+  0.26,
+  0.33,
+  0.68
+ ],
+ "ganti_pembicara_per_menit": 1.0,
+ "dE_antar_shot_p50_90": [
+  20.398,
+  46.562
+ ],
+ "reset_warna_per_menit": 11.96,
+ "jarak_reset_s_p50": 4.041,
+ "desaturasi_segmen": [
+  [
+   45.8,
+   48.0
+  ]
+ ],
+ "id": "kb6fa4e3d",
+ "kompilasi": false
+}

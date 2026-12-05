@@ -30,3 +30,7 @@ Sumber: ukuran audio baru 34 video referensi (`analisa_ref/audio/RINGKASAN_AUDIO
 - Isi jeda yang sebenarnya (musik, ambience, atau SFX): ekstra `listen` earshot belum terpasang (butuh torch + 2 GB model, CPU berat) dan tidak boleh dipasang selama render. Daftar detik di atas perlu didengar Irav atau dicek earshot setelah render selesai.
 - Rasio musik vs ambience di dalam bed, dan SFX yang tertutup VO: tidak bisa dipisah tanpa pemisahan stem.
 - Genre/instrumen musik referensi.
+
+## Update 5 Des 2026 (analisa dalam, `gap-analysis-kacaurus.md`)
+- Jeda beat 0,7–1,2 s disisipkan ke VO sebelum render (2–3/menit), diisi room tone/ambience, bukan hening digital. Jeda terpanjang 1–2 s di 70–95 % durasi. Lalu geser `words.json` sesuai sisipan.
+- Tanpa woosh di punchline; aksen cukup potongan + CU.

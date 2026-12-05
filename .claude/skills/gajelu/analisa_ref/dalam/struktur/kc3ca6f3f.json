@@ -1,0 +1,86 @@
+{
+ "dur": 116.1,
+ "kata": 244,
+ "kata_per_s": 2.19,
+ "kalimat": 43,
+ "t_kata_pertama": 0.3,
+ "t_kalimat1_selesai": 4.44,
+ "kata_0_5s": 12,
+ "potong_0_5s": 1,
+ "t_potong_pertama": 4.97,
+ "t_caption_pertama": 0.3,
+ "kalimat1": "Bima ngasih surat ke Nadia, dan kata Nadia cuma Bima yang berani.",
+ "kalimat_akhir": "bukan ngumumin.",
+ "potong_per_menit_desil": [
+  15.5,
+  20.7,
+  15.5,
+  20.7,
+  15.5,
+  31.0,
+  20.7,
+  20.7,
+  25.8,
+  25.8
+ ],
+ "potong_per_menit_10s_awal": [
+  18.0,
+  12.0,
+  18.0,
+  18.0,
+  18.0,
+  24.0
+ ],
+ "potong_per_menit_total": 21.2,
+ "shot_p10_50_90": [
+  1.14,
+  2.517,
+  4.807
+ ],
+ "shot_terakhir_s": 2.47,
+ "kata_isi_baru_per_10s_p10_50_90": [
+  4.0,
+  11.0,
+  14.0
+ ],
+ "kata_isi_baru_per_10s_awal_vs_akhir": [
+  13.7,
+  8.0
+ ],
+ "jeda_05_per_menit": 14.98,
+ "jeda_s_p50_90": [
+  0.64,
+  1.008
+ ],
+ "jeda_dengan_potong": 0.79,
+ "jeda_sebelum_kalimat_akhir": 0.66,
+ "ekor_setelah_kata_terakhir": 4.44,
+ "jeda_terpanjang": [
+  2.56,
+  0.913,
+  "Gue"
+ ],
+ "jeda_ge1s_per_menit": 2.07,
+ "jeda07_potong_di_akhir_jeda": 0.89,
+ "jeda07_potong_di_awal_jeda": 0.44,
+ "twist_per_menit": 1.03,
+ "twist_posisi_relatif": [
+  0.07,
+  0.26
+ ],
+ "ganti_pembicara_per_menit": 9.3,
+ "dE_antar_shot_p50_90": [
+  13.346,
+  30.572
+ ],
+ "reset_warna_per_menit": 9.3,
+ "jarak_reset_s_p50": 5.534,
+ "desaturasi_segmen": [
+  [
+   58.1,
+   60.4
+  ]
+ ],
+ "id": "kc3ca6f3f",
+ "kompilasi": false
+}

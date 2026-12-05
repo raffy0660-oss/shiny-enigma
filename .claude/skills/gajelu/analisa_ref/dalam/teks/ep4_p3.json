@@ -1,0 +1,30 @@
+{
+ "frac_caption_tampil": 0.429,
+ "cy_p10_50_90": [
+  0.711,
+  0.755,
+  0.756
+ ],
+ "tinggi_huruf_frac_p50": 0.028,
+ "tinggi_huruf_px_1920": 53.8,
+ "frac_teks_berwarna": 0.516,
+ "tampilan_per_menit": 31.8,
+ "durasi_tampilan_s_p10_50_90": [
+  0.308,
+  0.958,
+  1.975
+ ],
+ "kata_per_tampilan_p10_50_90": [
+  0.0,
+  3.0,
+  4.8
+ ],
+ "lebar_teks_frac_p50": 0.46,
+ "awal_tampilan_minus_kata_s_p50": [
+  -0.026,
+  0.038,
+  0.12
+ ],
+ "id": "ep4_p3",
+ "kompilasi": false
+}

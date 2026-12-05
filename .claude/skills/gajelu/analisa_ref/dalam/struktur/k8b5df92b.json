@@ -1,0 +1,107 @@
+{
+ "dur": 149.6,
+ "kata": 316,
+ "kata_per_s": 2.19,
+ "kalimat": 46,
+ "t_kata_pertama": 0.44,
+ "t_kalimat1_selesai": 1.86,
+ "kata_0_5s": 11,
+ "potong_0_5s": 1,
+ "t_potong_pertama": 2.14,
+ "t_caption_pertama": 0.4,
+ "kalimat1": "Satu kantin langsung diem.",
+ "kalimat_akhir": "Kayaknya habis ini Bu Kantin ikut masuk grup yang nggak ada Nadia-nya.",
+ "potong_per_menit_desil": [
+  16.0,
+  20.0,
+  24.1,
+  20.0,
+  16.0,
+  16.0,
+  24.1,
+  12.0,
+  20.0,
+  20.0
+ ],
+ "potong_per_menit_10s_awal": [
+  18.0,
+  12.0,
+  24.0,
+  30.0,
+  18.0,
+  24.0
+ ],
+ "potong_per_menit_total": 18.8,
+ "shot_p10_50_90": [
+  1.703,
+  3.121,
+  4.784
+ ],
+ "shot_terakhir_s": 2.44,
+ "kata_isi_baru_per_10s_p10_50_90": [
+  6.3,
+  8.5,
+  13.7
+ ],
+ "kata_isi_baru_per_10s_awal_vs_akhir": [
+  11.3,
+  5.3
+ ],
+ "jeda_05_per_menit": 10.43,
+ "jeda_s_p50_90": [
+  0.58,
+  0.88
+ ],
+ "jeda_dengan_potong": 0.81,
+ "jeda_sebelum_kalimat_akhir": 0.68,
+ "ekor_setelah_kata_terakhir": 4.63,
+ "jeda_terpanjang": [
+  0.96,
+  0.882,
+  "Senin"
+ ],
+ "jeda_ge1s_per_menit": 0.0,
+ "jeda07_potong_di_akhir_jeda": 1.0,
+ "jeda07_potong_di_awal_jeda": 0.0,
+ "twist_per_menit": 1.2,
+ "twist_posisi_relatif": [
+  0.47,
+  0.48,
+  0.65
+ ],
+ "ganti_pembicara_per_menit": 7.62,
+ "dE_antar_shot_p50_90": [
+  17.552,
+  49.605
+ ],
+ "reset_warna_per_menit": 10.02,
+ "jarak_reset_s_p50": 3.272,
+ "desaturasi_segmen": [
+  [
+   0.0,
+   5.2
+  ],
+  [
+   13.8,
+   18.1
+  ],
+  [
+   20.7,
+   22.4
+  ],
+  [
+   78.6,
+   88.1
+  ],
+  [
+   103.0,
+   107.2
+  ],
+  [
+   133.1,
+   134.7
+  ]
+ ],
+ "id": "k8b5df92b",
+ "kompilasi": false
+}

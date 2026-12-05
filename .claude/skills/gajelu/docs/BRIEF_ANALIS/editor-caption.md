@@ -24,3 +24,7 @@ Sumber: `ANALISA_KACAURUS.md` §6 (teks), `ANALISA_KAMERA.md` (potongan vs kata)
 ## Belum diketahui
 - Ukuran font, jarak dari bawah, dan lama tampil caption referensi dalam angka (belum diukur per frame; butuh OCR atau deteksi teks pada frame, pekerjaan berat yang ditunda sampai render selesai).
 - Apakah K menyembunyikan caption saat insert 2D: diamati, belum dihitung.
+
+## Update 5 Des 2026 (analisa dalam, `gap-analysis-kacaurus.md`) (menjawab "belum diketahui" di atas)
+- Caption K terukur: tinggi huruf 59,5 px pada 1920 (22/22 sama), y 0,70, lebar 0,43, 60 tampilan/menit, 2 kata, muncul ±0,01 s dari kata, **tetap tampil saat jeda**. Kita: 53,8 px, y 0,755. Ubah ke `size 58*(W/720)`, `cy 0.70H`.
+- Kartu judul 0–1 s (8/22, opsi), kartu akhir "BERSAMBUNG… / Bagian N: judul" (6+ video). Flashback = sepia/abu + vignette (18/22). Detail: `resep-teks-grafis.md`.

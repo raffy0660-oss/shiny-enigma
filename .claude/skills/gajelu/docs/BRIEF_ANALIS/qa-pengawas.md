@@ -51,3 +51,15 @@ Jalankan: `nice -n 19 python3 -I scripts/ukur_kamera.py out/<video>.mp4 --out an
 | CU+ECU (label manual) | ±21 % | 0 % GAGAL | belum dilabel |
 | Potong 0-0,6 s sebelum kalimat | ≥ 70 % | 90 % OK | — |
 | Whip | 0 | 0 OK (tidak ada lonjakan > 100 %/s) | belum dicek |
+
+## Update 5 Des 2026 (analisa dalam, `gap-analysis-kacaurus.md`)
+Alat baru: `scripts/ukur_dalam_frame.py <mp4> <id>` lalu `ukur_dalam_analisa.py` → `analisa_ref/dalam/*/<id>.json`.
+| Ukuran | Target K | P1 | P2 | P3 |
+|---|---|---|---|---|
+| Frame bergerak (`frac_frame_bergerak_D3`) | ≤ 0,15 (K 0,059) | 0,30 GAGAL | 0,55 GAGAL | 0,36 GAGAL |
+| Potongan/menit | 17–23 | 30,4 GAGAL | 32,4 GAGAL | 18,0 OK |
+| Shot < 0,5 s | 0 | 12 GAGAL | 22 GAGAL | 3 GAGAL |
+| Jeda ≥0,7 s + potong di akhir, per menit | ≥ 1,5 (K 2,6) | 0 GAGAL | 0 GAGAL | 0 GAGAL |
+| Headroom subjek | ≥ 0,08 (K 0,14) | 0,034 GAGAL | 0,031 GAGAL | 0,037 GAGAL |
+| Oklusi kamera (dicek mata) | 0 | 173,2–175,8 s GAGAL | 70,6–72,0 s GAGAL | tidak ditemukan di sampel |
+| Tinggi huruf caption | ±60 px | 53,8 | 53,8 | 53,8 |

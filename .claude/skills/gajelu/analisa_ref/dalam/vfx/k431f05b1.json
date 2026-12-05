@@ -1,0 +1,29 @@
+{
+ "flash_per_menit": 0.0,
+ "flash_t": [],
+ "beku_per_menit": 0.97,
+ "beku_s_p50": [
+  0.534,
+  0.615
+ ],
+ "beku_t": [
+  [
+   64.91,
+   65.34
+  ],
+  [
+   122.76,
+   123.4
+  ]
+ ],
+ "dip_hitam_s": 0.0,
+ "dip_putih_s": 4.74,
+ "frac_frame_bergerak_D3": 0.055,
+ "D_p50_90": [
+  0.51,
+  1.65
+ ],
+ "frac_frame_duplikat": 0.002,
+ "id": "k431f05b1",
+ "kompilasi": false
+}

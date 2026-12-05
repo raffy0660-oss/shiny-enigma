@@ -1,0 +1,89 @@
+{
+ "dur": 133.7,
+ "kata": 283,
+ "kata_per_s": 2.18,
+ "kalimat": 6,
+ "t_kata_pertama": 0.0,
+ "t_kalimat1_selesai": 33.86,
+ "kata_0_5s": 17,
+ "potong_0_5s": 1,
+ "t_potong_pertama": 3.27,
+ "t_caption_pertama": 0.13,
+ "kalimat1": "gue udah janji ke abah gak bakal jadi mascot lagi satu ini gue jadi mascot ayam sehari persis di sebelah abah abah mascot beruangnya semua gara -gara sepatu sepatu abah cuma sepasang dipakai ke pasar tiap subuh didalam kaki beruang dan kemarin ke wawancara kerja soalnya copot di depan yang wawancara udah dilem 3 kali lepas 3 kali duit beruangnya buat dapur buat dirinya sendiri abah gak pernah beli apa -apa jumat malam bos toko ayam neopon",
+ "kalimat_akhir": "yang ngeganjel cuma 1 janji gue waktu itu abah bilang abah jadi beruang biar kamu gak usah kerja kelas 12 kamu belajar gue ngangguk di rumah gue ngangguk ke abah itu janji kalau gue izin jawabannya udah pasti gak boleh jadi rencana gue kerja dulu terus malemnya ngaku sambil nyodorin sepatu mama tahu pesennya cuma 1 berangkatnya jangan bareng satu pagi abah berangkat jam 8 soalnya diikat karet gelang gue berangkat jam 8 lewat 5 aturan nomor 1 jadi mascot ayam gak boleh ngomong hari ini ada aturan nomor 2 beruang gak boleh tahu ayamnya siapa masalahnya gue gak bisa joget jurus gue cuma 1 ngulok sambel yang ngajarin abah yang joget pake jurus itu cuma 3 abah gue sama dino sebelah sultan yang nyontek abah jam 10 mol buka di depan toko sebelah beruangnya udah berdiri si beruang melihat gue terus jalan ke arah gue tangannya mulur terus dia nunggu ternyata si beruang punya salam khusus sama ayam yang lama gue gak tahu salamnya dan tangan yang nunggu itu tangan abah",
+ "potong_per_menit_desil": [
+  22.4,
+  22.4,
+  17.9,
+  22.4,
+  13.5,
+  17.9,
+  17.9,
+  22.4,
+  13.5,
+  17.9
+ ],
+ "potong_per_menit_10s_awal": [
+  24.0,
+  18.0,
+  24.0,
+  18.0,
+  24.0,
+  18.0
+ ],
+ "potong_per_menit_total": 18.8,
+ "shot_p10_50_90": [
+  1.796,
+  2.771,
+  4.568
+ ],
+ "shot_terakhir_s": 2.4,
+ "kata_isi_baru_per_10s_p10_50_90": [
+  5.2,
+  8.0,
+  13.6
+ ],
+ "kata_isi_baru_per_10s_awal_vs_akhir": [
+  11.7,
+  6.3
+ ],
+ "jeda_05_per_menit": 2.24,
+ "jeda_s_p50_90": [
+  0.68,
+  0.784
+ ],
+ "jeda_dengan_potong": 1.0,
+ "jeda_sebelum_kalimat_akhir": 0.62,
+ "ekor_setelah_kata_terakhir": 4.16,
+ "jeda_terpanjang": [
+  0.84,
+  0.299,
+  "sehari"
+ ],
+ "jeda_ge1s_per_menit": 0.0,
+ "jeda07_potong_di_akhir_jeda": 0.5,
+ "jeda07_potong_di_awal_jeda": 0.5,
+ "twist_per_menit": 0.9,
+ "twist_posisi_relatif": [
+  0.7,
+  0.9
+ ],
+ "dE_antar_shot_p50_90": [
+  26.321,
+  63.296
+ ],
+ "reset_warna_per_menit": 13.01,
+ "jarak_reset_s_p50": 3.439,
+ "desaturasi_segmen": [
+  [
+   46.3,
+   49.7
+  ],
+  [
+   54.5,
+   66.9
+  ]
+ ],
+ "id": "ve9082f99",
+ "kompilasi": false
+}

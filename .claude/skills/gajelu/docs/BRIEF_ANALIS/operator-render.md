@@ -20,3 +20,6 @@ Sumber: `BUKU_PEGANGAN_STAF.md`, `CATATAN_PERBAIKAN.md`, ffprobe 34 video refere
 ## Belum diketahui
 - Waktu render per frame ep3 dan penyebab kegagalan sebelumnya (log `out/ep3_frames_1080x1920.w*.log` belum dibaca analis).
 - Bitrate video referensi (tidak relevan untuk gaya, belum diukur).
+
+## Update 5 Des 2026 (analisa dalam, `gap-analysis-kacaurus.md`)
+- Re-render perbaikan oklusi: P1 ±173–176 s (±72 frame), P2 ±70,5–72,2 s (±41 frame) jika Irav setuju. Ukur hasil dengan `ukur_dalam_frame.py` (±1–3 menit CPU per Part, nice 19, satu proses).

@@ -1,0 +1,86 @@
+{
+ "dur": 189.2,
+ "kata": 443,
+ "kata_per_s": 2.38,
+ "kalimat": 80,
+ "t_kata_pertama": 0.0,
+ "t_kalimat1_selesai": 3.02,
+ "kata_0_5s": 16,
+ "potong_0_5s": 2,
+ "t_potong_pertama": 2.58,
+ "t_caption_pertama": 0.0,
+ "kalimat1": "Gue nemu peta harta karun di gudang tua punya Pak Ambah.",
+ "kalimat_akhir": "Lah, kirain emas, ternyata pipa.",
+ "potong_per_menit_desil": [
+  25.4,
+  34.9,
+  22.2,
+  25.4,
+  34.9,
+  38.1,
+  25.4,
+  22.2,
+  28.5,
+  47.6
+ ],
+ "potong_per_menit_10s_awal": [
+  18.0,
+  36.0,
+  36.0,
+  30.0,
+  24.0,
+  24.0
+ ],
+ "potong_per_menit_total": 30.4,
+ "shot_p10_50_90": [
+  0.417,
+  1.833,
+  3.342
+ ],
+ "shot_terakhir_s": 3.21,
+ "kata_isi_baru_per_10s_p10_50_90": [
+  9.0,
+  10.0,
+  12.6
+ ],
+ "kata_isi_baru_per_10s_awal_vs_akhir": [
+  10.7,
+  10.3
+ ],
+ "jeda_05_per_menit": 1.59,
+ "jeda_s_p50_90": [
+  0.54,
+  0.672
+ ],
+ "jeda_dengan_potong": 0.4,
+ "jeda_sebelum_kalimat_akhir": 0.28,
+ "ekor_setelah_kata_terakhir": 3.25,
+ "jeda_terpanjang": [
+  0.68,
+  0.592,
+  "Ini"
+ ],
+ "jeda_ge1s_per_menit": 0.0,
+ "twist_per_menit": 2.85,
+ "twist_posisi_relatif": [
+  0.03,
+  0.04,
+  0.08,
+  0.19,
+  0.37,
+  0.56,
+  0.57,
+  0.58,
+  0.98
+ ],
+ "ganti_pembicara_per_menit": 16.49,
+ "dE_antar_shot_p50_90": [
+  16.399,
+  102.462
+ ],
+ "reset_warna_per_menit": 14.9,
+ "jarak_reset_s_p50": 3.208,
+ "desaturasi_segmen": [],
+ "id": "ep4_p1",
+ "kompilasi": false
+}

@@ -1,0 +1,27 @@
+{
+ "flash_per_menit": 0.55,
+ "flash_t": [
+  96.05
+ ],
+ "beku_per_menit": 0.55,
+ "beku_s_p50": [
+  0.567,
+  0.567
+ ],
+ "beku_t": [
+  [
+   107.45,
+   108.02
+  ]
+ ],
+ "dip_hitam_s": 0.0,
+ "dip_putih_s": 0.07,
+ "frac_frame_bergerak_D3": 0.07,
+ "D_p50_90": [
+  0.52,
+  2.34
+ ],
+ "frac_frame_duplikat": 0.003,
+ "id": "k0ec5ae22",
+ "kompilasi": false
+}

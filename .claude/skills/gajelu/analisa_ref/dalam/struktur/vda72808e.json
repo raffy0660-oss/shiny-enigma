@@ -1,0 +1,98 @@
+{
+ "dur": 368.5,
+ "kata": 797,
+ "kata_per_s": 2.19,
+ "kalimat": 23,
+ "t_kata_pertama": 0.0,
+ "t_kalimat1_selesai": 5.12,
+ "kata_0_5s": 15,
+ "potong_0_5s": 1,
+ "t_potong_pertama": 3.0,
+ "t_caption_pertama": 0.33,
+ "kalimat1": "gue lagi megangin kera gemas biar gak kabur pas pohon manga pak erteng nangis lagi",
+ "kalimat_akhir": "apa liat liat",
+ "potong_per_menit_desil": [
+  21.2,
+  21.2,
+  22.8,
+  17.9,
+  22.8,
+  22.8,
+  22.8,
+  37.5,
+  19.5,
+  19.5
+ ],
+ "potong_per_menit_10s_awal": [
+  18.0,
+  18.0,
+  24.0,
+  24.0,
+  24.0,
+  24.0
+ ],
+ "potong_per_menit_total": 22.8,
+ "shot_p10_50_90": [
+  1.367,
+  2.468,
+  4.002
+ ],
+ "shot_terakhir_s": 2.47,
+ "kata_isi_baru_per_10s_p10_50_90": [
+  4.0,
+  8.0,
+  11.5
+ ],
+ "kata_isi_baru_per_10s_awal_vs_akhir": [
+  12.0,
+  7.3
+ ],
+ "jeda_05_per_menit": 6.03,
+ "jeda_s_p50_90": [
+  0.7,
+  0.96
+ ],
+ "jeda_dengan_potong": 0.59,
+ "jeda_sebelum_kalimat_akhir": 0.91,
+ "ekor_setelah_kata_terakhir": 4.69,
+ "jeda_terpanjang": [
+  3.1,
+  0.255,
+  "gue"
+ ],
+ "jeda_ge1s_per_menit": 0.49,
+ "jeda07_potong_di_akhir_jeda": 0.78,
+ "jeda07_potong_di_awal_jeda": 0.0,
+ "twist_per_menit": 3.26,
+ "twist_posisi_relatif": [
+  0.13,
+  0.14,
+  0.15,
+  0.17,
+  0.23,
+  0.25,
+  0.35,
+  0.36,
+  0.37,
+  0.43,
+  0.43,
+  0.43,
+  0.48,
+  0.53,
+  0.54,
+  0.61,
+  0.66,
+  0.8,
+  0.8,
+  0.93
+ ],
+ "dE_antar_shot_p50_90": [
+  12.233,
+  33.57
+ ],
+ "reset_warna_per_menit": 9.28,
+ "jarak_reset_s_p50": 3.669,
+ "desaturasi_segmen": [],
+ "id": "vda72808e",
+ "kompilasi": true
+}

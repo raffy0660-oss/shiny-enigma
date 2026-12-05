@@ -27,3 +27,7 @@ Sumber: `ANALISA_KACAURUS.md` (warna dan material dari semua frame 34 video), `B
 - Warna bayangan dan rim yang terukur per video (baru pengamatan): rencana fase 2 setelah render selesai.
 - Kepadatan properti per shot (jumlah benda) belum pernah diukur.
 - Apakah nama gerobak "BAKSO PAK AMBA" dan nama grup WA sudah disetujui Irav.
+
+## Update 5 Des 2026 (analisa dalam, `gap-analysis-kacaurus.md`)
+- Palet: warna dominan K kuning-oren (Lab hue 60–90°) dengan L 147; ep4 L 104–122 dan dominan biru/ungu/magenta ikut muncul. Geser ke oren, L +15–25, rentang L ≥ 125.
+- Latar setinggi kepala polos/lembut (dinding, langit); kepadatan tepi P2/P3 +30 % di atas K. Detail: `resep-komposisi-visual.md`.

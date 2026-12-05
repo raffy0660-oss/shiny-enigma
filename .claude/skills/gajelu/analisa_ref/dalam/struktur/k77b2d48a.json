@@ -1,0 +1,87 @@
+{
+ "dur": 135.5,
+ "kata": 297,
+ "kata_per_s": 2.33,
+ "kalimat": 42,
+ "t_kata_pertama": 0.44,
+ "t_kalimat1_selesai": 2.26,
+ "kata_0_5s": 14,
+ "potong_0_5s": 0,
+ "t_potong_pertama": 5.84,
+ "t_caption_pertama": 0.4,
+ "kalimat1": "Gue lagi duduk di kasur kakak gue.",
+ "kalimat_akhir": "Di pojok kertasnya ada tulisan kecil, \"Jangan sombong.\"",
+ "potong_per_menit_desil": [
+  22.1,
+  17.7,
+  13.3,
+  17.7,
+  17.7,
+  13.3,
+  17.7,
+  17.7,
+  17.7,
+  17.7
+ ],
+ "potong_per_menit_10s_awal": [
+  12.0,
+  24.0,
+  24.0,
+  12.0,
+  18.0,
+  18.0
+ ],
+ "potong_per_menit_total": 17.3,
+ "shot_p10_50_90": [
+  2.097,
+  3.339,
+  4.741
+ ],
+ "shot_terakhir_s": 2.47,
+ "kata_isi_baru_per_10s_p10_50_90": [
+  6.2,
+  11.0,
+  13.0
+ ],
+ "kata_isi_baru_per_10s_awal_vs_akhir": [
+  11.7,
+  9.7
+ ],
+ "jeda_05_per_menit": 10.19,
+ "jeda_s_p50_90": [
+  0.62,
+  0.772
+ ],
+ "jeda_dengan_potong": 0.91,
+ "jeda_sebelum_kalimat_akhir": 0.72,
+ "ekor_setelah_kata_terakhir": 7.67,
+ "jeda_terpanjang": [
+  1.12,
+  0.782,
+  "Rabu,"
+ ],
+ "jeda_ge1s_per_menit": 0.89,
+ "jeda07_potong_di_akhir_jeda": 1.0,
+ "jeda07_potong_di_awal_jeda": 0.0,
+ "twist_per_menit": 1.33,
+ "twist_posisi_relatif": [
+  0.04,
+  0.32,
+  0.63
+ ],
+ "ganti_pembicara_per_menit": 4.87,
+ "dE_antar_shot_p50_90": [
+  17.964,
+  58.933
+ ],
+ "reset_warna_per_menit": 10.19,
+ "jarak_reset_s_p50": 5.743,
+ "desaturasi_segmen": [
+  [
+   76.9,
+   83.0
+  ]
+ ],
+ "id": "k77b2d48a",
+ "kompilasi": false
+}

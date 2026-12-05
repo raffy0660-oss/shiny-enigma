@@ -29,3 +29,8 @@ Sumber: `_aggregate.json` dan `ana/*.json` (potongan + transkrip lama, 12 K + 8 
 
 ## Update 5 Des 2026 (v2, `resep-konteks-visual.md`)
 - 81 % frasa Kacaurus punya visual yang cocok; visual tiba median 0,17 s SEBELUM kata kunci; cut +0,26 s setelah frasa mulai; shot 2,4–3,0 s; insert benda CU ±2,6 s; HP/kertas boleh +0,2..1,2 s sesudah kata.
+
+## Update 5 Des 2026 (analisa dalam, `gap-analysis-kacaurus.md`)
+- Beat jeda: K punya 2,6/menit jeda ≥0,7 s yang diakhiri potongan ke reaksi (21/22 video); ep4 0. Tulis `(jeda 0.9)` sebelum punchline, 2–3 kali per menit. Jeda terpanjang 1–2 s ditaruh di 70–95 % durasi (17/22).
+- K memakai narator: 83 % kata, ganti pembicara 3,8/menit; ep4 26 % narator, 14–16 ganti/menit (keputusan Irav).
+- Hook: anomali/konflik dalam ≤ 2 kalimat (22/22); rantai akhir→awal antar-Part (6 pasangan). Detail ada di `resep-cerita-retensi.md`.

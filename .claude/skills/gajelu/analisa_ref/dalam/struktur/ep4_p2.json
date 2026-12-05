@@ -1,0 +1,82 @@
+{
+ "dur": 196.5,
+ "kata": 461,
+ "kata_per_s": 2.39,
+ "kalimat": 82,
+ "t_kata_pertama": 0.0,
+ "t_kalimat1_selesai": 2.2,
+ "kata_0_5s": 13,
+ "potong_0_5s": 3,
+ "t_potong_pertama": 0.88,
+ "t_caption_pertama": 0.04,
+ "kalimat1": "Tunggu dulu, ini bukan pipa biasa.",
+ "kalimat_akhir": "Aku juga capek.",
+ "potong_per_menit_desil": [
+  30.5,
+  21.4,
+  30.5,
+  73.3,
+  36.6,
+  27.5,
+  27.5,
+  21.4,
+  27.5,
+  27.5
+ ],
+ "potong_per_menit_10s_awal": [
+  36.0,
+  24.0,
+  24.0,
+  18.0,
+  18.0,
+  48.0
+ ],
+ "potong_per_menit_total": 32.4,
+ "shot_p10_50_90": [
+  0.292,
+  1.667,
+  3.608
+ ],
+ "shot_terakhir_s": 3.25,
+ "kata_isi_baru_per_10s_p10_50_90": [
+  6.8,
+  9.0,
+  15.2
+ ],
+ "kata_isi_baru_per_10s_awal_vs_akhir": [
+  13.3,
+  7.7
+ ],
+ "jeda_05_per_menit": 2.44,
+ "jeda_s_p50_90": [
+  0.52,
+  0.592
+ ],
+ "jeda_dengan_potong": 0.38,
+ "jeda_sebelum_kalimat_akhir": 0.44,
+ "ekor_setelah_kata_terakhir": 3.24,
+ "jeda_terpanjang": [
+  0.62,
+  0.641,
+  "Adit"
+ ],
+ "jeda_ge1s_per_menit": 0.0,
+ "twist_per_menit": 1.53,
+ "twist_posisi_relatif": [
+  0.18,
+  0.22,
+  0.49,
+  0.75,
+  0.84
+ ],
+ "ganti_pembicara_per_menit": 13.74,
+ "dE_antar_shot_p50_90": [
+  12.329,
+  28.308
+ ],
+ "reset_warna_per_menit": 9.77,
+ "jarak_reset_s_p50": 4.771,
+ "desaturasi_segmen": [],
+ "id": "ep4_p2",
+ "kompilasi": false
+}
