@@ -1,0 +1,157 @@
+{
+ "video": "90f7fa0e",
+ "fps": 30.0,
+ "dur": 256.0,
+ "cut_per_menit": 21.3,
+ "shot_p50": 2.68,
+ "masker": 1.0,
+ "kamera_diam": 0.633,
+ "kamera_diam_ambang_x2": 0.862,
+ "kamera_Wps_p50_p90": [
+  0.0162,
+  0.0584
+ ],
+ "kamera_px_per_frame720_p90": 1.4,
+ "luas_bergerak_semua_p50": 0.0443,
+ "luas_bergerak_semua_saat_kamera_diam_p50": 0.0206,
+ "luas_bergerak_saat_kamera_gerak_p50": 0.1592,
+ "karakter_bergerak_frac_p50_p90": [
+  0.0157,
+  0.3039
+ ],
+ "latar_bergerak_frac_p50_p90": [
+  0.0134,
+  0.0958
+ ],
+ "karakter_bergerak_frac_ambang2x_p50": 0.0026,
+ "latar_bergerak_ambang2x_p50": 0.0024,
+ "karakter_diam_total": 0.422,
+ "kec_karakter_tinggi_per_s_p50_p90": [
+  0.1525,
+  0.5944
+ ],
+ "kec_karakter_Wps_p50_p90": [
+  0.1411,
+  0.4446
+ ],
+ "kec_karakter_p90_Wps_p90": [
+  0.9419
+ ],
+ "langkah_per_frame_pct_tinggi_karakter_p90": 4.02,
+ "per_jenis_shot": {
+  "wide": {
+   "porsi": 0.258,
+   "kamera_diam": 0.644,
+   "karakter_bergerak_p50": 0.0073,
+   "karakter_bergerak_p90": 0.5233,
+   "kec_tinggi_per_s_p50": 0.3578
+  },
+  "medium": {
+   "porsi": 0.543,
+   "kamera_diam": 0.644,
+   "karakter_bergerak_p50": 0.02,
+   "karakter_bergerak_p90": 0.3053,
+   "kec_tinggi_per_s_p50": 0.1437
+  },
+  "closeup": {
+   "porsi": 0.2,
+   "kamera_diam": 0.588,
+   "karakter_bergerak_p50": 0.0188,
+   "karakter_bergerak_p90": 0.1172,
+   "kec_tinggi_per_s_p50": 0.0798
+  }
+ },
+ "hold_n_per_menit": 16.4,
+ "hold_durasi_p25_50_75": [
+  0.0333,
+  0.1333,
+  0.2583
+ ],
+ "hold_pendek_le_0_2s": 0.714,
+ "frame_duplikat_saat_bergerak": 0.0026,
+ "frame_beku_md_lama": 0.0989,
+ "duplikat_fase_mod5_konsentrasi": 0.241,
+ "duplikat_semua_gerak": 0.0122,
+ "duplikat_semua_fase_mod5": [
+  6,
+  14,
+  6,
+  5,
+  5
+ ],
+ "lag1_corr_luas": 0.953,
+ "stroke_kepala": {
+  "n": 23,
+  "durasi_p25_50_75": [
+   0.15,
+   0.2333,
+   0.35
+  ],
+  "puncak_pos_p50": 0.5,
+  "puncak_per_rata_p50": 1.6036
+ },
+ "stroke_badan_tangan": {
+  "n": 38,
+  "durasi_p25_50_75": [
+   0.1,
+   0.15,
+   0.2333
+  ],
+  "puncak_pos_p50": 0.225,
+  "puncak_per_rata_p50": 1.4309
+ },
+ "stroke_kaki": {
+  "n": 41,
+  "durasi_p25_50_75": [
+   0.1333,
+   0.1667,
+   0.2667
+  ],
+  "puncak_pos_p50": 0.25,
+  "puncak_per_rata_p50": 1.5539
+ },
+ "kepala_terhadap_badan_lag_s_p25_50_75": [
+  0.0,
+  0.0,
+  0.0
+ ],
+ "kepala_badan_n_segmen": 4,
+ "kepala_badan_serempak_le_1frame": 1.0,
+ "kedip_per_menit": 2.4,
+ "kedip_lama_frame_p50": 3.5,
+ "kedip_lama_s_p50": 0.117,
+ "ekspresi_ganti_per_menit": 7.5,
+ "wajah_ganti_per_menit": 12.2,
+ "wajah_ganti_lama_frame_p50": 3.0,
+ "wajah_ganti_1frame_frac": 0.355,
+ "jalan": {
+  "segmen": 5,
+  "segmen_periodik": 2,
+  "frek_kaki_hz_p50": 1.3383,
+  "bobbing_kepala_pct_tinggi_p50": 0.4349,
+  "durasi_segmen_p50": 1.8667
+ },
+ "blur_kontrol_arah_sama": 0.923,
+ "blur_par_perp": {
+  "0.5-2px720": [
+   0.847,
+   294
+  ],
+  "2-4px720": [
+   1.006,
+   666
+  ],
+  "4-8px720": [
+   0.945,
+   590
+  ],
+  "8-16px720": [
+   1.045,
+   390
+  ],
+  "16-64px720": [
+   0.943,
+   188
+  ]
+ }
+}
