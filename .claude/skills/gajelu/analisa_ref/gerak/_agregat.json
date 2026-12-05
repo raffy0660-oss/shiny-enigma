@@ -1,0 +1,592 @@
+[
+ {
+  "video": "1b9c82b1-AhaTik_kacaurus_fa6b0fbc-996a-4c8b-81f9-4aaa0238bee2_.mp4",
+  "fps": 30.03,
+  "dur": 114.2,
+  "cuts": 48,
+  "shot_p50": 2.26,
+  "gerak_per_detik_p50_p95": [
+   1.486,
+   5.131
+  ],
+  "area_bergerak_p50": 0.208,
+  "frame_bergerak": 2913,
+  "hold_ratio": 0.0024,
+  "dup_ratio": 0.0034,
+  "lag1_corr": 0.908,
+  "diam_total_ratio": 0.014,
+  "akselerasi_rel_p50": 0.781,
+  "jerk_rel_p50": 1.379,
+  "lonjakan_ratio": 0.0676,
+  "hf_di_atas_6Hz_p50": 0.389,
+  "n_stroke": 1850,
+  "stroke_durasi_p25_50_75": [
+   0.167,
+   0.266,
+   0.5
+  ],
+  "stroke_puncak_pos_p50": 0.46,
+  "stroke_puncak_per_rata_p50": 1.826,
+  "overshoot_ratio_gt10": 0.343,
+  "blur_par_perp_per_kecepatan": {
+   "0.5-2": [
+    0.965,
+    5346,
+    179.0
+   ],
+   "2-4": [
+    0.914,
+    8678,
+    165.0
+   ],
+   "4-8": [
+    0.837,
+    5578,
+    133.0
+   ],
+   "8-16": [
+    0.724,
+    2889,
+    105.0
+   ],
+   "16-64": [
+    0.672,
+    1377,
+    68.0
+   ]
+  },
+  "blur_kontrol_diam": 1.244,
+  "lap_diam": 343.0
+ },
+ {
+  "video": "4cbca7ef-AhaTik_kacaurus_8969024c-8d5d-4dc5-8025-c353c9aa8fbb_.mp4",
+  "fps": 30.03,
+  "dur": 361.9,
+  "cuts": 120,
+  "shot_p50": 2.9,
+  "gerak_per_detik_p50_p95": [
+   0.139,
+   2.954
+  ],
+  "area_bergerak_p50": 0.026,
+  "frame_bergerak": 3807,
+  "hold_ratio": 0.0323,
+  "dup_ratio": 0.0864,
+  "lag1_corr": 0.881,
+  "diam_total_ratio": 0.161,
+  "akselerasi_rel_p50": 0.3,
+  "jerk_rel_p50": 0.462,
+  "lonjakan_ratio": 0.0705,
+  "hf_di_atas_6Hz_p50": 0.183,
+  "n_stroke": 2216,
+  "stroke_durasi_p25_50_75": [
+   0.166,
+   0.266,
+   0.433
+  ],
+  "stroke_puncak_pos_p50": 0.456,
+  "stroke_puncak_per_rata_p50": 1.587,
+  "overshoot_ratio_gt10": 0.133,
+  "blur_par_perp_per_kecepatan": {
+   "0.5-2": [
+    0.921,
+    3309,
+    268.0
+   ],
+   "2-4": [
+    0.928,
+    4020,
+    345.0
+   ],
+   "4-8": [
+    0.881,
+    2748,
+    364.0
+   ],
+   "8-16": [
+    0.901,
+    2087,
+    316.0
+   ],
+   "16-64": [
+    0.906,
+    1933,
+    197.0
+   ]
+  },
+  "blur_kontrol_diam": 1.141,
+  "lap_diam": 275.0
+ },
+ {
+  "video": "61c4cbe9-AhaTik_kacaurus_429f8668-5bf3-4ebc-a6bf-f34346de021d_.mp4",
+  "fps": 30.03,
+  "dur": 114.7,
+  "cuts": 43,
+  "shot_p50": 2.6,
+  "gerak_per_detik_p50_p95": [
+   0.313,
+   4.049
+  ],
+  "area_bergerak_p50": 0.037,
+  "frame_bergerak": 1465,
+  "hold_ratio": 0.0239,
+  "dup_ratio": 0.0294,
+  "lag1_corr": 0.865,
+  "diam_total_ratio": 0.14,
+  "akselerasi_rel_p50": 0.809,
+  "jerk_rel_p50": 1.396,
+  "lonjakan_ratio": 0.073,
+  "hf_di_atas_6Hz_p50": 0.406,
+  "n_stroke": 1293,
+  "stroke_durasi_p25_50_75": [
+   0.133,
+   0.233,
+   0.4
+  ],
+  "stroke_puncak_pos_p50": 0.5,
+  "stroke_puncak_per_rata_p50": 1.78,
+  "overshoot_ratio_gt10": 0.349,
+  "blur_par_perp_per_kecepatan": {
+   "0.5-2": [
+    1.019,
+    2155,
+    167.0
+   ],
+   "2-4": [
+    0.934,
+    3193,
+    153.0
+   ],
+   "4-8": [
+    0.884,
+    2495,
+    188.0
+   ],
+   "8-16": [
+    0.832,
+    1582,
+    175.0
+   ],
+   "16-64": [
+    0.569,
+    796,
+    127.0
+   ]
+  },
+  "blur_kontrol_diam": 1.28,
+  "lap_diam": 242.0
+ },
+ {
+  "video": "90f7fa0e-AhaTik_kacaurus_f33a284d-4940-449e-8004-cac9137b6814_.mp4",
+  "fps": 30.03,
+  "dur": 256.0,
+  "cuts": 101,
+  "shot_p50": 2.5,
+  "gerak_per_detik_p50_p95": [
+   0.327,
+   3.495
+  ],
+  "area_bergerak_p50": 0.038,
+  "frame_bergerak": 3557,
+  "hold_ratio": 0.0394,
+  "dup_ratio": 0.0489,
+  "lag1_corr": 0.885,
+  "diam_total_ratio": 0.17,
+  "akselerasi_rel_p50": 0.328,
+  "jerk_rel_p50": 0.509,
+  "lonjakan_ratio": 0.0741,
+  "hf_di_atas_6Hz_p50": 0.227,
+  "n_stroke": 2409,
+  "stroke_durasi_p25_50_75": [
+   0.167,
+   0.266,
+   0.466
+  ],
+  "stroke_puncak_pos_p50": 0.442,
+  "stroke_puncak_per_rata_p50": 1.655,
+  "overshoot_ratio_gt10": 0.136,
+  "blur_par_perp_per_kecepatan": {
+   "0.5-2": [
+    1.021,
+    4097,
+    183.0
+   ],
+   "2-4": [
+    1.015,
+    5967,
+    212.0
+   ],
+   "4-8": [
+    0.94,
+    4337,
+    198.0
+   ],
+   "8-16": [
+    1.013,
+    3071,
+    176.0
+   ],
+   "16-64": [
+    0.961,
+    1882,
+    155.0
+   ]
+  },
+  "blur_kontrol_diam": 1.438,
+  "lap_diam": 207.0
+ },
+ {
+  "video": "a8306360-AhaTik_kacaurus_0a1d5b9a-1a7a-4fdf-bd0f-e085d3000829_.mp4",
+  "fps": 30.03,
+  "dur": 108.8,
+  "cuts": 34,
+  "shot_p50": 2.93,
+  "gerak_per_detik_p50_p95": [
+   0.096,
+   1.515
+  ],
+  "area_bergerak_p50": 0.019,
+  "frame_bergerak": 712,
+  "hold_ratio": 0.0323,
+  "dup_ratio": 0.0407,
+  "lag1_corr": 0.943,
+  "diam_total_ratio": 0.188,
+  "akselerasi_rel_p50": 0.35,
+  "jerk_rel_p50": 0.52,
+  "lonjakan_ratio": 0.084,
+  "hf_di_atas_6Hz_p50": 0.185,
+  "n_stroke": 414,
+  "stroke_durasi_p25_50_75": [
+   0.167,
+   0.233,
+   0.366
+  ],
+  "stroke_puncak_pos_p50": 0.5,
+  "stroke_puncak_per_rata_p50": 1.588,
+  "overshoot_ratio_gt10": 0.109,
+  "blur_par_perp_per_kecepatan": {
+   "0.5-2": [
+    0.91,
+    401,
+    234.0
+   ],
+   "2-4": [
+    0.941,
+    793,
+    272.0
+   ],
+   "4-8": [
+    0.888,
+    624,
+    217.0
+   ],
+   "8-16": [
+    0.868,
+    469,
+    198.0
+   ],
+   "16-64": [
+    0.839,
+    418,
+    57.0
+   ]
+  },
+  "blur_kontrol_diam": 1.176,
+  "lap_diam": 240.0
+ },
+ {
+  "video": "b87be9c7-AhaTik_kacaurus_5514294e-9561-40ea-884b-dce94f97c99e_.mp4",
+  "fps": 30.03,
+  "dur": 98.4,
+  "cuts": 42,
+  "shot_p50": 2.3,
+  "gerak_per_detik_p50_p95": [
+   0.312,
+   2.558
+  ],
+  "area_bergerak_p50": 0.049,
+  "frame_bergerak": 1647,
+  "hold_ratio": 0.0115,
+  "dup_ratio": 0.0237,
+  "lag1_corr": 0.931,
+  "diam_total_ratio": 0.137,
+  "akselerasi_rel_p50": 0.396,
+  "jerk_rel_p50": 0.635,
+  "lonjakan_ratio": 0.0634,
+  "hf_di_atas_6Hz_p50": 0.215,
+  "n_stroke": 817,
+  "stroke_durasi_p25_50_75": [
+   0.167,
+   0.3,
+   0.533
+  ],
+  "stroke_puncak_pos_p50": 0.455,
+  "stroke_puncak_per_rata_p50": 1.68,
+  "overshoot_ratio_gt10": 0.196,
+  "blur_par_perp_per_kecepatan": {
+   "0.5-2": [
+    0.988,
+    1914,
+    383.0
+   ],
+   "2-4": [
+    0.899,
+    2657,
+    410.0
+   ],
+   "4-8": [
+    0.853,
+    2029,
+    375.0
+   ],
+   "8-16": [
+    0.863,
+    1192,
+    373.0
+   ],
+   "16-64": [
+    0.903,
+    906,
+    269.0
+   ]
+  },
+  "blur_kontrol_diam": 1.001,
+  "lap_diam": 425.0
+ },
+ {
+  "video": "da72808e-AhaTik_kacaurus_838a69ff-33ac-45a0-8a8a-afeb92d72d55_.mp4",
+  "fps": 30.03,
+  "dur": 368.2,
+  "cuts": 137,
+  "shot_p50": 2.53,
+  "gerak_per_detik_p50_p95": [
+   0.801,
+   5.203
+  ],
+  "area_bergerak_p50": 0.124,
+  "frame_bergerak": 7471,
+  "hold_ratio": 0.0118,
+  "dup_ratio": 0.0193,
+  "lag1_corr": 0.905,
+  "diam_total_ratio": 0.078,
+  "akselerasi_rel_p50": 0.698,
+  "jerk_rel_p50": 1.226,
+  "lonjakan_ratio": 0.0709,
+  "hf_di_atas_6Hz_p50": 0.366,
+  "n_stroke": 5541,
+  "stroke_durasi_p25_50_75": [
+   0.166,
+   0.266,
+   0.466
+  ],
+  "stroke_puncak_pos_p50": 0.5,
+  "stroke_puncak_per_rata_p50": 1.792,
+  "overshoot_ratio_gt10": 0.313,
+  "blur_par_perp_per_kecepatan": {
+   "0.5-2": [
+    0.985,
+    12352,
+    190.0
+   ],
+   "2-4": [
+    0.927,
+    19333,
+    180.0
+   ],
+   "4-8": [
+    0.875,
+    13402,
+    156.0
+   ],
+   "8-16": [
+    0.794,
+    7529,
+    134.0
+   ],
+   "16-64": [
+    0.658,
+    4267,
+    113.0
+   ]
+  },
+  "blur_kontrol_diam": 1.16,
+  "lap_diam": 296.0
+ },
+ {
+  "video": "e9082f99-AhaTik_kacaurus_b4669d06-3aa3-4921-8741-7d37d4e58ce2_.mp4",
+  "fps": 30.03,
+  "dur": 133.4,
+  "cuts": 46,
+  "shot_p50": 2.7,
+  "gerak_per_detik_p50_p95": [
+   0.131,
+   2.056
+  ],
+  "area_bergerak_p50": 0.024,
+  "frame_bergerak": 1367,
+  "hold_ratio": 0.0307,
+  "dup_ratio": 0.0307,
+  "lag1_corr": 0.943,
+  "diam_total_ratio": 0.23,
+  "akselerasi_rel_p50": 0.323,
+  "jerk_rel_p50": 0.499,
+  "lonjakan_ratio": 0.079,
+  "hf_di_atas_6Hz_p50": 0.226,
+  "n_stroke": 766,
+  "stroke_durasi_p25_50_75": [
+   0.167,
+   0.266,
+   0.4
+  ],
+  "stroke_puncak_pos_p50": 0.4,
+  "stroke_puncak_per_rata_p50": 1.534,
+  "overshoot_ratio_gt10": 0.166,
+  "blur_par_perp_per_kecepatan": {
+   "0.5-2": [
+    1.023,
+    1555,
+    158.0
+   ],
+   "2-4": [
+    0.946,
+    2449,
+    210.0
+   ],
+   "4-8": [
+    0.857,
+    2185,
+    204.0
+   ],
+   "8-16": [
+    0.974,
+    1596,
+    118.0
+   ],
+   "16-64": [
+    0.841,
+    1056,
+    75.0
+   ]
+  },
+  "blur_kontrol_diam": 0.881,
+  "lap_diam": 260.0
+ },
+ {
+  "video": "ep4_p1_final.mp4",
+  "fps": 23.98,
+  "dur": 189.2,
+  "cuts": 120,
+  "shot_p50": 1.46,
+  "gerak_per_detik_p50_p95": [
+   1.666,
+   9.549
+  ],
+  "area_bergerak_p50": 0.32,
+  "frame_bergerak": 3345,
+  "hold_ratio": 0.0287,
+  "dup_ratio": 0.0096,
+  "lag1_corr": 0.672,
+  "diam_total_ratio": 0.407,
+  "akselerasi_rel_p50": 0.76,
+  "jerk_rel_p50": 1.279,
+  "lonjakan_ratio": 0.0816,
+  "hf_di_atas_6Hz_p50": 0.242,
+  "n_stroke": 3771,
+  "stroke_durasi_p25_50_75": [
+   0.208,
+   0.334,
+   0.625
+  ],
+  "stroke_puncak_pos_p50": 0.5,
+  "stroke_puncak_per_rata_p50": 1.965,
+  "overshoot_ratio_gt10": 0.307,
+  "blur_par_perp_per_kecepatan": {
+   "0.5-2": [
+    0.973,
+    9170,
+    144.0
+   ],
+   "2-4": [
+    0.98,
+    13694,
+    136.0
+   ],
+   "4-8": [
+    1.01,
+    8362,
+    136.0
+   ],
+   "8-16": [
+    1.023,
+    6607,
+    124.0
+   ],
+   "16-64": [
+    1.005,
+    4951,
+    110.0
+   ]
+  },
+  "blur_kontrol_diam": 1.093,
+  "lap_diam": 161.0
+ },
+ {
+  "video": "ep4_p3_final.mp4",
+  "fps": 23.98,
+  "dur": 196.2,
+  "cuts": 68,
+  "shot_p50": 2.88,
+  "gerak_per_detik_p50_p95": [
+   2.459,
+   11.442
+  ],
+  "area_bergerak_p50": 0.389,
+  "frame_bergerak": 3980,
+  "hold_ratio": 0.0113,
+  "dup_ratio": 0.0,
+  "lag1_corr": 0.929,
+  "diam_total_ratio": 0.121,
+  "akselerasi_rel_p50": 0.48,
+  "jerk_rel_p50": 0.725,
+  "lonjakan_ratio": 0.064,
+  "hf_di_atas_6Hz_p50": 0.153,
+  "n_stroke": 3013,
+  "stroke_durasi_p25_50_75": [
+   0.25,
+   0.375,
+   0.667
+  ],
+  "stroke_puncak_pos_p50": 0.5,
+  "stroke_puncak_per_rata_p50": 1.777,
+  "overshoot_ratio_gt10": 0.211,
+  "blur_par_perp_per_kecepatan": {
+   "0.5-2": [
+    0.995,
+    9428,
+    202.0
+   ],
+   "2-4": [
+    0.983,
+    15281,
+    203.0
+   ],
+   "4-8": [
+    0.961,
+    11011,
+    178.0
+   ],
+   "8-16": [
+    0.974,
+    8477,
+    150.0
+   ],
+   "16-64": [
+    0.85,
+    6808,
+    87.0
+   ]
+  },
+  "blur_kontrol_diam": 1.003,
+  "lap_diam": 253.0
+ }
+]

@@ -1,0 +1,72 @@
+{
+ "1b9c82b1": {
+  "kamera_diam": 0.44,
+  "gerak_sel_px720_per_s_p50": 73.4,
+  "p90": 263.7,
+  "kamera_px_s_p50": 10.7,
+  "kamera_px_s_p90": 70.8
+ },
+ "4cbca7ef": {
+  "kamera_diam": 0.535,
+  "gerak_sel_px720_per_s_p50": 134.5,
+  "p90": 739.6,
+  "kamera_px_s_p50": 8.4,
+  "kamera_px_s_p90": 21.4
+ },
+ "61c4cbe9": {
+  "kamera_diam": 0.48,
+  "gerak_sel_px720_per_s_p50": 109.2,
+  "p90": 365.3,
+  "kamera_px_s_p50": 9.2,
+  "kamera_px_s_p90": 26.3
+ },
+ "90f7fa0e": {
+  "kamera_diam": 0.386,
+  "gerak_sel_px720_per_s_p50": 152.8,
+  "p90": 582.0,
+  "kamera_px_s_p50": 11.4,
+  "kamera_px_s_p90": 43.6
+ },
+ "a8306360": {
+  "kamera_diam": 0.516,
+  "gerak_sel_px720_per_s_p50": 130.8,
+  "p90": 738.2,
+  "kamera_px_s_p50": 8.6,
+  "kamera_px_s_p90": 19.9
+ },
+ "b87be9c7": {
+  "kamera_diam": 0.446,
+  "gerak_sel_px720_per_s_p50": 92.9,
+  "p90": 320.0,
+  "kamera_px_s_p50": 10.4,
+  "kamera_px_s_p90": 61.6
+ },
+ "da72808e": {
+  "kamera_diam": 0.403,
+  "gerak_sel_px720_per_s_p50": 81.9,
+  "p90": 301.4,
+  "kamera_px_s_p50": 11.0,
+  "kamera_px_s_p90": 57.1
+ },
+ "e9082f99": {
+  "kamera_diam": 0.527,
+  "gerak_sel_px720_per_s_p50": 104.9,
+  "p90": 328.2,
+  "kamera_px_s_p50": 8.4,
+  "kamera_px_s_p90": 27.2
+ },
+ "ep4_p1_f": {
+  "kamera_diam": 0.179,
+  "gerak_sel_px720_per_s_p50": 153.6,
+  "p90": 689.7,
+  "kamera_px_s_p50": 28.3,
+  "kamera_px_s_p90": 231.7
+ },
+ "ep4_p3_f": {
+  "kamera_diam": 0.06,
+  "gerak_sel_px720_per_s_p50": 135.0,
+  "p90": 472.0,
+  "kamera_px_s_p50": 22.5,
+  "kamera_px_s_p90": 173.7
+ }
+}

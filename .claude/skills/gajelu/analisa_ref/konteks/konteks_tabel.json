@@ -1,0 +1,724 @@
+{
+ "stat": {
+  "n": 75,
+  "dengan_cut_2s": 72,
+  "cut_rel_p25_50_75": [
+   -0.53,
+   -0.17,
+   0.6
+  ],
+  "visual_sebelum_kata": 0.597,
+  "dalam_0_03s_sebelum": 0.208,
+  "dalam_0_06s_sesudah": 0.153,
+  "abs_le_05": 0.458,
+  "jenis": {
+   "aksi": 17,
+   "dialog": 6,
+   "gestur": 3,
+   "insert_benda": 14,
+   "insert_hp": 3,
+   "insert_kertas": 2,
+   "insert_teks": 1,
+   "reaksi": 6,
+   "tempat": 8,
+   "tokoh": 15
+  },
+  "cut_rel_per_jenis": {
+   "aksi": -0.25,
+   "dialog": -0.17,
+   "gestur": 0.03,
+   "insert_benda": -0.18,
+   "insert_hp": 1.16,
+   "insert_kertas": 0.22,
+   "insert_teks": 0.16,
+   "reaksi": -0.49,
+   "tempat": -0.26,
+   "tokoh": -0.13
+  },
+  "kepadatan": {
+   "a8306360": {
+    "dur": 108.8,
+    "cut_per_menit": 15.4,
+    "shot_p50": 3.03,
+    "shot_p90": 5.66,
+    "kata_per_detik": 2.02
+   },
+   "90f7fa0e": {
+    "dur": 256.0,
+    "cut_per_menit": 20.9,
+    "shot_p50": 2.72,
+    "shot_p90": 4.07,
+    "kata_per_detik": 2.24
+   },
+   "1b9c82b1": {
+    "dur": 114.2,
+    "cut_per_menit": 18.4,
+    "shot_p50": 2.8,
+    "shot_p90": 4.95,
+    "kata_per_detik": 2.21
+   },
+   "da72808e": {
+    "dur": 368.2,
+    "cut_per_menit": 19.7,
+    "shot_p50": 2.82,
+    "shot_p90": 4.63,
+    "kata_per_detik": 2.16
+   },
+   "b87be9c7": {
+    "dur": 98.4,
+    "cut_per_menit": 21.3,
+    "shot_p50": 2.43,
+    "shot_p90": 4.02,
+    "kata_per_detik": 2.14
+   },
+   "61c4cbe9": {
+    "dur": 114.7,
+    "cut_per_menit": 18.8,
+    "shot_p50": 2.9,
+    "shot_p90": 3.69,
+    "kata_per_detik": 2.11
+   },
+   "e9082f99": {
+    "dur": 133.4,
+    "cut_per_menit": 17.1,
+    "shot_p50": 2.9,
+    "shot_p90": 5.71,
+    "kata_per_detik": 2.12
+   },
+   "4cbca7ef": {
+    "dur": 361.9,
+    "cut_per_menit": 17.1,
+    "shot_p50": 3.0,
+    "shot_p90": 5.6,
+    "kata_per_detik": 2.0
+   }
+  }
+ },
+ "tabel": {
+  "b87be9c7": [
+   {
+    "t_kata": 4.0,
+    "kata": "sama",
+    "visual": "buku catatan 'info kakak 5000' memenuhi layar",
+    "jenis": "insert_kertas",
+    "cut_rel": 0.43,
+    "lokal_rel": -0.17
+   },
+   {
+    "t_kata": 7.12,
+    "kata": "bertiga",
+    "visual": "3 cowok jongkok di depan Lala (wide)",
+    "jenis": "aksi",
+    "cut_rel": -0.22,
+    "lokal_rel": 0.55
+   },
+   {
+    "t_kata": 10.84,
+    "kata": "takut",
+    "visual": "CU wajah Lala datar, tidak takut",
+    "jenis": "reaksi",
+    "cut_rel": -0.51,
+    "lokal_rel": -0.67
+   },
+   {
+    "t_kata": 12.3,
+    "kata": "nunjuk",
+    "visual": "Lala menunjuk ke dalam (lengan terangkat)",
+    "jenis": "gestur",
+    "cut_rel": 0.03,
+    "lokal_rel": 0.5
+   },
+   {
+    "t_kata": 13.98,
+    "kata": "bikin",
+    "visual": "CU Lala bicara 'infonya bapak'",
+    "jenis": "dialog",
+    "cut_rel": -0.15,
+    "lokal_rel": -0.08
+   },
+   {
+    "t_kata": 19.84,
+    "kata": "haji",
+    "visual": "flashback: Pak Haji + Joko di jalan",
+    "jenis": "tokoh",
+    "cut_rel": -1.67,
+    "lokal_rel": -0.64
+   },
+   {
+    "t_kata": 22.24,
+    "kata": "beneran",
+    "visual": "Pak Haji di meja menghitung",
+    "jenis": "aksi",
+    "cut_rel": -0.44,
+    "lokal_rel": -0.54
+   },
+   {
+    "t_kata": 24.12,
+    "kata": "rame",
+    "visual": "bengkel ramai (wide)",
+    "jenis": "tempat",
+    "cut_rel": -0.65,
+    "lokal_rel": -0.55
+   },
+   {
+    "t_kata": 26.88,
+    "kata": "naksirna",
+    "visual": "3 cowok berbaju kuning berderet",
+    "jenis": "tokoh",
+    "cut_rel": 1.82,
+    "lokal_rel": 0.89
+   },
+   {
+    "t_kata": 30.28,
+    "kata": "kuning",
+    "visual": "CU kaos kuning (insert badan)",
+    "jenis": "insert_benda",
+    "cut_rel": -0.35,
+    "lokal_rel": -0.58
+   },
+   {
+    "t_kata": 31.14,
+    "kata": "seragam",
+    "visual": "papan BENGKEL HAJI DADANG",
+    "jenis": "insert_teks",
+    "cut_rel": 0.16,
+    "lokal_rel": 0.73
+   },
+   {
+    "t_kata": 34.62,
+    "kata": "martabak",
+    "visual": "Pak Haji makan martabak",
+    "jenis": "aksi",
+    "cut_rel": -0.19,
+    "lokal_rel": -0.12
+   },
+   {
+    "t_kata": 38.22,
+    "kata": "ngetes",
+    "visual": "deret cowok + Pak Haji mengawasi",
+    "jenis": "aksi",
+    "cut_rel": -0.79,
+    "lokal_rel": -0.95
+   },
+   {
+    "t_kata": 40.76,
+    "kata": "nadia",
+    "visual": "Nadia keluar pintu bawa es teh",
+    "jenis": "tokoh",
+    "cut_rel": -0.49,
+    "lokal_rel": -0.06
+   },
+   {
+    "t_kata": 42.74,
+    "kata": "denger",
+    "visual": "CU Nadia, ekspresi",
+    "jenis": "reaksi",
+    "cut_rel": -0.17,
+    "lokal_rel": -0.64
+   },
+   {
+    "t": 44.3,
+    "kata": "lowongan",
+    "visual": "Pak Haji + Nadia bicara",
+    "jenis": "dialog",
+    "status": "kata tidak ditemukan"
+   },
+   {
+    "t_kata": 47.9,
+    "kata": "tiga",
+    "visual": "3 cowok dari belakang + Nadia",
+    "jenis": "tokoh",
+    "cut_rel": -0.47,
+    "lokal_rel": -0.7
+   },
+   {
+    "t_kata": 49.5,
+    "kata": "satu",
+    "visual": "gelas di tangan Nadia",
+    "jenis": "insert_benda",
+    "cut_rel": 0.93,
+    "lokal_rel": 0.13
+   },
+   {
+    "t_kata": 50.58,
+    "kata": "dikasihnya",
+    "visual": "Nadia memberi gelas ke Joko",
+    "jenis": "aksi",
+    "cut_rel": -0.15,
+    "lokal_rel": -0.05
+   },
+   {
+    "t_kata": 52.2,
+    "kata": "minggu",
+    "visual": "establishing bengkel sepi",
+    "jenis": "tempat",
+    "cut_rel": 0.1,
+    "lokal_rel": 0.17
+   },
+   {
+    "t_kata": 55.08,
+    "kata": "tinggal",
+    "visual": "Joko sendirian MS",
+    "jenis": "tokoh",
+    "cut_rel": 0.59,
+    "lokal_rel": 0.65
+   },
+   {
+    "t_kata": 57.98,
+    "kata": "item",
+    "visual": "Joko baju hitam",
+    "jenis": "insert_benda",
+    "cut_rel": 1.02,
+    "lokal_rel": -0.91
+   },
+   {
+    "t_kata": 58.36,
+    "kata": "duit",
+    "visual": "Pak Haji pegang uang",
+    "jenis": "aksi",
+    "cut_rel": 0.64,
+    "lokal_rel": 0.71
+   },
+   {
+    "t_kata": 61.26,
+    "kata": "buku",
+    "visual": "buku kas (insert kertas)",
+    "jenis": "insert_kertas",
+    "cut_rel": 0.01,
+    "lokal_rel": -0.03
+   },
+   {
+    "t_kata": 63.18,
+    "kata": "balik",
+    "visual": "serah uang 50 ribu ke tangan",
+    "jenis": "aksi",
+    "cut_rel": -0.58,
+    "lokal_rel": -0.05
+   },
+   {
+    "t_kata": 66.9,
+    "kata": "dibalikin",
+    "visual": "Lala pegang uang",
+    "jenis": "aksi",
+    "cut_rel": -1.1,
+    "lokal_rel": -0.9
+   },
+   {
+    "t_kata": 67.7,
+    "kata": "celengan",
+    "visual": "celengan ayam + tangan memasukkan koin",
+    "jenis": "insert_benda",
+    "cut_rel": 0.5,
+    "lokal_rel": 0.57
+   },
+   {
+    "t_kata": 73.04,
+    "kata": "mampir",
+    "visual": "Pak Haji + Joko berdampingan",
+    "jenis": "dialog",
+    "cut_rel": null,
+    "lokal_rel": 0.16
+   },
+   {
+    "t_kata": 75.26,
+    "kata": "apaan",
+    "visual": "Nadia malu di pintu",
+    "jenis": "reaksi",
+    "cut_rel": 0.07,
+    "lokal_rel": 0.97
+   },
+   {
+    "t_kata": 77.54,
+    "kata": "pulang",
+    "visual": "Joko jalan di jalan kampung (wide)",
+    "jenis": "aksi",
+    "cut_rel": -0.37,
+    "lokal_rel": -0.71
+   },
+   {
+    "t_kata": 78.64,
+    "kata": "ngejar",
+    "visual": "Lala lari mengejar",
+    "jenis": "aksi",
+    "cut_rel": 1.03,
+    "lokal_rel": 0.26
+   },
+   {
+    "t_kata": 79.84,
+    "kata": "info",
+    "visual": "Lala + Joko bicara",
+    "jenis": "dialog",
+    "cut_rel": -0.17,
+    "lokal_rel": -0.94
+   },
+   {
+    "t_kata": 83.4,
+    "kata": "Nadia",
+    "visual": "CU Lala bicara",
+    "jenis": "dialog",
+    "cut_rel": -0.17,
+    "lokal_rel": 0.7
+   },
+   {
+    "t_kata": 85.84,
+    "kata": "sukanya",
+    "visual": "CU Joko",
+    "jenis": "reaksi",
+    "cut_rel": -0.47,
+    "lokal_rel": 0.89
+   },
+   {
+    "t_kata": 88.98,
+    "kata": "itu",
+    "visual": "Joko + Lala jalan",
+    "jenis": "aksi",
+    "cut_rel": -0.18,
+    "lokal_rel": -0.11
+   },
+   {
+    "t_kata": 91.64,
+    "kata": "jam",
+    "visual": "jam dinding 6.50",
+    "jenis": "insert_benda",
+    "cut_rel": -0.47,
+    "lokal_rel": 0.89
+   },
+   {
+    "t_kata": 93.44,
+    "kata": "dikantin",
+    "visual": "Joko di kantin",
+    "jenis": "tempat",
+    "cut_rel": null,
+    "lokal_rel": -0.91
+   }
+  ],
+  "e9082f99": [
+   {
+    "t_kata": 2.86,
+    "kata": "satu",
+    "visual": "Joko jadi maskot ayam (kostum)",
+    "jenis": "tokoh",
+    "cut_rel": 0.41,
+    "lokal_rel": 0.47
+   },
+   {
+    "t_kata": 6.36,
+    "kata": "sebelah",
+    "visual": "maskot beruang di sebelah",
+    "jenis": "tokoh",
+    "cut_rel": -0.63,
+    "lokal_rel": -0.59
+   },
+   {
+    "t_kata": 8.04,
+    "kata": "beruangnya",
+    "visual": "CU maskot beruang 'Roti Madu'",
+    "jenis": "tokoh",
+    "cut_rel": -0.74,
+    "lokal_rel": -0.67
+   },
+   {
+    "t_kata": 10.56,
+    "kata": "sepatu",
+    "visual": "CU sepatu tua",
+    "jenis": "insert_benda",
+    "cut_rel": -1.09,
+    "lokal_rel": -0.99
+   },
+   {
+    "t_kata": 13.28,
+    "kata": "sepasang",
+    "visual": "sepatu sepasang di lantai",
+    "jenis": "insert_benda",
+    "cut_rel": -1.05,
+    "lokal_rel": 0.79
+   },
+   {
+    "t_kata": 14.82,
+    "kata": "pasar",
+    "visual": "sepatu dipakai (kaki jalan)",
+    "jenis": "insert_benda",
+    "cut_rel": 1.38,
+    "lokal_rel": -0.75
+   },
+   {
+    "t_kata": 16.62,
+    "kata": "kaki",
+    "visual": "kaki beruang dari dekat",
+    "jenis": "insert_benda",
+    "cut_rel": -0.42,
+    "lokal_rel": 0.28
+   },
+   {
+    "t_kata": 18.78,
+    "kata": "wawancara",
+    "visual": "ruang wawancara, sepatu",
+    "jenis": "tempat",
+    "cut_rel": -0.21,
+    "lokal_rel": -0.45
+   },
+   {
+    "t_kata": 20.74,
+    "kata": "copot",
+    "visual": "sol sepatu copot",
+    "jenis": "insert_benda",
+    "cut_rel": 1.86,
+    "lokal_rel": 0.69
+   },
+   {
+    "t_kata": 22.88,
+    "kata": "dilem",
+    "visual": "abah mengelem sepatu",
+    "jenis": "aksi",
+    "cut_rel": -0.28,
+    "lokal_rel": -0.21
+   },
+   {
+    "t_kata": 24.18,
+    "kata": "lepas",
+    "visual": "sepatu lepas lagi",
+    "jenis": "insert_benda",
+    "cut_rel": -0.01,
+    "lokal_rel": 0.42
+   },
+   {
+    "t_kata": 26.9,
+    "kata": "dapur",
+    "visual": "dapur + uang",
+    "jenis": "tempat",
+    "cut_rel": -1.0,
+    "lokal_rel": -0.7
+   },
+   {
+    "t_kata": 29.84,
+    "kata": "pernah",
+    "visual": "abah duduk sendirian",
+    "jenis": "tokoh",
+    "cut_rel": 1.83,
+    "lokal_rel": 0.49
+   },
+   {
+    "t_kata": 31.06,
+    "kata": "jumat",
+    "visual": "Joko di kamar malam",
+    "jenis": "tempat",
+    "cut_rel": 0.61,
+    "lokal_rel": -0.73
+   },
+   {
+    "t": 32.4,
+    "kata": "nelpon",
+    "visual": "layar HP panggilan 'Bos Ayam'",
+    "jenis": "insert_hp",
+    "status": "kata tidak ditemukan"
+   },
+   {
+    "t_kata": 37.9,
+    "kata": "digoreng",
+    "visual": "CU Joko reaksi",
+    "jenis": "reaksi",
+    "cut_rel": -1.4,
+    "lokal_rel": -0.47
+   },
+   {
+    "t_kata": 42.64,
+    "kata": "150",
+    "visual": "HP panggilan + angka",
+    "jenis": "insert_hp",
+    "cut_rel": 1.16,
+    "lokal_rel": -0.57
+   },
+   {
+    "t_kata": 45.48,
+    "kata": "sepatu",
+    "visual": "HP toko online sepatu Rp200.000",
+    "jenis": "insert_hp",
+    "cut_rel": 0.75,
+    "lokal_rel": 0.52
+   },
+   {
+    "t_kata": 48.42,
+    "kata": "200",
+    "visual": "harga di layar HP",
+    "jenis": "insert_hp",
+    "cut_rel": 1.25,
+    "lokal_rel": -0.39
+   },
+   {
+    "t_kata": 50.6,
+    "kata": "rame",
+    "visual": "CU Joko berpikir",
+    "jenis": "reaksi",
+    "cut_rel": -0.93,
+    "lokal_rel": -0.87
+   },
+   {
+    "t_kata": 53.14,
+    "kata": "janji",
+    "visual": "Joko CU",
+    "jenis": "dialog",
+    "cut_rel": 1.26,
+    "lokal_rel": -0.71
+   },
+   {
+    "t_kata": 56.78,
+    "kata": "beruang",
+    "visual": "flashback abu-abu abah",
+    "jenis": "tokoh",
+    "cut_rel": -0.61,
+    "lokal_rel": 0.95
+   },
+   {
+    "t_kata": 62.3,
+    "kata": "ngangguk",
+    "visual": "flashback Joko mengangguk",
+    "jenis": "gestur",
+    "cut_rel": -0.23,
+    "lokal_rel": 0.93
+   },
+   {
+    "t_kata": 67.22,
+    "kata": "izin",
+    "visual": "Joko CU di kamar",
+    "jenis": "dialog",
+    "cut_rel": -0.45,
+    "lokal_rel": -0.39
+   },
+   {
+    "t_kata": 71.28,
+    "kata": "kerja",
+    "visual": "Joko pegang sepatu (rencana)",
+    "jenis": "aksi",
+    "cut_rel": null,
+    "lokal_rel": -0.15
+   },
+   {
+    "t_kata": 74.6,
+    "kata": "mama",
+    "visual": "Mama CU",
+    "jenis": "tokoh",
+    "cut_rel": 0.47,
+    "lokal_rel": 0.2
+   },
+   {
+    "t_kata": 80.06,
+    "kata": "pagi",
+    "visual": "abah berangkat (wide rumah)",
+    "jenis": "tempat",
+    "cut_rel": -0.26,
+    "lokal_rel": -0.23
+   },
+   {
+    "t_kata": 83.36,
+    "kata": "karet",
+    "visual": "CU karet gelang",
+    "jenis": "insert_benda",
+    "cut_rel": -0.79,
+    "lokal_rel": -0.89
+   },
+   {
+    "t_kata": 85.48,
+    "kata": "lewat",
+    "visual": "jam dinding 8.05 + Joko",
+    "jenis": "insert_benda",
+    "cut_rel": -1.01,
+    "lokal_rel": 0.95
+   },
+   {
+    "t_kata": 86.02,
+    "kata": "aturan",
+    "visual": "maskot ayam di toko",
+    "jenis": "tokoh",
+    "cut_rel": 0.58,
+    "lokal_rel": 0.81
+   },
+   {
+    "t": 89.7,
+    "kata": "dua",
+    "visual": "mal, maskot di depan toko",
+    "jenis": "tempat",
+    "status": "kata tidak ditemukan"
+   },
+   {
+    "t_kata": 96.14,
+    "kata": "joget",
+    "visual": "maskot ayam bergoyang",
+    "jenis": "aksi",
+    "cut_rel": -1.64,
+    "lokal_rel": 0.99
+   },
+   {
+    "t_kata": 98.92,
+    "kata": "sambel",
+    "visual": "gerak ngulek",
+    "jenis": "aksi",
+    "cut_rel": 0.88,
+    "lokal_rel": -0.25
+   },
+   {
+    "t_kata": 99.96,
+    "kata": "ngajarin",
+    "visual": "maskot beruang + ayam",
+    "jenis": "tokoh",
+    "cut_rel": -0.16,
+    "lokal_rel": -0.19
+   },
+   {
+    "t_kata": 105.6,
+    "kata": "dino",
+    "visual": "maskot dino hijau",
+    "jenis": "tokoh",
+    "cut_rel": -0.13,
+    "lokal_rel": -0.1
+   },
+   {
+    "t_kata": 109.0,
+    "kata": "mol",
+    "visual": "mal buka (wide)",
+    "jenis": "tempat",
+    "cut_rel": -0.63,
+    "lokal_rel": -0.93
+   },
+   {
+    "t_kata": 112.36,
+    "kata": "berdiri",
+    "visual": "beruang berdiri di depan toko",
+    "jenis": "tokoh",
+    "cut_rel": 1.57,
+    "lokal_rel": 0.87
+   },
+   {
+    "t_kata": 115.84,
+    "kata": "jalan",
+    "visual": "beruang berjalan ke arah kamera",
+    "jenis": "aksi",
+    "cut_rel": 1.83,
+    "lokal_rel": -0.27
+   },
+   {
+    "t_kata": 116.96,
+    "kata": "tangannya",
+    "visual": "tangan beruang menjulur",
+    "jenis": "gestur",
+    "cut_rel": 0.71,
+    "lokal_rel": 0.77
+   },
+   {
+    "t_kata": 122.94,
+    "kata": "salam",
+    "visual": "ayam + beruang berhadapan",
+    "jenis": "aksi",
+    "cut_rel": -1.41,
+    "lokal_rel": 0.09
+   },
+   {
+    "t_kata": 129.1,
+    "kata": "abah",
+    "visual": "tangan abah (reveal)",
+    "jenis": "insert_benda",
+    "cut_rel": 1.9,
+    "lokal_rel": 0.07
+   }
+  ]
+ }
+}

@@ -22,3 +22,7 @@ Shot 4,12 s vs 2,63; 12,7 vs 21,9 shot/menit; 2,02 vs 0,98 kalimat/shot; CU 0 % 
 
 ## (d) Belum diketahui
 Rack focus dan orbit belum terbukti dari 2D. Pemetaan pembicara → CU baru tafsiran dari strip. `gjcam_uji.html` belum dirender di browser (diuji tertutup dengan proyeksi three.js + cv2).
+
+## Update 5 Des 2026 (v2, `resep-gerak-karakter.md`, `resep-bayangan.md`)
+- Kamera Kacaurus diam 49 % frame, p90 35 px/s @720; ep4 p3 diam 6 %, p90 174 px/s (7 px/frame = judder). Target: ≥ 40 % diam, p90 ≤ 40 px/s. Render 30 fps bila memungkinkan.
+- Bayangan: tint dingin-netral (G tidak turun), kontak per kaki warna tanah ×0,3, PCF radius 3, kurangi bercak daun di sekitar pembicara.

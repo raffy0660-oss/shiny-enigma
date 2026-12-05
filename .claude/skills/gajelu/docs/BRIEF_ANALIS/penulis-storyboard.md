@@ -26,3 +26,6 @@ Sumber: `_aggregate.json` dan `ana/*.json` (potongan + transkrip lama, 12 K + 8 
 - Letak punchline per video referensi: transkrip per kata dari analisa lama tidak tersimpan di disk (hanya kata/detik). Butuh transkrip ulang (ElevenLabs Scribe) untuk mengukur jarak jeda→punchline.
 - Struktur beat (hook, konflik, punchline, penutup) belum diukur per video.
 - Kata per detik untuk 14 video K lain (yang tidak masuk `_aggregate.json`).
+
+## Update 5 Des 2026 (v2, `resep-konteks-visual.md`)
+- 81 % frasa Kacaurus punya visual yang cocok; visual tiba median 0,17 s SEBELUM kata kunci; cut +0,26 s setelah frasa mulai; shot 2,4–3,0 s; insert benda CU ±2,6 s; HP/kertas boleh +0,2..1,2 s sesudah kata.

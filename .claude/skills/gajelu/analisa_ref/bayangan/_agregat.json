@@ -1,0 +1,100 @@
+{
+ "ep4": {
+  "frames": 70,
+  "edges": 13243,
+  "width_px1080_p25_50_75": [
+   3.24,
+   4.65,
+   11.8
+  ],
+  "width_px1080_bawah": [
+   3.18,
+   4.57,
+   10.29
+  ],
+  "frac_tajam_le2px1080": 0.017,
+  "frac_lunak_ge6px1080": 0.425,
+  "ratio_lit_shadow_p25_50_75": [
+   1.5,
+   1.8,
+   2.74
+  ],
+  "ratio_bawah_p50": 1.71,
+  "shadow_side_hex": "#4c3e40",
+  "lit_side_hex": "#675554",
+  "hue_shadow": 352.0,
+  "sat_shadow": 0.184,
+  "hue_lit": 4.0,
+  "sat_lit": 0.184,
+  "tint_shadow_over_lit": [
+   0.907,
+   0.914,
+   1.0
+  ],
+  "frame_width_p50_px1080": 10.42,
+  "garis": {
+   "line_frac_p50": 0.0038,
+   "line_per_strong_p50": 0.045
+  },
+  "kontak": {
+   "n": 16,
+   "darkness_p25_50_75": [
+    1.49,
+    1.83,
+    3.5
+   ],
+   "half_width_px1080_p50": 14.0,
+   "sat_p50": 0.245,
+   "hue_p50": 275.0
+  }
+ },
+ "kacaurus": {
+  "frames": 96,
+  "edges": 17328,
+  "width_px1080_p25_50_75": [
+   3.45,
+   5.97,
+   11.79
+  ],
+  "width_px1080_bawah": [
+   3.81,
+   6.62,
+   12.72
+  ],
+  "frac_tajam_le2px1080": 0.053,
+  "frac_lunak_ge6px1080": 0.498,
+  "ratio_lit_shadow_p25_50_75": [
+   1.47,
+   1.78,
+   2.63
+  ],
+  "ratio_bawah_p50": 1.73,
+  "shadow_side_hex": "#63605f",
+  "lit_side_hex": "#938381",
+  "hue_shadow": 16.0,
+  "sat_shadow": 0.039,
+  "hue_lit": 6.0,
+  "sat_lit": 0.122,
+  "tint_shadow_over_lit": [
+   0.826,
+   1.0,
+   0.992
+  ],
+  "frame_width_p50_px1080": 5.45,
+  "garis": {
+   "line_frac_p50": 0.0039,
+   "line_per_strong_p50": 0.055
+  },
+  "kontak": {
+   "n": 18,
+   "darkness_p25_50_75": [
+    1.0,
+    1.25,
+    3.4
+   ],
+   "half_width_px1080_p50": 18.0,
+   "sat_p50": 0.377,
+   "hue_p50": 36.0
+  }
+ }
+}
