@@ -475,7 +475,12 @@ export async function loadChar(name, { scale = 1.75, rotY = 0, donor = null, src
   { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
     gr.addColorStop(0, 'rgba(40,30,50,0.75)'); gr.addColorStop(0.55, 'rgba(40,30,50,0.35)'); gr.addColorStop(1, 'rgba(40,30,50,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
     const blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, fog: false }));
-    blob.rotation.x = -Math.PI / 2; blob.renderOrder = 1; C.blob = blob; }
+    blob.rotation.x = -Math.PI / 2; blob.renderOrder = 1; C.blob = blob;
+    // ?look=k2 (globalThis.LOOK_K2, 5 Des, sinematografer): kontak lembut ala Kacaurus: hijau-abu netral (bukan ungu), tengah ~0,27 (gelap kontak ~1,4x), jatuh cepat. Default MATI = tekstur lama persis.
+    const c2 = document.createElement('canvas'); c2.width = c2.height = 128; { const g2 = c2.getContext('2d'), gr2 = g2.createRadialGradient(64, 64, 0, 64, 64, 64);
+      gr2.addColorStop(0, 'rgba(58,62,48,0.30)'); gr2.addColorStop(0.35, 'rgba(58,62,48,0.19)'); gr2.addColorStop(0.7, 'rgba(58,62,48,0.05)'); gr2.addColorStop(1, 'rgba(58,62,48,0)'); g2.fillStyle = gr2; g2.fillRect(0, 0, 128, 128); }
+    const mapOld = blob.material.map, mapK2 = new THREE.CanvasTexture(c2);
+    blob.onBeforeRender = () => { const m = globalThis.LOOK_K2 === undefined ? /[?&]look=k2/.test(location.search) : globalThis.LOOK_K2; const w = m ? mapK2 : mapOld; if (blob.material.map !== w) blob.material.map = w; }; }
   // face plane, ray-cast onto the face surface (model space), parented to the Head bone
   const cfg = FACES[name];
   if (cfg && bones.Head) {

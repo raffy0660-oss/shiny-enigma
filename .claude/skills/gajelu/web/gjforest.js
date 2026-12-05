@@ -44,12 +44,24 @@ export const TOD_KEYS = [
 ];
 const NUMK = ['el', 'az', 'sunI', 'hemiI', 'fogNear', 'fogFar', 'rimI', 'exp', 'env', 'mist', 'shafts', 'glow', 'motes', 'sat', 'hk'];
 const COLK = ['sunCol', 'hemiSky', 'hemiGnd', 'fogCol', 'rim', 'skyTop', 'skyMid', 'skyLow', 'shLift', 'warm'];
+// ---- ?look=k2 (5 Des 2026, sinematografer): preset "oranye-kuning terang ala Kacaurus", bayangan hijau-biru netral (bukan ungu). Default MATI (Part 1-3 tidak berubah).
+//      Aktif lewat ?look=k2 atau globalThis.LOOK_K2 = true/false (untuk uji A/B di satu halaman). Semua angka di K2 (bisa diubah live: globalThis.K2 = {...}).
+export const K2 = globalThis.K2 = { sunI: 0.88, elMin: 25, sunCol: '#ffb878', hemiSky: '#8cb0ff', hemiGnd: '#9c8e80', hemiI: 1.5, env: 1.25, exp: 1.12, fogCol: '#f0d4b4', rimI: 0.8, shLift: '#061424', warm: '#fff0d0', shadowI: 0.8, aoBlend: 0.4,
+  gradeTint: [0.84, 1.0, 1.12], gradeTintW: 0.3, mulR: 1.07, mulG: 0.96, mulB: 0.88, top: [0.87, 0.85, 0.8], lift: [0.065, 0.068, 0.074], hk: 0.8, sat: 0.5 };
+export const LOOK_K2_ON = () => (globalThis.LOOK_K2 !== undefined ? !!globalThis.LOOK_K2 : /[?&]look=k2/.test(globalThis.location ? location.search : ''));
+const _k2c = (h) => new THREE.Color(h);
+function K2_TOD(T) {   // aktif di SEMUA t (halaman sample boleh memetakan waktu sendiri); bobot penuh = 1
+  const w = 1;
+  T.sunI = mix(T.sunI, T.sunI * K2.sunI, w); T.el = mix(T.el, Math.max(T.el, K2.elMin), w); T.sunCol.lerp(_k2c(K2.sunCol), w); T.hemiSky.lerp(_k2c(K2.hemiSky), w); T.hemiGnd.lerp(_k2c(K2.hemiGnd), w);
+  T.hemiI = mix(T.hemiI, T.hemiI * K2.hemiI, w); T.env = mix(T.env, T.env * K2.env, w); T.exp = mix(T.exp, T.exp * K2.exp, w); T.fogCol.lerp(_k2c(K2.fogCol), w); T.rimI = mix(T.rimI, T.rimI * K2.rimI, w);
+  T.shLift.lerp(_k2c(K2.shLift), w); T.warm.lerp(_k2c(K2.warm), w); T.k2 = w; }
 export function timeOfDay(t, keys = TOD_KEYS) {
   let i = 0; while (i < keys.length - 2 && keys[i + 1].t <= t) i++;
   const a = keys[i], b = keys[Math.min(i + 1, keys.length - 1)], u = b.t > a.t ? sstep(0, 1, (t - a.t) / (b.t - a.t)) : 0;
   const T = { t, name: u < 0.5 ? a.name : b.name, u };
   for (const k of NUMK) T[k] = mix(a[k], b[k], u);
   for (const k of COLK) T[k] = new THREE.Color().lerpColors(a[k], b[k], u);
+  if (LOOK_K2_ON()) K2_TOD(T);
   const el = T.el * DEG, az = T.az * DEG; T.sunDir = V3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).normalize();
   return T;
 }
@@ -60,13 +72,13 @@ export function timeOfDay(t, keys = TOD_KEYS) {
 //  Pakai:  const pass = new ShaderPass(FOREST_GRADE());  ...  tiap frame setelah F.update:  applyForestGrade(pass.uniforms, T);  (sebelum OutputPass)
 // =====================================================================================================================================
 export const FOREST_GRADE = () => ({
-  uniforms: { tDiffuse: { value: null }, warm: { value: new THREE.Color(1, 1, 1) }, shLift: { value: new THREE.Color(0, 0, 0) }, sat: { value: 0.85 }, hk: { value: 0.72 }, hs: { value: 0.8 }, sk: { value: 0.62 }, lift: { value: V3(0.04, 0.045, 0.065) }, top: { value: V3(0.84, 0.83, 0.81) }, vig: { value: 0.18 }, sc: { value: 0.10 } },
+  uniforms: { tDiffuse: { value: null }, warm: { value: new THREE.Color(1, 1, 1) }, shLift: { value: new THREE.Color(0, 0, 0) }, sat: { value: 0.85 }, hk: { value: 0.72 }, hs: { value: 0.8 }, sk: { value: 0.62 }, lift: { value: V3(0.04, 0.045, 0.065) }, top: { value: V3(0.84, 0.83, 0.81) }, vig: { value: 0.18 }, sc: { value: 0.10 }, k2: { value: 0 }, k2Tint: { value: V3(.94, 1., 1.03) }, k2Mul: { value: V3(1.07, 1.03, .88) } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
-  fragmentShader: `uniform sampler2D tDiffuse; uniform vec3 warm, shLift, lift, top; uniform float sat, hk, hs, sk, vig, sc; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform vec3 warm, shLift, lift, top; uniform float sat, hk, hs, sk, vig, sc, k2; uniform vec3 k2Tint, k2Mul; varying vec2 vUv;
     void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; float l = dot(c, vec3(.299,.587,.114));
-      c = mix(c, c * vec3(.95,1.0,1.07), smoothstep(.55, 0., l) * .35);
+      c = mix(c, c * mix(vec3(.95,1.0,1.07), k2Tint, k2), smoothstep(.55, 0., l) * mix(.35, .45, k2));
       c = mix(c, c * vec3(1.03,1.0,.96), smoothstep(.35, 1., l) * .4);
-      c *= warm;
+      c *= warm; c *= mix(vec3(1.), k2Mul, k2 * smoothstep(.12, .45, l));      // k2: tengah-terang makin kuning-oranye, bayangan dalam tidak ikut (tidak jadi magenta)
       float wm = clamp((c.r - c.b) / max(max(c.r, c.g), .001), 0., 1.);
       c = mix(vec3(l), c, 1. + (mix(2.5, 1.3, wm) - 1.) * sk * (sat / .85) * (1. - smoothstep(.5, .85, l) * .8));
       { vec3 hi = max(c - hk, 0.); c = min(c, vec3(hk)) + hi / (1. + hi * hs); }
@@ -75,7 +87,11 @@ export const FOREST_GRADE = () => ({
       c += shLift * 0.8 * smoothstep(.5, 0., l);
       vec2 q = vUv - .5; q.x *= .75; c *= 1. - smoothstep(.45, .95, length(q)) * vig;
       gl_FragColor = vec4(c, 1.); }` });
-export function applyForestGrade(u, T) { u.warm.value.copy(T.grade.warm); u.shLift.value.copy(T.grade.shLift); u.sat.value = T.grade.sat; u.hk.value = 0.72; }
+export function applyForestGrade(u, T) { u.warm.value.copy(T.grade.warm); u.shLift.value.copy(T.grade.shLift); u.sat.value = T.grade.sat; u.hk.value = 0.72;
+  const on = LOOK_K2_ON(), k = on ? (T.k2 || 0) : 0; u.k2.value = k;   // 0 = persis seperti sebelumnya
+  if (on) { u.k2Tint.value.set(...K2.gradeTint); u.k2Mul.value.set(K2.mulR, K2.mulG, K2.mulB); u.hk.value = mix(0.72, K2.hk, k); u.sat.value = mix(T.grade.sat, K2.sat, k); u.top.value.set(...[0, 1, 2].map((i) => mix([0.84, 0.83, 0.81][i], K2.top[i], k))); u.lift.value.set(...[0, 1, 2].map((i) => mix([0.04, 0.045, 0.065][i], K2.lift[i], k))); }
+  else { u.top.value.set(0.84, 0.83, 0.81); u.lift.value.set(0.04, 0.045, 0.065); }
+  const ao = globalThis.AO_REF; if (ao) { if (ao._b0 === undefined) ao._b0 = ao.blendIntensity; ao.blendIntensity = on ? mix(ao._b0, K2.aoBlend, k) : ao._b0; } }
 
 // =====================================================================================================================================
 //  tekstur kanvas (daun, pakis, bambu, keladi, rumput, simbol) - seed tetap
@@ -389,7 +405,7 @@ export async function buildForest(opts = {}) {
     camera.updateMatrixWorld(); camera.getWorldPosition(_v); camera.getWorldDirection(_f);
     // matahari + bayangan (kotak bayangan mengikuti titik pandang, dibulatkan 0,5 m)
     const fc = focus ? _t.copy(focus) : _t.copy(_v).addScaledVector(_f, 12); fc.set(Math.round(fc.x * 2) / 2, Math.round(Math.max(fc.y, 0) * 2) / 2, Math.round(fc.z * 2) / 2);
-    sun.target.position.copy(fc); sun.position.copy(fc).addScaledVector(sd, 110); sun.target.updateMatrixWorld(); sun.color.copy(T.sunCol); sun.intensity = T.sunI;
+    sun.target.position.copy(fc); sun.position.copy(fc).addScaledVector(sd, 110); sun.target.updateMatrixWorld(); sun.color.copy(T.sunCol); sun.intensity = T.sunI; sun.shadow.intensity = LOOK_K2_ON() ? mix(1, K2.shadowI, T.k2 || 0) : 1;
     hemi.color.copy(T.hemiSky); hemi.groundColor.copy(T.hemiGnd); hemi.intensity = T.hemiI; if (o.scene) { o.scene.environmentIntensity = T.env; o.scene.environmentRotation.set(0, T.az * DEG, 0); }
     // rim dingin mengikuti kamera (di belakang subjek, dari sisi kamera)
     { const dir = _v.set(_f.x, 0, _f.z).normalize(), side = V3(-dir.z, 0, dir.x); rim.position.copy(fc).addScaledVector(dir, 7).addScaledVector(side, 2.2).add(V3(0, 4.5, 0)); rim.target.position.copy(fc); rim.target.updateMatrixWorld(); rim.color.copy(T.rim); rim.intensity = T.rimI; camera.getWorldPosition(_v); }
