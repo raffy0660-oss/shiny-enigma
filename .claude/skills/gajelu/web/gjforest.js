@@ -100,7 +100,7 @@ const texSymbol = () => canvasTex(256, 256, (g, w, h) => { g.clearRect(0, 0, w, 
 //  pembangun kartu daun (satu geometri per tekstur) dan bahan bergoyang + tembus cahaya
 // =====================================================================================================================================
 function Cards() { const P = [], N = [], C = [], U = [], S = [], I = []; let n = 0; const sq = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
-  return { add(c, r, u, nrm, col, s0, s1, flip) { for (let k = 0; k < 4; k++) { const [a, b] = sq[k]; P.push(c.x + r.x * a + u.x * b, c.y + r.y * a + u.y * b, c.z + r.z * a + u.z * b); N.push(nrm.x, nrm.y, nrm.z); C.push(col.r, col.g, col.b); U.push(flip ? 1 - (a + 1) / 2 : (a + 1) / 2, (b + 1) / 2); S.push(b > 0 ? s1 : s0); }
+  return { off: false, add(c, r, u, nrm, col, s0, s1, flip) { if (this.off) return; for (let k = 0; k < 4; k++) { const [a, b] = sq[k]; P.push(c.x + r.x * a + u.x * b, c.y + r.y * a + u.y * b, c.z + r.z * a + u.z * b); N.push(nrm.x, nrm.y, nrm.z); C.push(col.r, col.g, col.b); U.push(flip ? 1 - (a + 1) / 2 : (a + 1) / 2, (b + 1) / 2); S.push(b > 0 ? s1 : s0); }
       I.push(n, n + 1, n + 2, n, n + 2, n + 3); n += 4; },
     get count() { return n / 4; },
     geo() { if (!n) return null; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
@@ -127,7 +127,7 @@ const paint = (g, c, f = (i) => 1, sw = null) => { const n = g.attributes.positi
 //  modul utama
 // =====================================================================================================================================
 export async function buildForest(opts = {}) {
-  const o = { seed: 7, quality: 1, scene: null, renderer: null, beringin: true, beringinHeight: 9, keys: TOD_KEYS, shadow: 2048, shadowR: 30, ...opts };
+  const o = { seed: 7, quality: 1, scene: null, renderer: null, beringin: true, beringinHeight: 9, keys: TOD_KEYS, shadow: 2048, shadowR: 30, stageClear: [], ...opts };      // stageClear: [[z0, z1, lat]] = zona jalur tanpa pakis/keladi/rumput/semak (panggung tokoh Part 3); aliran RNG TIDAK berubah (kartu hanya tidak dipasang)
   const rn = rng(o.seed * 7919 + 13), group = new THREE.Group(); group.name = 'forest';
   const U = { uT: { value: 0 }, uSunV: { value: V3(0, 1, 0) }, uSunCol: { value: Col('#ffd8a6') } };
 
@@ -162,6 +162,7 @@ export async function buildForest(opts = {}) {
 
   // ---------- daftar tempat (RNG ber-seed) ----------
   const poolZone = (x, z) => Math.hypot(x, z) < R * 1.45;
+  const stageFree = (x, z) => o.stageClear.some(([z0, z1, lat]) => z >= z0 && z <= z1 && pathD(x, z) < lat);
   const clearing = (x, z) => Math.abs(x) < 11 && z > 5.5 && z < 16;                    // area berdiri tokoh + kamera kolam: tanaman tinggi dilarang
   const sight = (x, z) => z < 20 && Math.abs(x) < 6.8;                                 // garis pandang ke air terjun dari tepi kolam
   const placed = [];                                                                   // pohon yang sudah ditempatkan (jarak minimal)
@@ -211,8 +212,9 @@ export async function buildForest(opts = {}) {
   addTree(gx - 3.0, GZ + 0.5, 12, 0.34, 4.2, { minD: 0.1 }); addTree(gx + 4.4, GZ - 2.0, 9.5, 0.26, 3.6, { minD: 0.1 });
   addTree(gx + 0.3, GZ - 11, 5.5, 0.2, 3.0, { minD: 0.1 });                                      // pohon kecil di sumbu: memotong pandangan sampai kamera lewat
   // --- semak rendah di bawah tajuk ---
-  for (let i = 0; i < Math.round(80 * o.quality); i++) { const s = spot([-36, 36], [8, 80], 0, (x, z) => poolZone(x, z) || clearing(x, z) || sight(x, z) || (z > 12 && pathD(x, z) < 1.2), 20); if (!s) continue; const y = heightAt(s[0], s[1]);
+  for (let i = 0; i < Math.round(80 * o.quality); i++) { const s = spot([-36, 36], [8, 80], 0, (x, z) => poolZone(x, z) || clearing(x, z) || sight(x, z) || (z > 12 && pathD(x, z) < 1.2), 20); if (!s) continue; const y = heightAt(s[0], s[1]); CAN.off = stageFree(s[0], s[1]);
     for (let q = 0; q < 3; q++) canopyClump(s[0] + (rn() - 0.5) * 0.8, y + 0.55 + rn() * 0.4, s[1] + (rn() - 0.5) * 0.8, 1.2, 5, 0.62 + rn() * 0.3, 0.2 + rn() * 0.3, 0.30); }
+  CAN.off = false;
 
   // --- bambu: rumpun di kedua sisi jalur (batang bersegmen + kartu daun) ---
   const stalkGeos = [];
@@ -230,21 +232,25 @@ export async function buildForest(opts = {}) {
   // --- pakis, keladi, rumput ---
   const seeFree = (x, z) => poolZone(x, z) || (z > 12 && pathD(x, z) < 0.55);
   for (let i = 0; i < Math.round(220 * o.quality); i++) { let x, z; if (i % 3) { z = 10 + rn() * 66; x = pathX(z) + (rn() < 0.5 ? -1 : 1) * (0.9 + Math.pow(rn(), 1.6) * 7); } else { x = (rn() - 0.5) * 70; z = 6 + rn() * 74; }
-    if (seeFree(x, z) || (clearing(x, z) && Math.abs(x) < 4.5) || sight(x, z) && Math.abs(x) < 3) continue; const y = heightAt(x, z), sc = 0.7 + rn() * 0.7, hv = rn(), nF = 6;
+    if (seeFree(x, z) || (clearing(x, z) && Math.abs(x) < 4.5) || sight(x, z) && Math.abs(x) < 3) continue; const y = heightAt(x, z), sc = 0.7 + rn() * 0.7, hv = rn(), nF = 6; FERN.off = stageFree(x, z);
     for (let q = 0; q < nF; q++) { const a = (q + rn() * 0.5) / nF * 6.283, L = (0.8 + rn() * 0.5) * sc, tilt = 0.55 + rn() * 0.5, dir = V3(Math.cos(a), 0, Math.sin(a)), up = V3(0, 1, 0), mid = V3(x, y + 0.08, z).addScaledVector(dir, L * 0.5).addScaledVector(up, L * 0.4 * tilt);
       const rt = V3(-dir.z, 0, dir.x).multiplyScalar(0.2 * sc), uu = dir.clone().multiplyScalar(L * 0.5).addScaledVector(up, L * 0.4 * tilt); FERN.add(mid, rt, uu, V3(0, 1, 0).addScaledVector(dir, 0.3).normalize(), leafCol(0.27, 0.5 + 0.4 * hv, rn()), 0.1, 0.9, false); } }
+  FERN.off = false;
   for (let i = 0; i < Math.round(36 * o.quality); i++) { let x, z; if (i % 2) { z = 12 + rn() * 50; x = pathX(z) + (rn() < 0.5 ? -1 : 1) * (1.6 + rn() * 5); } else { x = (rn() - 0.5) * 60; z = 4 + rn() * 60; }
-    if (seeFree(x, z) || clearing(x, z) || sight(x, z)) continue; const y = heightAt(x, z); const nl = 2 + (rn() * 2) | 0;
+    if (seeFree(x, z) || clearing(x, z) || sight(x, z)) continue; const y = heightAt(x, z); const nl = 2 + (rn() * 2) | 0; KEL.off = stageFree(x, z);
     for (let q = 0; q < nl; q++) { const a = rn() * 6.283, st = 0.45 + rn() * 0.55, sz = 0.36 + rn() * 0.3, px = x + Math.cos(a) * 0.3, pz = z + Math.sin(a) * 0.3, dir = V3(Math.cos(a), 0, Math.sin(a)), tilt = 0.6 + rn() * 0.5;
-      const stalkG = paint(taperedTube([V3(px, y, pz), V3(px + dir.x * 0.1, y + st * 0.6, pz + dir.z * 0.1), V3(px + dir.x * 0.25, y + st, pz + dir.z * 0.25)], 0.012, 0.008, 3, 3), Col('#5d7f3e'), () => 1, () => 0.3); rootGeos.push(stalkG);
+      const stalkG = paint(taperedTube([V3(px, y, pz), V3(px + dir.x * 0.1, y + st * 0.6, pz + dir.z * 0.1), V3(px + dir.x * 0.25, y + st, pz + dir.z * 0.25)], 0.012, 0.008, 3, 3), Col('#5d7f3e'), () => 1, () => 0.3); if (!KEL.off) rootGeos.push(stalkG);
       const c = V3(px + dir.x * (0.25 + sz * 0.45), y + st + sz * 0.2, pz + dir.z * (0.25 + sz * 0.45)), rt = V3(-dir.z, 0, dir.x).multiplyScalar(sz), uu = dir.clone().multiplyScalar(sz * 0.95).addScaledVector(V3(0, 1, 0), tilt * sz * 0.35);
       KEL.add(c, rt, uu, V3(0, 1, 0), leafCol(0.30, 0.5 + rn() * 0.3, rn()), 0.2, 0.6, false); } }
-  for (let i = 0; i < Math.round(280 * o.quality); i++) { const z = 8 + rn() * 70, x = pathX(z) + (rn() < 0.5 ? -1 : 1) * (0.7 + rn() * 2.4); if (seeFree(x, z) || (clearing(x, z) && Math.abs(x) < 4.5)) continue; const y = heightAt(x, z), sz = 0.28 + rn() * 0.26, a = rn() * 3.14;
+  KEL.off = false;
+  for (let i = 0; i < Math.round(280 * o.quality); i++) { const z = 8 + rn() * 70, x = pathX(z) + (rn() < 0.5 ? -1 : 1) * (0.7 + rn() * 2.4); if (seeFree(x, z) || (clearing(x, z) && Math.abs(x) < 4.5)) continue; const y = heightAt(x, z), sz = 0.28 + rn() * 0.26, a = rn() * 3.14; GRS.off = stageFree(x, z);
     for (let q = 0; q < 2; q++) { const aa = a + q * 1.57, rt = V3(Math.cos(aa), 0, Math.sin(aa)).multiplyScalar(sz * 0.6); GRS.add(V3(x, y + sz, z), rt, V3(0, sz, 0), V3(0, 1, 0), leafCol(0.24, 0.5, rn()), 0, 0.9, false); } }
+  GRS.off = false;
   // --- foreground di sepanjang jalur: daun menggantung rendah (kamera susur melewati, bagian dari "foreground daun") ---
-  for (let i = 0; i < Math.round(26 * o.quality); i++) { const z = 34 + rn() * 34, sd = rn() < 0.5 ? -1 : 1, x = pathX(z) + sd * (1.3 + rn() * 1.4), y = heightAt(x, z) + 1.0 + rn() * 1.5;
+  for (let i = 0; i < Math.round(26 * o.quality); i++) { const z = 34 + rn() * 34, sd = rn() < 0.5 ? -1 : 1, x = pathX(z) + sd * (1.3 + rn() * 1.4), y = heightAt(x, z) + 1.0 + rn() * 1.5; KEL.off = stageFree(x, z);
     for (let q = 0; q < 3; q++) { const sz = 0.26 + rn() * 0.2, a = rn() * 6.283, rt = V3(Math.cos(a), 0.15, Math.sin(a)).multiplyScalar(sz), uu = V3(-Math.sin(a) * 0.3, -1, Math.cos(a) * 0.3).normalize().multiplyScalar(sz * 1.2);
       KEL.add(V3(x + (rn() - 0.5) * 0.5, y, z + (rn() - 0.5) * 0.5), rt, uu, V3(0, 1, 0), leafCol(0.29, 0.6, rn()), 0.4, 0.9, rn() < 0.5); } }
+  KEL.off = false;
   // gerbang: daun besar menggantung di kedua sisi jalur di z=gerbang (kamera lewat di tengah)
   for (let sd of [-1, 1]) for (let q = 0; q < 5; q++) { const z = GZ + 1.8 - q * 0.9 + rn() * 0.5, x = pathX(z) + sd * (1.15 + rn() * 0.5), y = heightAt(x, z) + 0.9 + rn() * 1.6, sz = 0.3 + rn() * 0.22, a = rn() * 6.283;
     KEL.add(V3(x, y, z), V3(Math.cos(a) * sz, 0.1, Math.sin(a) * sz), V3(-Math.sin(a) * 0.35, -1, Math.cos(a) * 0.35).normalize().multiplyScalar(sz * 1.2), V3(0, 1, 0), leafCol(0.29, 0.6, rn()), 0.5, 0.95, rn() < 0.5); }

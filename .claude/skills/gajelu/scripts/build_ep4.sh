@@ -9,10 +9,11 @@ cd "$(dirname "$0")/../web" || exit 1
 mkdir -p /tmp/ep4chk
 build() { p="$1"; out="$2"; shift 2
   HEAD="$(sed "s#^const Q = new URLSearchParams(location.search);#const Q = new URLSearchParams(location.search); globalThis.EP4 = true; globalThis.PART = $p; globalThis.EXTRA_CLEAR = [[-6.0, -18.0, 4.5], [-3.5, -16.5, 3.5], [-4.2, -15.6, 3.0], [8, -17, 5]];#" _head5.js)"
+  [ "$p" = 3 ] && HEAD="$(printf '%s' "$HEAD" | python3 -I -c "import sys;s=sys.stdin.read();f=open('ep4/p3_flags.js').read();i=s.index('const Q = new URLSearchParams');sys.stdout.write(s[:i]+f+chr(10)+s[i:])")"       # Part 3: paket anti-bug default ON (ep4/p3_flags.js)
   HELP="$(awk '/^\/\/ ---- acting helpers/{f=1} f' _main20_a.js | sed "s#EP2 ? 'audio2/ep2_words.json' : 'audio/vo_words.json'#'audio4/part$p""_words.json'#")"
   { echo "$HEAD"; cat _ep4_a.js; echo "$HELP"; cat _ep4_b.js; for f in "$@"; do cat "$f"; done; cat _ep4_z.js; } > "$out"
   python3 -I -c "import sys;s=open(sys.argv[1]).read();open(sys.argv[2],'w').write(s[s.index('<script type=\"module\">')+22:s.rindex('</script>')])" "$out" "/tmp/ep4chk/$out.mjs" && node --check "/tmp/ep4chk/$out.mjs" || { echo "SYNTAX ERROR in $out"; return 1; }
   echo "web/$out built from $*"; }
-part() { p="$1"; shift; files=$(ls ep4/p${p}_s*.js 2>/dev/null); common=""; [ -f ep4/p${p}_common.js ] && common="ep4/p${p}_common.js"; [ -z "$files" ] && { echo "part $p: no scene files yet (ep4/p${p}_s*.js), skipped"; return 0; }
+part() { p="$1"; shift; files=$(ls ep4/p${p}_s*.js 2>/dev/null); common=""; [ "$p" -gt 1 ] && common="ep4/p1_common.js"; [ -f ep4/p${p}_common.js ] && common="$common ep4/p${p}_common.js"; [ -z "$files" ] && { echo "part $p: no scene files yet (ep4/p${p}_s*.js), skipped"; return 0; }
   if [ $# -eq 0 ]; then build "$p" "ep4_p$p.html" $common $files; else for n in "$@"; do build "$p" "ep4_p${p}_s$n.html" $common "ep4/p${p}_s$n.js"; done; fi; }
 if [ "$1" = "all" ]; then for p in 1 2 3; do part $p; done; else p="$1"; shift; part "$p" "$@"; fi
