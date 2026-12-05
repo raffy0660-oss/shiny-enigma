@@ -13,7 +13,7 @@ const donor = { donor: 'satria', srcRotY: -Math.PI / 2 };
 const EP2 = false;
 ao.blendIntensity = 0.6; ao.updateGtaoMaterial({ radius: 0.18, distanceExponent: 1.5, thickness: 0.6, scale: 1.0, samples: 24 }); ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 12, rings: 3, samples: 24 });
 dof.uniforms.maxblur.value = 0.0045;
-globalThis.AO_REF = ao;      // dipakai gjforest.applyForestGrade untuk ?look=k2 (kepekatan AO lebih ringan); default tidak mengubah apa pun
+globalThis.AO_REF = ao; globalThis.DOF_REF = dof;      // dipakai gjforest.applyForestGrade untuk ?look=k2 (kepekatan AO lebih ringan); default tidak mengubah apa pun
 
 // ---------------- TUNE: the whole light + grade recipe of ep4 (defaults = calm Kacaurus; analyst recipe overrides these numbers) ----------------
 const TD = {   // defaults = "ep4 awal" table of docs/BRIEF_ANALIS/resep-cahaya-ep4.md (analyst, 2 Des): untested guesses, tune with stills + scripts/ukur_cahaya.py
@@ -51,7 +51,7 @@ const { reachPalm, reachWeighted, resetStretch, buildCollider, placeInPalm, grip
 const sat = await loadChar('satria'), ucup = await loadChar('ucup', { ...donor, scale: 1.38 }), rey = await loadChar('reyhan', { rotY: -Math.PI / 2 }), adit = await loadChar('adit'), budi = await loadChar('budi', donor);
 const mawar = await loadChar('mawar', { scale: 1.65 }), amba = await loadChar('amba', { ...donor, scale: 1.8 });      // amba = PEMILIK RUMAH (caption label is a role, never "PAK AMBA")
 if (!amba.setFace) amba.setFace = () => {};
-const CAST = [sat, ucup, rey, adit, budi, mawar, amba];
+const CAST = [sat, ucup, rey, adit, budi, mawar, amba]; globalThis.CAST_REF = CAST;
 const { installHands, setHand, setHandMix, handAnim, pinchPoint, tipWorld } = await import('./gjhand.js'); for (const C of CAST) installHands(C);      // tangan voxel berjari (3 Des, gjhand.js); ?nohands=1 mematikan
 { const { installFeet } = await import('./gjfeet.js'); for (const C of CAST) installFeet(C); }      // kaki/sepatu voxel buatan sendiri (4 Des, gjfeet.js): default MATI, ?feet=1 menyalakan, ?nofeet=1 mematikan
 { const { installArms } = await import('./gjarms.js'); for (const C of CAST) installArms(C); }      // lengan kaku (4 Des, gjarms.js): default MATI, ?arms=rigid menyalakan (juga membatasi jangkauan = panjang asli), ?noarms=1 mematikan

@@ -96,7 +96,7 @@ const donor = { donor: 'satria', srcRotY: -Math.PI / 2 };
 const EP2 = false;
 ao.blendIntensity = 0.6; ao.updateGtaoMaterial({ radius: 0.18, distanceExponent: 1.5, thickness: 0.6, scale: 1.0, samples: 24 }); ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 12, rings: 3, samples: 24 });
 dof.uniforms.maxblur.value = 0.0045;
-globalThis.AO_REF = ao;      // dipakai gjforest.applyForestGrade untuk ?look=k2 (kepekatan AO lebih ringan); default tidak mengubah apa pun
+globalThis.AO_REF = ao; globalThis.DOF_REF = dof;      // dipakai gjforest.applyForestGrade untuk ?look=k2 (kepekatan AO lebih ringan); default tidak mengubah apa pun
 
 // ---------------- TUNE: the whole light + grade recipe of ep4 (defaults = calm Kacaurus; analyst recipe overrides these numbers) ----------------
 const TD = {   // defaults = "ep4 awal" table of docs/BRIEF_ANALIS/resep-cahaya-ep4.md (analyst, 2 Des): untested guesses, tune with stills + scripts/ukur_cahaya.py
@@ -134,7 +134,7 @@ const { reachPalm, reachWeighted, resetStretch, buildCollider, placeInPalm, grip
 const sat = await loadChar('satria'), ucup = await loadChar('ucup', { ...donor, scale: 1.38 }), rey = await loadChar('reyhan', { rotY: -Math.PI / 2 }), adit = await loadChar('adit'), budi = await loadChar('budi', donor);
 const mawar = await loadChar('mawar', { scale: 1.65 }), amba = await loadChar('amba', { ...donor, scale: 1.8 });      // amba = PEMILIK RUMAH (caption label is a role, never "PAK AMBA")
 if (!amba.setFace) amba.setFace = () => {};
-const CAST = [sat, ucup, rey, adit, budi, mawar, amba];
+const CAST = [sat, ucup, rey, adit, budi, mawar, amba]; globalThis.CAST_REF = CAST;
 const { installHands, setHand, setHandMix, handAnim, pinchPoint, tipWorld } = await import('./gjhand.js'); for (const C of CAST) installHands(C);      // tangan voxel berjari (3 Des, gjhand.js); ?nohands=1 mematikan
 { const { installFeet } = await import('./gjfeet.js'); for (const C of CAST) installFeet(C); }      // kaki/sepatu voxel buatan sendiri (4 Des, gjfeet.js): default MATI, ?feet=1 menyalakan, ?nofeet=1 mematikan
 { const { installArms } = await import('./gjarms.js'); for (const C of CAST) installArms(C); }      // lengan kaku (4 Des, gjarms.js): default MATI, ?arms=rigid menyalakan (juga membatasi jangkauan = panjang asli), ?noarms=1 mematikan
@@ -433,6 +433,7 @@ function caption(t) { watermark(); if (Q.get('captions') === '0') return; if (NO
   const who = spkAt(c.t0 + 0.05), u = t - c.t0;
   const size = (c.text.length > 16 ? 44 : 52) * (W / 720) * (1 + 0.1 * Math.max(0, 1 - u / 0.1)), cy = H * 0.76;
   og.save(); og.translate(W / 2, cy); og.font = `700 ${size}px O`; og.textAlign = 'center'; og.textBaseline = 'middle'; og.shadowColor = 'rgba(0,0,0,.6)'; og.shadowBlur = size * 0.25; og.shadowOffsetY = size * 0.06;
+  if (globalThis.HY && (globalThis.LOOK_HY !== undefined ? globalThis.LOOK_HY : /[?&]look=hybrid/.test(location.search))) { og.shadowColor = 'rgba(0,0,0,.85)'; og.shadowBlur = size * 0.3; og.lineJoin = 'round'; og.lineWidth = size * HY.capStroke; og.strokeStyle = 'rgba(12,8,16,.92)'; og.strokeText(c.text, 0, 0); og.shadowColor = 'rgba(0,0,0,0)'; }      // ?look=hybrid: outline gelap + shadow lebih kuat (posisi, ukuran, font, isi sama)
   og.fillStyle = who === 'NARASI' ? '#ffffff' : COL[who] || '#ffffff'; og.fillText(c.text, 0, 0); og.restore();
   if (who !== 'NARASI') { const fs = 22 * W / 720; nameTag(W / 2, cy - size * 0.62 - fs * 1.25, who, fs, COL[who] || '#fff'); } }
 

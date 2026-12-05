@@ -116,6 +116,7 @@ function caption(t) { watermark(); if (Q.get('captions') === '0') return; if (NO
   const who = spkAt(c.t0 + 0.05), u = t - c.t0;
   const size = (c.text.length > 16 ? 44 : 52) * (W / 720) * (1 + 0.1 * Math.max(0, 1 - u / 0.1)), cy = H * 0.76;
   og.save(); og.translate(W / 2, cy); og.font = `700 ${size}px O`; og.textAlign = 'center'; og.textBaseline = 'middle'; og.shadowColor = 'rgba(0,0,0,.6)'; og.shadowBlur = size * 0.25; og.shadowOffsetY = size * 0.06;
+  if (globalThis.HY && (globalThis.LOOK_HY !== undefined ? globalThis.LOOK_HY : /[?&]look=hybrid/.test(location.search))) { og.shadowColor = 'rgba(0,0,0,.85)'; og.shadowBlur = size * 0.3; og.lineJoin = 'round'; og.lineWidth = size * HY.capStroke; og.strokeStyle = 'rgba(12,8,16,.92)'; og.strokeText(c.text, 0, 0); og.shadowColor = 'rgba(0,0,0,0)'; }      // ?look=hybrid: outline gelap + shadow lebih kuat (posisi, ukuran, font, isi sama)
   og.fillStyle = who === 'NARASI' ? '#ffffff' : COL[who] || '#ffffff'; og.fillText(c.text, 0, 0); og.restore();
   if (who !== 'NARASI') { const fs = 22 * W / 720; nameTag(W / 2, cy - size * 0.62 - fs * 1.25, who, fs, COL[who] || '#fff'); } }
 
