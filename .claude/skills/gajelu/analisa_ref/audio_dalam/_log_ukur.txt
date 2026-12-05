@@ -1,0 +1,69 @@
+ukur ok 0ec5ae22 3s
+ukur ok 219418f5 4s
+ukur ok 431f05b1 2s
+ukur ok 43e088d8 3s
+ukur ok 562d1202 6s
+ukur ok 4c5c89ef 10s
+ukur ok 6f162fc1 2s
+ukur ok 77b2d48a 2s
+ukur ok 8b5df92b 3s
+ukur ok 8e754a24 2s
+ukur ok a3bf889d 3s
+ukur ok b6fa4e3d 2s
+ukur ok c373d940 4s
+ukur ok c3ca6f3f 2s
+ukur ok abf8fb0e 9s
+ukur ok e1c80cfa 3s
+ukur ok f8bf7f4e 1s
+ukur ok faf6bea0 2s
+ukur ok 1b9c82b1 2s
+ukur ok d625afb7 10s
+ukur ok 4cbca7ef 7s
+ukur ok 90f7fa0e 5s
+ukur ok a8306360 2s
+ukur ok da72808e 7s
+concurrent.futures.process._RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/concurrent/futures/process.py", line 255, in _process_worker
+    r = call_item.fn(*call_item.args, **call_item.kwargs)
+  File "/usr/local/lib/python3.13/concurrent/futures/process.py", line 204, in _process_chunk
+    return [fn(*args) for args in chunk]
+            ~~^^^^^^^
+  File "/root/gajelu/scripts/ukur_audio_dalam.py", line 952, in _w_ukur
+    t0 = time.time(); r = do_ukur(v); json.dump(r, open(f, 'w'), ensure_ascii=False, default=_js); print('ukur ok', v['id'], f'{time.time()-t0:.0f}s', flush=True)
+                          ~~~~~~~^^^
+  File "/root/gajelu/scripts/ukur_audio_dalam.py", line 496, in do_ukur
+    r['sinkron'] = sinkron(json.load(open(cf))['cuts'], words, ev, x, dur_a, v, band(300, 4000), tt)
+                   ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/gajelu/scripts/ukur_audio_dalam.py", line 634, in sinkron
+    out['awal_frasa_terdekat_minus_potongan_s'] = pct(ds, (10, 25, 50, 75, 90)); out['potongan_minus_akhir_frasa_terdekat_s'] = pct(de, (10, 25, 50, 75, 90))
+                                                                                                                                    ^^
+UnboundLocalError: cannot access local variable 'de' where it is not associated with a value
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/root/gajelu/scripts/ukur_audio_dalam.py", line 954, in <module>
+    if __name__ == '__main__': main()
+                               ~~~~^^
+  File "/root/gajelu/scripts/ukur_audio_dalam.py", line 942, in main
+    with ProcessPoolExecutor(jobs if st != 'stt' else 1) as ex: list(ex.map(fn, todo))
+                                                                ~~~~^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/concurrent/futures/process.py", line 621, in _chain_from_iterable_of_lists
+    for element in iterable:
+                   ^^^^^^^^
+  File "/usr/local/lib/python3.13/concurrent/futures/_base.py", line 625, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/local/lib/python3.13/concurrent/futures/_base.py", line 318, in _result_or_cancel
+    return fut.result(timeout)
+           ~~~~~~~~~~^^^^^^^^^
+  File "/usr/local/lib/python3.13/concurrent/futures/_base.py", line 453, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
+    raise self._exception
+UnboundLocalError: cannot access local variable 'de' where it is not associated with a value
+CHAIN_DONE

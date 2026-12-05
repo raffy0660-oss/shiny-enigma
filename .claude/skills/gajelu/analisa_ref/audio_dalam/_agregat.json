@@ -1,0 +1,1557 @@
+{
+ "tabel": {
+  "LUFS terintegrasi": {
+   "unit": "LUFS",
+   "n_K": 27,
+   "K_median": -14.0,
+   "K_p10": -14.1,
+   "K_p90": -13.2,
+   "K_min": -14.2,
+   "K_max": -13.0,
+   "ep4": {
+    "ep4_p1": -14.1,
+    "ep4_p2": -14.0,
+    "ep4_p3": -14.0
+   },
+   "ep4_mean": -14.033,
+   "selisih_ep4_minus_Kmedian": -0.033
+  },
+  "LRA": {
+   "unit": "LU",
+   "n_K": 27,
+   "K_median": 3.6,
+   "K_p10": 3.06,
+   "K_p90": 4.1,
+   "K_min": 2.6,
+   "K_max": 8.3,
+   "ep4": {
+    "ep4_p1": 6.5,
+    "ep4_p2": 5.4,
+    "ep4_p3": 8.5
+   },
+   "ep4_mean": 6.8,
+   "selisih_ep4_minus_Kmedian": 3.2
+  },
+  "True peak": {
+   "unit": "dBTP",
+   "n_K": 27,
+   "K_median": -1.8,
+   "K_p10": -2.1,
+   "K_p90": 0.02,
+   "K_min": -2.1,
+   "K_max": 0.5,
+   "ep4": {
+    "ep4_p1": -1.7,
+    "ep4_p2": -2.1,
+    "ep4_p3": -3.1
+   },
+   "ep4_mean": -2.3,
+   "selisih_ep4_minus_Kmedian": -0.5
+  },
+  "LUFS 5 s: std": {
+   "unit": "LU",
+   "n_K": 27,
+   "K_median": 2.28,
+   "K_p10": 1.444,
+   "K_p90": 3.736,
+   "K_min": 0.83,
+   "K_max": 5.46,
+   "ep4": {
+    "ep4_p1": 2.99,
+    "ep4_p2": 2.99,
+    "ep4_p3": 3.81
+   },
+   "ep4_mean": 3.263,
+   "selisih_ep4_minus_Kmedian": 0.983
+  },
+  "LUFS 5 s: p95-p5": {
+   "unit": "LU",
+   "n_K": 27,
+   "K_median": 3.44,
+   "K_p10": 2.47,
+   "K_p90": 5.096,
+   "K_min": 2.29,
+   "K_max": 8.07,
+   "ep4": {
+    "ep4_p1": 7.0,
+    "ep4_p2": 5.61,
+    "ep4_p3": 9.43
+   },
+   "ep4_mean": 7.347,
+   "selisih_ep4_minus_Kmedian": 3.907
+  },
+  "Level bicara (median) vs LUFS": {
+   "unit": "LU",
+   "n_K": 27,
+   "K_median": -1.1,
+   "K_p10": -1.94,
+   "K_p90": -0.7,
+   "K_min": -2.2,
+   "K_max": -0.6,
+   "ep4": {
+    "ep4_p1": -1.8,
+    "ep4_p2": -1.6,
+    "ep4_p3": -1.9
+   },
+   "ep4_mean": -1.767,
+   "selisih_ep4_minus_Kmedian": -0.667
+  },
+  "Level bed di jeda vs LUFS": {
+   "unit": "LU",
+   "n_K": 27,
+   "K_median": -17.1,
+   "K_p10": -19.18,
+   "K_p90": -12.74,
+   "K_min": -22.1,
+   "K_max": -9.1,
+   "ep4": {
+    "ep4_p1": -20.9,
+    "ep4_p2": -21.2,
+    "ep4_p3": -19.8
+   },
+   "ep4_mean": -20.633,
+   "selisih_ep4_minus_Kmedian": -3.533
+  },
+  "VO di atas bed (di jeda)": {
+   "unit": "dB",
+   "n_K": 27,
+   "K_median": 16.2,
+   "K_p10": 11.12,
+   "K_p90": 18.24,
+   "K_min": 7.3,
+   "K_max": 21.5,
+   "ep4": {
+    "ep4_p1": 19.1,
+    "ep4_p2": 19.6,
+    "ep4_p3": 17.9
+   },
+   "ep4_mean": 18.867,
+   "selisih_ep4_minus_Kmedian": 2.667
+  },
+  "Bed naik di jeda 0,5-0,7 vs 0,15-0,3 s (median)": {
+   "unit": "dB",
+   "n_K": 20,
+   "K_median": -0.248,
+   "K_p10": -2.695,
+   "K_p90": 1.897,
+   "K_min": -3.182,
+   "K_max": 5.716,
+   "ep4": {
+    "ep4_p1": null,
+    "ep4_p2": null,
+    "ep4_p3": null
+   }
+  },
+  "Level isi jeda: jeda 0,4-0,7 s minus 0,25-0,4 s": {
+   "unit": "dB",
+   "n_K": 27,
+   "K_median": -0.06,
+   "K_p10": -1.396,
+   "K_p90": 1.214,
+   "K_min": -4.06,
+   "K_max": 2.49,
+   "ep4": {
+    "ep4_p1": -2.43,
+    "ep4_p2": 1.97,
+    "ep4_p3": 1.22
+   },
+   "ep4_mean": 0.253,
+   "selisih_ep4_minus_Kmedian": 0.313
+  },
+  "Level isi jeda: jeda >=0,7 s minus 0,25-0,4 s": {
+   "unit": "dB",
+   "n_K": 20,
+   "K_median": 0.605,
+   "K_p10": -1.185,
+   "K_p90": 1.675,
+   "K_min": -2.29,
+   "K_max": 2.05,
+   "ep4": {
+    "ep4_p1": null,
+    "ep4_p2": null,
+    "ep4_p3": null
+   }
+  },
+  "Bed antar-10 s: std": {
+   "unit": "dB",
+   "n_K": 27,
+   "K_median": 2.82,
+   "K_p10": 2.152,
+   "K_p90": 4.424,
+   "K_min": 1.69,
+   "K_max": 18.3,
+   "ep4": {
+    "ep4_p1": 4.72,
+    "ep4_p2": 4.08,
+    "ep4_p3": 3.77
+   },
+   "ep4_mean": 4.19,
+   "selisih_ep4_minus_Kmedian": 1.37
+  },
+  "VO spektrum: low-cut (30-80 vs 300-600)": {
+   "unit": "dB",
+   "n_K": 27,
+   "K_median": -16.6,
+   "K_p10": -19.12,
+   "K_p90": -13.4,
+   "K_min": -26.8,
+   "K_max": -12.7,
+   "ep4": {
+    "ep4_p1": -15.5,
+    "ep4_p2": -16.100000381469727,
+    "ep4_p3": -18.0
+   },
+   "ep4_mean": -16.533,
+   "selisih_ep4_minus_Kmedian": 0.067
+  },
+  "VO: hangat (150-300 vs 600-1200)": {
+   "unit": "dB",
+   "n_K": 27,
+   "K_median": 1.9,
+   "K_p10": 0.96,
+   "K_p90": 4.24,
+   "K_min": -0.1,
+   "K_max": 5.0,
+   "ep4": {
+    "ep4_p1": 4.199999809265137,
+    "ep4_p2": 5.900000095367432,
+    "ep4_p3": 6.0
+   },
+   "ep4_mean": 5.367,
+   "selisih_ep4_minus_Kmedian": 3.467
+  },
+  "VO: presence (2,4-4,8k vs 600-1200)": {
+   "unit": "dB",
+   "n_K": 27,
+   "K_median": -8.0,
+   "K_p10": -9.34,
+   "K_p90": -6.36,
+   "K_min": -11.1,
+   "K_max": -5.4,
+   "ep4": {
+    "ep4_p1": -6.900000095367432,
+    "ep4_p2": -7.800000190734863,
+    "ep4_p3": -6.900000095367432
+   },
+   "ep4_mean": -7.2,
+   "selisih_ep4_minus_Kmedian": 0.8
+  },
+  "VO: sibilance (4,8-9,6k vs 2,4-4,8k)": {
+   "unit": "dB",
+   "n_K": 27,
+   "K_median": -2.5,
+   "K_p10": -4.74,
+   "K_p90": -0.02,
+   "K_min": -5.8,
+   "K_max": 4.5,
+   "ep4": {
+    "ep4_p1": -5.0,
+    "ep4_p2": -3.0,
+    "ep4_p3": -2.5999999046325684
+   },
+   "ep4_mean": -3.533,
+   "selisih_ep4_minus_Kmedian": -1.033
+  },
+  "VO: udara (9,6-15,5k vs 600-1200)": {
+   "unit": "dB",
+   "n_K": 27,
+   "K_median": -25.7,
+   "K_p10": -28.82,
+   "K_p90": -22.26,
+   "K_min": -29.4,
+   "K_max": -16.7,
+   "ep4": {
+    "ep4_p1": -22.600000381469727,
+    "ep4_p2": -20.700000762939453,
+    "ep4_p3": -20.299999237060547
+   },
+   "ep4_mean": -21.2,
+   "selisih_ep4_minus_Kmedian": 4.5
+  },
+  "VO: centroid 300-8k": {
+   "unit": "Hz",
+   "n_K": 27,
+   "K_median": 877.0,
+   "K_p10": 819.2,
+   "K_p90": 966.4,
+   "K_min": 729.0,
+   "K_max": 1474.0,
+   "ep4": {
+    "ep4_p1": 888.0,
+    "ep4_p2": 799.0,
+    "ep4_p3": 838.0
+   },
+   "ep4_mean": 841.667,
+   "selisih_ep4_minus_Kmedian": -35.333
+  },
+  "VO sibilance p95 (4,8-9,6k minus 600-2400, per frame)": {
+   "unit": "dB",
+   "n_K": 27,
+   "K_median": 8.9,
+   "K_p10": 4.94,
+   "K_p90": 13.2,
+   "K_min": 2.7,
+   "K_max": 17.0,
+   "ep4": {
+    "ep4_p1": 7.7,
+    "ep4_p2": 7.5,
+    "ep4_p3": 6.1
+   },
+   "ep4_mean": 7.1,
+   "selisih_ep4_minus_Kmedian": -1.8
+  },
+  "VO crest per kata (median)": {
+   "unit": "dB",
+   "n_K": 27,
+   "K_median": 12.814,
+   "K_p10": 12.513,
+   "K_p90": 13.479,
+   "K_min": 12.125,
+   "K_max": 13.848,
+   "ep4": {
+    "ep4_p1": 12.979,
+    "ep4_p2": 12.409,
+    "ep4_p3": 12.454
+   },
+   "ep4_mean": 12.614,
+   "selisih_ep4_minus_Kmedian": -0.2
+  },
+  "VO rentang 50 ms p95-p10": {
+   "unit": "dB",
+   "n_K": 27,
+   "K_median": 17.5,
+   "K_p10": 15.66,
+   "K_p90": 20.98,
+   "K_min": 15.0,
+   "K_max": 21.6,
+   "ep4": {
+    "ep4_p1": 19.2,
+    "ep4_p2": 18.6,
+    "ep4_p3": 20.3
+   },
+   "ep4_mean": 19.367,
+   "selisih_ep4_minus_Kmedian": 1.867
+  },
+  "PLR (peak - level bicara)": {
+   "unit": "dB",
+   "n_K": 27,
+   "K_median": 13.3,
+   "K_p10": 12.56,
+   "K_p90": 14.54,
+   "K_min": 12.2,
+   "K_max": 15.2,
+   "ep4": {
+    "ep4_p1": 13.1,
+    "ep4_p2": 12.1,
+    "ep4_p3": 12.6
+   },
+   "ep4_mean": 12.6,
+   "selisih_ep4_minus_Kmedian": -0.7
+  },
+  "Ruang VO: waktu jatuh 9 dB (median)": {
+   "unit": "s",
+   "n_K": 27,
+   "K_median": 0.05,
+   "K_p10": 0.04,
+   "K_p90": 0.061,
+   "K_min": 0.03,
+   "K_max": 0.08,
+   "ep4": {
+    "ep4_p1": 0.065,
+    "ep4_p2": 0.045,
+    "ep4_p3": 0.09
+   },
+   "ep4_mean": 0.067,
+   "selisih_ep4_minus_Kmedian": 0.017
+  },
+  "Ruang VO: waktu jatuh 15 dB (median)": {
+   "unit": "s",
+   "n_K": 23,
+   "K_median": 0.09,
+   "K_p10": 0.06,
+   "K_p90": 0.109,
+   "K_min": 0.05,
+   "K_max": 0.15,
+   "ep4": {
+    "ep4_p1": 0.09,
+    "ep4_p2": 0.19,
+    "ep4_p3": 0.145
+   },
+   "ep4_mean": 0.142,
+   "selisih_ep4_minus_Kmedian": 0.052
+  },
+  "VAD audio: jeda >=0,35 s /menit": {
+   "unit": "/mnt",
+   "n_K": 27,
+   "K_median": 24.47,
+   "K_p10": 20.194,
+   "K_p90": 29.288,
+   "K_min": 16.73,
+   "K_max": 30.15,
+   "ep4": {
+    "ep4_p1": 7.61,
+    "ep4_p2": 14.96,
+    "ep4_p3": 16.21
+   },
+   "ep4_mean": 12.927,
+   "selisih_ep4_minus_Kmedian": -11.543
+  },
+  "VAD audio: jeda >=0,5 s /menit": {
+   "unit": "/mnt",
+   "n_K": 27,
+   "K_median": 13.65,
+   "K_p10": 10.082,
+   "K_p90": 18.238,
+   "K_min": 7.84,
+   "K_max": 18.96,
+   "ep4": {
+    "ep4_p1": 1.27,
+    "ep4_p2": 3.66,
+    "ep4_p3": 4.28
+   },
+   "ep4_mean": 3.07,
+   "selisih_ep4_minus_Kmedian": -10.58
+  },
+  "VAD audio: jeda >=0,8 s /menit": {
+   "unit": "/mnt",
+   "n_K": 27,
+   "K_median": 2.66,
+   "K_p10": 1.434,
+   "K_p90": 4.202,
+   "K_min": 1.0,
+   "K_max": 5.68,
+   "ep4": {
+    "ep4_p1": 0.63,
+    "ep4_p2": 0.31,
+    "ep4_p3": 0.61
+   },
+   "ep4_mean": 0.517,
+   "selisih_ep4_minus_Kmedian": -2.143
+  },
+  "VAD audio: jeda >=1,2 s /menit": {
+   "unit": "/mnt",
+   "n_K": 27,
+   "K_median": 0.33,
+   "K_p10": 0.0,
+   "K_p90": 1.116,
+   "K_min": 0.0,
+   "K_max": 1.22,
+   "ep4": {
+    "ep4_p1": 0.63,
+    "ep4_p2": 0.0,
+    "ep4_p3": 0.31
+   },
+   "ep4_mean": 0.313,
+   "selisih_ep4_minus_Kmedian": -0.017
+  },
+  "VAD audio: jeda median (>=0,15)": {
+   "unit": "s",
+   "n_K": 27,
+   "K_median": 0.42,
+   "K_p10": 0.35,
+   "K_p90": 0.474,
+   "K_min": 0.255,
+   "K_max": 0.52,
+   "ep4": {
+    "ep4_p1": 0.26,
+    "ep4_p2": 0.29,
+    "ep4_p3": 0.31
+   },
+   "ep4_mean": 0.287,
+   "selisih_ep4_minus_Kmedian": -0.133
+  },
+  "VAD audio: jeda p90": {
+   "unit": "s",
+   "n_K": 27,
+   "K_median": 0.75,
+   "K_p10": 0.644,
+   "K_p90": 0.784,
+   "K_min": 0.62,
+   "K_max": 0.896,
+   "ep4": {
+    "ep4_p1": 0.386,
+    "ep4_p2": 0.489,
+    "ep4_p3": 0.496
+   },
+   "ep4_mean": 0.457,
+   "selisih_ep4_minus_Kmedian": -0.293
+  },
+  "VAD audio: jeda terpanjang": {
+   "unit": "s",
+   "n_K": 27,
+   "K_median": 1.36,
+   "K_p10": 1.026,
+   "K_p90": 1.554,
+   "K_min": 0.88,
+   "K_max": 2.22,
+   "ep4": {
+    "ep4_p1": 2.14,
+    "ep4_p2": 0.87,
+    "ep4_p3": 3.08
+   },
+   "ep4_mean": 2.03,
+   "selisih_ep4_minus_Kmedian": 0.67
+  },
+  "VAD audio: porsi aktif": {
+   "unit": "",
+   "n_K": 27,
+   "K_median": 0.677,
+   "K_p10": 0.634,
+   "K_p90": 0.723,
+   "K_min": 0.625,
+   "K_max": 0.756,
+   "ep4": {
+    "ep4_p1": 0.768,
+    "ep4_p2": 0.76,
+    "ep4_p3": 0.727
+   },
+   "ep4_mean": 0.752,
+   "selisih_ep4_minus_Kmedian": 0.075
+  },
+  "VAD: potongan saat bicara aktif": {
+   "unit": "",
+   "n_K": 27,
+   "K_median": 0.132,
+   "K_p10": 0.05,
+   "K_p90": 0.252,
+   "K_min": 0.044,
+   "K_max": 0.529,
+   "ep4": {
+    "ep4_p1": 0.544,
+    "ep4_p2": 0.164,
+    "ep4_p3": 0.457
+   },
+   "ep4_mean": 0.388,
+   "selisih_ep4_minus_Kmedian": 0.256
+  },
+  "VAD: awal frasa - potongan (median)": {
+   "unit": "s",
+   "n_K": 27,
+   "K_median": 0.055,
+   "K_p10": 0.032,
+   "K_p90": 0.067,
+   "K_min": 0.023,
+   "K_max": 0.075,
+   "ep4": {
+    "ep4_p1": 0.08,
+    "ep4_p2": 0.137,
+    "ep4_p3": 0.182
+   },
+   "ep4_mean": 0.133,
+   "selisih_ep4_minus_Kmedian": 0.078
+  },
+  "VAD: potongan dlm 0,15 s dari awal frasa": {
+   "unit": "",
+   "n_K": 27,
+   "K_median": 0.886,
+   "K_p10": 0.699,
+   "K_p90": 0.952,
+   "K_min": 0.235,
+   "K_max": 1.0,
+   "ep4": {
+    "ep4_p1": 0.443,
+    "ep4_p2": 0.473,
+    "ep4_p3": 0.348
+   },
+   "ep4_mean": 0.421,
+   "selisih_ep4_minus_Kmedian": -0.465
+  },
+  "VAD: potongan dlm 0,15 s dari akhir frasa": {
+   "unit": "",
+   "n_K": 27,
+   "K_median": 0.022,
+   "K_p10": 0.0,
+   "K_p90": 0.047,
+   "K_min": 0.0,
+   "K_max": 0.118,
+   "ep4": {
+    "ep4_p1": 0.241,
+    "ep4_p2": 0.236,
+    "ep4_p3": 0.283
+   },
+   "ep4_mean": 0.253,
+   "selisih_ep4_minus_Kmedian": 0.231
+  },
+  "Kata/s (total)": {
+   "unit": "kata/s",
+   "n_K": 27,
+   "K_median": 2.2,
+   "K_p10": 2.012,
+   "K_p90": 2.35,
+   "K_min": 0.99,
+   "K_max": 2.38,
+   "ep4": {
+    "ep4_p1": 2.3,
+    "ep4_p2": 2.35,
+    "ep4_p3": 2.28
+   },
+   "ep4_mean": 2.31,
+   "selisih_ep4_minus_Kmedian": 0.11
+  },
+  "Kata/s saat bicara": {
+   "unit": "kata/s",
+   "n_K": 16,
+   "K_median": 3.515,
+   "K_p10": 3.215,
+   "K_p90": 3.72,
+   "K_min": 3.0,
+   "K_max": 3.87,
+   "ep4": {
+    "ep4_p1": 2.92,
+    "ep4_p2": 2.95,
+    "ep4_p3": 2.78
+   },
+   "ep4_mean": 2.883,
+   "selisih_ep4_minus_Kmedian": -0.632
+  },
+  "Porsi waktu bicara": {
+   "unit": "",
+   "n_K": 16,
+   "K_median": 0.632,
+   "K_p10": 0.59,
+   "K_p90": 0.653,
+   "K_min": 0.329,
+   "K_max": 0.658,
+   "ep4": {
+    "ep4_p1": 0.788,
+    "ep4_p2": 0.798,
+    "ep4_p3": 0.821
+   },
+   "ep4_mean": 0.802,
+   "selisih_ep4_minus_Kmedian": 0.17
+  },
+  "Jeda >=0,35 s /menit": {
+   "unit": "/mnt",
+   "n_K": 16,
+   "K_median": 24.84,
+   "K_p10": 21.08,
+   "K_p90": 27.36,
+   "K_min": 20.23,
+   "K_max": 30.34,
+   "ep4": {
+    "ep4_p1": 10.0,
+    "ep4_p2": 15.52,
+    "ep4_p3": 12.55
+   },
+   "ep4_mean": 12.69,
+   "selisih_ep4_minus_Kmedian": -12.15
+  },
+  "Jeda >=0,5 s /menit": {
+   "unit": "/mnt",
+   "n_K": 16,
+   "K_median": 11.97,
+   "K_p10": 10.335,
+   "K_p90": 15.635,
+   "K_min": 8.94,
+   "K_max": 16.01,
+   "ep4": {
+    "ep4_p1": 1.94,
+    "ep4_p2": 3.1,
+    "ep4_p3": 2.51
+   },
+   "ep4_mean": 2.517,
+   "selisih_ep4_minus_Kmedian": -9.453
+  },
+  "Jeda >=0,8 s /menit": {
+   "unit": "/mnt",
+   "n_K": 16,
+   "K_median": 1.675,
+   "K_p10": 0.99,
+   "K_p90": 4.21,
+   "K_min": 0.57,
+   "K_max": 9.96,
+   "ep4": {
+    "ep4_p1": 0.32,
+    "ep4_p2": 0.62,
+    "ep4_p3": 0.31
+   },
+   "ep4_mean": 0.417,
+   "selisih_ep4_minus_Kmedian": -1.258
+  },
+  "Jeda >=1,2 s /menit": {
+   "unit": "/mnt",
+   "n_K": 16,
+   "K_median": 0.0,
+   "K_p10": 0.0,
+   "K_p90": 1.045,
+   "K_min": 0.0,
+   "K_max": 9.96,
+   "ep4": {
+    "ep4_p1": 0.32,
+    "ep4_p2": 0.31,
+    "ep4_p3": 0.31
+   },
+   "ep4_mean": 0.313,
+   "selisih_ep4_minus_Kmedian": 0.313
+  },
+  "Jeda median (gap>=0,12)": {
+   "unit": "s",
+   "n_K": 16,
+   "K_median": 0.43,
+   "K_p10": 0.4,
+   "K_p90": 0.47,
+   "K_min": 0.38,
+   "K_max": 0.48,
+   "ep4": {
+    "ep4_p1": 0.3,
+    "ep4_p2": 0.34,
+    "ep4_p3": 0.34
+   },
+   "ep4_mean": 0.327,
+   "selisih_ep4_minus_Kmedian": -0.103
+  },
+  "Jeda p90": {
+   "unit": "s",
+   "n_K": 16,
+   "K_median": 0.671,
+   "K_p10": 0.609,
+   "K_p90": 0.882,
+   "K_min": 0.6,
+   "K_max": 2.426,
+   "ep4": {
+    "ep4_p1": 0.44,
+    "ep4_p2": 0.48,
+    "ep4_p3": 0.48
+   },
+   "ep4_mean": 0.467,
+   "selisih_ep4_minus_Kmedian": -0.204
+  },
+  "Jeda akhir kalimat (median)": {
+   "unit": "s",
+   "n_K": 16,
+   "K_median": 0.505,
+   "K_p10": 0.47,
+   "K_p90": 0.57,
+   "K_min": 0.44,
+   "K_max": 0.63,
+   "ep4": {
+    "ep4_p1": null,
+    "ep4_p2": null,
+    "ep4_p3": null
+   }
+  },
+  "Jeda koma (median)": {
+   "unit": "s",
+   "n_K": 16,
+   "K_median": 0.38,
+   "K_p10": 0.34,
+   "K_p90": 0.44,
+   "K_min": 0.31,
+   "K_max": 0.49,
+   "ep4": {
+    "ep4_p1": null,
+    "ep4_p2": null,
+    "ep4_p3": null
+   }
+  },
+  "Durasi frasa median": {
+   "unit": "s",
+   "n_K": 16,
+   "K_median": 1.59,
+   "K_p10": 1.26,
+   "K_p90": 1.805,
+   "K_min": 0.84,
+   "K_max": 2.14,
+   "ep4": {
+    "ep4_p1": 4.08,
+    "ep4_p2": 2.04,
+    "ep4_p3": 1.64
+   },
+   "ep4_mean": 2.587,
+   "selisih_ep4_minus_Kmedian": 0.997
+  },
+  "Kata per frasa": {
+   "unit": "kata",
+   "n_K": 16,
+   "K_median": 5.0,
+   "K_p10": 3.5,
+   "K_p90": 5.75,
+   "K_min": 2.0,
+   "K_max": 7.0,
+   "ep4": {
+    "ep4_p1": 10.0,
+    "ep4_p2": 6.0,
+    "ep4_p3": 4.0
+   },
+   "ep4_mean": 6.667,
+   "selisih_ep4_minus_Kmedian": 1.667
+  },
+  "Napas terdeteksi /menit": {
+   "unit": "/mnt",
+   "n_K": 16,
+   "K_median": 0.0,
+   "K_p10": 0.0,
+   "K_p90": 1.4,
+   "K_min": 0.0,
+   "K_max": 2.85,
+   "ep4": {
+    "ep4_p1": 0.0,
+    "ep4_p2": 0.0,
+    "ep4_p3": 0.0
+   },
+   "ep4_mean": 0.0,
+   "selisih_ep4_minus_Kmedian": 0.0
+  },
+  "Kejadian non-VO di jeda /menit": {
+   "unit": "/mnt",
+   "n_K": 27,
+   "K_median": 8.72,
+   "K_p10": 4.326,
+   "K_p90": 13.548,
+   "K_min": 2.87,
+   "K_max": 71.74,
+   "ep4": {
+    "ep4_p1": 7.93,
+    "ep4_p2": 7.33,
+    "ep4_p3": 8.56
+   },
+   "ep4_mean": 7.94,
+   "selisih_ep4_minus_Kmedian": -0.78
+  },
+  "  per menit WAKTU jeda": {
+   "unit": "/mnt",
+   "n_K": 27,
+   "K_median": 72.65,
+   "K_p10": 45.442,
+   "K_p90": 99.936,
+   "K_min": 20.37,
+   "K_max": 135.53,
+   "ep4": {
+    "ep4_p1": 116.91,
+    "ep4_p2": 99.72,
+    "ep4_p3": 117.32
+   },
+   "ep4_mean": 111.317,
+   "selisih_ep4_minus_Kmedian": 38.667
+  },
+  "  yang kuat >=12 dB di atas bed /menit": {
+   "unit": "/mnt",
+   "n_K": 27,
+   "K_median": 0.56,
+   "K_p10": 0.322,
+   "K_p90": 2.058,
+   "K_min": 0.0,
+   "K_max": 9.11,
+   "ep4": {
+    "ep4_p1": 1.59,
+    "ep4_p2": 1.53,
+    "ep4_p3": 0.61
+   },
+   "ep4_mean": 1.243,
+   "selisih_ep4_minus_Kmedian": 0.683
+  },
+  "Dentum bass di luar jeda /menit (campuran)": {
+   "unit": "/mnt",
+   "n_K": 27,
+   "K_median": 40.18,
+   "K_p10": 26.028,
+   "K_p90": 60.056,
+   "K_min": 21.26,
+   "K_max": 66.97,
+   "ep4": {
+    "ep4_p1": 85.3,
+    "ep4_p2": 87.33,
+    "ep4_p3": 86.53
+   },
+   "ep4_mean": 86.387,
+   "selisih_ep4_minus_Kmedian": 46.207
+  },
+  "Stinger kandidat /menit": {
+   "unit": "/mnt",
+   "n_K": 27,
+   "K_median": 0.36,
+   "K_p10": 0.0,
+   "K_p90": 1.246,
+   "K_min": 0.0,
+   "K_max": 3.42,
+   "ep4": {
+    "ep4_p1": 0.63,
+    "ep4_p2": 0.92,
+    "ep4_p3": 0.31
+   },
+   "ep4_mean": 0.62,
+   "selisih_ep4_minus_Kmedian": 0.26
+  },
+  "Nada meluncur /menit (slide/boing, di luar bicara)": {
+   "unit": "/mnt",
+   "n_K": 27,
+   "K_median": 0.0,
+   "K_p10": 0.0,
+   "K_p90": 0.0,
+   "K_min": 0.0,
+   "K_max": 0.52,
+   "ep4": {
+    "ep4_p1": 0.0,
+    "ep4_p2": 0.0,
+    "ep4_p3": 0.0
+   },
+   "ep4_mean": 0.0,
+   "selisih_ep4_minus_Kmedian": 0.0
+  },
+  "Nada tahan /menit": {
+   "unit": "/mnt",
+   "n_K": 27,
+   "K_median": 2.1,
+   "K_p10": 0.27,
+   "K_p90": 3.954,
+   "K_min": 0.0,
+   "K_max": 5.67,
+   "ep4": {
+    "ep4_p1": 0.0,
+    "ep4_p2": 0.0,
+    "ep4_p3": 0.31
+   },
+   "ep4_mean": 0.103,
+   "selisih_ep4_minus_Kmedian": -1.997
+  },
+  "Hening <-62 dBFS di tengah (jumlah)": {
+   "unit": "n",
+   "n_K": 27,
+   "K_median": 0.0,
+   "K_p10": 0.0,
+   "K_p90": 0.0,
+   "K_min": 0.0,
+   "K_max": 0.0,
+   "ep4": {
+    "ep4_p1": 0,
+    "ep4_p2": 0,
+    "ep4_p3": 0
+   },
+   "ep4_mean": 0.0,
+   "selisih_ep4_minus_Kmedian": 0.0
+  },
+  "Hook: kata pertama": {
+   "unit": "s",
+   "n_K": 16,
+   "K_median": 0.37,
+   "K_p10": 0.3,
+   "K_p90": 0.47,
+   "K_min": 0.3,
+   "K_max": 3.4,
+   "ep4": {
+    "ep4_p1": 0.0,
+    "ep4_p2": 0.0,
+    "ep4_p3": 0.0
+   },
+   "ep4_mean": 0.0,
+   "selisih_ep4_minus_Kmedian": -0.37
+  },
+  "Hook: LUFS 0-5 s vs total": {
+   "unit": "LU",
+   "n_K": 27,
+   "K_median": 0.4,
+   "K_p10": -0.9,
+   "K_p90": 1.58,
+   "K_min": -2.7,
+   "K_max": 1.9,
+   "ep4": {
+    "ep4_p1": -1.3,
+    "ep4_p2": -1.3,
+    "ep4_p3": 1.9
+   },
+   "ep4_mean": -0.233,
+   "selisih_ep4_minus_Kmedian": -0.633
+  },
+  "Hook: porsi bicara 0-5 s": {
+   "unit": "",
+   "n_K": 27,
+   "K_median": 0.84,
+   "K_p10": 0.72,
+   "K_p90": 1.0,
+   "K_min": 0.24,
+   "K_max": 1.0,
+   "ep4": {
+    "ep4_p1": 0.93,
+    "ep4_p2": 0.81,
+    "ep4_p3": 0.59
+   },
+   "ep4_mean": 0.777,
+   "selisih_ep4_minus_Kmedian": -0.063
+  },
+  "Akhir: ekor setelah kata terakhir": {
+   "unit": "s",
+   "n_K": 16,
+   "K_median": 4.58,
+   "K_p10": 4.0,
+   "K_p90": 5.94,
+   "K_min": 3.82,
+   "K_max": 7.67,
+   "ep4": {
+    "ep4_p1": 3.25,
+    "ep4_p2": 3.24,
+    "ep4_p3": 4.96
+   },
+   "ep4_mean": 3.817,
+   "selisih_ep4_minus_Kmedian": -0.763
+  },
+  "Akhir: hening ekor (<-55 dBFS)": {
+   "unit": "s",
+   "n_K": 27,
+   "K_median": 0.32,
+   "K_p10": 0.11,
+   "K_p90": 0.344,
+   "K_min": 0.02,
+   "K_max": 0.38,
+   "ep4": {
+    "ep4_p1": 0.02,
+    "ep4_p2": 0.03,
+    "ep4_p3": 0.02
+   },
+   "ep4_mean": 0.023,
+   "selisih_ep4_minus_Kmedian": -0.297
+  },
+  "Akhir: LUFS 3 s terakhir": {
+   "unit": "LUFS",
+   "n_K": 27,
+   "K_median": -26.9,
+   "K_p10": -29.9,
+   "K_p90": -18.32,
+   "K_min": -33.4,
+   "K_max": -13.8,
+   "ep4": {
+    "ep4_p1": -30.7,
+    "ep4_p2": -30.6,
+    "ep4_p3": -32.3
+   },
+   "ep4_mean": -31.2,
+   "selisih_ep4_minus_Kmedian": -4.3
+  },
+  "Akhir: puncak ekor setelah kata terakhir": {
+   "unit": "s",
+   "n_K": 27,
+   "K_median": 1.64,
+   "K_p10": 0.46,
+   "K_p90": 1.768,
+   "K_min": 0.46,
+   "K_max": 4.7,
+   "ep4": {
+    "ep4_p1": 1.99,
+    "ep4_p2": 0.64,
+    "ep4_p3": 0.46
+   },
+   "ep4_mean": 1.03,
+   "selisih_ep4_minus_Kmedian": -0.61
+  },
+  "Akhir: puncak ekor di atas median ekor": {
+   "unit": "dB",
+   "n_K": 27,
+   "K_median": 8.6,
+   "K_p10": 5.56,
+   "K_p90": 12.8,
+   "K_min": 5.3,
+   "K_max": 23.2,
+   "ep4": {
+    "ep4_p1": 3.1,
+    "ep4_p2": 4.6,
+    "ep4_p3": 25.5
+   },
+   "ep4_mean": 11.067,
+   "selisih_ep4_minus_Kmedian": 2.467
+  },
+  "Akhir: level ekor median": {
+   "unit": "dBFS",
+   "n_K": 27,
+   "K_median": -30.8,
+   "K_p10": -34.6,
+   "K_p90": -23.96,
+   "K_min": -40.2,
+   "K_max": -20.3,
+   "ep4": {
+    "ep4_p1": -37.8,
+    "ep4_p2": -37.2,
+    "ep4_p3": -39.7
+   },
+   "ep4_mean": -38.233,
+   "selisih_ep4_minus_Kmedian": -7.433
+  },
+  "Akhir: penurunan terbesar 60 ms": {
+   "unit": "dB",
+   "n_K": 27,
+   "K_median": -35.1,
+   "K_p10": -41.22,
+   "K_p90": -30.6,
+   "K_min": -44.5,
+   "K_max": -28.6,
+   "ep4": {
+    "ep4_p1": -21.0,
+    "ep4_p2": -24.2,
+    "ep4_p3": -15.7
+   },
+   "ep4_mean": -20.3,
+   "selisih_ep4_minus_Kmedian": 14.8
+  },
+  "Potongan gambar /menit": {
+   "unit": "/mnt",
+   "n_K": 16,
+   "K_median": 18.595,
+   "K_p10": 16.71,
+   "K_p90": 20.85,
+   "K_min": 15.45,
+   "K_max": 22.54,
+   "ep4": {
+    "ep4_p1": 25.05,
+    "ep4_p2": 16.79,
+    "ep4_p3": 14.07
+   },
+   "ep4_mean": 18.637,
+   "selisih_ep4_minus_Kmedian": 0.042
+  },
+  "Potongan di tengah kata": {
+   "unit": "",
+   "n_K": 16,
+   "K_median": 0.055,
+   "K_p10": 0.028,
+   "K_p90": 0.159,
+   "K_min": 0.0,
+   "K_max": 0.235,
+   "ep4": {
+    "ep4_p1": 0.532,
+    "ep4_p2": 0.2,
+    "ep4_p3": 0.565
+   },
+   "ep4_mean": 0.432,
+   "selisih_ep4_minus_Kmedian": 0.377
+  },
+  "Potongan dekat awal frasa (<=0,15 s)": {
+   "unit": "",
+   "n_K": 16,
+   "K_median": 0.895,
+   "K_p10": 0.724,
+   "K_p90": 0.964,
+   "K_min": 0.353,
+   "K_max": 0.98,
+   "ep4": {
+    "ep4_p1": 0.418,
+    "ep4_p2": 0.727,
+    "ep4_p3": 0.413
+   },
+   "ep4_mean": 0.519,
+   "selisih_ep4_minus_Kmedian": -0.376
+  },
+  "Awal frasa terdekat (transkrip) - potongan (median)": {
+   "unit": "s",
+   "n_K": 16,
+   "K_median": 0.08,
+   "K_p10": 0.056,
+   "K_p90": 0.087,
+   "K_min": 0.007,
+   "K_max": 0.093,
+   "ep4": {
+    "ep4_p1": 0.047,
+    "ep4_p2": 0.073,
+    "ep4_p3": 0.064
+   },
+   "ep4_mean": 0.061,
+   "selisih_ep4_minus_Kmedian": -0.019
+  },
+  "Awal frasa (AUDIO) - potongan (median)": {
+   "unit": "s",
+   "n_K": 16,
+   "K_median": 0.068,
+   "K_p10": 0.039,
+   "K_p90": 0.081,
+   "K_min": -0.004,
+   "K_max": 0.086,
+   "ep4": {
+    "ep4_p1": 0.086,
+    "ep4_p2": 0.153,
+    "ep4_p3": 0.098
+   },
+   "ep4_mean": 0.112,
+   "selisih_ep4_minus_Kmedian": 0.045
+  },
+  "Potongan - akhir frasa terdekat (median)": {
+   "unit": "s",
+   "n_K": 16,
+   "K_median": 0.384,
+   "K_p10": 0.337,
+   "K_p90": 0.429,
+   "K_min": 0.12,
+   "K_max": 0.46,
+   "ep4": {
+    "ep4_p1": 0.193,
+    "ep4_p2": 0.233,
+    "ep4_p3": 0.143
+   },
+   "ep4_mean": 0.19,
+   "selisih_ep4_minus_Kmedian": -0.194
+  },
+  "Potongan dgn kejadian audio <=0,1 s": {
+   "unit": "",
+   "n_K": 16,
+   "K_median": 0.249,
+   "K_p10": 0.14,
+   "K_p90": 0.417,
+   "K_min": 0.133,
+   "K_max": 0.529,
+   "ep4": {
+    "ep4_p1": 0.278,
+    "ep4_p2": 0.218,
+    "ep4_p3": 0.283
+   },
+   "ep4_mean": 0.26,
+   "selisih_ep4_minus_Kmedian": 0.011
+  },
+  "  (peluang acak)": {
+   "unit": "",
+   "n_K": 16,
+   "K_median": 0.165,
+   "K_p10": 0.11,
+   "K_p90": 0.23,
+   "K_min": 0.092,
+   "K_max": 0.344,
+   "ep4": {
+    "ep4_p1": 0.296,
+    "ep4_p2": 0.274,
+    "ep4_p3": 0.303
+   },
+   "ep4_mean": 0.291,
+   "selisih_ep4_minus_Kmedian": 0.126
+  },
+  "Pergantian suara /menit": {
+   "unit": "/mnt",
+   "n_K": 16,
+   "K_median": 3.82,
+   "K_p10": 0.78,
+   "K_p90": 9.72,
+   "K_min": 0.0,
+   "K_max": 13.67,
+   "ep4": {
+    "ep4_p1": 7.29,
+    "ep4_p2": 7.33,
+    "ep4_p3": 3.67
+   },
+   "ep4_mean": 6.097,
+   "selisih_ep4_minus_Kmedian": 2.277
+  },
+  "Tempo musik (BPM)": {
+   "unit": "BPM",
+   "n_K": 27,
+   "K_median": 103.4,
+   "K_p10": 58.44,
+   "K_p90": 162.2,
+   "K_min": 56.1,
+   "K_max": 162.2,
+   "ep4": {
+    "ep4_p1": 150.0,
+    "ep4_p2": 125.0,
+    "ep4_p3": 76.9
+   },
+   "ep4_mean": 117.3,
+   "selisih_ep4_minus_Kmedian": 13.9
+  },
+  "Kejelasan tempo": {
+   "unit": "",
+   "n_K": 27,
+   "K_median": 3.45,
+   "K_p10": 2.2,
+   "K_p90": 4.842,
+   "K_min": 1.67,
+   "K_max": 6.17,
+   "ep4": {
+    "ep4_p1": 3.6,
+    "ep4_p2": 3.73,
+    "ep4_p3": 6.09
+   },
+   "ep4_mean": 4.473,
+   "selisih_ep4_minus_Kmedian": 1.023
+  },
+  "Bed flatness (0 tonal..1 bising)": {
+   "unit": "",
+   "n_K": 27,
+   "K_median": 0.035,
+   "K_p10": 0.02,
+   "K_p90": 0.149,
+   "K_min": 0.002,
+   "K_max": 0.404,
+   "ep4": {
+    "ep4_p1": 0.111,
+    "ep4_p2": 0.144,
+    "ep4_p3": 0.12
+   },
+   "ep4_mean": 0.125,
+   "selisih_ep4_minus_Kmedian": 0.09
+  },
+  "Bed centroid": {
+   "unit": "Hz",
+   "n_K": 27,
+   "K_median": 913.0,
+   "K_p10": 712.4,
+   "K_p90": 1806.6,
+   "K_min": 609.0,
+   "K_max": 2556.0,
+   "ep4": {
+    "ep4_p1": 2202.0,
+    "ep4_p2": 1946.0,
+    "ep4_p3": 1755.0
+   },
+   "ep4_mean": 1967.667,
+   "selisih_ep4_minus_Kmedian": 1054.667
+  },
+  "Stereo side-vs-mid": {
+   "unit": "dB",
+   "n_K": 27,
+   "K_median": -25.1,
+   "K_p10": -27.94,
+   "K_p90": -23.54,
+   "K_min": -31.7,
+   "K_max": -14.8,
+   "ep4": {
+    "ep4_p1": -22.8,
+    "ep4_p2": -25.1,
+    "ep4_p3": -23.1
+   },
+   "ep4_mean": -23.667,
+   "selisih_ep4_minus_Kmedian": 1.433
+  },
+  "Cutoff HF kodek": {
+   "unit": "Hz",
+   "n_K": 27,
+   "K_median": 15218.75,
+   "K_p10": 15187.5,
+   "K_p90": 15493.75,
+   "K_min": 15187.5,
+   "K_max": 16000.0,
+   "ep4": {
+    "ep4_p1": 15750.0,
+    "ep4_p2": 16000.0,
+    "ep4_p3": 16000.0
+   },
+   "ep4_mean": 15916.667,
+   "selisih_ep4_minus_Kmedian": 697.917
+  },
+  "Bitrate audio": {
+   "unit": "kbps",
+   "n_K": 27,
+   "K_median": 131.1,
+   "K_p10": 52.46,
+   "K_p90": 131.1,
+   "K_min": 51.7,
+   "K_max": 131.1,
+   "ep4": {
+    "ep4_p1": 203.3,
+    "ep4_p2": 197.4,
+    "ep4_p3": 197.5
+   },
+   "ep4_mean": 199.4,
+   "selisih_ep4_minus_Kmedian": 68.3
+  }
+ },
+ "kelas_sfx_per_menit_rata2": {
+  "K": {
+   "pop/klik": 4.73,
+   "foley/kebisingan pendek": 2.48,
+   "benturan/dug": 3.01,
+   "ding/denting tonal": 0.63,
+   "tik/desis tinggi": 0.03,
+   "sapuan/swell panjang": 0.22,
+   "boom/dengung": 0.08
+  },
+  "ep4": {
+   "foley/kebisingan pendek": 1.45,
+   "pop/klik": 5.04,
+   "benturan/dug": 0.84,
+   "ding/denting tonal": 0.62
+  }
+ },
+ "n_K": 27,
+ "n_K_scribe": 16,
+ "n_ep4": 3,
+ "video_K": [
+  "0ec5ae22",
+  "1b9c82b1",
+  "219418f5",
+  "431f05b1",
+  "43e088d8",
+  "4c5c89ef",
+  "4cbca7ef",
+  "562d1202",
+  "61c4cbe9",
+  "6f162fc1",
+  "77b2d48a",
+  "8b5df92b",
+  "8e754a24",
+  "90f7fa0e",
+  "a3bf889d",
+  "a8306360",
+  "abf8fb0e",
+  "b6fa4e3d",
+  "b87be9c7",
+  "c373d940",
+  "c3ca6f3f",
+  "d625afb7",
+  "da72808e",
+  "e1c80cfa",
+  "e9082f99",
+  "f8bf7f4e",
+  "faf6bea0"
+ ],
+ "jl_cut_total": {
+  "K": {
+   "J": 9,
+   "L": 5,
+   "keras": 157,
+   "tanpa": 9,
+   "detail_J_s": [
+    0.91,
+    0.69,
+    0.03,
+    0.705
+   ],
+   "detail_L_s": [
+    0.83,
+    1.18,
+    0.64,
+    0.05
+   ],
+   "detail_keras_s": [
+    0.085,
+    0.095,
+    0.09,
+    0.07,
+    0.1,
+    0.06,
+    0.09,
+    0.075,
+    0.07,
+    0.13,
+    0.095,
+    0.09,
+    0.09,
+    0.06,
+    0.09
+   ]
+  },
+  "ep4": {
+   "J": 3,
+   "L": 12,
+   "keras": 30,
+   "tanpa": 14,
+   "detail_J_s": [
+    0.575,
+    0.47
+   ],
+   "detail_L_s": [
+    0.705,
+    0.435
+   ],
+   "detail_keras_s": [
+    0.07,
+    0.06,
+    0.06
+   ]
+  }
+ },
+ "akhir_ringkas": {
+  "K": {
+   "hening_ekor_s": [
+    0.13,
+    0.12,
+    0.3,
+    0.32,
+    0.12,
+    0.34,
+    0.34,
+    0.32,
+    0.11,
+    0.12,
+    0.33,
+    0.33,
+    0.13,
+    0.33,
+    0.33,
+    0.15,
+    0.38,
+    0.33,
+    0.11,
+    0.35,
+    0.12,
+    0.33,
+    0.33,
+    0.36,
+    0.31,
+    0.02,
+    0.1
+   ],
+   "n_dgn_jeda_vo_>=0.8s_di_12s_terakhir": 17,
+   "n": 27
+  },
+  "ep4": {
+   "hening_ekor_s": [
+    0.02,
+    0.03,
+    0.02
+   ],
+   "n_dgn_jeda_vo_>=0.8s_di_12s_terakhir": 1,
+   "n": 3
+  }
+ },
+ "ep4_jeda_antar_baris_naskah": {
+  "p1": {
+   "n_baris": 54,
+   "jeda_antar_baris_s": {
+    "p10": 0.0,
+    "p25": 0.2,
+    "p50": 0.28,
+    "p75": 0.34,
+    "p90": 0.456
+   },
+   "per_menit_>=0.5": 0.95,
+   "per_menit_>=0.8": 0.32
+  },
+  "p2": {
+   "n_baris": 48,
+   "jeda_antar_baris_s": {
+    "p10": 0.084,
+    "p25": 0.24,
+    "p50": 0.3,
+    "p75": 0.37,
+    "p90": 0.448
+   },
+   "per_menit_>=0.5": 0.92,
+   "per_menit_>=0.8": 0.31
+  },
+  "p3": {
+   "n_baris": 48,
+   "jeda_antar_baris_s": {
+    "p10": 0.0,
+    "p25": 0.0,
+    "p50": 0.22,
+    "p75": 0.36,
+    "p90": 0.448
+   },
+   "per_menit_>=0.5": 0.92,
+   "per_menit_>=0.8": 0.31
+  }
+ },
+ "K_offset_kejadian_audio_minus_potongan_pooled_s": {
+  "n": 1004,
+  "p10": -0.334,
+  "p25": -0.142,
+  "p50": 0.066,
+  "p75": 0.116,
+  "p90": 0.193
+ },
+ "ep4_offset_kejadian_audio_minus_potongan_pooled_s": {
+  "n": 159,
+  "p10": -0.245,
+  "p25": -0.132,
+  "p50": 0.059,
+  "p75": 0.143,
+  "p90": 0.216
+ },
+ "bed_naik_di_jeda_0.38-0.5_vs_0.12-0.27s_pooled_db": {
+  "K": {
+   "n": 441,
+   "p25": -2.74,
+   "p50": -0.59,
+   "p75": 1.43
+  },
+  "ep4": {
+   "n": 9,
+   "p25": -10.53,
+   "p50": 1.16,
+   "p75": 1.87
+  }
+ }
+}

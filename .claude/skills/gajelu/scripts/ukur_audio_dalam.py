@@ -262,6 +262,49 @@ def gliss_scan(S, f, tt, speechm):
     return out
 
 
+def vad_active(Eb):
+    """VAD dari energi pita bicara (dB, 10 ms): ambang adaptif antara lantai bed (p5) dan level bicara (p90) dalam jendela 6 s; isi celah < 0.12 s"""
+    n = len(Eb); act = np.zeros(n, bool); step = 50
+    sm = np.convolve(Eb, np.ones(3) / 3, 'same')
+    for c in range(0, n, step):
+        a, b = max(0, c - 300), min(n, c + 300 + step); seg = sm[a:b]
+        hi, lo = np.percentile(seg, 90), np.percentile(seg, 5)
+        thr = hi - 25.0 if hi - lo > 45 else lo + 0.45 * (hi - lo)
+        act[c:c + step] = sm[c:c + step] > thr
+    # isi celah < 12 frame, buang aktif < 6 frame
+    i = 0
+    while i < n:
+        if not act[i]:
+            j = i
+            while j < n and not act[j]: j += 1
+            if i > 0 and j < n and j - i < 12: act[i:j] = True
+            i = j
+        else: i += 1
+    i = 0
+    while i < n:
+        if act[i]:
+            j = i
+            while j < n and act[j]: j += 1
+            if j - i < 6: act[i:j] = False
+            i = j
+        else: i += 1
+    return act
+
+
+def vad_stats(act, tt, dur):
+    n = len(act); runs = []; i = 0
+    while i < n:
+        j = i
+        while j < n and act[j] == act[i]: j += 1
+        runs.append((bool(act[i]), float(tt[i]) - 0.016, (j - i) * 0.01)); i = j
+    gaps = [(t0, d) for a, t0, d in runs if not a and t0 > 0.05 and t0 + d < dur - 0.3]
+    gd = np.array([d for t0, d in gaps]) if gaps else np.array([0.0])
+    per = lambda th: round(float((gd >= th).sum() / (dur / 60)), 2)
+    ph_start = np.array([t0 + d for t0, d in gaps if d >= 0.2]); ph_end = np.array([t0 for t0, d in gaps if d >= 0.2])
+    return {'aktif_frac': round(float(act.mean()), 3), 'n_jeda_>=0.15': int((gd >= 0.15).sum()), 'per_menit_>=0.2': per(0.2), 'per_menit_>=0.35': per(0.35), 'per_menit_>=0.5': per(0.5), 'per_menit_>=0.8': per(0.8), 'per_menit_>=1.2': per(1.2),
+            'jeda_s': pct(gd[gd >= 0.15], (10, 25, 50, 75, 90)), 'jeda_terpanjang_s': round(float(gd.max()), 2)}, ph_start, ph_end, gaps
+
+
 def riser_scan(L, tt, speechm, dur):
     """cari riser/whoosh/swell di jendela tanpa kata (0.7-3 s)"""
     out = []
@@ -362,6 +405,12 @@ def do_ukur(v):
         if g1 - g0 >= 0.8:
             a1 = rng_idx(tt, g0 + 0.15, g0 + 0.30); a2 = rng_idx(tt, g0 + 0.50, g0 + 0.70)
             rise.append(float(np.mean(Lt_[a2[0]:a2[1]]) - np.mean(Lt_[a1[0]:a1[1]]))); riseb.append(float(np.mean(low[a2[0]:a2[1]]) - np.mean(low[a1[0]:a1[1]])))
+    r2 = []
+    for i in range(wl - 1):
+        g0, g1 = words[i][1], words[i + 1][0]
+        if g1 - g0 >= 0.6:
+            a1 = rng_idx(tt, g0 + 0.12, g0 + 0.27); a2 = rng_idx(tt, g0 + 0.38, g0 + 0.50); r2.append(float(np.mean(Lt_[a2[0]:a2[1]]) - np.mean(Lt_[a1[0]:a1[1]])))
+    lowd['rise2_n'] = len(r2); lowd['rise2_all_db'] = [round(q, 2) for q in r2]
     lowd['gap>=0.8s_n'] = len(rise); lowd['rise_all_db'] = [round(q, 2) for q in rise]
     if len(rise) >= 3: lowd['bed_naik_di_jeda_0.5-0.7_vs_0.15-0.3_s_db'] = pct(rise, (25, 50, 75)); lowd['sub_naik_di_jeda_db'] = pct(riseb, (25, 50, 75))
     r['ducking_proxy'] = lowd
@@ -391,20 +440,35 @@ def do_ukur(v):
     r['vo_dinamika'] = {'crest_kata_db': pct(cr, (10, 50, 90)), 'rentang_50ms_p95_p10_db': round(float(np.percentile(wd, 95) - np.percentile(wd, 10)), 1) if len(wd) > 30 else None,
                         'rentang_50ms_p95_p50_db': round(float(np.percentile(wd, 95) - np.percentile(wd, 50)), 1) if len(wd) > 30 else None,
                         'plr_db(sample_peak - speech_level)': round(float(20 * np.log10(np.abs(x).max() + 1e-9) - sp_lvl), 1) if sp_lvl is not None else None}
-    # ---- reverb/ruang (pita 300-4k): waktu jatuh 6/12 dB dari puncak akhir kata (batas bawah = lantai bed)
-    Em = band(300, 4000); t12, t18, rej = [], [], 0
+    # ---- reverb/ruang (pita 300-4k): dari frame terakhir yang masih dalam 3 dB puncak akhir kata, waktu jatuh 9 dB dan 15 dB (batas bawah = lantai bed)
+    Em = band(300, 4000); ta, tb, rej = [], [], 0
     for i in range(wl - 1):
         e0 = words[i][1]; g1 = words[i + 1][0]
-        if g1 - e0 < 0.7: continue
+        if g1 - e0 < 0.45: continue
         a, b = rng_idx(tt, e0 - 0.25, e0 + 0.05); pk_ = float(Em[a:b].max())
-        a2, b2 = rng_idx(tt, e0 - 0.25, e0 + 0.30); k = a2 + int(np.where(Em[a2:b2] >= pk_ - 6)[0].max())
-        fa, fb = rng_idx(tt, e0 + 0.5, g1 - 0.1); fl = float(np.median(Em[fa:fb])) if fb - fa > 4 else None
-        if fl is None or fl > pk_ - 15: rej += 1; continue
+        a2, b2 = rng_idx(tt, e0 - 0.25, e0 + 0.30); k = a2 + int(np.where(Em[a2:b2] >= pk_ - 3)[0].max())
+        fa, fb = rng_idx(tt, e0 + 0.30, g1 - 0.05); fl = float(np.median(Em[fa:fb])) if fb - fa > 4 else None
+        if fl is None or fl > pk_ - 16: rej += 1; continue
         def fall(d):
-            j = np.where(Em[k:k + 80] <= pk_ - d)[0]
+            j = np.where(Em[k:k + 80] <= pk_ - 3 - d)[0]
             return float(j[0] * 0.01) if len(j) else 0.8
-        t12.append(fall(6)); t18.append(fall(12))
-    r['vo_ruang'] = {'n': len(t12), 'ditolak_lantai_terlalu_tinggi': rej, 't_jatuh_6dB_s': pct(t12, (25, 50, 75)), 't_jatuh_12dB_s': pct(t18, (25, 50, 75))}
+        ta.append(fall(9))
+        if fl < pk_ - 24: tb.append(fall(15))
+    r['vo_ruang'] = {'n': len(ta), 'n_15dB': len(tb), 'ditolak_lantai_terlalu_tinggi': rej, 't_jatuh_9dB_s': pct(ta, (25, 50, 75)), 't_jatuh_15dB_s': pct(tb, (25, 50, 75))}
+    # ---- VAD audio (tanpa transkrip): jeda antar frasa dari energi 250-4000 Hz
+    Eb_ = band(250, 4000); act = vad_active(Eb_); vs, ps_a, pe_a, vgaps = vad_stats(act, tt, dur_a); r['vad'] = vs
+    r['_vad_ps'] = [round(float(q), 3) for q in ps_a]; r['_vad_pe'] = [round(float(q), 3) for q in pe_a]
+    gl_ = {}
+    for nm, (lo_, hi_) in {'A_0.25-0.4s': (0.25, 0.4), 'B_0.4-0.7s': (0.4, 0.7), 'C_>=0.7s': (0.7, 99)}.items():
+        vv = []
+        for t0_, d_ in vgaps:
+            if lo_ <= d_ < hi_:
+                a_, b_ = rng_idx(tt, t0_ + 0.12, t0_ + d_ - 0.04)
+                if b_ - a_ >= 3: vv.append(float(np.mean(L[a_:b_])))
+        gl_[nm] = {'n': len(vv), 'median_dbfs': round(float(np.median(vv)), 2) if vv else None}
+    gl_['B_minus_A_db'] = round(gl_['B_0.4-0.7s']['median_dbfs'] - gl_['A_0.25-0.4s']['median_dbfs'], 2) if gl_['B_0.4-0.7s']['n'] >= 8 and gl_['A_0.25-0.4s']['n'] >= 8 else None
+    gl_['C_minus_A_db'] = round(gl_['C_>=0.7s']['median_dbfs'] - gl_['A_0.25-0.4s']['median_dbfs'], 2) if gl_['C_>=0.7s']['n'] >= 8 and gl_['A_0.25-0.4s']['n'] >= 8 else None
+    r['gap_nivo_vs_durasi'] = gl_
     # ---- jeda/napas
     gp = np.array([max(0.0, words[i + 1][0] - words[i][1]) for i in range(wl - 1)]); tspan = max(words[-1][1] - words[0][0], 1)
     gpp = gp[gp >= 0.12]
@@ -487,6 +551,13 @@ def do_ukur(v):
     tail['bed_setelah_kata_terakhir_dbfs'] = round(float(np.median(L[rng_idx(tt, words[-1][1] + 0.15, min(dur_a, words[-1][1] + 1.0))[0]:rng_idx(tt, words[-1][1] + 0.15, min(dur_a, words[-1][1] + 1.0))[1]])), 1) if dur_a - words[-1][1] > 0.4 else None
     # jeda VO sebelum kalimat penutup (12 s terakhir)
     tail['jeda_vo_>=0.8s_12s_terakhir'] = [[round(words[i][1], 2), round(float(gp[i]), 2)] for i in range(wl - 1) if words[i][1] > words[-1][1] - 12 and gp[i] >= 0.8]
+    ia, ib = rng_idx(tt, words[-1][1] + 0.4, dur_a - 0.3)
+    if ib - ia > 100:
+        Ls2 = np.convolve(L[ia:ib], np.ones(10) / 10, 'same'); k = int(np.argmax(Ls2[5:-5])) + 5; med = float(np.median(Ls2))
+        tail['puncak_ekor_setelah_kata_terakhir_s'] = round(float(tt[ia + k] - words[-1][1]), 2); tail['puncak_ekor_atas_median_ekor_db'] = round(float(Ls2[k] - med), 1)
+        tail['puncak_ekor_dbfs'] = round(float(Ls2[k]), 1); tail['ekor_median_dbfs'] = round(med, 1)
+        tail['ekor_bump_tipe_sting(>=3dB,0.8-3.2s)'] = bool(Ls2[k] - med >= 3 and 0.8 <= tt[ia + k] - words[-1][1] <= 3.2)
+        tail['ekor_durasi_di_atas_-45dBFS_s'] = round(float((L[ia:ib] > -45).sum() * 0.01), 2)
     r['akhir'] = tail
     # ---- musik: bed, tempo, kunci, mood, perubahan
     r['musik'] = analisa_musik(v, x, L, S, tt, f, gapm, gaps, speech, words, dur_a, ev)
@@ -494,6 +565,11 @@ def do_ukur(v):
     cf = f"{OUT}/cuts/{v['id']}.json"
     if os.path.exists(cf):
         r['sinkron'] = sinkron(json.load(open(cf))['cuts'], words, ev, x, dur_a, v, band(300, 4000), tt)
+        cc = np.array(json.load(open(cf))['cuts']); psa = np.array(r['_vad_ps']); pea = np.array(r['_vad_pe'])
+        if len(cc) and len(psa):
+            dsv = np.array([psa[np.abs(psa - c).argmin()] - c for c in cc]); dev = np.array([c - pea[np.abs(pea - c).argmin()] for c in cc]); inact = np.array([bool(act[min(len(act) - 1, int(max(0, (c - 0.016)) / 0.01))]) for c in cc])
+            r['sinkron']['VAD'] = {'potongan_saat_bicara_aktif_frac': round(float(inact.mean()), 3), 'awal_frasa_VAD_minus_potongan_s': pct(dsv, (10, 25, 50, 75, 90)), 'frac_potongan_dlm_0.15s_dari_awal_frasa': round(float(np.mean(np.abs(dsv) <= 0.15)), 3),
+                                   'potongan_minus_akhir_frasa_VAD_s': pct(dev, (10, 25, 50, 75, 90)), 'frac_potongan_dlm_0.15s_dari_akhir_frasa': round(float(np.mean(np.abs(dev) <= 0.15)), 3), 'n_awal_frasa': int(len(psa))}
     r['stt_tipe'] = v['wtype']
     return r
 
@@ -630,7 +706,8 @@ def sinkron(cuts, words, ev, x, dur_a, v, Em=None, tt=None):
         pa = np.array(pa); ok = ~np.isnan(pa)
         if ok.sum() > 5:
             dsa = np.array([pa[ok][np.abs(pa[ok] - c).argmin()] - c for c in cuts]); out['awal_frasa_AUDIO_minus_potongan_s'] = pct(dsa, (10, 25, 50, 75, 90)); out['awal_frasa_AUDIO_vs_transkrip_s_median'] = round(float(np.nanmedian(pa[ok] - ps[ok])), 3)
-            out['potongan_dalam_0.15s_dari_awal_frasa_AUDIO_frac'] = round(float(np.mean(np.abs(dsa) <= 0.15)), 3); de = np.array([c - pe[np.abs(pe - c).argmin()] for c in cuts])
+            out['potongan_dalam_0.15s_dari_awal_frasa_AUDIO_frac'] = round(float(np.mean(np.abs(dsa) <= 0.15)), 3)
+    de = np.array([c - pe[np.abs(pe - c).argmin()] for c in cuts])
     out['awal_frasa_terdekat_minus_potongan_s'] = pct(ds, (10, 25, 50, 75, 90)); out['potongan_minus_akhir_frasa_terdekat_s'] = pct(de, (10, 25, 50, 75, 90))
     out['potongan_dalam_0.15s_dari_awal_frasa_frac'] = round(float(np.mean(np.abs(ds) <= 0.15)), 3); out['potongan_dalam_0.15s_dari_akhir_frasa_frac'] = round(float(np.mean(np.abs(de) <= 0.15)), 3)
     # potongan di jeda VO: jarak ke kata berikutnya
@@ -652,7 +729,7 @@ def sinkron(cuts, words, ev, x, dur_a, v, Em=None, tt=None):
         sh_ = rs.uniform(1.3, 7.0, n) * rs.choice([-1, 1], n); cc = np.clip(cuts + sh_, 0, dur_a)
         chance.append(np.mean([len(et) > 0 and np.abs(et - c).min() <= 0.1 for c in cc]))
     out['kejadian_audio_dekat_potongan'] = {'n_dgn_kejadian_<=0.5s': len(off), 'frac_potongan_dgn_kejadian_<=0.1s': round(float(np.mean([len(et) > 0 and np.abs(et - c).min() <= 0.1 for c in cuts])), 3),
-                                              'chance_frac': round(float(np.mean(chance)), 3), 'offset_s_audio_minus_gambar': pct(off, (10, 50, 90)) if off else None}
+                                              'chance_frac': round(float(np.mean(chance)), 3), 'offset_s_audio_minus_gambar': pct(off, (10, 50, 90)) if off else None, 'offsets_all': [round(q, 3) for q in off]}
     # J/L-cut lewat pergantian suara (f0)
     try:
         f0 = f0_words(x, words)
@@ -746,12 +823,16 @@ METRIK = [  # (label, path, satuan)
     ('LUFS terintegrasi', 'I_lufs', 'LUFS'), ('LRA', 'LRA_lu', 'LU'), ('True peak', 'true_peak_dbfs', 'dBTP'), ('LUFS 5 s: std', 'lufs_5s/std', 'LU'), ('LUFS 5 s: p95-p5', 'lufs_5s/range_p95_p5', 'LU'),
     ('Level bicara (median) vs LUFS', 'vo_bed/speech_level_vs_lufs_lu', 'LU'), ('Level bed di jeda vs LUFS', 'vo_bed/gap_level_vs_lufs_lu', 'LU'), ('VO di atas bed (di jeda)', 'vo_bed/vo_over_gap_db', 'dB'),
     ('Bed naik di jeda 0,5-0,7 vs 0,15-0,3 s (median)', 'ducking_proxy/bed_naik_di_jeda_0.5-0.7_vs_0.15-0.3_s_db/p50', 'dB'),
+    ('Level isi jeda: jeda 0,4-0,7 s minus 0,25-0,4 s', 'gap_nivo_vs_durasi/B_minus_A_db', 'dB'), ('Level isi jeda: jeda >=0,7 s minus 0,25-0,4 s', 'gap_nivo_vs_durasi/C_minus_A_db', 'dB'),
     ('Bed antar-10 s: std', 'musik/bed_gap_std_db', 'dB'),
     ('VO spektrum: low-cut (30-80 vs 300-600)', 'vo_spektrum/lowcut_db(30-80 vs 300-600)', 'dB'), ('VO: hangat (150-300 vs 600-1200)', 'vo_spektrum/warmth_db(150-300 vs 600-1200)', 'dB'),
     ('VO: presence (2,4-4,8k vs 600-1200)', 'vo_spektrum/presence_db(2.4-4.8k vs 600-1200)', 'dB'), ('VO: sibilance (4,8-9,6k vs 2,4-4,8k)', 'vo_spektrum/sibilance_db(4.8-9.6k vs 2.4-4.8k)', 'dB'),
     ('VO: udara (9,6-15,5k vs 600-1200)', 'vo_spektrum/air_db(9.6-15.5k vs 600-1200)', 'dB'), ('VO: centroid 300-8k', 'vo_spektrum/centroid_300_8k_hz', 'Hz'),
-    ('VO crest per kata (median)', 'vo_dinamika/crest_kata_db/p50', 'dB'), ('VO rentang 50 ms p95-p10', 'vo_dinamika/rentang_50ms_p95_p10_db', 'dB'), ('PLR (peak - level bicara)', 'vo_dinamika/plr_db(sample_peak - speech_level)', 'dB'),
-    ('Ruang VO: waktu jatuh 6 dB (median)', 'vo_ruang/t_jatuh_6dB_s/p50', 's'), ('Ruang VO: waktu jatuh 12 dB (median)', 'vo_ruang/t_jatuh_12dB_s/p50', 's'),
+    ('VO sibilance p95 (4,8-9,6k minus 600-2400, per frame)', 'vo_spektrum/sib_minus_mid_p95_db', 'dB'), ('VO crest per kata (median)', 'vo_dinamika/crest_kata_db/p50', 'dB'), ('VO rentang 50 ms p95-p10', 'vo_dinamika/rentang_50ms_p95_p10_db', 'dB'), ('PLR (peak - level bicara)', 'vo_dinamika/plr_db(sample_peak - speech_level)', 'dB'),
+    ('Ruang VO: waktu jatuh 9 dB (median)', 'vo_ruang/t_jatuh_9dB_s/p50', 's'), ('Ruang VO: waktu jatuh 15 dB (median)', 'vo_ruang/t_jatuh_15dB_s/p50', 's'),
+    ('VAD audio: jeda >=0,35 s /menit', 'vad/per_menit_>=0.35', '/mnt'), ('VAD audio: jeda >=0,5 s /menit', 'vad/per_menit_>=0.5', '/mnt'), ('VAD audio: jeda >=0,8 s /menit', 'vad/per_menit_>=0.8', '/mnt'), ('VAD audio: jeda >=1,2 s /menit', 'vad/per_menit_>=1.2', '/mnt'),
+    ('VAD audio: jeda median (>=0,15)', 'vad/jeda_s/p50', 's'), ('VAD audio: jeda p90', 'vad/jeda_s/p90', 's'), ('VAD audio: jeda terpanjang', 'vad/jeda_terpanjang_s', 's'), ('VAD audio: porsi aktif', 'vad/aktif_frac', ''),
+    ('VAD: potongan saat bicara aktif', 'sinkron/VAD/potongan_saat_bicara_aktif_frac', ''), ('VAD: awal frasa - potongan (median)', 'sinkron/VAD/awal_frasa_VAD_minus_potongan_s/p50', 's'), ('VAD: potongan dlm 0,15 s dari awal frasa', 'sinkron/VAD/frac_potongan_dlm_0.15s_dari_awal_frasa', ''), ('VAD: potongan dlm 0,15 s dari akhir frasa', 'sinkron/VAD/frac_potongan_dlm_0.15s_dari_akhir_frasa', ''),
     ('Kata/s (total)', 'kata_per_s', 'kata/s'), ('Kata/s saat bicara', 'jeda/kata_per_detik_bicara', 'kata/s'), ('Porsi waktu bicara', 'jeda/bicara_frac', ''),
     ('Jeda >=0,35 s /menit', 'jeda/>=0.35', '/mnt'), ('Jeda >=0,5 s /menit', 'jeda/>=0.5', '/mnt'), ('Jeda >=0,8 s /menit', 'jeda/>=0.8', '/mnt'), ('Jeda >=1,2 s /menit', 'jeda/>=1.2', '/mnt'),
     ('Jeda median (gap>=0,12)', 'jeda/gap_persen/p50', 's'), ('Jeda p90', 'jeda/gap_persen/p90', 's'), ('Jeda akhir kalimat (median)', 'jeda/median_akhir_kalimat_s', 's'), ('Jeda koma (median)', 'jeda/median_koma_s', 's'),
@@ -760,7 +841,7 @@ METRIK = [  # (label, path, satuan)
     ('Stinger kandidat /menit', 'musik/stinger_per_menit', '/mnt'), ('Nada meluncur /menit (slide/boing, di luar bicara)', 'nada/meluncur_per_menit', '/mnt'), ('Nada tahan /menit', 'nada/tahan_per_menit', '/mnt'), ('Hening <-62 dBFS di tengah (jumlah)', 'hening/tengah_(>=2s dari tepi)', 'n'),
     ('Hook: kata pertama', 'hook/kata_pertama_s', 's'), ('Hook: LUFS 0-5 s vs total', 'hook/lufs_vs_total_lu', 'LU'), ('Hook: porsi bicara 0-5 s', 'hook/speech_frac', ''),
     ('Akhir: ekor setelah kata terakhir', 'jeda/ekor_setelah_kata_terakhir_s', 's'), ('Akhir: hening ekor (<-55 dBFS)', 'akhir/hening_ekor_s', 's'), ('Akhir: LUFS 3 s terakhir', 'akhir/lufs_3s_terakhir', 'LUFS'),
-    ('Akhir: penurunan terbesar 60 ms', 'akhir/putus_terbesar_6frame_db', 'dB'),
+    ('Akhir: puncak ekor setelah kata terakhir', 'akhir/puncak_ekor_setelah_kata_terakhir_s', 's'), ('Akhir: puncak ekor di atas median ekor', 'akhir/puncak_ekor_atas_median_ekor_db', 'dB'), ('Akhir: level ekor median', 'akhir/ekor_median_dbfs', 'dBFS'), ('Akhir: penurunan terbesar 60 ms', 'akhir/putus_terbesar_6frame_db', 'dB'),
     ('Potongan gambar /menit', 'sinkron/potongan_per_menit', '/mnt'), ('Potongan di tengah kata', 'sinkron/potongan_di_dalam_kata_frac', ''),
     ('Potongan dekat awal frasa (<=0,15 s)', 'sinkron/potongan_dalam_0.15s_dari_awal_frasa_frac', ''), ('Awal frasa terdekat (transkrip) - potongan (median)', 'sinkron/awal_frasa_terdekat_minus_potongan_s/p50', 's'), ('Awal frasa (AUDIO) - potongan (median)', 'sinkron/awal_frasa_AUDIO_minus_potongan_s/p50', 's'),
     ('Potongan - akhir frasa terdekat (median)', 'sinkron/potongan_minus_akhir_frasa_terdekat_s/p50', 's'),
@@ -777,8 +858,11 @@ def agregat():
         d = json.load(open(fn)); R[d['id']] = d
     K = {k: d for k, d in R.items() if d['grup'] in ('K', 'K2')}; E = {k: d for k, d in R.items() if d['grup'] == 'EP4'}
     tab = {}
+    TRANS = ('jeda/', 'sinkron/', 'napas/', 'hook/kata_pertama')              # bergantung pada cap waktu kata: hanya transkrip Scribe (akurat); whisper menutup jeda
+    Ks = {k: d for k, d in K.items() if d.get('stt_tipe') == 'scribe'}
     for lbl, path, unit in METRIK:
-        kv = [getp(d, path) for d in K.values()]; kv = [q if not isinstance(q, list) else len(q) for q in kv if q is not None]
+        use = Ks if (path.startswith(TRANS) and not path.startswith('sinkron/VAD')) else K
+        kv = [getp(d, path) for d in use.values()]; kv = [q if not isinstance(q, list) else len(q) for q in kv if q is not None]
         ev = {k: (getp(d, path) if not isinstance(getp(d, path), list) else len(getp(d, path))) for k, d in E.items()}
         row = {'unit': unit, 'n_K': len(kv)}
         if kv: row.update({'K_median': round(float(np.median(kv)), 3), 'K_p10': round(float(np.percentile(kv, 10)), 3), 'K_p90': round(float(np.percentile(kv, 90)), 3), 'K_min': round(float(np.min(kv)), 3), 'K_max': round(float(np.max(kv)), 3)})
@@ -794,15 +878,18 @@ def agregat():
             for c, q in d['sfx']['kelas_per_menit'].items(): acc.setdefault(c, []).append(q)
         kls[grp] = {c: round(float(np.mean(q + [0] * (len(D) - len(q)))), 2) for c, q in acc.items()}
     # lintasan loudness (short-term 1 s) dinormalkan
-    out = {'tabel': tab, 'kelas_sfx_per_menit_rata2': kls, 'n_K': len(K), 'n_ep4': len(E), 'video_K': sorted(K)}
+    out = {'tabel': tab, 'kelas_sfx_per_menit_rata2': kls, 'n_K': len(K), 'n_K_scribe': len(Ks), 'n_ep4': len(E), 'video_K': sorted(K)}
     # jeda sebelum penutup, J/L-cut
     jl = {}
     for grp, D in (('K', K), ('ep4', E)):
-        a = {'J': 0, 'L': 0, 'keras': 0, 'tanpa': 0}
-        for d in D.values():
+        a = {'J': 0, 'L': 0, 'keras': 0, 'tanpa': 0, 'detail_J_s': [], 'detail_L_s': [], 'detail_keras_s': []}
+        for d in (D.values() if grp == 'ep4' else Ks.values()):             # K: hanya video dengan label speaker Scribe
             c = (d.get('sinkron') or {}).get('jl_cut')
             if c:
                 a['J'] += c['J(suara baru mendahului gambar)']; a['L'] += c['L(suara lama melewati potongan)']; a['keras'] += c['potong keras di jeda']; a['tanpa'] += c['tanpa potongan dekat']
+                dd = d['sinkron'].get('jl_cut_detail_s', {})
+                for kk, lab in (('J(suara baru mendahului gambar)', 'detail_J_s'), ('L(suara lama melewati potongan)', 'detail_L_s'), ('potong keras di jeda', 'detail_keras_s')):
+                    if kk in dd: a[lab].append(dd[kk]['p50'])
         jl[grp] = a
     out['jl_cut_total'] = jl
     akh = {}
@@ -811,6 +898,26 @@ def agregat():
         akh[grp]['n_dgn_jeda_vo_>=0.8s_di_12s_terakhir'] = sum(1 for d in D.values() if d['akhir'].get('jeda_vo_>=0.8s_12s_terakhir'))
         akh[grp]['n'] = len(D)
     out['akhir_ringkas'] = akh
+    lg = {}
+    for n in (1, 2, 3):
+        d = json.load(open(ROOT + f'/audio4/part{n}_lines.json'))['lines']; g = [max(0.0, d[i + 1]['start'] - d[i]['end']) for i in range(len(d) - 1)]
+        dur = R[f'ep4_p{n}']['audio_s']; lg[f'p{n}'] = {'n_baris': len(d), 'jeda_antar_baris_s': pct(g, (10, 25, 50, 75, 90)), 'per_menit_>=0.5': round(sum(1 for q in g if q >= 0.5) / (dur / 60), 2), 'per_menit_>=0.8': round(sum(1 for q in g if q >= 0.8) / (dur / 60), 2)}
+    out['ep4_jeda_antar_baris_naskah'] = lg
+    ok = []
+    for d in K.values():
+        q = (d.get('sinkron') or {}).get('kejadian_audio_dekat_potongan', {}).get('offsets_all')
+        if q: ok += q
+    out['K_offset_kejadian_audio_minus_potongan_pooled_s'] = {'n': len(ok), **pct(ok, (10, 25, 50, 75, 90))} if ok else None
+    ok4 = []
+    for d in E.values():
+        q = (d.get('sinkron') or {}).get('kejadian_audio_dekat_potongan', {}).get('offsets_all')
+        if q: ok4 += q
+    out['ep4_offset_kejadian_audio_minus_potongan_pooled_s'] = {'n': len(ok4), **pct(ok4, (10, 25, 50, 75, 90))} if ok4 else None
+    rs = []
+    for d in K.values(): rs += (d.get('ducking_proxy') or {}).get('rise2_all_db', [])
+    re_ = []
+    for d in E.values(): re_ += (d.get('ducking_proxy') or {}).get('rise2_all_db', [])
+    out['bed_naik_di_jeda_0.38-0.5_vs_0.12-0.27s_pooled_db'] = {'K': {'n': len(rs), **pct(rs, (25, 50, 75))} if rs else None, 'ep4': {'n': len(re_), **pct(re_, (25, 50, 75))} if re_ else None}
     json.dump(out, open(OUT + '/_agregat.json', 'w'), ensure_ascii=False, indent=1, default=_js)
     # tabel teks
     L_ = ['| Dimensi | Satuan | K median (p10-p90, n) | ep4 p1 / p2 / p3 | ep4 - K |', '|---|---|---|---|---|']
@@ -880,6 +987,22 @@ def contoh():
     for ax, (c, i, e) in zip(axs.flat, pick):
         W = load_words(V[i]); _spec_ax(ax, V[i]['path'], max(0, e['t'] - 0.6), e['t'] + 1.2, W, [], f"{c} | {i} t={e['t']:.2f}s | +{e['over_bed_db']}dB peak {e['peak_db']} dBFS decay {e['decay_s']}s", [e])
     plt.tight_layout(); plt.savefig(f'{D}/sfx_kelas_K.png', dpi=80); plt.close()
+    # 3a. nada tahan K (ding ~800 Hz)
+    nt = []
+    for i, d in R.items():
+        if d['grup'] == 'EP4': continue
+        for g in d.get('nada', {}).get('daftar', []):
+            if g['kelas'] == 'nada tahan': nt.append((g['prom_db'], i, g))
+    nt.sort(key=lambda z: -z[0]); pick2 = []; seen = {}
+    for sc, i, g in nt:
+        if seen.get(i, 0) >= 1: continue
+        seen[i] = seen.get(i, 0) + 1; pick2.append((i, g))
+        if len(pick2) == 6: break
+    if pick2:
+        fig, axs = plt.subplots(3, 2, figsize=(12, 6.6)); axs = np.atleast_2d(axs)
+        for ax, (i, g) in zip(axs.flat, pick2):
+            _spec_ax(ax, V[i]['path'], max(0, g['t0'] - 0.5), g['t1'] + 1.2, load_words(V[i]), [], f"nada tahan | {i} t={g['t0']:.2f}-{g['t1']:.2f}s f={g['f0_hz']} Hz prom {g['prom_db']} dB")
+        plt.tight_layout(); plt.savefig(f'{D}/nada_tahan_K.png', dpi=75); plt.close()
     # 3b. contoh sama dari ep4 (SFX nyata dari fx_log) - gap events
     pe = []
     for i in ('ep4_p1', 'ep4_p3'):
