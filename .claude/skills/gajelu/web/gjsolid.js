@@ -22,7 +22,9 @@ export function solveCollisions(list, { margin = 0.025, iters = 3, gap = 0.04, p
   if (separate) { const before = L.map((C) => C.root.position.clone()); separateRoots(L, gap); L.forEach((C, i) => { if (!C.root.position.equals(before[i])) { C.root.updateMatrixWorld(true); moved++; } }); }
   for (let it = 0; it < iters; it++) {
     for (const C of L) for (const P of ['L_', 'R_']) { if (!C.bones[P + 'Palm']) continue;
-      for (const O of L) { const p = wpos(C, P + 'Palm'), d = depthInside(p, O); if (d > 0.004) { reachPalm(C, P, keepOutPoint(p.clone(), O, margin), { stretch: false }); C.root.updateMatrixWorld(true); moved++; } } }      // O === C: badan sendiri
+      for (const O of L) { const p = wpos(C, P + 'Palm'), d = depthInside(p, O); if (d > 0.004) { let T = keepOutPoint(p.clone(), O, margin); const soft = globalThis.IK_ITER, ha = C.bones[P + 'Hand'], qw = soft ? ha.getWorldQuaternion(new THREE.Quaternion()) : null;
+        if (soft) T = p.clone().lerp(T, Math.min(1, Math.max(0, (d - 0.004) / 0.02)));       // Part 3: dorongan bertahap (bukan mendadak) + orientasi telapak dipertahankan (dulu telapak ikut terputar 100+ derajat)
+        reachPalm(C, P, T, { stretch: false }); if (soft) { ha.quaternion.copy(ha.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(qw)); ha.updateMatrixWorld(true); } C.root.updateMatrixWorld(true); moved++; } } }      // O === C: badan sendiri
     for (const pr of props) { const C = pr.holder; if (!C || !C.root.visible || !pr.obj.visible) continue; pr.obj.updateMatrixWorld(true); let push = V(), worst = 0;
       for (const lp of pr.pts) { const w = lp.clone().applyMatrix4(pr.obj.matrixWorld); for (const O of L) { const d = depthInside(w, O); if (d > worst) { worst = d; push = keepOutPoint(w.clone(), O, margin).sub(w); } } }
       if (worst > 0.004) { const tgt = wpos(C, pr.P + 'Palm').add(push); reachPalm(C, pr.P, tgt, { stretch: false }); pr.obj.position.add(push); pr.obj.updateMatrixWorld(true); moved++; } }

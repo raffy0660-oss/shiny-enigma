@@ -3,6 +3,11 @@
 // Dunia = HANYA hutan + air terjun (gjforest.js, bingkai lokal: titik jatuh (0,0,0), tirai menghadap +z, jalur datang dari +z). Kampung/ruang tamu/beringin P1 disembunyikan. Semua pose = fungsi murni t.
 // Dua panggung: A (0-54.9 s) jalur setapak di tepi saluran air tua (z ~ 43 -> gerbang z 30.5) ; B (58.1 s ->) tepi kolam di depan air terjun (z ~ 10.5). Kamera selalu di sisi +z (matahari di belakang kamera: wajah tersinari).
 // Cahaya: timeOfDay(t) dari gjforest.js (pagi -> siang -> sore, PEAK golden hour di 54.86 s). Kamera TENANG (butir 21): shot panjang, statis atau zoom pelan (fov) 1,2-1,8 %/s, tanpa pan cepat/jolt/shake.
+// ---- P3 SMOOTH (5 Des): paket anti-pop gerak (tools/ep4/smooth.js mengukur). Semua fungsi murni dari t (render paralel aman). Part 1-2 TIDAK memakai (flag hanya di sini).
+globalThis.IK_ITER = 16;          // gjinteract.reachPalm: iterasi IK lebih banyak + redaman 0,4 (telapak tak meleset acak dari pose klip yang jauh)
+globalThis.WALK_SMOOTH = 1;       // _ep4_b.walkTab: laju fase klip jalan minimal 40% rata-rata (tabel kaki lama punya plato -> kaki melompat 0,3-0,5 m dalam 1 frame)
+globalThis.SOFT_LOOK = 1;         // gjinteract.lookAtPoint: batas yaw/pitch lunak (tanh) + memudar saat target di belakang (dulu +70 <-> -70 dalam 1 frame)
+globalThis.P3_POSEFILTER = 1;     // _ep4_z: pose akhir = rata-rata berbobot 1-4-6-4-1 dari t-2/24..t+2/24 (?pf=0 mematikan untuk A/B)
 const { buildForestWaterfall, FOREST_GRADE, applyForestGrade } = await import('./gjforest.js');
 const { RoundedBoxGeometry } = await import('three/addons/geometries/RoundedBoxGeometry.js');
 const FPR = EP4P, PHI = Math.PI;
@@ -129,7 +134,7 @@ const FACEMID = (list, t) => { const v = V3(); for (const n of list) v.add(faceP
 
 // ---------------- 6. perhatian mata + wajah + gerak ----------------
 const FALLS = V3(0, 5.5, 0), speaker3 = (t) => CN3[INV[spkAt(t + 0.02)]] || null;
-function gazeOf(n, t) { const C = CN3[n], sp = INV[spkAt(t + 0.02)], me = sp === n; let tg = null, w = 0.5;
+function gazeOf0(n, t) { const C = CN3[n], sp = INV[spkAt(t + 0.02)], me = sp === n; let tg = null, w = 0.5;
   if (t < 2.4) { if (n === 'ucup') { tg = cam.position.clone(); w = 0.5; } else { tg = faceP('ucup', t); w = 0.6; } }
   else if (t < 10.5) { if (n === 'ucup' || n === 'sat') { tg = paperWorld(); w = 0.75; } else { tg = paperWorld(); w = 0.5; } }
   else if (t < 19.8) { tg = NOTE3.group.getWorldPosition(V3()); w = 0.65; }
@@ -142,6 +147,25 @@ function gazeOf(n, t) { const C = CN3[n], sp = INV[spkAt(t + 0.02)], me = sp ===
   else { tg = t < 60.3 ? FALLS : t < 76 ? FALLS : cam.position.clone(); w = t < 76 ? 0.4 : 0.28; }
   return [tg, w, C]; }
 
+// arah pandang dihaluskan: rata-rata titik+bobot gaze selama 0,5 s terakhir (11 sampel) -> kepala berpaling mulus saat pembicara/target berganti (bukan melompat)
+function gazeOf(n, t) { const N = 10, win = 0.5; let tg = null, w = 0; for (let j = 0; j <= N; j++) { const g = gazeOf0(n, Math.max(0, t - win * j / N)); tg = tg ? tg.add(g[0]) : g[0].clone(); w += g[1]; } return [tg.multiplyScalar(1 / (N + 1)), w / (N + 1), CN3[n]]; }
+// filter pose (fungsi murni dari t): evalAt(t) memposekan SELURUH panggung (stage+perform+solve) dan mengembalikan {S,c}; sampel t+-1,2 frame di-blend 1-4-6-4-1 ke pose t (bone quaternion, Hip, root)
+const PF_CACHE = new Map();
+function p3Snap(cast) { return cast.map((C) => { const q = []; for (const k in C.bones) q.push(C.bones[k].quaternion.clone()); return { vis: !!C.root.visible, p: C.root.position.clone(), r: C.root.quaternion.clone(), q, hip: C.bones.Hip ? C.bones.Hip.position.clone() : null }; }); }
+globalThis.P3_FILTER = (t, evalAt, cast) => {
+  const W = [1, 4, 6, 4, 1], samp = [], FR = 24, key = (x) => Math.round(x * FR * 1000);
+  for (let k = -2; k <= 2; k++) { if (k === 0) continue; const tk = t + k / FR; if (tk < 0 || tk > DURATION) continue; const ky = key(tk); let sn = PF_CACHE.get(ky); if (!sn) { evalAt(tk); sn = p3Snap(cast); PF_CACHE.set(ky, sn); if (PF_CACHE.size > 40) PF_CACHE.delete(PF_CACHE.keys().next().value); } samp.push({ w: W[k + 2], s: sn }); }
+  const res = evalAt(t), cur = p3Snap(cast), names = (C) => Object.keys(C.bones);
+  cast.forEach((C, ci) => { const c = cur[ci]; if (!c.vis) return; const use = samp.filter((x) => x.s[ci].vis && x.s[ci].p.distanceTo(c.p) < 0.5); if (!use.length) return;
+    const wsum = 6 + use.reduce((a, x) => a + x.w, 0), P = c.p.clone().multiplyScalar(6 / wsum); for (const x of use) P.addScaledVector(x.s[ci].p, x.w / wsum);
+    const avgQ = (get) => { const all = [{ q: get(c), w: 6 }, ...use.map((u) => ({ q: get(u.s[ci]), w: u.w }))], ad = (a, b) => 1 - Math.abs(a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w);
+      let m = all[0], best = 1e9; for (const x of all) { let sd = 0; for (const y of all) sd += ad(x.q, y.q); if (sd < best) { best = sd; m = x; } }          // medoid: buang sampel pencilan (> 70 deg dari medoid) = lonjakan/flip 1-2 frame (IK, twist, pole) tidak ikut dirata-rata
+      let x = 0, y = 0, z = 0, w = 0; for (const u of all) { if (ad(u.q, m.q) > 0.181) continue; const sg = (u.q.x * m.q.x + u.q.y * m.q.y + u.q.z * m.q.z + u.q.w * m.q.w) < 0 ? -1 : 1; x += sg * u.q.x * u.w; y += sg * u.q.y * u.w; z += sg * u.q.z * u.w; w += sg * u.q.w * u.w; }
+      return new THREE.Quaternion(x, y, z, w).normalize(); };
+    C.root.position.copy(P); C.root.quaternion.copy(avgQ((s) => s.r)); names(C).forEach((k, bi) => C.bones[k].quaternion.copy(avgQ((s) => s.q[bi])));
+    if (C.bones.Hip && c.hip) { const h = c.hip.clone().multiplyScalar(6 / wsum); for (const u of use) h.addScaledVector(u.s[ci].hip, u.w / wsum); C.bones.Hip.position.copy(h); }
+    C.root.updateMatrixWorld(true); if (C.blob && C.blob.visible && C.bones.L_Foot) { const a = wpos(C, 'L_Foot'), b = wpos(C, 'R_Foot'); C.blob.position.x = (a.x + b.x) / 2; C.blob.position.z = (a.z + b.z) / 2 + 0.02; } });
+  return res; };
 // ---------------- 7. aktor per frame ----------------
 const REST3 = (C, P) => at(C, 'Hip', 0.15, S_P(P) * 0.28, 0.12);
 const reachK = (C, P, tgt, k, n = V3(0, 1, 0)) => { if (k > 0.01) hand(C, P, REST3(C, P).lerp(tgt, k), { n }); };
@@ -242,9 +266,11 @@ function world3(t, c) {
 }
 const clamp3 = (x) => Math.max(0, Math.min(1, x));
 // foto: kilatan putih + bingkai foto (tepi putih tipis) setelah rana; tanpa tulisan apa pun di akhir
-const PHOTOFX = (t) => { if (t < TF - 0.02) return; const u = t - (TF - 0.02), fl = Math.exp(-u * 7.5) * (u < 0.04 ? u / 0.04 : 1) * 0.95, bk = ss(0.35, 0.9, u);
-  og.save(); if (fl > 0.003) { og.fillStyle = `rgba(255,252,244,${fl})`; og.fillRect(0, 0, W, H); }
-  if (bk > 0.003) { const m = 0.038 * W, mb = 0.075 * W; og.globalAlpha = bk; og.fillStyle = '#f6f1e6'; og.beginPath(); og.rect(0, 0, W, H); og.rect(m, m, W - 2 * m, H - m - mb); og.fill('evenodd'); og.strokeStyle = 'rgba(40,30,20,.18)'; og.lineWidth = 2 * W / 720; og.strokeRect(m, m, W - 2 * m, H - m - mb); }
+const PHOTOFX = (t) => { const tc = Math.min(t, TF), vg = ss(186.2, TF, tc) * 0.68;       // vinyet lembut memusatkan mata ke enam orang (naik bersama push-in, beku di rana)
+  og.save(); if (vg > 0.003) { og.translate(W / 2, H * 0.6); og.scale(1, 0.75); const gr = og.createRadialGradient(0, 0, W * 0.55, 0, 0, W * 1.0); gr.addColorStop(0, 'rgba(30,16,18,0)'); gr.addColorStop(1, `rgba(30,16,18,${vg})`); og.fillStyle = gr; og.fillRect(-W, -H * 1.4, 2 * W, H * 2.8); og.setTransform(1, 0, 0, 1, 0, 0); }
+  if (t >= TF - 0.02) { const u = t - (TF - 0.02), fl = Math.exp(-u * 7.5) * (u < 0.04 ? u / 0.04 : 1) * 0.95, bk = ss(0.35, 0.9, u);
+    if (fl > 0.003) { og.fillStyle = `rgba(255,252,244,${fl})`; og.fillRect(0, 0, W, H); }
+    if (bk > 0.003) { const m = 0.011 * W; og.globalAlpha = bk * 0.92; og.fillStyle = '#f6f1e6'; og.beginPath(); og.rect(0, 0, W, H); og.rect(m, m, W - 2 * m, H - 2 * m); og.fill('evenodd'); } }       // bingkai foto: pita putih tipis (tidak menutup tokoh)
   og.restore(); };
 Object.assign(globalThis, { NOTE3, CAMP, TRIP, TRIPOD, PSTONE, posOf, yawOf, faceP, world3, GROUNDS: (x, z) => F3.heightAt(x, z), GROUNDB: (x, z) => F3.heightAt(x, z) });      // untuk alat QA (footqa memakai GROUNDS/GROUNDB)
 globalThis.WA4_WIN_ = () => [];      // Part 3 tidak punya layar WhatsApp (jangan pakai jendela WA Part 1 pada statistik kamera)

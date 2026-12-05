@@ -189,9 +189,9 @@ function walkTab(C) { if (WTAB.has(C)) return WTAB.get(C);
   for (let k = 0; k <= N; k++) { resetPose(C); clipPose(C, MOTIONS, 'walk', k * dt, {}); C.root.updateMatrixWorld(true); const L = wpos(C, 'L_Sole'), R = wpos(C, 'R_Sole'), low = L.y <= R.y ? 'L' : 'R';
     if (k > 0) { const cur = low === 'L' ? L : R, prev = low === 'L' ? pL : pR, d = pLow === low ? -(cur.z - prev.z) : 0; cum.push(cum[k - 1] + Math.max(0, d)); } pL = L.clone(); pR = R.clone(); pLow = low; }
   resetPose(C); C.root.position.copy(rp); C.root.rotation.copy(rr); C.root.updateMatrixWorld(true);
-  const len = Math.max(0.25, cum[N]), W = Math.round(N / 10), ext = (k) => { const m = Math.floor(k / N); return cum[k - m * N] + m * len; }, sm = [];
-  for (let k = 0; k <= N; k++) { let a = 0; for (let j = -W; j <= W; j++) a += ext(k + j); sm.push(0.12 * (a / (2 * W + 1)) + 0.88 * cum[k]); }       // smoothed + a bit of constant rate: the exact table has flat stretches (phase would jump)
-  for (let k = 1; k <= N; k++) sm[k] = Math.max(sm[k], sm[k - 1] + 1e-5); const off = sm[0]; for (let k = 0; k <= N; k++) sm[k] -= off; const sc = len / sm[N]; for (let k = 0; k <= N; k++) sm[k] *= sc;
+  const WS = globalThis.WALK_SMOOTH, len = Math.max(0.25, cum[N]), W = Math.round(N / (WS ? 5 : 10)), ext = (k) => { const m = Math.floor(k / N); return cum[k - m * N] + m * len; }, sm = [];
+  for (let k = 0; k <= N; k++) { let a = 0; for (let j = -W; j <= W; j++) a += ext(k + j); sm.push(WS ? 0.6 * (a / (2 * W + 1)) + 0.4 * cum[k] : 0.12 * (a / (2 * W + 1)) + 0.88 * cum[k]); }       // smoothed + a bit of constant rate: the exact table has flat stretches (phase would jump)
+  const mn = WS ? 0.4 * len / N : 1e-5; for (let k = 1; k <= N; k++) sm[k] = Math.max(sm[k], sm[k - 1] + mn);       // WALK_SMOOTH (Part 3): laju fase minimal 40% rata-rata -> klip tidak melompati ayunan kaki dalam 1 frame const off = sm[0]; for (let k = 0; k <= N; k++) sm[k] -= off; const sc = len / sm[N]; for (let k = 0; k <= N; k++) sm[k] *= sc;
   const T = { cum: sm, D, N, dt, len }; WTAB.set(C, T); return T; }
 function walkPhase(C, S) { const T = walkTab(C), q = Math.max(0, S) / T.len, n = Math.floor(q), r = (q - n) * T.len; let lo = 0, hi = T.N; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (T.cum[m] <= r) lo = m; else hi = m; }
   const span = Math.max(1e-6, T.cum[lo + 1] - T.cum[lo]); return n * T.D + (lo + Math.min(1, (r - T.cum[lo]) / span)) * T.dt; }

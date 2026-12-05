@@ -32,6 +32,7 @@ export const STRETCH_MAX = 3.0;
 // batas sendi (?arms=rigid): puntiran lengan atas dibatasi ±80 derajat dari rest (swing-twist) supaya bahu tidak memutar tak wajar; siku tidak boleh menekuk ke belakang (hiperekstensi dikembalikan ke lurus)
 const _qt = new THREE.Quaternion(), _qr = new THREE.Quaternion(), _qd = new THREE.Quaternion();
 export function limitArm(C, P, maxTwist = 80 * Math.PI / 180) {
+  if (globalThis.ARMS_NOLIMIT) return 0;                 // Part 3: batas puntir keras (+-80, lompat tanda di +-180) dimatikan: ia memutar siku dan membuat telapak meleset/flip 170 deg per frame
   const up = C.bones[P + 'Upperarm'], lo = C.bones[P + 'Forearm'], rest = C.rest && C.rest[P + 'Upperarm']; if (!up || !lo || !rest) return 0; const ax = lo.position.clone().normalize(); if (ax.lengthSq() < 0.5) return 0;
   _qd.copy(rest).invert().multiply(up.quaternion);                                  // delta dalam bingkai tulang (q = rest * delta)
   const proj = V(_qd.x, _qd.y, _qd.z).dot(ax); _qt.set(ax.x * proj, ax.y * proj, ax.z * proj, _qd.w); const l = _qt.length(); if (l < 1e-6) return 0; _qt.set(_qt.x / l, _qt.y / l, _qt.z / l, _qt.w / l);
@@ -48,6 +49,7 @@ export function palmFrame(C, P) {
 export function orientPalm(C, P, nW, fW, w = 1) {
   const hand = C.bones[P + 'Hand'], a = axes(C, P);
   const dF = fW.clone().normalize(); let dN = nW.clone().sub(dF.clone().multiplyScalar(nW.dot(dF)));
+  if (globalThis.IK_ITER) { const m = dN.length(), u = Math.min(1, Math.max(0, (m - 0.1) / 0.3)), sm = u * u * (3 - 2 * u); if (sm < 1) { const rf = UP.clone().sub(dF.clone().multiplyScalar(dF.y)); if (rf.lengthSq() < 1e-4) rf.set(1, 0, 0).sub(dF.clone().multiplyScalar(dF.x)); dN = dN.normalize().multiplyScalar(sm).addScaledVector(rf.normalize(), 1 - sm); } }   // telapak ~ sejajar jari: arah muka telapak berpindah halus ke acuan (bukan lompat 180)
   if (dN.lengthSq() < 1e-6) dN = Math.abs(dF.y) < 0.9 ? UP.clone().sub(dF.clone().multiplyScalar(dF.y)) : V(1, 0, 0); dN.normalize();
   const lF = V(...a.f).normalize(); let lN = V(...a.n); lN.sub(lF.clone().multiplyScalar(lN.dot(lF))).normalize();
   const Md = new THREE.Matrix4().makeBasis(dF, dN, dF.clone().cross(dN)), Ml = new THREE.Matrix4().makeBasis(lF, lN, lF.clone().cross(lN));
@@ -56,20 +58,29 @@ export function orientPalm(C, P, nW, fW, w = 1) {
   if (w >= 1) hand.quaternion.copy(local); else hand.quaternion.slerp(local, w);
   hand.updateMatrixWorld(true);
 }
-const defaultPole = (C, P) => { const b = basisOf(C), sh = wpos(C, P + 'Upperarm'), s = P[0] === 'L' ? 1 : -1; return sh.addScaledVector(b.f, -0.25).addScaledVector(b.l, s * 0.28).addScaledVector(UP, -0.3); };
+const defaultPole = (C, P) => { const b = basisOf(C), sh = wpos(C, P + 'Upperarm'), s = P[0] === 'L' ? 1 : -1;
+  return sh.addScaledVector(b.f, -0.25).addScaledVector(b.l, s * 0.28).addScaledVector(UP, -0.3); };
 // PALM at `target`, palm face toward `n`, fingers toward `f` (both optional). Re-solves a few times because turning the hand moves the palm.
 export function reachPalm(C, P, target, { n = null, f = null, pole = null, w = 1, stretch = true } = {}) {
-  const up = C.bones[P + 'Upperarm'], lo = C.bones[P + 'Forearm'], ha = C.bones[P + 'Hand'], pl = pole || defaultPole(C, P), T = target.clone();
+  const up = C.bones[P + 'Upperarm'], lo = C.bones[P + 'Forearm'], ha = C.bones[P + 'Hand'], T = target.clone(), pl = pole || defaultPole(C, P, T);
+  // Part 3 (IK_ITER): bila arah jari tidak ditentukan, jari mengikuti arah lengan (bahu -> target) 70% + depan badan 30%. Arah 'depan badan' tetap membuat telapak tak terjangkau (lengan chibi pendek) -> galat 20 cm yang berosilasi acak antar frame.
+  const fOf = () => { const f0 = f || basisOf(C).f; if (f || !globalThis.IK_ITER) return f0; const d = T.clone().sub(wpos(C, P + 'Upperarm')); return d.lengthSq() < 1e-6 ? f0 : f0.clone().multiplyScalar(0.3).addScaledVector(d.normalize(), 0.7).normalize(); };
   if (stretch) { const sh = wpos(C, P + 'Upperarm'), palmLen = wpos(C, P + 'Palm').distanceTo(wpos(C, P + 'Hand')); armRest(C, P);
     const need = Math.max(0, T.distanceTo(sh) - palmLen * 0.85), k = Math.min(globalThis.ARMS_RIGID ? +globalThis.ARMS_RIGID : STRETCH_MAX, Math.max(1, need / (C.col.armL * 0.97))); stretchArm(C, P, k); }
-  for (let k = 0; k < 4; k++) {
-    if (n) orientPalm(C, P, n, f || basisOf(C).f, w);
-    C.root.updateMatrixWorld(true); const off = wpos(C, P + 'Palm').sub(wpos(C, P + 'Hand'));
-    ik(up, lo, ha, T.clone().sub(off), pl); ha.updateMatrixWorld(true);
+  const NIT = globalThis.IK_ITER || 4;                    // Part 3: 14 iterasi + berhenti dini (4 iterasi dari pose klip yang jauh dari target tidak konvergen -> telapak meleset acak antar frame)
+  for (let k = 0; k < NIT; k++) {
+    if (k >= 4 && wpos(C, P + 'Palm').distanceTo(T) < 0.002) break;
+    if (n) orientPalm(C, P, n, fOf(), w);
+    C.root.updateMatrixWorld(true); const off = wpos(C, P + 'Palm').sub(wpos(C, P + 'Hand')), hw = wpos(C, P + 'Hand'), want = T.clone().sub(off);
+    if (globalThis.IK_ITER) want.lerp(hw, 0.4);           // redaman: offset telapak ikut berputar bersama lengan; tanpa redaman iterasi melompat (target pergelangan dekat bahu -> arah tak stabil)
+    if (globalThis.IK_ITER) { const sh = wpos(C, P + 'Upperarm'), dv = want.clone().sub(sh), r = dv.length(), td = T.clone().sub(sh);      // singularitas: target pergelangan (= telapak - offset 14 cm) hampir di bahu -> arah tak stabil (siku flip 170 deg antar frame). Arah dicampur ke arah target saat r kecil + jarak minimum.
+      if (r < 0.2 && td.lengthSq() > 1e-6) { const u = Math.min(1, Math.max(0, (r - 0.06) / 0.1)), sm = u * u * (3 - 2 * u), dir = (r > 1e-6 ? dv.clone().multiplyScalar(sm / r) : new THREE.Vector3()).addScaledVector(td.normalize(), 1 - sm).normalize(); want.copy(sh).addScaledVector(dir, Math.max(r, 0.1)); } }
+    ik(up, lo, ha, want, pl); ha.updateMatrixWorld(true);
   }
-  if (n) { orientPalm(C, P, n, f || basisOf(C).f, w); C.root.updateMatrixWorld(true); }
+  if (n) { orientPalm(C, P, n, fOf(), w); C.root.updateMatrixWorld(true); }
   if (globalThis.ARMS_RIGID) limitArm(C, P);
-  return wpos(C, P + 'Palm').distanceTo(T);                       // reach error in metres (QA)
+  const errF = wpos(C, P + 'Palm').distanceTo(T); if (globalThis.IK_DBG) globalThis.IK_DBG.push([C.name, P, +errF.toFixed(3), +T.distanceTo(wpos(C, P + 'Upperarm')).toFixed(3), !!n, globalThis.IK_STK ? new Error().stack.split('\n').slice(2, 6).join('|') : '']);
+  return errF;                       // reach error in metres (QA)
 }
 // the palm that is already in place keeps tracking a moving point (used after the pose filter smoothed a contact)
 export function reachWeighted(C, P, target, opts, w) { if (w <= 0.001) return; const cur = wpos(C, P + 'Palm'); reachPalm(C, P, cur.lerp(target, w), opts); }
@@ -149,6 +160,10 @@ export function leanSpine(C, dirW, amount) { const sp = wpos(C, 'Spine01'); aim(
 // (clamped +-70 deg from the chest, which itself turns upright via root yaw / twistTo) plus a small nod; no roll, no sideways lean of the neck. Otherwise the old aim (ep1-ep3, iman).
 const HEAD_YAW_MAX = 70 * Math.PI / 180, HEAD_PITCH_MAX = 0.42, _fl = new WeakMap();
 const wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+// SOFT_LOOK (Part 3): batas yaw/pitch kepala LUNAK (tanh) dan memudar ke 0 saat target tepat di belakang (|dyaw| -> 180): batas keras + wrap membuat kepala melompat +70 -> -70 dalam 1 frame
+const softYaw = (a) => { const M = HEAD_YAW_MAX, s = Math.abs(a); const f = s <= 2.0 ? 1 : s >= Math.PI ? 0 : (u => u * u * (3 - 2 * u))((Math.PI - s) / (Math.PI - 2.0)); return Math.sign(a) * M * Math.tanh(s / M) * f; };
+const clampYaw = (a) => (globalThis.SOFT_LOOK ? softYaw(a) : Math.max(-HEAD_YAW_MAX, Math.min(HEAD_YAW_MAX, a)));
+const clampPitch = (a) => (globalThis.SOFT_LOOK ? HEAD_PITCH_MAX * Math.tanh(a / HEAD_PITCH_MAX) : Math.max(-HEAD_PITCH_MAX, Math.min(HEAD_PITCH_MAX, a)));
 function rotUp(bone, axis, ang) { if (Math.abs(ang) < 1e-5) return; bone.updateWorldMatrix(true, false); const bw = bone.getWorldQuaternion(new THREE.Quaternion()), pw = bone.parent.getWorldQuaternion(new THREE.Quaternion());
   bone.quaternion.copy(pw.invert().multiply(new THREE.Quaternion().setFromAxisAngle(axis, ang).multiply(bw))); bone.updateWorldMatrix(false, true); }
 export function chestForward(C) { return wpos(C, 'L_Upperarm').sub(wpos(C, 'R_Upperarm')).cross(UP).setY(0).normalize(); }      // shoulder line x up = where the chest faces (follows body twist)
@@ -156,9 +171,9 @@ function headForward(C) { let loc = _fl.get(C); const q = C.bones.Head.getWorldQ
 export function lookAtPoint(C, p, w = 0.8) {
   if (!globalThis.UPRIGHT_LOOK) { const n = wpos(C, 'NeckTwist01'), d = p.clone().sub(wpos(C, 'Head')).normalize(); aim(C.bones.NeckTwist01, C.bones.Head, n.clone().add(UP).addScaledVector(d, w)); return; }
   const k = Math.min(1, w * 1.3), hp = wpos(C, 'Head'), d = p.clone().sub(hp), hd = Math.hypot(d.x, d.z); if (hd < 1e-4) return;
-  const chest = chestForward(C), cy = Math.atan2(chest.x, chest.z), want = cy + Math.max(-HEAD_YAW_MAX, Math.min(HEAD_YAW_MAX, wrapA(Math.atan2(d.x, d.z) - cy))) * k;
+  const chest = chestForward(C), cy = Math.atan2(chest.x, chest.z), want = cy + clampYaw(wrapA(Math.atan2(d.x, d.z) - cy)) * k;
   let hf = headForward(C), dy = wrapA(want - Math.atan2(hf.x, hf.z)); rotUp(C.bones.NeckTwist01, UP, dy * 0.4); rotUp(C.bones.Head, UP, dy * 0.6);
-  hf = headForward(C); const pitchNow = Math.asin(Math.max(-1, Math.min(1, hf.y))), pitchWant = Math.max(-HEAD_PITCH_MAX, Math.min(HEAD_PITCH_MAX, Math.atan2(d.y, hd))) * k, lat = UP.clone().cross(hf.clone().setY(0).normalize());
+  hf = headForward(C); const pitchNow = Math.asin(Math.max(-1, Math.min(1, hf.y))), pitchWant = clampPitch(Math.atan2(d.y, hd)) * k, lat = UP.clone().cross(hf.clone().setY(0).normalize());
   rotUp(C.bones.Head, lat, -(pitchWant - pitchNow)); }
 
 // ---- simple ballistic flight for a released prop (analytic, deterministic) ----------------------------------------------
