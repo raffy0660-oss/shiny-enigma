@@ -2,13 +2,22 @@
 const FWIDE = (x, z, h, tx, ty, tz) => () => AW(x, z).add(V3(0, h, 0)), FTGT = (x, y, z) => () => V3(x, y, z);
 scn({ id: 'p3_s08', t0: 111.59, t1: 167.45, indoor: false,
   segs: [
-    SHOT(111.59, 118.0, FWIDE(2.6, 25.0, 2.0), FTGT(1.2, 3.4, 8), 46, FWIDE(2.6, 26.0, 2.0), FTGT(1.2, 3.5, 8), 46.5),                                      // narasi: "Setelah perjalanan panjang ... harta karun yang sebenarnya" (wide, sinar sore)
-    SHOT(118.0, 124.31, FWIDE(3.4, 22.0, 2.0), FTGT(1.4, 1.5, 10.5), 38, FWIDE(3.4, 22.6, 2.0), FTGT(1.4, 1.6, 10.5), 38.6),                          // narasi: "ada satu hal yang belum kami putuskan: nama air terjun ini." (kelompok di tepi kolam)
-    TWO('rey', 'sat', 124.31, 131.9, { ang: -0.45, fov: 40, tm: 128, fy: 0.5, dy: 0.4, w0: 2.9, w1: 2.7 }),                                                  // Reyhan: "Air Terjun Reyhan aja" / Satria: "Kenapa harus nama lu?" / Reyhan: "yang paling berjasa"
-    TWO('sat', 'rey', 131.9, 136.55, { fov: 40, ang: -0.45, tm: 134, fy: 0.5, dy: 0.4, w0: 2.8, w1: 2.7 }),                                       // Satria: "Berjasa bikin kita nyasar?" / Reyhan: "bagian dari petualangan"
-    CUP3('mawar', 136.55, 143.17, { hf0: 1.8, hf1: 1.62, ang: 0.3, fov: 30, tm: 140, fy: 0.52, dy: 0.0 }),                                          // Mawar: "Air Terjun Mawar jauh lebih cocok"
-    TWO('adit', 'rey', 143.17, 153.37, { ang: -0.45, fov: 40, tm: 148, fy: 0.5, dy: 0.4, w0: 2.0, w1: 1.85, pad: 1.4 }),                                      // Adit: "Air Terjun Gujale" / Reyhan: "Keren juga, Dit."
-    SHOT(153.37, 159.11, FWIDE(-0.4, 23.0, 2.0), FTGT(1.4, 1.3, 10.6), 38, FWIDE(-0.4, 23.0, 2.0), FTGT(1.4, 1.3, 10.6), 38, { kind: 'wide' }),            // Satria setuju / Budi: gampang diingat / Reyhan: nama gue udah bagus (kelompok, bukan wawancara)
-    TWO('adit', 'sat', 159.11, 167.45, { ang: -0.45, fov: 40, tm: 163, fy: 0.5, dy: 0.4, w0: 2.9, w1: 2.6 }),                                                 // Adit: "Bagus buat nama orang" / Satria: "kita sepakat ... Air Terjun Gujale"
+    CUT3('sat', 111.59, 114.4, { hf0: 2.9, hf1: 2.6, ang: 0.45, fov: 32, fy: 0.46 }),
+    CUB('ucup', 114.4, 117.9, { hf0: 1.8, hf1: 1.6, az: 0.35, fov: 30, fy: 0.52, ty: -0.3 }),
+    CUB('budi', 117.9, 121.3, { hf0: 2.1, hf1: 1.9, az: 0.45, fov: 30, fy: 0.46 }),
+    CUT3('adit', 121.3, 124.31, { hf0: 2.1, hf1: 1.9, ang: 0.45, fov: 30, fy: 0.46 }),
+    CUT3('rey', 124.31, 127.7, { hf0: 2.3, hf1: 2.1, ang: 0.45, fov: 30, fy: 0.46 }),
+    CUB('sat', 127.7, 129.0, { hf0: 2.0, hf1: 1.9, az: -0.3, fov: 30, fy: 0.46 }),
+    CUB('rey', 129.0, 131.9, { hf0: 2.3, hf1: 2.1, az: 0.35, fov: 30, fy: 0.46 }),
+    TWOT('sat', 'rey', 131.9, 136.55, { w0: 2.0, w1: 1.9, fov: 36, dy: 0.4, fy: 0.5, ang: -0.3 }),
+    CUT3('mawar', 136.55, 143.17, { hf0: 2.0, hf1: 1.8, ang: 0.45, fov: 30, fy: 0.46 }),
+    CUT3('adit', 143.17, 146.8, { hf0: 2.0, hf1: 1.85, ang: 0.3, side: 1, dy: 0.5, fov: 30, fy: 0.46 }),
+    TWOT('adit', 'mawar', 146.8, 150.2, { w0: 2.4, w1: 2.2, fov: 36, dy: 0.4, fy: 0.5, ang: 0.3 }),
+    CUT3('rey', 150.2, 153.37, { hf0: 2.3, hf1: 2.1, ang: 0.45, fov: 30, fy: 0.46 }),
+    CUB('sat', 153.37, 154.7, { hf0: 2.0, hf1: 1.9, az: -0.3, fov: 30, fy: 0.46 }),
+    CUB('budi', 154.7, 156.0, { hf0: 2.0, hf1: 1.9, az: 0.45, fov: 30, fy: 0.46 }),
+    CUB('rey', 156.0, 159.11, { hf0: 2.2, hf1: 2.0, az: 0.35, fov: 30, fy: 0.46 }),
+    CUT3('adit', 159.11, 162.1, { hf0: 2.0, hf1: 1.85, ang: 0.3, side: 1, dy: 0.5, fov: 30, fy: 0.46 }),
+    CUB('sat', 162.1, 167.45, { hf0: 2.5, hf1: 2.2, az: -0.3, fov: 30, fy: 0.46 }),
   ],
   perform(t, c) { world3(t, c); } });

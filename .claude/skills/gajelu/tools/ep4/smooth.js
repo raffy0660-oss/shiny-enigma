@@ -8,7 +8,7 @@ const { launch } = require('../../scripts/launch.js'); const fs = require('fs');
 (async () => {
   const [page = 'ep4_p3.html', pf = '1', a = '0', b = '196.21', out = ''] = process.argv.slice(2);
   const br = await launch(); const p = await br.newPage(); p.on('pageerror', (e) => console.log('PAGEERROR', e.message.slice(0, 300)));
-  await p.goto(`http://127.0.0.1:${process.env.PORT || 8771}/${page}?w=270&h=480&t=0&raw=1&pf=${pf}`); await p.waitForFunction(() => window.DONE === true, null, { timeout: 600000 });
+  await p.goto(`http://127.0.0.1:${process.env.PORT || 8771}/${page}?w=270&h=480&t=0&raw=1&pf=${pf}&${process.env.EXTRA || ""}`); await p.waitForFunction(() => window.DONE === true, null, { timeout: 600000 });
   if (process.env.PRE) await p.evaluate(process.env.PRE);
   const R = await p.evaluate(([t0, t1]) => {
     // metrik TERLIHAT (bukan quaternion lokal: twist lengan atas tak terlihat dan bisa 'flip' 180 deg tanpa efek visual): 'd' = arah tulang di dunia (tulang -> anak), 'q' = orientasi dunia penuh
