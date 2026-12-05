@@ -2,7 +2,7 @@
 # Put the mixed audio (VO + SFX + music + ambience, sfx4/mix_ep4.py) onto the rendered ep4 part WITHOUT re-rendering: the picture is stream-copied from out/ep4_pN_vo.mp4
 # (frames + the old VO-only audio), the audio track is replaced by out/ep4_pN_audio.wav (AAC 192k, the same encode mix_ep4.py used to verify the -2 dBTP ceiling).
 #   bash scripts/mux_ep4.sh <part=1>        -> out/ep4_pN_final.mp4
-#   Optional env overrides: VIDEO_IN, AUDIO_IN, VIDEO_OUT.   Parts 1 and 2 have a mix (sfx4/mix_ep4.py --part N); the audio is made first if it is missing.
+#   Optional env overrides: VIDEO_IN, AUDIO_IN, VIDEO_OUT.   Parts 1, 2 and 3 have a mix (sfx4/mix_ep4.py --part N); the audio is made first if it is missing.
 cd "$(dirname "$0")/.." || exit 1
 P=${1:-1}
 VIDEO_IN=${VIDEO_IN:-out/ep4_p${P}_vo.mp4}; AUDIO_IN=${AUDIO_IN:-out/ep4_p${P}_audio.wav}; VIDEO_OUT=${VIDEO_OUT:-out/ep4_p${P}_final.mp4}

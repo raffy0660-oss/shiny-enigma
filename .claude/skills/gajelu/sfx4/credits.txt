@@ -18,3 +18,6 @@ water_stream.mp3: "gentle river flow" by Garuda1982 is marked with CC0 1.0. To v
 mud_steps.mp3: "Footsteps, Muddy, B.wav" by InspectorJ is licensed under CC BY 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/4.0/.
 water_stream.mp3 / mud_steps.mp3 (4 Des, Part 2): see the two lines above (CC0 "gentle river flow" Garuda1982; CC BY 4.0 "Footsteps, Muddy, B.wav" InspectorJ: the credit MUST go in the description of the Part 2 video).
 gen_p2/*.wav (4 Des, Part 2 mix): earshot `make` (door/creak, knock/door, clap/hands, thump/soft, hit/metal): new takes of public-domain recordings, free to use without credit. Not brand sounds.
+wf_a.mp3: "Waterfall" by nsmusic is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.
+wf_b.mp3: "Huge Waterfall" by deleted_user_7146007 is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.
+gen_p3/p3_*.wav (5 Des, Part 3 mix): earshot `make` (splash/small, water/drop, tap/knuckle, shutter/dslr, camera/shutter): new takes of public-domain recordings, free to use without credit. Not brand sounds. wf_a / wf_b: the two CC0 waterfall lines above.

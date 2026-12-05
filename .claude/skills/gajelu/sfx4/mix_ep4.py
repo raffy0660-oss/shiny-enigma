@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # v2 (3 Des): scene WhatsApp (38.96-77.6 indoors, no door / no steps), SFX per message, hook cork+map, selfie 77.6-80.2, gags; footfalls follow the distance-based walk (walkPhase) of web/_ep4_b.js.
 # Ep4 Part 1 "Berburu Harta Karun" (189.2 s): VO + music bed + ambience bed + foley tied to what is on screen.
-#   python3 sfx4/mix_ep4.py [--part 1|2] [--stems]   (cues: sfx4/cues_ep4_pN.py, beds: sfx4/beds_ep4_pN.py)  -> out/ep4_pN_audio.wav   (stereo 48 kHz, 24-bit, mastered to -14 LUFS, true peak <= -2 dBTP also AFTER the AAC encode used by mux)
+#   python3 sfx4/mix_ep4.py [--part 1|2|3] [--stems]   (cues: sfx4/cues_ep4_pN.py, beds: sfx4/beds_ep4_pN.py)  -> out/ep4_pN_audio.wav   (stereo 48 kHz, 24-bit, mastered to -14 LUFS, true peak <= -2 dBTP also AFTER the AAC encode used by mux)
 #   Work files (float32, same clock as the video): out/ep4_work/p1_{vo,music,ambience,sfx,pre}.wav + p1_fx_log.json (read by sfx4/measure_ep4.py)
 #   --stems writes sfx4/stems/ep4_p1_{vo,music,ambience,sfx}.flac (sample aligned, one common gain: they sum back to the master before the limiter).
 # Rules (Irav / brief analis, 2 Des): -14 LUFS integrated, peak <= -2 dBTP, NO woosh, NO murmur/babble/crowd voices (only action SFX + ambience while anybody speaks),
@@ -13,17 +13,17 @@ import os, subprocess, json, sys, glob
 import numpy as np
 from scipy.signal import find_peaks, butter, sosfilt
 STEMS = '--stems' in sys.argv
-PART = int(sys.argv[sys.argv.index('--part') + 1]) if '--part' in sys.argv else 1     # 1 = Part 1 (189.2 s), 2 = Part 2 (196.49 s)
+PART = int(sys.argv[sys.argv.index('--part') + 1]) if '--part' in sys.argv else 1     # 1 = Part 1 (189.2 s), 2 = Part 2 (196.49 s), 3 = Part 3 (196.21 s)
 SR = 48000
-END = {1: 189.2, 2: 196.49}[PART]                                                  # video length (3 s tail after the last word); the audio ends here with a hard cut
-MUSIC_END = {1: 186.3, 2: 193.5}[PART]                                            # music is cut dead right after the last word ("pipa", VO ends 186.20)
+END = {1: 189.2, 2: 196.49, 3: 196.21}[PART]                                                  # video length (3 s tail after the last word); the audio ends here with a hard cut
+MUSIC_END = {1: 186.3, 2: 193.5, 3: 192.25}[PART]                                            # music is cut dead right after the last word ("pipa", VO ends 186.20)
 TARGET_LUFS, TARGET_TP = -14.0, -2.0
 PRE_AAC_TP = -3.0                                            # margin before the AAC encode (Part 1 came back at -1.7 dBTP after AAC): the master must be <= -3 dBTP, the encoded file <= -2 dBTP
 BED_BELOW = 19.0                                             # VO this many dB above the ducked bed (integrated)
 DUCK_DB = 4.5                                                # bed drops this much while the VO speaks (brief: 3-6 dB)
 FOLEY_LIFT = 10.0                                           # dB added to every foley level below (hits ~ 15-24 dB under the VO speech peaks, i.e. a few dB over the bed)
-ROOT = '/root/gajelu'; HERE = os.path.dirname(os.path.abspath(__file__)); G = [HERE + '/gen', HERE + '/gen_wa', HERE + '/gen_p2', ROOT + '/sfx3/gen']
-VO = glob.glob(ROOT + {1: '/ep4_bahan/c022893a-*.mp3', 2: '/ep4_bahan/5234fa7e-*.mp3'}[PART])[0]
+ROOT = '/root/gajelu'; HERE = os.path.dirname(os.path.abspath(__file__)); G = [HERE + '/gen', HERE + '/gen_wa', HERE + '/gen_p2', HERE + '/gen_p3', ROOT + '/sfx3/gen']
+VO = glob.glob(ROOT + {1: '/ep4_bahan/c022893a-*.mp3', 2: '/ep4_bahan/5234fa7e-*.mp3', 3: '/ep4_bahan/8ae5a81d-*.mp3'}[PART])[0]
 OUT = ROOT + f'/out/ep4_p{PART}_audio.wav'; WORK = ROOT + '/out/ep4_work'; os.makedirs(WORK, exist_ok=True); os.makedirs(HERE + '/stems', exist_ok=True)
 NS = int(round(END * SR))
 
@@ -53,7 +53,7 @@ VO_END = len(VOM) / SR
 ANCH = {'cup_pick': 0.10, 'scratch': 0.03, 'paper': 0.05, 'paper_open': 0.03, 'paper_slide': 0.24, 'paper_slide1': 0.24, 'door_open': 0.0, 'door_close': 0.02,
         'cloth_rustle0': 0.15, 'cloth_rustle1': 0.12, 'cloth_rustle2': 0.08, 'cloth_swipe0': 0.17, 'cloth_swipe1': 0.14, 'cloth_swipe2': 0.17, 'cloth': 0.12,
         'bottle_grab': 0.57, 'bottle_table': 11.88, 'cork_pop': 0.07, 'metal_hit1': 0.89, 'pipe_hits': 0.04,
-        'wa_in_c': 0.0, 'wa_out_a': 0.03, 'shutter': 0.07, 'creak0': 0.60}
+        'p3_dslr': 0.04, 'wa_in_c': 0.0, 'wa_out_a': 0.03, 'shutter': 0.07, 'creak0': 0.60}
 RNG = np.random.default_rng(4)
 BUF = np.zeros((NS + SR, 2), np.float64); LOG = []
 def place(x, t, g, anchor=0.0, rate=1.0, fo=0.04, pan=0.0, name='?', jit=True):

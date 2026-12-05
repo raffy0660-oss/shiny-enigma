@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Numbers for out/ep4_p1_audio.wav and its work stems (out/ep4_work/p1_*.wav, written by sfx4/mix_ep4.py). Usage: python3 sfx4/measure_ep4.py [file-to-measure]
 import json, os, subprocess, sys, numpy as np
-PT = os.environ.get('PART', '1'); END_ = {'1': 189.2, '2': 196.49}[PT]; MEND = {'1': 186.3, '2': 193.5}[PT]      # PART=2 python3 sfx4/measure_ep4.py
+PT = os.environ.get('PART', '1'); END_ = {'1': 189.2, '2': 196.49, '3': 196.21}[PT]; MEND = {'1': 186.3, '2': 193.5, '3': 192.25}[PT]      # PART=2 python3 sfx4/measure_ep4.py
 SR = 48000; W = '/root/gajelu/out/ep4_work'; M = sys.argv[1] if len(sys.argv) > 1 else f'/root/gajelu/out/ep4_p{PT}_audio.wav'
 def rd(p):
     r = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True, check=True); return np.frombuffer(r.stdout, dtype=np.float32).astype(np.float64)
