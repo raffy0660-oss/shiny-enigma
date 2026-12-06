@@ -67,19 +67,32 @@ export function reachPalm(C, P, target, { n = null, f = null, pole = null, w = 1
   const fOf = () => { const f0 = f || basisOf(C).f; if (f || !globalThis.IK_ITER) return f0; const d = T.clone().sub(wpos(C, P + 'Upperarm')); return d.lengthSq() < 1e-6 ? f0 : f0.clone().multiplyScalar(0.3).addScaledVector(d.normalize(), 0.7).normalize(); };
   if (stretch) { const sh = wpos(C, P + 'Upperarm'), palmLen = wpos(C, P + 'Palm').distanceTo(wpos(C, P + 'Hand')); armRest(C, P);
     const need = Math.max(0, T.distanceTo(sh) - palmLen * 0.85), k = Math.min(globalThis.ARMS_RIGID ? +globalThis.ARMS_RIGID : STRETCH_MAX, Math.max(1, need / (C.col.armL * 0.97))); stretchArm(C, P, k); }
-  const NIT = globalThis.IK_ITER || 4;                    // Part 3: 14 iterasi + berhenti dini (4 iterasi dari pose klip yang jauh dari target tidak konvergen -> telapak meleset acak antar frame)
+  if (globalThis.IK_ITER) globalThis.__IK_F = basisOf(C).f;       // pole anti-sejajar di jrig.ik (Part 3)
+  // Part 3 (popscan): target di luar jangkauan (lengan kaku chibi 0,29 m, target ke kepala) -> iterasi 'target pergelangan = telapak - offset' tidak konvergen, arah lengan ditentukan pose awal dan loncat
+  // 70-160 derajat per frame (Mawar 98.7 s, Adit 63-65 s, dll). Di luar jangkauan arah lengan = bahu -> target (kontinu), dicampur mulus (u) di sekitar batas jangkauan.
+  let farU = 0, farDir = null, farLen = 0, farSh = null; if (globalThis.IK_ITER) { farSh = wpos(C, P + 'Upperarm'); const l1 = farSh.distanceTo(wpos(C, P + 'Forearm')), l2 = wpos(C, P + 'Forearm').distanceTo(wpos(C, P + 'Hand')), pLen = wpos(C, P + 'Palm').distanceTo(wpos(C, P + 'Hand')), dist = T.distanceTo(farSh), rm = l1 + l2 + pLen * 0.85;
+    const x = Math.min(1, Math.max(0, (dist - (rm - 0.05)) / 0.08)); farU = x * x * (3 - 2 * x); farLen = l1 + l2 - 1e-3; farDir = dist > 1e-6 ? T.clone().sub(farSh).multiplyScalar(1 / dist) : null; if (!farDir) farU = 0; }
+  const NIT = globalThis.IK_NIT || globalThis.IK_ITER || 4;                    // Part 3: 14 iterasi + berhenti dini (4 iterasi dari pose klip yang jauh dari target tidak konvergen -> telapak meleset acak antar frame)
+  // Part 3 (popscan): iterasi 'wrist = telapak + gain*(T - telapak)' dengan gain tetap 0,6 TIDAK konvergen di dekat bahu (kesalahan akhir 4-5 cm, cabang solusi bergantung galat sisa -> siku/lengan loncat 70-170 derajat
+  // antar frame saat target bergeser 2 mm). Sekarang descent bergaransi: langkah ditolak (pose dikembalikan, gain dibagi dua) bila galat naik; gain naik 15% bila berhasil. Hasil = fungsi kontinu dari target (mulai dari pose lengan terkunci).
+  const DESC = !!globalThis.IK_ITER && globalThis.IK_DESC !== 0; let gain = globalThis.IK_ITER && globalThis.IK_G0 ? globalThis.IK_G0 : 0.6; C.root.updateMatrixWorld(true); let errCur = wpos(C, P + 'Palm').distanceTo(T);
   for (let k = 0; k < NIT; k++) {
-    if (k >= 4 && wpos(C, P + 'Palm').distanceTo(T) < 0.002) break;
+    if (!DESC) errCur = wpos(C, P + 'Palm').distanceTo(T);       // tanpa descent: perilaku asli (galat dihitung ulang tiap iterasi)
+    if (k >= 4 && errCur < 0.002) break;
+    const snap = DESC ? [up, lo, ha].map((b) => b.quaternion.clone()) : null;
     if (n) orientPalm(C, P, n, fOf(), w);
     C.root.updateMatrixWorld(true); const off = wpos(C, P + 'Palm').sub(wpos(C, P + 'Hand')), hw = wpos(C, P + 'Hand'), want = T.clone().sub(off);
-    if (globalThis.IK_ITER) want.lerp(hw, 0.4);           // redaman: offset telapak ikut berputar bersama lengan; tanpa redaman iterasi melompat (target pergelangan dekat bahu -> arah tak stabil)
+    if (globalThis.IK_ITER) want.lerp(hw, 1 - gain);           // redaman (gain adaptif): offset telapak ikut berputar bersama lengan
     if (globalThis.IK_ITER) { const sh = wpos(C, P + 'Upperarm'), dv = want.clone().sub(sh), r = dv.length(), td = T.clone().sub(sh);      // singularitas: target pergelangan (= telapak - offset 14 cm) hampir di bahu -> arah tak stabil (siku flip 170 deg antar frame). Arah dicampur ke arah target saat r kecil + jarak minimum.
       if (r < 0.2 && td.lengthSq() > 1e-6) { const u = Math.min(1, Math.max(0, (r - 0.06) / 0.1)), sm = u * u * (3 - 2 * u), dir = (r > 1e-6 ? dv.clone().multiplyScalar(sm / r) : new THREE.Vector3()).addScaledVector(td.normalize(), 1 - sm).normalize(); want.copy(sh).addScaledVector(dir, Math.max(r, 0.1)); } }
+    if (farU > 0.001) want.lerp(farSh.clone().addScaledVector(farDir, farLen), farU);
     ik(up, lo, ha, want, pl); ha.updateMatrixWorld(true);
+    if (DESC) { C.root.updateMatrixWorld(true); const e1 = wpos(C, P + 'Palm').distanceTo(T); if (e1 > errCur + 1e-4) { [up, lo, ha].forEach((b, q) => b.quaternion.copy(snap[q])); C.root.updateMatrixWorld(true); gain *= 0.5; if (gain < 0.03) break; } else { errCur = e1; gain = Math.min(0.9, gain * 1.15); } }
   }
+  globalThis.__IK_F = null;
   if (n) { orientPalm(C, P, n, fOf(), w); C.root.updateMatrixWorld(true); }
   if (globalThis.ARMS_RIGID) limitArm(C, P);
-  const errF = wpos(C, P + 'Palm').distanceTo(T); if (globalThis.IK_DBG) globalThis.IK_DBG.push([C.name, P, +errF.toFixed(3), +T.distanceTo(wpos(C, P + 'Upperarm')).toFixed(3), !!n, globalThis.IK_STK ? new Error().stack.split('\n').slice(2, 6).join('|') : '']);
+  const errF = wpos(C, P + 'Palm').distanceTo(T); if (globalThis.IK_DBG) globalThis.IK_DBG.push([C.name, P, +errF.toFixed(3), +T.distanceTo(wpos(C, P + 'Upperarm')).toFixed(3), !!n, globalThis.IK_STK ? new Error().stack.split('\n').slice(2, 7).join('|') : '', up.quaternion.toArray(), 'reachPalm']);
   return errF;                       // reach error in metres (QA)
 }
 // the palm that is already in place keeps tracking a moving point (used after the pose filter smoothed a contact)

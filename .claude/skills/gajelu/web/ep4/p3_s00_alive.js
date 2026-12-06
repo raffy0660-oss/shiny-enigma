@@ -114,11 +114,14 @@ function PICK(C, n, o, t) { const { P = 'R_', prop: pk, G, G2 = G, a, b, c, d, e
   let tg, k = 1; if (t < b) tg = P0.clone().lerp(Gt, e01((t - a) / (b - a))); else if (t < c) tg = Gt.clone().lerp(Hh, e01((t - b) / (c - b))); else if (t < d) tg = Hh.clone().add(V3(0, wob * Math.sin((t - c) * 5), 0)); else if (t < e) tg = Hh.clone().lerp(G2t, e01((t - d) / (e - d))); else tg = G2t.clone().lerp(P0, e01((t - e) / (f - e)));
   const bd = bend * (ss(a, b, t) * (1 - ss(b, c, t)) + (rel === 'keep' ? 0 : ss(d, e, t) * (1 - ss(e, f, t)))); if (bd > 0.01) leanSpine(C, basis(C).f, bd);
   handBlend(C, P, tg, ss(a - 0.05, a + 0.45, t) * (1 - ss(f - 0.4, f + 0.05, t)), { n: V3(0, 1, 0) }); setHand(C, P, 'genggam-gagang', ss(b - 0.1, b + 0.2, t) * (1 - ss(e - 0.1, e + 0.1, t)), { r: 0.04 });
-  const held = t >= b && t < e || (rel === 'keep' && t >= b && t < f); pr.visible = true; pr.scale.setScalar(1);
-  if (held) { pr.position.copy(wpos(C, P + 'Palm')).add(V3(0, 0.035, 0)); pr.quaternion.copy(upQ3(yawOf(n, t))); }
-  else if (t < b) { pr.position.copy(Gt).add(V3(0, -0.04, 0)); pr.quaternion.identity(); }
-  else if (rel === 'drop') { const u = cl((t - e) / 0.45); pr.position.copy(wpos(C, P + 'Palm')).lerp(G2t.clone().add(V3(0, -0.04, 0)), u * u); pr.quaternion.identity(); }
-  else { pr.position.copy(G2t).add(V3(0, -0.04, 0)); pr.quaternion.identity(); }
+  pr.visible = true; pr.scale.setScalar(1);
+  // PICK: benda dulu MELOMPAT dari tanah ke telapak tepat di t=b (dan telapak ke tempat taruh di t=e): telapak lengan chibi tak sampai di tanah (galat jangkauan 10-40 cm) -> loncat 500+ px. Sekarang posisi+arah di-blend halus (0,3 s) di kedua batas.
+  const palmP = () => wpos(C, P + 'Palm').add(V3(0, 0.035, 0)), gP = Gt.clone().add(V3(0, -0.04, 0)), g2P = G2t.clone().add(V3(0, -0.04, 0)), qH = () => upQ3(yawOf(n, t)), qI = new THREE.Quaternion();
+  if (t < b - 0.12) { pr.position.copy(gP); pr.quaternion.identity(); }
+  else if (t < b + 0.2) { const u = ss(b - 0.12, b + 0.2, t); pr.position.copy(gP).lerp(palmP(), u); pr.quaternion.copy(qI).slerp(qH(), u); }
+  else if (rel === 'keep' || t < e - 0.1) { pr.position.copy(palmP()); pr.quaternion.copy(qH()); }
+  else if (rel === 'drop') { if (t < e) { pr.position.copy(palmP()); pr.quaternion.copy(qH()); } else { const u = cl((t - e) / 0.45); pr.position.copy(palmP()).lerp(g2P, u * u); pr.quaternion.copy(qH()).slerp(qI, ss(0, 0.45, t - e)); } }
+  else { const u = ss(e - 0.1, e + 0.25, t); pr.position.copy(palmP()).lerp(g2P, u); pr.quaternion.copy(qH()).slerp(qI, u); }
   return true; }
 
 // ---- jadwal aksi benda + jalan-jalan (detik VO, tanpa menggeser VO) ----

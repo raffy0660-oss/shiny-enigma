@@ -19,6 +19,7 @@ rep("cy = H * 0.76;", "cy = H * 0.70;")
 rep("const pa = pls(47.0, 48.6, tt); if (pa > 0.01) pointAt(ucup", "const pa = 0; if (pa > 0.01) pointAt(ucup")                                                    # resep caption: y 0.70
 rep("const showB = !(tt >= 54.86 && tt < 58.14);", "const showB = globalThis.SAMPLE_SHOWB !== undefined ? globalThis.SAMPLE_SHOWB : !(tt >= 54.86 && tt < 58.14);")
 rep("const base = ss(58.0, 58.3, t) * (1 - ss(165.9, 166.9, t))", "const base = ss(globalThis.SAMPLE_FALLT || 58.0, (globalThis.SAMPLE_FALLT || 58.0) + 0.3, t) * (1 - ss(165.9, 166.9, t))")
+rep("caption(t); ending(t);", "caption(Math.min(t, globalThis.SAMPLE_CAPTMAX || 1e9)); ending(t);")        # caption dikunci di jendela sampel (V1 diperpanjang 58.36, kalimat berikut tak boleh muncul)
 rep("window.frame(+(Q.get('t') || 0));", open('ep4/sample_wrap.js').read()+"\nwindow.frame(+(Q.get('t') || 0));")
 rep("play(C, 'standing_relax', t * 0.8 + IX3[n] * 1.3)", "play(C, 'standing_relax', t * (globalThis.SAMPLE_IDLE || 0.8) + IX3[n] * 1.3)")          # idle melambat (0.3x): napas/geser berat badan jarang, bukan terus-menerus
 open(f,'w').write(s)

@@ -3,7 +3,7 @@
 // (batas kalimat "Sampai akhirnya..." | "Wow.": VO + pose beku, ambience jalan) -> durasi lokal 10.54 s. Part 1-3 TIDAK diubah: berkas ini hanya menimpa data/jadwal di SALINAN halaman sampel.
 // Resep: kamera TENANG (statis, potongan jatuh <= 0.15 s dari awal frasa, CU reaksi di jeda), gerak karakter hemat (pose ditahan, 1 gestur pada kata kunci, stroke 0.27 s, easing cubic-bezier(.33,0,.55,1)),
 // konteks harfiah (kata "melangkah" -> kaki/jalur, "air/deras" -> saluran air, "Wow" -> air terjun + kolam + batu simbol).
-globalThis.SAMPLE = { V0: 48.38, V1: 58.12, P: 54.46, PAUSE: 0.8, EPS: 1e-3 }; SAMPLE.DUR = SAMPLE.V1 - SAMPLE.V0 + SAMPLE.PAUSE;
+globalThis.SAMPLE = { V0: 48.38, V1: 58.36, P: 54.46, PAUSE: 0.8, EPS: 1e-3 }; SAMPLE.DUR = SAMPLE.V1 - SAMPLE.V0 + SAMPLE.PAUSE;
 const SM = globalThis.SAMPLE, ARRV = 52.9;          // ARRV: rombongan sudah berhenti di gerbang pada 52.9 s (sebelum "Sampai akhirnya"): jalan hanya selama "melangkah", sisanya pose DITAHAN
 // -- jadwal jalan khusus sampel (tabel L milik Part 3 dimodifikasi di salinan halaman ini; Part 3 sendiri tidak berubah): tiba di gerbang pada ARRV, lalu diam
 for (const n of ORD3) { const g = L[n].legs.find((x) => x.t1 > 54 && x.t1 < 54.6 && !x.run); if (g) { g.t1 = ARRV; g.t0 = ARRV - g.len / (n === 'ucup' ? 1.15 : 1.12); } }
@@ -31,12 +31,13 @@ const SEGS = [
   // 5. 54.86 "Wow.": REVEAL air terjun + kolam + batu simbol (lebar, diam)
   { kind: 'wide', dof: 0.0015, ...HOLD(54.86, 56.04, RV, V3(0, 5.4, 0), 50) },
   // 6. 56.04 "Kak, bagus banget.": Ucup di tepi kolam menatap air terjun (CU tenang, push sangat pelan ~0.9 %/s)
-  CUCAM('ucup', 56.04, 58.2, 57.0, { hf0: 1.6, hf1: 1.567, fy: 0.53, ang: 0.3 }),
+  CUCAM('ucup', 56.04, 58.5, 57.0, { hf0: 1.6, hf1: 1.563, fy: 0.53, ang: 0.3 }),
 ];
-scn({ id: 'sample', t0: 48.0, t1: 58.3, indoor: false, segs: SEGS,
+scn({ id: 'sample', t0: 48.0, t1: 58.5, indoor: false, segs: SEGS,
   perform(t, c) {
-    globalThis.SAMPLE_SHOWB = t < 54.86 || t >= 55.95; globalThis.SAMPLE_FALLT = 47.9; globalThis.SAMPLE_IDLE = 0.3;
-    world3(t, c);
+    globalThis.SAMPLE_SHOWB = t < 54.86 || t >= 56.04;       // karakter muncul TEPAT di potongan ke CU (56.04), bukan 0.09 s sebelumnya di tengah shot wide (pop-in 8.33 s) globalThis.SAMPLE_FALLT = 47.9; globalThis.SAMPLE_IDLE = 0.3;
+    globalThis.SAMPLE_CAPTMAX = 58.10;       // caption berikutnya ("Itu air terjun.") belum boleh muncul: cap waktu whisper di sekitar "banget." meleset 0.22 s (V1 = 58.36)
+    world3(Math.min(t, 57.98), c);       // setelah 58.0 s Part 3 memutar Ucup (yaw 0.25 -> 2.9 rad dalam 0.3 s) membelakangi kamera dan memindahkan Satria; di sampel pose DITAHAN sampai V1 (58.36), kamera/ekspresi/gestur tetap memakai t asli
     // ---- akting hemat: SATU gestur menunjuk pada kata kunci "bagus" (56.86): Ucup menunjuk air terjun dengan tangan kanan (lengan chibi dipanjangkan), stroke 0.27 s, ditahan sampai akhir
     if (ucup.root.visible) { const k = EZ((t - 56.8) / STK); if (k > 0.004) { const sh = wpos(ucup, 'R_Upperarm'), dv = V3(0, 5.5, 0).sub(sh).normalize(); handBlend(ucup, 'R_', sh.clone().addScaledVector(dv, 0.36), k, { n: V3(0, 1, 0) }); }
       // wajah: ekspresi berganti SEKETIKA (tanpa transisi): senang (jalan) -> kaget pada potongan CU di jeda -> senang (kagum) setelah "Wow."

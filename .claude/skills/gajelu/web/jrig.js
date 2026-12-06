@@ -544,7 +544,13 @@ export function aim(bone, child, target, weight = 1) {
   bone.updateWorldMatrix(true, true);
   const bp = bone.getWorldPosition(_a), cp = child.getWorldPosition(_b);
   const cur = cp.sub(bp).normalize(), want = target.clone().sub(bp).normalize();
-  _q.setFromUnitVectors(cur, want); if (weight < 1) _q.slerp(new THREE.Quaternion(), 1 - weight);
+  _q.setFromUnitVectors(cur, want);
+  // Part 3 (IK_ITER, popscan): arah sekarang hampir BERLAWANAN dengan arah tujuan (lengan menggantung -> tangan ke kepala) = rotasi 180 derajat dengan sumbu sembarang; sumbu itu loncat antar frame
+  // (Upperarm 130-173 derajat dalam 1 frame, telapak 60-400 px). Dua langkah lewat arah tengah yang deterministik (tegak lurus 'cur', dari depan badan), dicampur mulus mulai dot < -0.3.
+  if (globalThis.IK_ITER) { const dt = cur.dot(want), x = Math.min(1, Math.max(0, (-0.3 - dt) / 0.6)), v = x * x * (3 - 2 * x);
+    if (v > 0.001) { const R = globalThis.__IK_F || new THREE.Vector3(0, 0, 1); let pp = R.clone().addScaledVector(cur, -R.dot(cur)); if (pp.lengthSq() < 0.04) pp = new THREE.Vector3(0, 1, 0).addScaledVector(cur, -cur.y); pp.normalize();
+      const mid = cur.clone().lerp(pp, v).normalize(); _q.copy(new THREE.Quaternion().setFromUnitVectors(mid, want).multiply(new THREE.Quaternion().setFromUnitVectors(cur, mid))); } }
+  if (weight < 1) _q.slerp(new THREE.Quaternion(), 1 - weight);
   const bw = bone.getWorldQuaternion(new THREE.Quaternion()), pw = bone.parent.getWorldQuaternion(new THREE.Quaternion());
   bone.quaternion.copy(pw.invert().multiply(_q.multiply(bw)));
   bone.updateWorldMatrix(false, true);
@@ -557,7 +563,12 @@ export function ik(upper, lower, end, target, pole) {
   const T = target.clone(), d = Math.min(l1 + l2 - 1e-4, Math.max(1e-4, A.distanceTo(T)));
   const dir = T.clone().sub(A).normalize();
   const a = Math.acos(Math.min(1, Math.max(-1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d))));
-  const pv = pole.clone().sub(A); const perp = pv.sub(dir.clone().multiplyScalar(pv.dot(dir))).normalize();
+  const pv = pole.clone().sub(A);
+  // Part 3 (IK_ITER, popscan 6 Des): bila arah target hampir SEJAJAR dengan vektor pole, komponen tegak lurusnya ~0 lalu dinormalisasi -> siku berbalik sisi (lengan loncat 70-160 derajat dalam 1 frame).
+  // Pole dicampur mulus ke arah 'siku ke belakang' (globalThis.__IK_F = depan badan, diisi pemanggil) saat sudut pole-target < ~30 derajat.
+  if (globalThis.IK_ITER && globalThis.__IK_F) { const L0 = pv.length(); if (L0 > 1e-6) { const sn = pv.clone().addScaledVector(dir, -pv.dot(dir)).length() / L0, x = Math.min(1, Math.max(0, (sn - 0.15) / 0.35)), u = x * x * (3 - 2 * x);
+    if (u < 0.999) { const fb = globalThis.__IK_F.clone().multiplyScalar(-1).normalize(); pv.multiplyScalar(u).addScaledVector(fb, (1 - u) * L0); } } }
+  const perp = pv.sub(dir.clone().multiplyScalar(pv.dot(dir))).normalize();
   const knee = A.clone().add(dir.clone().multiplyScalar(Math.cos(a) * l1)).add(perp.multiplyScalar(Math.sin(a) * l1));
   aim(upper, lower, knee); aim(lower, end, A.clone().add(dir.multiplyScalar(d)));
 }
