@@ -1,0 +1,2479 @@
+{
+ "params": {
+  "k": 0.2,
+  "bed_below": 16.0,
+  "duck": 3.0,
+  "a_duck": 14.0,
+  "music_end": 155.552,
+  "vo_ref_dBFS": -15.67245684857008,
+  "vo_act_rms": -17.737124217843608,
+  "gain_master": 2.9999999999999982,
+  "limiter": 0.65
+ },
+ "master": {
+  "I": -14.0,
+  "LRA": 3.5,
+  "TP": -3.0
+ },
+ "aac": {
+  "I": -14.0,
+  "LRA": 3.5,
+  "TP": -3.1
+ },
+ "jeda_A": [
+  [
+   3.6,
+   3.0
+  ],
+  [
+   10.555,
+   3.0
+  ],
+  [
+   18.515,
+   3.0
+  ]
+ ],
+ "jeda_J": [
+  [
+   28.75,
+   0.7083
+  ],
+  [
+   36.2983,
+   0.7917
+  ],
+  [
+   49.92,
+   0.625
+  ],
+  [
+   73.43,
+   0.7083
+  ],
+  [
+   98.8633,
+   0.75
+  ],
+  [
+   124.07329999999999,
+   0.7083
+  ],
+  [
+   147.4016,
+   1.1667
+  ]
+ ],
+ "steps": {
+  "kamar1": [
+   37.594,
+   37.83,
+   37.979,
+   38.143,
+   38.283
+  ],
+  "kamar2": [
+   38.841,
+   39.079,
+   39.231,
+   39.387,
+   39.504,
+   39.681,
+   39.813,
+   39.964,
+   40.089,
+   40.299,
+   40.487
+  ],
+  "mawar": [
+   78.439,
+   78.78,
+   78.992,
+   79.213,
+   79.383,
+   79.651,
+   79.867,
+   80.154
+  ],
+  "ucup": [
+   141.992,
+   142.191,
+   142.322,
+   142.459,
+   142.563,
+   142.718,
+   142.833,
+   142.962,
+   143.066,
+   143.234,
+   143.37,
+   143.543
+  ]
+ },
+ "sfx": [
+  {
+   "t": 2.85,
+   "cue": "ketuk ikon TakTok (CFG_A.openAt 2.85)",
+   "file": "tap_icon0",
+   "g_dB_vs_VO_ref": -5.3,
+   "start": 2.848,
+   "dur": 0.138,
+   "src": "earshot 1.0.0 make (take baru dari rekaman domain publik, bukan rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -21.0,
+   "vo_rms_window": -16.8,
+   "bed_rms_window": -28.9,
+   "sfx_minus_bed": 7.9,
+   "sfx_minus_voActive": -6.3
+  },
+  {
+   "t": 10.5,
+   "cue": "swipe TakTok kotak->joget (s0 10.35, +0.55 s; di bawah ujung VO, jeda A2 mulai 10.555)",
+   "file": "swipe_g0",
+   "g_dB_vs_VO_ref": -7.2,
+   "start": 10.308,
+   "dur": 0.719,
+   "src": "earshot 1.0.0 make (take baru dari rekaman domain publik, bukan rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -22.9,
+   "vo_rms_window": -88.6,
+   "bed_rms_window": -38.3,
+   "sfx_minus_bed": 15.4,
+   "sfx_minus_voActive": -8.2
+  },
+  {
+   "t": 18.5,
+   "cue": "swipe TakTok joget->kucing (s0 18.35; A3 mulai 18.52)",
+   "file": "swipe_g1",
+   "g_dB_vs_VO_ref": -6.8,
+   "start": 18.317,
+   "dur": 0.655,
+   "src": "earshot 1.0.0 make (take baru dari rekaman domain publik, bukan rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -22.5,
+   "vo_rms_window": -90.6,
+   "bed_rms_window": -37.7,
+   "sfx_minus_bed": 15.2,
+   "sfx_minus_voActive": -7.8
+  },
+  {
+   "t": 26.12,
+   "cue": "scroll cepat \"Gw heran\" (CFG_B swipe)",
+   "file": "swipe_f0",
+   "g_dB_vs_VO_ref": -9.3,
+   "start": 26.001,
+   "dur": 0.398,
+   "src": "earshot 1.0.0 make (take baru dari rekaman domain publik, bukan rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -25.0,
+   "vo_rms_window": -16.1,
+   "bed_rms_window": -29.9,
+   "sfx_minus_bed": 5.0,
+   "sfx_minus_voActive": -10.3
+  },
+  {
+   "t": 26.52,
+   "cue": "scroll cepat \"Gw heran\" (CFG_B swipe)",
+   "file": "swipe_f1",
+   "g_dB_vs_VO_ref": -9.6,
+   "start": 26.411,
+   "dur": 0.397,
+   "src": "earshot 1.0.0 make (take baru dari rekaman domain publik, bukan rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -24.1,
+   "vo_rms_window": -17.7,
+   "bed_rms_window": -27.1,
+   "sfx_minus_bed": 3.0,
+   "sfx_minus_voActive": -9.4
+  },
+  {
+   "t": 26.87,
+   "cue": "scroll cepat \"Gw heran\" (CFG_B swipe)",
+   "file": "swipe_f2",
+   "g_dB_vs_VO_ref": -8.4,
+   "start": 26.761,
+   "dur": 0.413,
+   "src": "earshot 1.0.0 make (take baru dari rekaman domain publik, bukan rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -24.1,
+   "vo_rms_window": -16.1,
+   "bed_rms_window": -28.7,
+   "sfx_minus_bed": 4.6,
+   "sfx_minus_voActive": -9.4
+  },
+  {
+   "t": 27.92,
+   "cue": "scroll cepat \"Gw heran\" (CFG_B swipe)",
+   "file": "swipe_f3",
+   "g_dB_vs_VO_ref": -8.2,
+   "start": 27.824,
+   "dur": 0.414,
+   "src": "earshot 1.0.0 make (take baru dari rekaman domain publik, bukan rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -23.9,
+   "vo_rms_window": -15.1,
+   "bed_rms_window": -27.6,
+   "sfx_minus_bed": 3.7,
+   "sfx_minus_voActive": -9.2
+  },
+  {
+   "t": 28.27,
+   "cue": "scroll cepat \"Gw heran\" (CFG_B swipe)",
+   "file": "swipe_f4",
+   "g_dB_vs_VO_ref": -8.5,
+   "start": 28.154,
+   "dur": 0.394,
+   "src": "earshot 1.0.0 make (take baru dari rekaman domain publik, bukan rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -24.2,
+   "vo_rms_window": -17.0,
+   "bed_rms_window": -27.7,
+   "sfx_minus_bed": 3.4,
+   "sfx_minus_voActive": -9.5
+  },
+  {
+   "t": 30.42,
+   "cue": "scroll sesekali S07 (CFG_B swipe)",
+   "file": "swipe_g2",
+   "g_dB_vs_VO_ref": -10.5,
+   "start": 30.229,
+   "dur": 0.712,
+   "src": "earshot 1.0.0 make (take baru dari rekaman domain publik, bukan rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -26.2,
+   "vo_rms_window": -18.8,
+   "bed_rms_window": -32.2,
+   "sfx_minus_bed": 6.1,
+   "sfx_minus_voActive": -11.5
+  },
+  {
+   "t": 31.92,
+   "cue": "scroll sesekali S07 (CFG_B swipe)",
+   "file": "swipe_g0",
+   "g_dB_vs_VO_ref": -10.1,
+   "start": 31.734,
+   "dur": 0.698,
+   "src": "earshot 1.0.0 make (take baru dari rekaman domain publik, bukan rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -25.8,
+   "vo_rms_window": -17.3,
+   "bed_rms_window": -32.1,
+   "sfx_minus_bed": 6.3,
+   "sfx_minus_voActive": -11.1
+  },
+  {
+   "t": 33.45,
+   "cue": "HP diturunkan ke kasur (33.0-33.8)",
+   "file": "cloth_rustle1",
+   "g_dB_vs_VO_ref": -13.6,
+   "start": 33.331,
+   "dur": 0.693,
+   "src": "aset ep1-ep3 (sfx3/gen: earshot take / ElevenLabs sound-generation; tanpa rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -29.3,
+   "vo_rms_window": -25.3,
+   "bed_rms_window": -32.5,
+   "sfx_minus_bed": 3.2,
+   "sfx_minus_voActive": -14.6
+  },
+  {
+   "t": 33.78,
+   "cue": "HP menyentuh kasur",
+   "file": "thump_s0",
+   "g_dB_vs_VO_ref": -16.0,
+   "start": 33.756,
+   "dur": 0.088,
+   "src": "earshot 1.0.0 make (take baru dari rekaman domain publik, bukan rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -29.6,
+   "vo_rms_window": -18.4,
+   "bed_rms_window": -32.3,
+   "sfx_minus_bed": 2.7,
+   "sfx_minus_voActive": -14.9
+  },
+  {
+   "t": 35.75,
+   "cue": "HP diangkat lagi (35.5-36.2)",
+   "file": "cloth_swipe1",
+   "g_dB_vs_VO_ref": -12.9,
+   "start": 35.612,
+   "dur": 0.715,
+   "src": "aset ep1-ep3 (sfx3/gen: earshot take / ElevenLabs sound-generation; tanpa rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -28.6,
+   "vo_rms_window": -15.2,
+   "bed_rms_window": -32.2,
+   "sfx_minus_bed": 3.6,
+   "sfx_minus_voActive": -13.9
+  },
+  {
+   "t": 36.62,
+   "cue": "duduk di tepi kasur (J2, VO diam)",
+   "file": "cloth_rustle0",
+   "g_dB_vs_VO_ref": -4.4,
+   "start": 36.466,
+   "dur": 0.816,
+   "src": "aset ep1-ep3 (sfx3/gen: earshot take / ElevenLabs sound-generation; tanpa rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -20.1,
+   "vo_rms_window": -97.2,
+   "bed_rms_window": -29.3,
+   "sfx_minus_bed": 9.2,
+   "sfx_minus_voActive": -5.4
+  },
+  {
+   "t": 36.92,
+   "cue": "kasur berderit (J2)",
+   "file": "bedcreak0",
+   "g_dB_vs_VO_ref": -10.1,
+   "start": 36.307,
+   "dur": 1.022,
+   "src": "earshot 1.0.0 make (take baru dari rekaman domain publik, bukan rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -21.5,
+   "vo_rms_window": -17.9,
+   "bed_rms_window": -29.5,
+   "sfx_minus_bed": 8.1,
+   "sfx_minus_voActive": -6.8
+  },
+  {
+   "t": 37.22,
+   "cue": "berdiri dari kasur (37.15-37.55)",
+   "file": "cloth_rustle2",
+   "g_dB_vs_VO_ref": -10.3,
+   "start": 37.14,
+   "dur": 0.49,
+   "src": "aset ep1-ep3 (sfx3/gen: earshot take / ElevenLabs sound-generation; tanpa rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -25.8,
+   "vo_rms_window": -13.6,
+   "bed_rms_window": -31.3,
+   "sfx_minus_bed": 5.6,
+   "sfx_minus_voActive": -11.1
+  },
+  {
+   "t": 37.594,
+   "cue": "langkah tile",
+   "file": "fs_tile",
+   "g_dB_vs_VO_ref": -10.1,
+   "start": 37.565,
+   "dur": 0.318,
+   "src": "Freesound (CC0, ep3/ep4; sfx3/credits.txt)",
+   "lic": "CC0",
+   "sfx_dBFS": -24.9,
+   "vo_rms_window": -13.8,
+   "bed_rms_window": -31.6,
+   "sfx_minus_bed": 6.7,
+   "sfx_minus_voActive": -10.2
+  },
+  {
+   "t": 37.83,
+   "cue": "langkah tile",
+   "file": "fs_tile",
+   "g_dB_vs_VO_ref": -9.2,
+   "start": 37.8,
+   "dur": 0.329,
+   "src": "Freesound (CC0, ep3/ep4; sfx3/credits.txt)",
+   "lic": "CC0",
+   "sfx_dBFS": -24.9,
+   "vo_rms_window": -14.5,
+   "bed_rms_window": -31.5,
+   "sfx_minus_bed": 6.6,
+   "sfx_minus_voActive": -10.2
+  },
+  {
+   "t": 37.979,
+   "cue": "langkah tile",
+   "file": "fs_tile",
+   "g_dB_vs_VO_ref": -10.2,
+   "start": 37.95,
+   "dur": 0.317,
+   "src": "Freesound (CC0, ep3/ep4; sfx3/credits.txt)",
+   "lic": "CC0",
+   "sfx_dBFS": -24.9,
+   "vo_rms_window": -15.4,
+   "bed_rms_window": -31.7,
+   "sfx_minus_bed": 6.8,
+   "sfx_minus_voActive": -10.2
+  },
+  {
+   "t": 38.143,
+   "cue": "langkah tile",
+   "file": "fs_tile",
+   "g_dB_vs_VO_ref": -9.4,
+   "start": 38.112,
+   "dur": 0.336,
+   "src": "Freesound (CC0, ep3/ep4; sfx3/credits.txt)",
+   "lic": "CC0",
+   "sfx_dBFS": -23.7,
+   "vo_rms_window": -15.0,
+   "bed_rms_window": -31.4,
+   "sfx_minus_bed": 7.7,
+   "sfx_minus_voActive": -9.0
+  },
+  {
+   "t": 38.283,
+   "cue": "langkah tile",
+   "file": "fs_tile",
+   "g_dB_vs_VO_ref": -9.5,
+   "start": 38.254,
+   "dur": 0.318,
+   "src": "Freesound (CC0, ep3/ep4; sfx3/credits.txt)",
+   "lic": "CC0",
+   "sfx_dBFS": -23.7,
+   "vo_rms_window": -15.9,
+   "bed_rms_window": -31.4,
+   "sfx_minus_bed": 7.7,
+   "sfx_minus_voActive": -9.0
+  },
+  {
+   "t": 38.6,
+   "cue": "KLIK sakelar lampu (s02.js LAMP_T 38.6; frame 38.55 gelap, 38.65 terang dilihat)",
+   "file": "light_switch",
+   "g_dB_vs_VO_ref": -8,
+   "start": 38.54,
+   "dur": 0.42,
+   "src": "Freesound 423512 \"Light Switch Click On and Off\" SomeoneCool15 (via Openverse)",
+   "lic": "CC0 1.0",
+   "sfx_dBFS": -23.7,
+   "vo_rms_window": -19.1,
+   "bed_rms_window": -31.3,
+   "sfx_minus_bed": 7.6,
+   "sfx_minus_voActive": -9.0
+  },
+  {
+   "t": 38.841,
+   "cue": "langkah tile",
+   "file": "fs_tile",
+   "g_dB_vs_VO_ref": -11.7,
+   "start": 38.812,
+   "dur": 0.317,
+   "src": "Freesound (CC0, ep3/ep4; sfx3/credits.txt)",
+   "lic": "CC0",
+   "sfx_dBFS": -26.4,
+   "vo_rms_window": -16.0,
+   "bed_rms_window": -31.3,
+   "sfx_minus_bed": 4.9,
+   "sfx_minus_voActive": -11.7
+  },
+  {
+   "t": 39.079,
+   "cue": "langkah tile",
+   "file": "fs_tile",
+   "g_dB_vs_VO_ref": -11.1,
+   "start": 39.05,
+   "dur": 0.321,
+   "src": "Freesound (CC0, ep3/ep4; sfx3/credits.txt)",
+   "lic": "CC0",
+   "sfx_dBFS": -25.9,
+   "vo_rms_window": -14.2,
+   "bed_rms_window": -30.7,
+   "sfx_minus_bed": 4.8,
+   "sfx_minus_voActive": -11.2
+  },
+  {
+   "t": 39.231,
+   "cue": "langkah tile",
+   "file": "fs_tile",
+   "g_dB_vs_VO_ref": -10.7,
+   "start": 39.199,
+   "dur": 0.347,
+   "src": "Freesound (CC0, ep3/ep4; sfx3/credits.txt)",
+   "lic": "CC0",
+   "sfx_dBFS": -25.9,
+   "vo_rms_window": -13.7,
+   "bed_rms_window": -30.6,
+   "sfx_minus_bed": 4.8,
+   "sfx_minus_voActive": -11.2
+  },
+  {
+   "t": 39.387,
+   "cue": "langkah tile",
+   "file": "fs_tile",
+   "g_dB_vs_VO_ref": -11.6,
+   "start": 39.358,
+   "dur": 0.315,
+   "src": "Freesound (CC0, ep3/ep4; sfx3/credits.txt)",
+   "lic": "CC0",
+   "sfx_dBFS": -25.9,
+   "vo_rms_window": -14.5,
+   "bed_rms_window": -30.7,
+   "sfx_minus_bed": 4.8,
+   "sfx_minus_voActive": -11.2
+  },
+  {
+   "t": 39.504,
+   "cue": "langkah tile",
+   "file": "fs_tile",
+   "g_dB_vs_VO_ref": -10.5,
+   "start": 39.474,
+   "dur": 0.338,
+   "src": "Freesound (CC0, ep3/ep4; sfx3/credits.txt)",
+   "lic": "CC0",
+   "sfx_dBFS": -25.9,
+   "vo_rms_window": -14.7,
+   "bed_rms_window": -30.8,
+   "sfx_minus_bed": 4.9,
+   "sfx_minus_voActive": -11.2
+  },
+  {
+   "t": 39.681,
+   "cue": "langkah tile",
+   "file": "fs_tile",
+   "g_dB_vs_VO_ref": -11.1,
+   "start": 39.651,
+   "dur": 0.338,
+   "src": "Freesound (CC0, ep3/ep4; sfx3/credits.txt)",
+   "lic": "CC0",
+   "sfx_dBFS": -26.4,
+   "vo_rms_window": -14.5,
+   "bed_rms_window": -30.6,
+   "sfx_minus_bed": 4.2,
+   "sfx_minus_voActive": -11.7
+  },
+  {
+   "t": 39.813,
+   "cue": "langkah tile",
+   "file": "fs_tile",
+   "g_dB_vs_VO_ref": -10.9,
+   "start": 39.783,
+   "dur": 0.333,
+   "src": "Freesound (CC0, ep3/ep4; sfx3/credits.txt)",
+   "lic": "CC0",
+   "sfx_dBFS": -26.4,
+   "vo_rms_window": -15.5,
+   "bed_rms_window": -30.6,
+   "sfx_minus_bed": 4.1,
+   "sfx_minus_voActive": -11.7
+  },
+  {
+   "t": 39.964,
+   "cue": "langkah tile",
+   "file": "fs_tile",
+   "g_dB_vs_VO_ref": -15.9,
+   "start": 39.934,
+   "dur": 0.326,
+   "src": "Freesound (CC0, ep3/ep4; sfx3/credits.txt)",
+   "lic": "CC0",
+   "sfx_dBFS": -29.7,
+   "vo_rms_window": -16.3,
+   "bed_rms_window": -30.5,
+   "sfx_minus_bed": 0.9,
+   "sfx_minus_voActive": -15.0
+  },
+  {
+   "t": 40.089,
+   "cue": "langkah tile",
+   "file": "fs_tile",
+   "g_dB_vs_VO_ref": -17.5,
+   "start": 40.059,
+   "dur": 0.327,
+   "src": "Freesound (CC0, ep3/ep4; sfx3/credits.txt)",
+   "lic": "CC0",
+   "sfx_dBFS": -27.2,
+   "vo_rms_window": -17.9,
+   "bed_rms_window": -30.4,
+   "sfx_minus_bed": 3.2,
+   "sfx_minus_voActive": -12.5
+  },
+  {
+   "t": 40.299,
+   "cue": "langkah tile",
+   "file": "fs_tile",
+   "g_dB_vs_VO_ref": -16.3,
+   "start": 40.271,
+   "dur": 0.315,
+   "src": "Freesound (CC0, ep3/ep4; sfx3/credits.txt)",
+   "lic": "CC0",
+   "sfx_dBFS": -27.2,
+   "vo_rms_window": -20.2,
+   "bed_rms_window": -31.1,
+   "sfx_minus_bed": 3.8,
+   "sfx_minus_voActive": -12.5
+  },
+  {
+   "t": 40.487,
+   "cue": "langkah tile",
+   "file": "fs_tile",
+   "g_dB_vs_VO_ref": -16.9,
+   "start": 40.457,
+   "dur": 0.321,
+   "src": "Freesound (CC0, ep3/ep4; sfx3/credits.txt)",
+   "lic": "CC0",
+   "sfx_dBFS": -27.2,
+   "vo_rms_window": -19.0,
+   "bed_rms_window": -31.0,
+   "sfx_minus_bed": 3.7,
+   "sfx_minus_voActive": -12.5
+  },
+  {
+   "t": 40.6,
+   "cue": "duduk di kursi laptop (c1 40.5)",
+   "file": "sit_chair",
+   "g_dB_vs_VO_ref": -12.8,
+   "start": 40.111,
+   "dur": 1.37,
+   "src": "aset ep1-ep3 (sfx3/gen: earshot take / ElevenLabs sound-generation; tanpa rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -29.7,
+   "vo_rms_window": -18.8,
+   "bed_rms_window": -30.7,
+   "sfx_minus_bed": 1.1,
+   "sfx_minus_voActive": -15.0
+  },
+  {
+   "t": 61.15,
+   "cue": "Adit mengeluarkan catatan (GN 61.0)",
+   "file": "paper_slide",
+   "g_dB_vs_VO_ref": -10.0,
+   "start": 60.909,
+   "dur": 0.318,
+   "src": "earshot 1.0.0 make (take baru dari rekaman domain publik, bukan rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -25.6,
+   "vo_rms_window": -15.2,
+   "bed_rms_window": -29.3,
+   "sfx_minus_bed": 3.7,
+   "sfx_minus_voActive": -10.9
+  },
+  {
+   "t": 64.95,
+   "cue": "Adit menulis (wr 64.8-67.8)",
+   "file": "pen_write",
+   "g_dB_vs_VO_ref": -7.9,
+   "start": 64.95,
+   "dur": 2.9,
+   "src": "Freesound 337086 \"writing - pen 01.wav\" Anthousai",
+   "lic": "CC0 1.0",
+   "sfx_dBFS": -26.5,
+   "vo_rms_window": -16.3,
+   "bed_rms_window": -29.3,
+   "sfx_minus_bed": 2.8,
+   "sfx_minus_voActive": -11.8
+  },
+  {
+   "t": 66.75,
+   "cue": "Adit mengeluarkan HP (hp 66.6)",
+   "file": "cloth_swipe2",
+   "g_dB_vs_VO_ref": -13.5,
+   "start": 66.578,
+   "dur": 0.683,
+   "src": "aset ep1-ep3 (sfx3/gen: earshot take / ElevenLabs sound-generation; tanpa rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -25.8,
+   "vo_rms_window": -16.2,
+   "bed_rms_window": -32.6,
+   "sfx_minus_bed": 6.7,
+   "sfx_minus_voActive": -11.1
+  },
+  {
+   "t": 78.439,
+   "cue": "langkah tile",
+   "file": "fs_tile",
+   "g_dB_vs_VO_ref": -15.5,
+   "start": 78.411,
+   "dur": 0.314,
+   "src": "Freesound (CC0, ep3/ep4; sfx3/credits.txt)",
+   "lic": "CC0",
+   "sfx_dBFS": -32.2,
+   "vo_rms_window": -12.9,
+   "bed_rms_window": -34.5,
+   "sfx_minus_bed": 2.4,
+   "sfx_minus_voActive": -17.5
+  },
+  {
+   "t": 78.78,
+   "cue": "langkah tile",
+   "file": "fs_tile",
+   "g_dB_vs_VO_ref": -15.6,
+   "start": 78.749,
+   "dur": 0.345,
+   "src": "Freesound (CC0, ep3/ep4; sfx3/credits.txt)",
+   "lic": "CC0",
+   "sfx_dBFS": -32.3,
+   "vo_rms_window": -13.0,
+   "bed_rms_window": -33.6,
+   "sfx_minus_bed": 1.3,
+   "sfx_minus_voActive": -17.6
+  },
+  {
+   "t": 78.992,
+   "cue": "langkah tile",
+   "file": "fs_tile",
+   "g_dB_vs_VO_ref": -16.0,
+   "start": 78.963,
+   "dur": 0.318,
+   "src": "Freesound (CC0, ep3/ep4; sfx3/credits.txt)",
+   "lic": "CC0",
+   "sfx_dBFS": -31.1,
+   "vo_rms_window": -14.1,
+   "bed_rms_window": -33.0,
+   "sfx_minus_bed": 1.9,
+   "sfx_minus_voActive": -16.4
+  },
+  {
+   "t": 79.213,
+   "cue": "langkah tile",
+   "file": "fs_tile",
+   "g_dB_vs_VO_ref": -15.9,
+   "start": 79.183,
+   "dur": 0.331,
+   "src": "Freesound (CC0, ep3/ep4; sfx3/credits.txt)",
+   "lic": "CC0",
+   "sfx_dBFS": -28.0,
+   "vo_rms_window": -15.0,
+   "bed_rms_window": -33.7,
+   "sfx_minus_bed": 5.7,
+   "sfx_minus_voActive": -13.3
+  },
+  {
+   "t": 79.383,
+   "cue": "langkah tile",
+   "file": "fs_tile",
+   "g_dB_vs_VO_ref": -14.4,
+   "start": 79.354,
+   "dur": 0.316,
+   "src": "Freesound (CC0, ep3/ep4; sfx3/credits.txt)",
+   "lic": "CC0",
+   "sfx_dBFS": -26.4,
+   "vo_rms_window": -15.4,
+   "bed_rms_window": -32.7,
+   "sfx_minus_bed": 6.3,
+   "sfx_minus_voActive": -11.7
+  },
+  {
+   "t": 79.651,
+   "cue": "langkah tile",
+   "file": "fs_tile",
+   "g_dB_vs_VO_ref": -11.7,
+   "start": 79.62,
+   "dur": 0.338,
+   "src": "Freesound (CC0, ep3/ep4; sfx3/credits.txt)",
+   "lic": "CC0",
+   "sfx_dBFS": -26.0,
+   "vo_rms_window": -17.8,
+   "bed_rms_window": -32.4,
+   "sfx_minus_bed": 6.4,
+   "sfx_minus_voActive": -11.3
+  },
+  {
+   "t": 79.867,
+   "cue": "langkah tile",
+   "file": "fs_tile",
+   "g_dB_vs_VO_ref": -10.1,
+   "start": 79.836,
+   "dur": 0.344,
+   "src": "Freesound (CC0, ep3/ep4; sfx3/credits.txt)",
+   "lic": "CC0",
+   "sfx_dBFS": -26.0,
+   "vo_rms_window": -18.3,
+   "bed_rms_window": -33.1,
+   "sfx_minus_bed": 7.1,
+   "sfx_minus_voActive": -11.3
+  },
+  {
+   "t": 80.154,
+   "cue": "langkah tile",
+   "file": "fs_tile",
+   "g_dB_vs_VO_ref": -10.5,
+   "start": 80.125,
+   "dur": 0.32,
+   "src": "Freesound (CC0, ep3/ep4; sfx3/credits.txt)",
+   "lic": "CC0",
+   "sfx_dBFS": -26.3,
+   "vo_rms_window": -17.7,
+   "bed_rms_window": -33.2,
+   "sfx_minus_bed": 6.9,
+   "sfx_minus_voActive": -11.6
+  },
+  {
+   "t": 80.3,
+   "cue": "Mawar berhenti (80.2)",
+   "file": "cloth_rustle1",
+   "g_dB_vs_VO_ref": -13.2,
+   "start": 80.183,
+   "dur": 0.68,
+   "src": "aset ep1-ep3 (sfx3/gen: earshot take / ElevenLabs sound-generation; tanpa rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -28.8,
+   "vo_rms_window": -15.7,
+   "bed_rms_window": -34.3,
+   "sfx_minus_bed": 5.4,
+   "sfx_minus_voActive": -14.1
+  },
+  {
+   "t": 102.8,
+   "cue": "klik kompor + api menyala (fireK 102.7)",
+   "file": "stove_ignite",
+   "g_dB_vs_VO_ref": -10,
+   "start": 102.67,
+   "dur": 1.6,
+   "src": "Freesound 525273 \"Turning on Gas Stove.wav\" TheSupremeMuffinPooter",
+   "lic": "CC0 1.0",
+   "sfx_dBFS": -25.6,
+   "vo_rms_window": -16.1,
+   "bed_rms_window": -29.1,
+   "sfx_minus_bed": 3.5,
+   "sfx_minus_voActive": -10.9
+  },
+  {
+   "t": 103.25,
+   "cue": "air/mi ke panci (boil 102.8-103.6)",
+   "file": "water_pour",
+   "g_dB_vs_VO_ref": -10.3,
+   "start": 103.016,
+   "dur": 1.733,
+   "src": "Freesound 585516 \"Pouring Water Into Metal Pot or Kettle\" ahriik",
+   "lic": "CC0 1.0",
+   "sfx_dBFS": -26.0,
+   "vo_rms_window": -15.1,
+   "bed_rms_window": -28.1,
+   "sfx_minus_bed": 2.1,
+   "sfx_minus_voActive": -11.3
+  },
+  {
+   "t": 104.97,
+   "cue": "api membesar saat mi gosong (burn 104.9-105.7; efek api, bukan transisi)",
+   "file": "firewhoosh",
+   "g_dB_vs_VO_ref": -8.6,
+   "start": 104.711,
+   "dur": 1.3,
+   "src": "earshot 1.0.0 make (take baru dari rekaman domain publik, bukan rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -23.7,
+   "vo_rms_window": -16.9,
+   "bed_rms_window": -28.8,
+   "sfx_minus_bed": 5.2,
+   "sfx_minus_voActive": -9.0
+  },
+  {
+   "t": 105.05,
+   "cue": "semua mundur kaget (pan 104.95-105.35)",
+   "file": "cloth_swipe0",
+   "g_dB_vs_VO_ref": -12.7,
+   "start": 104.878,
+   "dur": 0.662,
+   "src": "aset ep1-ep3 (sfx3/gen: earshot take / ElevenLabs sound-generation; tanpa rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -23.7,
+   "vo_rms_window": -15.8,
+   "bed_rms_window": -30.7,
+   "sfx_minus_bed": 7.0,
+   "sfx_minus_voActive": -9.0
+  },
+  {
+   "t": 105.2,
+   "cue": "semua mundur kaget",
+   "file": "cloth_rustle2",
+   "g_dB_vs_VO_ref": -15.6,
+   "start": 105.12,
+   "dur": 0.493,
+   "src": "aset ep1-ep3 (sfx3/gen: earshot take / ElevenLabs sound-generation; tanpa rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -25.6,
+   "vo_rms_window": -14.8,
+   "bed_rms_window": -30.9,
+   "sfx_minus_bed": 5.3,
+   "sfx_minus_voActive": -10.9
+  },
+  {
+   "t": 105.88,
+   "cue": "Budi menabrak Reyhan (s06.js 105.5-106.2)",
+   "file": "thud_h0",
+   "g_dB_vs_VO_ref": -11.3,
+   "start": 105.863,
+   "dur": 0.406,
+   "src": "earshot 1.0.0 make (take baru dari rekaman domain publik, bukan rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -26.1,
+   "vo_rms_window": -17.5,
+   "bed_rms_window": -29.4,
+   "sfx_minus_bed": 3.3,
+   "sfx_minus_voActive": -11.4
+  },
+  {
+   "t": 105.9,
+   "cue": "Reyhan terdorong (105.8-106.4)",
+   "file": "cloth_rustle0",
+   "g_dB_vs_VO_ref": -13.3,
+   "start": 105.747,
+   "dur": 0.812,
+   "src": "aset ep1-ep3 (sfx3/gen: earshot take / ElevenLabs sound-generation; tanpa rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -26.1,
+   "vo_rms_window": -16.9,
+   "bed_rms_window": -29.5,
+   "sfx_minus_bed": 3.4,
+   "sfx_minus_voActive": -11.4
+  },
+  {
+   "t": 113.85,
+   "cue": "Adit menjepit kerupuk (gK 113.7)",
+   "file": "paper",
+   "g_dB_vs_VO_ref": -10.9,
+   "start": 113.799,
+   "dur": 0.921,
+   "src": "aset ep1-ep3 (sfx3/gen: earshot take / ElevenLabs sound-generation; tanpa rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -26.6,
+   "vo_rms_window": -13.2,
+   "bed_rms_window": -31.7,
+   "sfx_minus_bed": 5.1,
+   "sfx_minus_voActive": -11.9
+  },
+  {
+   "t": 117.5,
+   "cue": "kerupuk diangkat (117.4-118.6)",
+   "file": "cloth_swipe1",
+   "g_dB_vs_VO_ref": -13.2,
+   "start": 117.357,
+   "dur": 0.741,
+   "src": "aset ep1-ep3 (sfx3/gen: earshot take / ElevenLabs sound-generation; tanpa rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -28.9,
+   "vo_rms_window": -21.6,
+   "bed_rms_window": -35.2,
+   "sfx_minus_bed": 6.3,
+   "sfx_minus_voActive": -14.2
+  },
+  {
+   "t": 121.9,
+   "cue": "Ucup terkulai tidur (asleep 121.3-122.4)",
+   "file": "cloth_rustle1",
+   "g_dB_vs_VO_ref": -13.4,
+   "start": 121.78,
+   "dur": 0.696,
+   "src": "aset ep1-ep3 (sfx3/gen: earshot take / ElevenLabs sound-generation; tanpa rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -29.1,
+   "vo_rms_window": -25.4,
+   "bed_rms_window": -32.7,
+   "sfx_minus_bed": 3.6,
+   "sfx_minus_voActive": -14.4
+  },
+  {
+   "t": 125.77,
+   "cue": "scroll malas (s08.js)",
+   "file": "swipe_g1",
+   "g_dB_vs_VO_ref": -11.1,
+   "start": 125.584,
+   "dur": 0.666,
+   "src": "earshot 1.0.0 make (take baru dari rekaman domain publik, bukan rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -26.8,
+   "vo_rms_window": -15.8,
+   "bed_rms_window": -31.8,
+   "sfx_minus_bed": 5.0,
+   "sfx_minus_voActive": -12.1
+  },
+  {
+   "t": 126.77,
+   "cue": "scroll malas (s08.js)",
+   "file": "swipe_g2",
+   "g_dB_vs_VO_ref": -10.4,
+   "start": 126.582,
+   "dur": 0.703,
+   "src": "earshot 1.0.0 make (take baru dari rekaman domain publik, bukan rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -26.1,
+   "vo_rms_window": -12.7,
+   "bed_rms_window": -31.4,
+   "sfx_minus_bed": 5.3,
+   "sfx_minus_voActive": -11.4
+  },
+  {
+   "t": 127.77,
+   "cue": "scroll malas (s08.js)",
+   "file": "swipe_g0",
+   "g_dB_vs_VO_ref": -10.5,
+   "start": 127.584,
+   "dur": 0.697,
+   "src": "earshot 1.0.0 make (take baru dari rekaman domain publik, bukan rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -26.2,
+   "vo_rms_window": -18.7,
+   "bed_rms_window": -35.4,
+   "sfx_minus_bed": 9.2,
+   "sfx_minus_voActive": -11.5
+  },
+  {
+   "t": 138.2,
+   "cue": "Satria tersentak (138.15-138.4)",
+   "file": "cloth_swipe2",
+   "g_dB_vs_VO_ref": -10.7,
+   "start": 138.033,
+   "dur": 0.664,
+   "src": "aset ep1-ep3 (sfx3/gen: earshot take / ElevenLabs sound-generation; tanpa rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -26.4,
+   "vo_rms_window": -13.7,
+   "bed_rms_window": -32.4,
+   "sfx_minus_bed": 6.0,
+   "sfx_minus_voActive": -11.7
+  },
+  {
+   "t": 139.95,
+   "cue": "kabel menegang (setCableTaut 139.7-140.0)",
+   "file": "scratch",
+   "g_dB_vs_VO_ref": -10.9,
+   "start": 139.912,
+   "dur": 0.763,
+   "src": "aset ep1-ep3 (sfx3/gen: earshot take / ElevenLabs sound-generation; tanpa rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -26.5,
+   "vo_rms_window": -11.8,
+   "bed_rms_window": -32.7,
+   "sfx_minus_bed": 6.1,
+   "sfx_minus_voActive": -11.8
+  },
+  {
+   "t": 140.0,
+   "cue": "kaki tersangkut kabel",
+   "file": "thump_s1",
+   "g_dB_vs_VO_ref": -11.9,
+   "start": 139.977,
+   "dur": 0.089,
+   "src": "earshot 1.0.0 make (take baru dari rekaman domain publik, bukan rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -26.5,
+   "vo_rms_window": -11.3,
+   "bed_rms_window": -32.7,
+   "sfx_minus_bed": 6.1,
+   "sfx_minus_voActive": -11.8
+  },
+  {
+   "t": 140.85,
+   "cue": "BYUR 1 (splash A 140.85; frame 140.85 Ucup di ember, 141.0 caption BYUR!)",
+   "file": "bucket_b",
+   "g_dB_vs_VO_ref": -9,
+   "start": 140.54,
+   "dur": 3.5,
+   "src": "Freesound 416496 \"Water splash, emptying a bucket 4\" wormer2",
+   "lic": "CC0 1.0",
+   "sfx_dBFS": -24.7,
+   "vo_rms_window": -12.4,
+   "bed_rms_window": -33.6,
+   "sfx_minus_bed": 8.9,
+   "sfx_minus_voActive": -10.0
+  },
+  {
+   "t": 141.992,
+   "cue": "langkah earth",
+   "file": "fs_ext/es_grass",
+   "g_dB_vs_VO_ref": -12.7,
+   "start": 141.992,
+   "dur": 0.457,
+   "src": "earshot/ep1-3 aset",
+   "lic": "",
+   "sfx_dBFS": -28.6,
+   "vo_rms_window": -22.5,
+   "bed_rms_window": -32.9,
+   "sfx_minus_bed": 4.3,
+   "sfx_minus_voActive": -13.9
+  },
+  {
+   "t": 142.191,
+   "cue": "langkah earth",
+   "file": "fs_ext/es_grass",
+   "g_dB_vs_VO_ref": -12.5,
+   "start": 142.191,
+   "dur": 0.464,
+   "src": "earshot/ep1-3 aset",
+   "lic": "",
+   "sfx_dBFS": -28.6,
+   "vo_rms_window": -22.8,
+   "bed_rms_window": -32.2,
+   "sfx_minus_bed": 3.6,
+   "sfx_minus_voActive": -13.9
+  },
+  {
+   "t": 142.322,
+   "cue": "langkah earth",
+   "file": "fs_ext/es_grass",
+   "g_dB_vs_VO_ref": -13.1,
+   "start": 142.322,
+   "dur": 0.28,
+   "src": "earshot/ep1-3 aset",
+   "lic": "",
+   "sfx_dBFS": -28.6,
+   "vo_rms_window": -17.0,
+   "bed_rms_window": -32.5,
+   "sfx_minus_bed": 3.9,
+   "sfx_minus_voActive": -13.9
+  },
+  {
+   "t": 142.459,
+   "cue": "langkah earth",
+   "file": "fs_ext/es_grass",
+   "g_dB_vs_VO_ref": -13.7,
+   "start": 142.459,
+   "dur": 0.457,
+   "src": "earshot/ep1-3 aset",
+   "lic": "",
+   "sfx_dBFS": -26.8,
+   "vo_rms_window": -15.2,
+   "bed_rms_window": -33.1,
+   "sfx_minus_bed": 6.3,
+   "sfx_minus_voActive": -12.1
+  },
+  {
+   "t": 142.563,
+   "cue": "langkah earth",
+   "file": "fs_ext/es_grass",
+   "g_dB_vs_VO_ref": -12.9,
+   "start": 142.534,
+   "dur": 0.317,
+   "src": "earshot/ep1-3 aset",
+   "lic": "",
+   "sfx_dBFS": -26.8,
+   "vo_rms_window": -15.2,
+   "bed_rms_window": -32.9,
+   "sfx_minus_bed": 6.0,
+   "sfx_minus_voActive": -12.1
+  },
+  {
+   "t": 142.718,
+   "cue": "langkah earth",
+   "file": "fs_ext/es_grass",
+   "g_dB_vs_VO_ref": -13.4,
+   "start": 142.718,
+   "dur": 0.289,
+   "src": "earshot/ep1-3 aset",
+   "lic": "",
+   "sfx_dBFS": -26.8,
+   "vo_rms_window": -13.3,
+   "bed_rms_window": -32.7,
+   "sfx_minus_bed": 5.9,
+   "sfx_minus_voActive": -12.1
+  },
+  {
+   "t": 142.833,
+   "cue": "langkah earth",
+   "file": "fs_ext/es_grass",
+   "g_dB_vs_VO_ref": -12.6,
+   "start": 142.802,
+   "dur": 0.338,
+   "src": "earshot/ep1-3 aset",
+   "lic": "",
+   "sfx_dBFS": -26.8,
+   "vo_rms_window": -13.4,
+   "bed_rms_window": -33.4,
+   "sfx_minus_bed": 6.6,
+   "sfx_minus_voActive": -12.1
+  },
+  {
+   "t": 142.962,
+   "cue": "langkah earth",
+   "file": "fs_ext/es_grass",
+   "g_dB_vs_VO_ref": -13.2,
+   "start": 142.962,
+   "dur": 0.304,
+   "src": "earshot/ep1-3 aset",
+   "lic": "",
+   "sfx_dBFS": -27.1,
+   "vo_rms_window": -13.6,
+   "bed_rms_window": -33.6,
+   "sfx_minus_bed": 6.5,
+   "sfx_minus_voActive": -12.4
+  },
+  {
+   "t": 143.066,
+   "cue": "langkah earth",
+   "file": "fs_ext/es_grass",
+   "g_dB_vs_VO_ref": -13.4,
+   "start": 143.035,
+   "dur": 0.346,
+   "src": "earshot/ep1-3 aset",
+   "lic": "",
+   "sfx_dBFS": -23.3,
+   "vo_rms_window": -13.6,
+   "bed_rms_window": -33.8,
+   "sfx_minus_bed": 10.5,
+   "sfx_minus_voActive": -8.6
+  },
+  {
+   "t": 143.234,
+   "cue": "langkah earth",
+   "file": "fs_ext/es_grass",
+   "g_dB_vs_VO_ref": -13.3,
+   "start": 143.205,
+   "dur": 0.317,
+   "src": "earshot/ep1-3 aset",
+   "lic": "",
+   "sfx_dBFS": -23.3,
+   "vo_rms_window": -13.1,
+   "bed_rms_window": -33.2,
+   "sfx_minus_bed": 9.9,
+   "sfx_minus_voActive": -8.6
+  },
+  {
+   "t": 143.37,
+   "cue": "langkah earth",
+   "file": "fs_ext/es_grass",
+   "g_dB_vs_VO_ref": -12.6,
+   "start": 143.341,
+   "dur": 0.325,
+   "src": "earshot/ep1-3 aset",
+   "lic": "",
+   "sfx_dBFS": -23.3,
+   "vo_rms_window": -13.0,
+   "bed_rms_window": -32.6,
+   "sfx_minus_bed": 9.3,
+   "sfx_minus_voActive": -8.6
+  },
+  {
+   "t": 143.42,
+   "cue": "kabel menegang (setCableTaut 143.3-143.55)",
+   "file": "scratch",
+   "g_dB_vs_VO_ref": -10.9,
+   "start": 143.383,
+   "dur": 0.741,
+   "src": "aset ep1-ep3 (sfx3/gen: earshot take / ElevenLabs sound-generation; tanpa rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -23.3,
+   "vo_rms_window": -13.5,
+   "bed_rms_window": -32.5,
+   "sfx_minus_bed": 9.2,
+   "sfx_minus_voActive": -8.6
+  },
+  {
+   "t": 143.543,
+   "cue": "langkah earth",
+   "file": "fs_ext/es_grass",
+   "g_dB_vs_VO_ref": -12.3,
+   "start": 143.512,
+   "dur": 0.335,
+   "src": "earshot/ep1-3 aset",
+   "lic": "",
+   "sfx_dBFS": -23.3,
+   "vo_rms_window": -14.1,
+   "bed_rms_window": -32.1,
+   "sfx_minus_bed": 8.8,
+   "sfx_minus_voActive": -8.6
+  },
+  {
+   "t": 143.55,
+   "cue": "kaki tersangkut kabel (trip 143.55)",
+   "file": "thump_s1",
+   "g_dB_vs_VO_ref": -10.5,
+   "start": 143.529,
+   "dur": 0.084,
+   "src": "earshot 1.0.0 make (take baru dari rekaman domain publik, bukan rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -23.3,
+   "vo_rms_window": -14.2,
+   "bed_rms_window": -32.0,
+   "sfx_minus_bed": 8.7,
+   "sfx_minus_voActive": -8.6
+  },
+  {
+   "t": 144.74,
+   "cue": "BYUR 2 besar (splash B 144.74; frame 144.74 Ucup masuk ember)",
+   "file": "bucket_a",
+   "g_dB_vs_VO_ref": -8,
+   "start": 144.15,
+   "dur": 3.5,
+   "src": "Freesound 415668 \"Water splash, emptying a bucket 1\" wormer2",
+   "lic": "CC0 1.0",
+   "sfx_dBFS": -29.2,
+   "vo_rms_window": -12.8,
+   "bed_rms_window": -32.3,
+   "sfx_minus_bed": 3.1,
+   "sfx_minus_voActive": -14.5
+  },
+  {
+   "t": 144.78,
+   "cue": "cipratan/tumpah (spill 144.84-146.3)",
+   "file": "bucket_c",
+   "g_dB_vs_VO_ref": -14,
+   "start": 144.53,
+   "dur": 2.5,
+   "src": "Freesound 417752 \"Water splash, emptying a bucket 6\" wormer2",
+   "lic": "CC0 1.0",
+   "sfx_dBFS": -27.1,
+   "vo_rms_window": -13.2,
+   "bed_rms_window": -32.4,
+   "sfx_minus_bed": 5.3,
+   "sfx_minus_voActive": -12.4
+  },
+  {
+   "t": 145.7,
+   "cue": "bip REC halus (opsional) saat cut ke kamera REC",
+   "file": "rec_beep",
+   "g_dB_vs_VO_ref": -26,
+   "start": 145.655,
+   "dur": 0.09,
+   "src": "earshot/ep1-3 aset",
+   "lic": "",
+   "sfx_dBFS": -29.1,
+   "vo_rms_window": -19.8,
+   "bed_rms_window": -33.7,
+   "sfx_minus_bed": 4.6,
+   "sfx_minus_voActive": -14.4
+  },
+  {
+   "t": 146.15,
+   "cue": "tetes air dari ember (jeda J6 147.40-148.57 lebih jelas)",
+   "file": "drip0",
+   "g_dB_vs_VO_ref": -18.0,
+   "start": 146.128,
+   "dur": 0.296,
+   "src": "earshot 1.0.0 make (take baru dari rekaman domain publik, bukan rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -29.9,
+   "vo_rms_window": -17.8,
+   "bed_rms_window": -31.9,
+   "sfx_minus_bed": 2.0,
+   "sfx_minus_voActive": -15.2
+  },
+  {
+   "t": 146.95,
+   "cue": "tetes air dari ember (jeda J6 147.40-148.57 lebih jelas)",
+   "file": "drip2",
+   "g_dB_vs_VO_ref": -18.3,
+   "start": 146.929,
+   "dur": 0.305,
+   "src": "earshot 1.0.0 make (take baru dari rekaman domain publik, bukan rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -32.9,
+   "vo_rms_window": -23.2,
+   "bed_rms_window": -33.8,
+   "sfx_minus_bed": 0.9,
+   "sfx_minus_voActive": -18.2
+  },
+  {
+   "t": 147.75,
+   "cue": "tetes air dari ember (jeda J6 147.40-148.57 lebih jelas)",
+   "file": "drip1",
+   "g_dB_vs_VO_ref": -9.3,
+   "start": 147.69,
+   "dur": 0.32,
+   "src": "earshot 1.0.0 make (take baru dari rekaman domain publik, bukan rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -25.0,
+   "vo_rms_window": -140.0,
+   "bed_rms_window": -29.9,
+   "sfx_minus_bed": 4.9,
+   "sfx_minus_voActive": -10.3
+  },
+  {
+   "t": 148.35,
+   "cue": "tetes air dari ember (jeda J6 147.40-148.57 lebih jelas)",
+   "file": "drip3",
+   "g_dB_vs_VO_ref": -11.4,
+   "start": 148.329,
+   "dur": 0.368,
+   "src": "earshot 1.0.0 make (take baru dari rekaman domain publik, bukan rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -27.1,
+   "vo_rms_window": -22.4,
+   "bed_rms_window": -31.5,
+   "sfx_minus_bed": 4.4,
+   "sfx_minus_voActive": -12.4
+  },
+  {
+   "t": 149.6,
+   "cue": "tetes air dari ember (jeda J6 147.40-148.57 lebih jelas)",
+   "file": "drip0",
+   "g_dB_vs_VO_ref": -15.4,
+   "start": 149.578,
+   "dur": 0.297,
+   "src": "earshot 1.0.0 make (take baru dari rekaman domain publik, bukan rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -31.1,
+   "vo_rms_window": -19.2,
+   "bed_rms_window": -32.1,
+   "sfx_minus_bed": 1.0,
+   "sfx_minus_voActive": -16.4
+  },
+  {
+   "t": 150.7,
+   "cue": "tetes air dari ember (jeda J6 147.40-148.57 lebih jelas)",
+   "file": "drip2",
+   "g_dB_vs_VO_ref": -15.7,
+   "start": 150.679,
+   "dur": 0.319,
+   "src": "earshot 1.0.0 make (take baru dari rekaman domain publik, bukan rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -31.5,
+   "vo_rms_window": -16.9,
+   "bed_rms_window": -32.5,
+   "sfx_minus_bed": 1.0,
+   "sfx_minus_voActive": -16.8
+  },
+  {
+   "t": 151.8,
+   "cue": "tetes air dari ember (jeda J6 147.40-148.57 lebih jelas)",
+   "file": "drip1",
+   "g_dB_vs_VO_ref": -16.5,
+   "start": 151.738,
+   "dur": 0.327,
+   "src": "earshot 1.0.0 make (take baru dari rekaman domain publik, bukan rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -32.2,
+   "vo_rms_window": -33.0,
+   "bed_rms_window": -30.8,
+   "sfx_minus_bed": -1.3,
+   "sfx_minus_voActive": -17.5
+  },
+  {
+   "t": 152.79,
+   "cue": "HP bergetar tanpa henti (s11.js vib 4.3 Hz) sampai ujung (potong keras)",
+   "file": "phone_vib",
+   "g_dB_vs_VO_ref": -17,
+   "start": 152.79,
+   "dur": 3.148,
+   "src": "Freesound 537738 \"iPhone Vibrate on Wood Table\" steeltowngaming",
+   "lic": "CC0 1.0"
+  },
+  {
+   "t": 153.0,
+   "cue": "notifikasi HP menumpuk makin rapat (S39)",
+   "file": "msg_recv",
+   "g_dB_vs_VO_ref": -16.0,
+   "start": 153.0,
+   "dur": 0.9,
+   "src": "aset ep1-ep3 (sfx3/gen: earshot take / ElevenLabs sound-generation; tanpa rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -30.9,
+   "vo_rms_window": -19.1,
+   "bed_rms_window": -29.9,
+   "sfx_minus_bed": -1.0,
+   "sfx_minus_voActive": -16.2
+  },
+  {
+   "t": 153.62,
+   "cue": "notifikasi HP menumpuk makin rapat (S39)",
+   "file": "msg_recv",
+   "g_dB_vs_VO_ref": -15.3,
+   "start": 153.62,
+   "dur": 0.804,
+   "src": "aset ep1-ep3 (sfx3/gen: earshot take / ElevenLabs sound-generation; tanpa rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -30.8,
+   "vo_rms_window": -16.4,
+   "bed_rms_window": -30.3,
+   "sfx_minus_bed": -0.5,
+   "sfx_minus_voActive": -16.1
+  },
+  {
+   "t": 154.12,
+   "cue": "notifikasi HP menumpuk makin rapat (S39)",
+   "file": "msg_recv",
+   "g_dB_vs_VO_ref": -14.6,
+   "start": 154.12,
+   "dur": 0.957,
+   "src": "aset ep1-ep3 (sfx3/gen: earshot take / ElevenLabs sound-generation; tanpa rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -25.9,
+   "vo_rms_window": -17.9,
+   "bed_rms_window": -30.0,
+   "sfx_minus_bed": 4.1,
+   "sfx_minus_voActive": -11.2
+  },
+  {
+   "t": 154.5,
+   "cue": "notifikasi HP menumpuk makin rapat (S39)",
+   "file": "msg_recv",
+   "g_dB_vs_VO_ref": -13.9,
+   "start": 154.5,
+   "dur": 0.714,
+   "src": "aset ep1-ep3 (sfx3/gen: earshot take / ElevenLabs sound-generation; tanpa rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -25.9,
+   "vo_rms_window": -14.5,
+   "bed_rms_window": -29.7,
+   "sfx_minus_bed": 3.8,
+   "sfx_minus_voActive": -11.2
+  },
+  {
+   "t": 154.55,
+   "cue": "Satria terbangun/menoleh (154.4-155.2)",
+   "file": "cloth_swipe1",
+   "g_dB_vs_VO_ref": -12.4,
+   "start": 154.411,
+   "dur": 0.72,
+   "src": "aset ep1-ep3 (sfx3/gen: earshot take / ElevenLabs sound-generation; tanpa rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -25.9,
+   "vo_rms_window": -14.6,
+   "bed_rms_window": -29.6,
+   "sfx_minus_bed": 3.7,
+   "sfx_minus_voActive": -11.2
+  },
+  {
+   "t": 154.82,
+   "cue": "notifikasi HP menumpuk makin rapat (S39)",
+   "file": "msg_recv",
+   "g_dB_vs_VO_ref": -13.2,
+   "start": 154.82,
+   "dur": 0.849,
+   "src": "aset ep1-ep3 (sfx3/gen: earshot take / ElevenLabs sound-generation; tanpa rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -26.6,
+   "vo_rms_window": -14.7,
+   "bed_rms_window": -29.1,
+   "sfx_minus_bed": 2.6,
+   "sfx_minus_voActive": -11.9
+  },
+  {
+   "t": 155.08,
+   "cue": "notifikasi HP menumpuk makin rapat (S39)",
+   "file": "msg_recv",
+   "g_dB_vs_VO_ref": -12.5,
+   "start": 155.08,
+   "dur": 1.011,
+   "src": "aset ep1-ep3 (sfx3/gen: earshot take / ElevenLabs sound-generation; tanpa rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -24.2,
+   "vo_rms_window": -14.5,
+   "bed_rms_window": -29.4,
+   "sfx_minus_bed": 5.2,
+   "sfx_minus_voActive": -9.5
+  },
+  {
+   "t": 155.3,
+   "cue": "notifikasi HP menumpuk makin rapat (S39)",
+   "file": "msg_recv",
+   "g_dB_vs_VO_ref": -11.8,
+   "start": 155.3,
+   "dur": 0.756,
+   "src": "aset ep1-ep3 (sfx3/gen: earshot take / ElevenLabs sound-generation; tanpa rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -23.9,
+   "vo_rms_window": -16.6,
+   "bed_rms_window": -30.4,
+   "sfx_minus_bed": 6.5,
+   "sfx_minus_voActive": -9.2
+  },
+  {
+   "t": 155.48,
+   "cue": "notifikasi HP menumpuk makin rapat (S39)",
+   "file": "msg_recv",
+   "g_dB_vs_VO_ref": -11.1,
+   "start": 155.48,
+   "dur": 0.9,
+   "src": "aset ep1-ep3 (sfx3/gen: earshot take / ElevenLabs sound-generation; tanpa rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -22.9,
+   "vo_rms_window": -19.5,
+   "bed_rms_window": -31.6,
+   "sfx_minus_bed": 8.6,
+   "sfx_minus_voActive": -8.2
+  },
+  {
+   "t": 155.64,
+   "cue": "notifikasi HP menumpuk makin rapat (S39)",
+   "file": "msg_recv",
+   "g_dB_vs_VO_ref": -10.4,
+   "start": 155.64,
+   "dur": 0.677,
+   "src": "aset ep1-ep3 (sfx3/gen: earshot take / ElevenLabs sound-generation; tanpa rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -22.9,
+   "vo_rms_window": -20.7,
+   "bed_rms_window": -32.9,
+   "sfx_minus_bed": 10.0,
+   "sfx_minus_voActive": -8.2
+  },
+  {
+   "t": 155.78,
+   "cue": "notifikasi HP menumpuk makin rapat (S39)",
+   "file": "msg_recv",
+   "g_dB_vs_VO_ref": -9.7,
+   "start": 155.78,
+   "dur": 0.928,
+   "src": "aset ep1-ep3 (sfx3/gen: earshot take / ElevenLabs sound-generation; tanpa rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -22.9,
+   "vo_rms_window": -23.5,
+   "bed_rms_window": -33.1,
+   "sfx_minus_bed": 10.2,
+   "sfx_minus_voActive": -8.2
+  },
+  {
+   "t": 155.9,
+   "cue": "notifikasi HP menumpuk makin rapat (S39)",
+   "file": "msg_recv",
+   "g_dB_vs_VO_ref": -9.0,
+   "start": 155.9,
+   "dur": 0.804,
+   "src": "aset ep1-ep3 (sfx3/gen: earshot take / ElevenLabs sound-generation; tanpa rekaman langsung)",
+   "lic": "bebas, tanpa kredit",
+   "sfx_dBFS": -23.2,
+   "vo_rms_window": -29.1,
+   "bed_rms_window": -33.2,
+   "sfx_minus_bed": 10.0,
+   "sfx_minus_voActive": -8.5
+  }
+ ],
+ "klip": [
+  {
+   "clip": "kotak",
+   "t_start": 3.6,
+   "jeda_A": [
+    3.6,
+    6.6
+   ],
+   "level_A_rms_dB": -19.7,
+   "turun_ke": "padam 0.12 s setelah jeda berakhir (tidak ada suara klip di bawah VO)",
+   "sumber": "terkenal/clips/kotak.wav (sintesis: tools/terkenal/synth_clips.py)"
+  },
+  {
+   "clip": "joget",
+   "t_start": 10.555,
+   "jeda_A": [
+    10.555,
+    13.555
+   ],
+   "level_A_rms_dB": -19.7,
+   "turun_ke": "padam 0.12 s setelah jeda berakhir (tidak ada suara klip di bawah VO)",
+   "sumber": "terkenal/clips/joget.wav (sintesis: tools/terkenal/synth_clips.py)"
+  },
+  {
+   "clip": "kucing",
+   "t_start": 18.515,
+   "jeda_A": [
+    18.515,
+    21.515
+   ],
+   "level_A_rms_dB": -19.7,
+   "turun_ke": "padam 0.12 s setelah jeda berakhir (tidak ada suara klip di bawah VO)",
+   "sumber": "terkenal/clips/kucing.wav (sintesis: tools/terkenal/synth_clips.py)"
+  }
+ ],
+ "bed": [
+  {
+   "jenis": "ambience",
+   "aset": "amb_room",
+   "t0": 0.0,
+   "t1": 48.0,
+   "kurva_dB": [
+    [
+     0,
+     -5
+    ],
+    [
+     38.5,
+     -5
+    ],
+    [
+     39.3,
+     -4
+    ],
+    [
+     46.9,
+     -4
+    ],
+    [
+     48.6,
+     -40
+    ]
+   ]
+  },
+  {
+   "jenis": "ambience",
+   "aset": "amb_crickets",
+   "t0": 0.0,
+   "t1": 39.6,
+   "kurva_dB": [
+    [
+     0,
+     -17
+    ],
+    [
+     38.4,
+     -17
+    ],
+    [
+     39.4,
+     -60
+    ]
+   ]
+  },
+  {
+   "jenis": "ambience",
+   "aset": "amb_forest",
+   "t0": 47.3,
+   "t1": 100.6,
+   "kurva_dB": [
+    [
+     47.3,
+     -40
+    ],
+    [
+     49.1,
+     -8
+    ],
+    [
+     69.8,
+     -8
+    ],
+    [
+     70.8,
+     -4
+    ],
+    [
+     77.8,
+     -4
+    ],
+    [
+     78.8,
+     -8
+    ],
+    [
+     91.0,
+     -8
+    ],
+    [
+     91.7,
+     -5
+    ],
+    [
+     99.2,
+     -5
+    ],
+    [
+     100.5,
+     -40
+    ]
+   ]
+  },
+  {
+   "jenis": "ambience",
+   "aset": "amb_wind",
+   "t0": 47.3,
+   "t1": 100.6,
+   "kurva_dB": [
+    [
+     47.3,
+     -40
+    ],
+    [
+     49.1,
+     -11
+    ],
+    [
+     69.8,
+     -11
+    ],
+    [
+     70.8,
+     -7
+    ],
+    [
+     77.8,
+     -7
+    ],
+    [
+     78.8,
+     -11
+    ],
+    [
+     91.0,
+     -11
+    ],
+    [
+     91.7,
+     -8
+    ],
+    [
+     99.2,
+     -8
+    ],
+    [
+     100.5,
+     -40
+    ]
+   ]
+  },
+  {
+   "jenis": "ambience",
+   "aset": "birds_tree",
+   "t0": 48.8,
+   "t1": 91.0,
+   "kurva_dB": [
+    [
+     48.8,
+     -40
+    ],
+    [
+     50.5,
+     -19
+    ],
+    [
+     90.0,
+     -19
+    ],
+    [
+     91.0,
+     -40
+    ]
+   ]
+  },
+  {
+   "jenis": "ambience",
+   "aset": "amb_room",
+   "t0": 98.8,
+   "t1": 125.4,
+   "kurva_dB": [
+    [
+     98.8,
+     -40
+    ],
+    [
+     99.9,
+     -6
+    ],
+    [
+     111.0,
+     -6
+    ],
+    [
+     111.9,
+     -9
+    ],
+    [
+     120.0,
+     -9
+    ],
+    [
+     121.0,
+     -5
+    ],
+    [
+     124.5,
+     -5
+    ],
+    [
+     125.4,
+     -40
+    ]
+   ]
+  },
+  {
+   "jenis": "ambience",
+   "aset": "amb_room",
+   "t0": 124.6,
+   "t1": 128.4,
+   "kurva_dB": [
+    [
+     124.6,
+     -40
+    ],
+    [
+     125.4,
+     -6
+    ],
+    [
+     127.6,
+     -6
+    ],
+    [
+     128.4,
+     -40
+    ]
+   ]
+  },
+  {
+   "jenis": "ambience",
+   "aset": "amb_forest",
+   "t0": 127.6,
+   "t1": 131.4,
+   "kurva_dB": [
+    [
+     127.6,
+     -40
+    ],
+    [
+     128.4,
+     -10
+    ],
+    [
+     130.4,
+     -10
+    ],
+    [
+     131.4,
+     -40
+    ]
+   ]
+  },
+  {
+   "jenis": "ambience",
+   "aset": "amb_wind",
+   "t0": 127.6,
+   "t1": 131.4,
+   "kurva_dB": [
+    [
+     127.6,
+     -40
+    ],
+    [
+     128.4,
+     -13
+    ],
+    [
+     130.4,
+     -13
+    ],
+    [
+     131.4,
+     -40
+    ]
+   ]
+  },
+  {
+   "jenis": "ambience",
+   "aset": "amb_room",
+   "t0": 130.4,
+   "t1": 153.4,
+   "kurva_dB": [
+    [
+     130.4,
+     -40
+    ],
+    [
+     131.4,
+     -4
+    ],
+    [
+     138.0,
+     -4
+    ],
+    [
+     138.4,
+     -11
+    ],
+    [
+     152.5,
+     -11
+    ],
+    [
+     153.4,
+     -40
+    ]
+   ]
+  },
+  {
+   "jenis": "ambience",
+   "aset": "amb_crickets",
+   "t0": 130.4,
+   "t1": 153.4,
+   "kurva_dB": [
+    [
+     130.4,
+     -40
+    ],
+    [
+     131.4,
+     -14
+    ],
+    [
+     138.0,
+     -14
+    ],
+    [
+     138.4,
+     -7
+    ],
+    [
+     152.5,
+     -7
+    ],
+    [
+     153.4,
+     -40
+    ]
+   ]
+  },
+  {
+   "jenis": "ambience",
+   "aset": "amb_wind",
+   "t0": 138.2,
+   "t1": 153.0,
+   "kurva_dB": [
+    [
+     138.2,
+     -40
+    ],
+    [
+     139.0,
+     -12
+    ],
+    [
+     152.5,
+     -12
+    ],
+    [
+     153.0,
+     -40
+    ]
+   ]
+  },
+  {
+   "jenis": "ambience",
+   "aset": "amb_room",
+   "t0": 152.5,
+   "t1": 155.938,
+   "kurva_dB": [
+    [
+     152.5,
+     -40
+    ],
+    [
+     153.2,
+     -6
+    ],
+    [
+     155.938,
+     -6
+    ]
+   ]
+  },
+  {
+   "jenis": "ambience",
+   "aset": "amb_forest",
+   "t0": 152.5,
+   "t1": 155.938,
+   "kurva_dB": [
+    [
+     152.5,
+     -40
+    ],
+    [
+     153.2,
+     -14
+    ],
+    [
+     155.938,
+     -14
+    ]
+   ]
+  },
+  {
+   "jenis": "ambience",
+   "aset": "simmer",
+   "t0": 103.0,
+   "t1": 106.0,
+   "kurva_dB": [
+    [
+     103.0,
+     -40
+    ],
+    [
+     103.6,
+     -17
+    ],
+    [
+     104.8,
+     -17
+    ],
+    [
+     105.6,
+     -40
+    ]
+   ]
+  },
+  {
+   "jenis": "ambience",
+   "aset": "fire_crackle",
+   "t0": 102.7,
+   "t1": 111.8,
+   "kurva_dB": [
+    [
+     102.7,
+     -40
+    ],
+    [
+     103.2,
+     -22
+    ],
+    [
+     104.7,
+     -22
+    ],
+    [
+     105.2,
+     -9
+    ],
+    [
+     106.2,
+     -6
+    ],
+    [
+     107.6,
+     -6
+    ],
+    [
+     108.5,
+     -9
+    ],
+    [
+     111.0,
+     -14
+    ],
+    [
+     111.8,
+     -40
+    ]
+   ]
+  },
+  {
+   "jenis": "ambience",
+   "aset": "sizzle",
+   "t0": 104.9,
+   "t1": 111.8,
+   "kurva_dB": [
+    [
+     104.9,
+     -40
+    ],
+    [
+     105.6,
+     -14
+    ],
+    [
+     107.6,
+     -14
+    ],
+    [
+     109.5,
+     -21
+    ],
+    [
+     111.5,
+     -26
+    ],
+    [
+     111.8,
+     -40
+    ]
+   ]
+  },
+  {
+   "jenis": "musik",
+   "aset": "mus_uke_interm",
+   "t0": 0.0,
+   "t1": 31.0,
+   "kurva_dB": [
+    [
+     0,
+     -3.5
+    ],
+    [
+     28.55,
+     -3.5
+    ],
+    [
+     29.0,
+     -11
+    ],
+    [
+     30.0,
+     -11
+    ],
+    [
+     31.0,
+     -40
+    ]
+   ]
+  },
+  {
+   "jenis": "musik",
+   "aset": "mus_light",
+   "t0": 35.3,
+   "t1": 70.8,
+   "kurva_dB": [
+    [
+     35.3,
+     -30
+    ],
+    [
+     36.4,
+     -14
+    ],
+    [
+     37.1,
+     -11
+    ],
+    [
+     43.0,
+     -11
+    ],
+    [
+     43.3,
+     -3
+    ],
+    [
+     66.3,
+     -3
+    ],
+    [
+     66.7,
+     -7
+    ],
+    [
+     69.8,
+     -7
+    ],
+    [
+     70.1,
+     -4
+    ],
+    [
+     70.8,
+     -40
+    ]
+   ]
+  },
+  {
+   "jenis": "musik",
+   "aset": "mus_mystery",
+   "t0": 66.7,
+   "t1": 70.2,
+   "kurva_dB": [
+    [
+     66.7,
+     -30
+    ],
+    [
+     67.4,
+     -11
+    ],
+    [
+     69.3,
+     -11
+    ],
+    [
+     70.2,
+     -40
+    ]
+   ]
+  },
+  {
+   "jenis": "musik",
+   "aset": "mus_light",
+   "t0": 78.0,
+   "t1": 88.4,
+   "kurva_dB": [
+    [
+     78.0,
+     -30
+    ],
+    [
+     78.9,
+     -9
+    ],
+    [
+     87.6,
+     -9
+    ],
+    [
+     88.4,
+     -40
+    ]
+   ]
+  },
+  {
+   "jenis": "musik",
+   "aset": "mus_active",
+   "t0": 87.9,
+   "t1": 92.3,
+   "kurva_dB": [
+    [
+     87.9,
+     -30
+    ],
+    [
+     88.5,
+     -4.5
+    ],
+    [
+     91.4,
+     -4.5
+    ],
+    [
+     92.3,
+     -40
+    ]
+   ]
+  },
+  {
+   "jenis": "musik",
+   "aset": "mus_parallel",
+   "t0": 91.7,
+   "t1": 95.5,
+   "kurva_dB": [
+    [
+     91.7,
+     -30
+    ],
+    [
+     92.1,
+     -2
+    ],
+    [
+     95.3,
+     -2
+    ],
+    [
+     95.42,
+     -60
+    ]
+   ]
+  },
+  {
+   "jenis": "musik",
+   "aset": "mus_active",
+   "t0": 99.7,
+   "t1": 112.2,
+   "kurva_dB": [
+    [
+     99.7,
+     -30
+    ],
+    [
+     100.5,
+     -4
+    ],
+    [
+     104.9,
+     -4
+    ],
+    [
+     105.6,
+     -9
+    ],
+    [
+     110.5,
+     -9
+    ],
+    [
+     111.9,
+     -40
+    ]
+   ]
+  },
+  {
+   "jenis": "musik",
+   "aset": "mus_mystery",
+   "t0": 111.6,
+   "t1": 120.9,
+   "kurva_dB": [
+    [
+     111.6,
+     -30
+    ],
+    [
+     112.4,
+     -3
+    ],
+    [
+     117.28,
+     -3
+    ],
+    [
+     117.31,
+     -50
+    ],
+    [
+     117.65,
+     -50
+    ],
+    [
+     117.7,
+     -8
+    ],
+    [
+     120.2,
+     -8
+    ],
+    [
+     120.73,
+     -40
+    ]
+   ]
+  },
+  {
+   "jenis": "musik",
+   "aset": "mus_light",
+   "t0": 125.0,
+   "t1": 131.0,
+   "kurva_dB": [
+    [
+     125.0,
+     -30
+    ],
+    [
+     125.9,
+     -9
+    ],
+    [
+     130.0,
+     -9
+    ],
+    [
+     131.0,
+     -40
+    ]
+   ]
+  },
+  {
+   "jenis": "musik",
+   "aset": "mus_parallel",
+   "t0": 130.7,
+   "t1": 139.2,
+   "kurva_dB": [
+    [
+     130.7,
+     -30
+    ],
+    [
+     131.8,
+     -8
+    ],
+    [
+     135.6,
+     -10
+    ],
+    [
+     135.8,
+     -16
+    ],
+    [
+     137.5,
+     -22
+    ],
+    [
+     139.2,
+     -40
+    ]
+   ]
+  },
+  {
+   "jenis": "musik",
+   "aset": "mus_parallel",
+   "t0": 148.6,
+   "t1": 155.552,
+   "kurva_dB": [
+    [
+     148.6,
+     -40
+    ],
+    [
+     149.4,
+     -12
+    ],
+    [
+     155.552,
+     -4
+    ]
+   ]
+  }
+ ],
+ "vo_gain_range": [
+  -1.0802073885800918,
+  0.8879967995601996
+ ]
+}

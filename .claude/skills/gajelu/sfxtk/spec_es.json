@@ -1,0 +1,22 @@
+{"sounds": [
+ {"name": "tap_icon0", "sound": "tap/glass", "seed": 0},
+ {"name": "tap_icon1", "sound": "tap/finger", "seed": 1},
+ {"name": "swipe_g0", "sound": "swipe/glide", "seed": 0},
+ {"name": "swipe_g1", "sound": "swipe/glide", "seed": 1},
+ {"name": "swipe_g2", "sound": "swipe/glide", "seed": 2},
+ {"name": "swipe_f0", "sound": "swipe/flick", "seed": 0},
+ {"name": "swipe_f1", "sound": "swipe/flick", "seed": 1},
+ {"name": "swipe_f2", "sound": "swipe/flick", "seed": 2},
+ {"name": "swipe_f3", "sound": "swipe/flick", "seed": 3},
+ {"name": "swipe_f4", "sound": "swipe/flick", "seed": 4},
+ {"name": "thump_s0", "sound": "thump/soft", "seed": 0},
+ {"name": "thump_s1", "sound": "thump/soft", "seed": 1},
+ {"name": "thud_h0", "sound": "hurt/thud", "seed": 0},
+ {"name": "bedcreak0", "sound": "bed/creak", "seed": 0},
+ {"name": "drip0", "sound": "drip/drop", "seed": 0},
+ {"name": "drip1", "sound": "drip/drop", "seed": 1},
+ {"name": "drip2", "sound": "drip/drop", "seed": 2},
+ {"name": "drip3", "sound": "drip/bloop", "seed": 0},
+ {"name": "firewhoosh", "sound": "fire/whoosh", "seed": 0},
+ {"name": "paper_slide", "sound": "slide/paper", "seed": 0}
+]}

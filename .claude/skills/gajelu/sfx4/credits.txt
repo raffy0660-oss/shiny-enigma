@@ -21,3 +21,18 @@ gen_p2/*.wav (4 Des, Part 2 mix): earshot `make` (door/creak, knock/door, clap/h
 wf_a.mp3: "Waterfall" by nsmusic is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.
 wf_b.mp3: "Huge Waterfall" by deleted_user_7146007 is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.
 gen_p3/p3_*.wav (5 Des, Part 3 mix): earshot `make` (splash/small, water/drop, tap/knuckle, shutter/dslr, camera/shutter): new takes of public-domain recordings, free to use without credit. Not brand sounds. wf_a / wf_b: the two CC0 waterfall lines above.
+
+## Ep1 "Dua Penonton" (Misi Jadi Terkenal), 6 Des 2026: asset baru dari Openverse (semua CC0, tidak ada kredit wajib; sfxtk/gen). Mixer: sfxtk/mix_tk_ep1.py
+light_switch.mp3: "Light Switch Click On and Off" by SomeoneCool15 is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/. [https://freesound.org/people/SomeoneCool15/sounds/423512]
+stove_ignite.mp3: "Turning on Gas Stove.wav" by TheSupremeMuffinPooter is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/. [https://freesound.org/people/TheSupremeMuffinPooter/sounds/525273]
+water_pour.mp3: "Pouring Water Into Metal Pot or Kettle" by ahriik is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/. [https://freesound.org/people/ahriik/sounds/585516]
+sizzle.mp3: "Frying Pan Sizzle" by BenjaminNelan is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/. [https://freesound.org/people/BenjaminNelan/sounds/353124]
+fire_crackle.mp3: "Fire Crackling 01.wav" by kingsrow is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/. [https://freesound.org/people/kingsrow/sounds/181563]
+bucket_a.mp3: "Water splash, emptying a bucket 1" by wormer2 is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/. [https://freesound.org/people/wormer2/sounds/415668]
+bucket_b.mp3: "Water splash, emptying a bucket 4" by wormer2 is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/. [https://freesound.org/people/wormer2/sounds/416496]
+bucket_c.mp3: "Water splash, emptying a bucket 6" by wormer2 is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/. [https://freesound.org/people/wormer2/sounds/417752]
+phone_vib.mp3: "iPhone Vibrate on Wood Table" by steeltowngaming is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/. [https://freesound.org/people/steeltowngaming/sounds/537738]
+pen_write.mp3: "writing - pen 01.wav" by Anthousai is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/. [https://freesound.org/people/Anthousai/sounds/337086]
+mus_uke_interm.mp3: "Ukulele Intermezzo" by tripjazz is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/. [https://freesound.org/people/tripjazz/sounds/544345]
+sfxtk/gen_es/*.wav (6 Des): earshot make (tap/glass, swipe/glide, swipe/flick, thump/soft, hurt/thud, bed/creak, drip/drop, drip/bloop, fire/whoosh, slide/paper): new takes of public-domain recordings, free to use without credit. Not brand sounds.
+mus_light/mus_active/mus_mystery (sfx3/gen, ElevenLabs loop 22 s), mus_parallel (sfximan, CC0 Andrewkn), amb_*/birds_tree/fs_*: lihat bagian ep3/ep4/Iman di atas.

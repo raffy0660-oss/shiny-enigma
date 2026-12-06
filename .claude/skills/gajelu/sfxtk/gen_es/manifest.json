@@ -1,0 +1,274 @@
+{
+ "theme": null,
+ "format": "wav",
+ "formats": [
+  "wav"
+ ],
+ "sounds": [
+  {
+   "name": "tap_icon0",
+   "file": "tap_icon0.wav",
+   "files": [
+    "tap_icon0.wav"
+   ],
+   "sound": "tap/glass",
+   "dur_s": 0.138,
+   "lufs_max": -20.2,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "tap_icon1",
+   "file": "tap_icon1.wav",
+   "files": [
+    "tap_icon1.wav"
+   ],
+   "sound": "tap/finger",
+   "dur_s": 0.12,
+   "lufs_max": -20.4,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "swipe_g0",
+   "file": "swipe_g0.wav",
+   "files": [
+    "swipe_g0.wav"
+   ],
+   "sound": "swipe/glide",
+   "dur_s": 0.713,
+   "lufs_max": -15.7,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "swipe_g1",
+   "file": "swipe_g1.wav",
+   "files": [
+    "swipe_g1.wav"
+   ],
+   "sound": "swipe/glide",
+   "dur_s": 0.674,
+   "lufs_max": -16.8,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "swipe_g2",
+   "file": "swipe_g2.wav",
+   "files": [
+    "swipe_g2.wav"
+   ],
+   "sound": "swipe/glide",
+   "dur_s": 0.693,
+   "lufs_max": -15.8,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "swipe_f0",
+   "file": "swipe_f0.wav",
+   "files": [
+    "swipe_f0.wav"
+   ],
+   "sound": "swipe/flick",
+   "dur_s": 0.606,
+   "lufs_max": -17.9,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "swipe_f1",
+   "file": "swipe_f1.wav",
+   "files": [
+    "swipe_f1.wav"
+   ],
+   "sound": "swipe/flick",
+   "dur_s": 0.711,
+   "lufs_max": -17.4,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "swipe_f2",
+   "file": "swipe_f2.wav",
+   "files": [
+    "swipe_f2.wav"
+   ],
+   "sound": "swipe/flick",
+   "dur_s": 0.686,
+   "lufs_max": -18.2,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "swipe_f3",
+   "file": "swipe_f3.wav",
+   "files": [
+    "swipe_f3.wav"
+   ],
+   "sound": "swipe/flick",
+   "dur_s": 0.557,
+   "lufs_max": -18.2,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "swipe_f4",
+   "file": "swipe_f4.wav",
+   "files": [
+    "swipe_f4.wav"
+   ],
+   "sound": "swipe/flick",
+   "dur_s": 0.588,
+   "lufs_max": -18.8,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "thump_s0",
+   "file": "thump_s0.wav",
+   "files": [
+    "thump_s0.wav"
+   ],
+   "sound": "thump/soft",
+   "dur_s": 0.086,
+   "lufs_max": -22.1,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 3,
+    "of": 8,
+    "recording": "recording 3 of 8"
+   }
+  },
+  {
+   "name": "thump_s1",
+   "file": "thump_s1.wav",
+   "files": [
+    "thump_s1.wav"
+   ],
+   "sound": "thump/soft",
+   "dur_s": 0.086,
+   "lufs_max": -22.5,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 2,
+    "of": 8,
+    "recording": "recording 2 of 8"
+   }
+  },
+  {
+   "name": "thud_h0",
+   "file": "thud_h0.wav",
+   "files": [
+    "thud_h0.wav"
+   ],
+   "sound": "hurt/thud",
+   "dur_s": 0.408,
+   "lufs_max": -19.7,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "bedcreak0",
+   "file": "bedcreak0.wav",
+   "files": [
+    "bedcreak0.wav"
+   ],
+   "sound": "bed/creak",
+   "dur_s": 4.022,
+   "lufs_max": -16.1,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 1,
+    "recording": "recording 1 of 1"
+   }
+  },
+  {
+   "name": "drip0",
+   "file": "drip0.wav",
+   "files": [
+    "drip0.wav"
+   ],
+   "sound": "drip/drop",
+   "dur_s": 0.291,
+   "lufs_max": -18.3,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "drip1",
+   "file": "drip1.wav",
+   "files": [
+    "drip1.wav"
+   ],
+   "sound": "drip/drop",
+   "dur_s": 0.32,
+   "lufs_max": -18.3,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "drip2",
+   "file": "drip2.wav",
+   "files": [
+    "drip2.wav"
+   ],
+   "sound": "drip/drop",
+   "dur_s": 0.312,
+   "lufs_max": -18.9,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "drip3",
+   "file": "drip3.wav",
+   "files": [
+    "drip3.wav"
+   ],
+   "sound": "drip/bloop",
+   "dur_s": 0.374,
+   "lufs_max": -18.6,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "firewhoosh",
+   "file": "firewhoosh.wav",
+   "files": [
+    "firewhoosh.wav"
+   ],
+   "sound": "fire/whoosh",
+   "dur_s": 1.728,
+   "lufs_max": -14.0,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 2,
+    "of": 3,
+    "recording": "recording 2 of 3"
+   }
+  },
+  {
+   "name": "paper_slide",
+   "file": "paper_slide.wav",
+   "files": [
+    "paper_slide.wav"
+   ],
+   "sound": "slide/paper",
+   "dur_s": 0.316,
+   "lufs_max": -15.1,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 1,
+    "recording": "recording 1 of 1"
+   }
+  }
+ ]
+}
