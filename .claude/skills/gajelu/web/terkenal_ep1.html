@@ -607,13 +607,13 @@ function lieHold(C, t, L, { phone = true, thumbOn = true, rest = false } = {}) {
   const face = wpos(C, 'Head').add(V3(0, 0, -0.10)), phoneP = face.clone().add(L.phoneOff), n = face.clone().sub(phoneP).normalize();
   // tangan kiri (di bawah): menumpu di bawah bantal, di depan dada
   const lt = wpos(C, 'Head').add(V3(0.1, -0.13, 0.12)); hand(C, 'L_', lt, { n: V3(0, 1, 0) });
-  const rk = rest === 'hook' ? (t < 1.9 ? 1 - E3(1.1, 1.9, t) : 0) : rest ? 1 : 0, restT = wpos(C, 'Head').add(V3(0.12, -0.2, 0.12)), phT = phoneP.clone().addScaledVector(n, -0.03), palmT = restT.clone().lerp(phT, 1 - rk);      // rk: 1 = tangan istirahat (HP belum ada), 0 = memegang HP; 'hook' = HP terangkat halus 1.1-1.9 s
+  const rk = rest === 'hook' ? (t < 1.9 ? 1 - E3(1.1, 1.9, t) : 0) : rest ? 1 : 0, restT = wpos(C, 'Head').add(V3(0.0, -0.28, 0.3)), phT = phoneP.clone().addScaledVector(n, -0.03), palmT = restT.clone().lerp(phT, 1 - rk);      // rk: 1 = tangan istirahat (HP belum ada), 0 = memegang HP; 'hook' = HP terangkat halus 1.1-1.9 s
   hand(C, 'R_', palmT, { n: V3(0, 1, 0).lerp(n, 1 - rk).normalize() });
   if (rk < 0.5) try { setHand(C, 'R_', 'genggam-botol', 1, { r: 0.05 }); } catch (e) {}
   C.root.updateMatrixWorld(true);
   PH.group.visible = phone; globalThis.__rk = rk; if (phone) { PH.group.scale.setScalar(2.2); const pp = wpos(C, 'R_Palm').addScaledVector(n, 0.06), up = V3(0, 0, -1).addScaledVector(n, 0.0), zx = n.clone(), yx = up.clone().sub(zx.clone().multiplyScalar(up.dot(zx))).normalize(), xx = V3().crossVectors(yx, zx);
-    PH.group.position.copy(pp); PH.group.quaternion.copy(mkBasis(xx, yx, zx)); PH.group.updateMatrixWorld(true); PH.update(t); const bk = 0.45 + 1.1 * PH.light.intensity; PH.light.intensity = 0; phoneBeams(pp.clone().addScaledVector(n, 0.03), n, face, t, bk); KM.setPhoneLight(t < 2.0 ? face.clone().add(V3(0.4, -0.12, 0.06)) : pp.clone().addScaledVector(n, 0.12), t < 2.0 ? 2.8 + 2.4 * E3(1.3, 2.0, t) : PHS_ON ? 5.2 : 9.0);
-    if (PHS_ON) { PHS.visible = true; PHS.position.copy(t < 2.0 ? face.clone().add(V3(0.34, -0.12, 0.06)) : pp.clone().addScaledVector(n, 0.05)); PHS.target.position.copy(face).add(V3(0, 0.0, 0.04)); PHS.target.updateMatrixWorld(); PHS.intensity = t < 2.0 ? 4.2 + 2.6 * E3(1.3, 2.0, t) : 6.8; } }
+    PH.group.position.copy(pp); PH.group.quaternion.copy(mkBasis(xx, yx, zx)); PH.group.updateMatrixWorld(true); PH.update(t); const bk = 0.45 + 1.1 * PH.light.intensity; PH.light.intensity = 0; phoneBeams(pp.clone().addScaledVector(n, 0.03), n, face, t, bk); KM.setPhoneLight(t < 2.0 ? face.clone().add(V3(0.4, -0.12, 0.06)) : pp.clone().addScaledVector(n, 0.12), t < 2.0 ? 1.4 + 1.2 * E3(1.3, 2.0, t) : PHS_ON ? 2.8 : 9.0);
+    if (PHS_ON) { PHS.visible = true; PHS.position.copy(t < 2.0 ? face.clone().add(V3(0.46, 0.0, 0.02)) : pp.clone().addScaledVector(n, 0.05)); PHP.visible = true; PHP.position.copy(PHS.position); PHP.intensity = 0.5; PHS.target.position.copy(face).add(V3(0, 0.0, 0.04)); PHS.target.updateMatrixWorld(); PHS.intensity = t < 2.0 ? 1.2 + 0.5 * E3(1.3, 2.0, t) : 1.7; } }
   return { face, phoneP, n };
 }
 Object.assign(globalThis, { lieSide, lieHold, LIE, SIDEQ });
@@ -707,8 +707,9 @@ const EMB = TKM.buildEmberKabel({}); EMB.group.position.set(-8.2, 0, -17.2); sce
 const YARDL = new THREE.PointLight('#ffcf90', 0, 9, 1.6); YARDL.position.set(-9.0, 2.6, -15.2); scene.add(YARDL);      // lampu teras (hangat) di malam hari
 const YARDB = new THREE.SpotLight('#9fb4ff', 0, 14, 0.7, 0.8, 1.2); YARDB.position.set(-12.5, 6, -22); YARDB.target.position.set(-8.4, 0, -16.9); scene.add(YARDB, YARDB.target);
 const PHS_ON = Q.get('phs') !== '0';
-const PHS = new THREE.SpotLight('#d6e6ff', 0, 2.2, 0.5, 1.0, 2); PHS.castShadow = true; PHS.shadow.mapSize.set(1024, 1024); PHS.shadow.bias = -0.0006; PHS.shadow.radius = 5; scene.add(PHS, PHS.target);       // sorot layar HP ke wajah: terang dekat sumber, meredup menjauh, bayangan hidung/alis/dagu
-const LVL = [FIRE, FIRE2, YARDL, YARDB, TSPOT, TSPOT2, PHS]; globalThis.TKLIGHTS = LVL;
+const PHS = new THREE.SpotLight('#d6e6ff', 0, 4.0, 1.15, 1.0, 1.7); PHS.castShadow = true; PHS.shadow.mapSize.set(1024, 1024); PHS.shadow.bias = -0.0006; PHS.shadow.radius = 5; scene.add(PHS, PHS.target);       // sorot layar HP ke wajah: terang dekat sumber, meredup menjauh, bayangan hidung/alis/dagu
+const PHP = new THREE.PointLight('#bcd4ff', 0, 5.0, 1.2); scene.add(PHP);      // fill dingin lebar dari layar: dinding/headboard/rak/bantal di belakang kepala ikut tersiram (lebih redup dari wajah)
+const LVL = [FIRE, FIRE2, YARDL, YARDB, TSPOT, TSPOT2, PHS, PHP]; globalThis.TKLIGHTS = LVL;
 const hideSets = () => { for (const s of STOOLS) s.visible = false; };
 Object.assign(globalThis, { TKP, RIG, PORTAL, TSP, TPOS, KOM, FIRE, EMB, BOARD, RECS, STOOLS, KIT });
 const _tku = globalThis.TKUPDATE; globalThis.TKUPDATE = (t) => { _tku(t); };
@@ -757,6 +758,10 @@ const LT_MALAM = fogify({ sun: 0.12, sunCol: '#8fa8ff', sunDir: [-0.5, 0.7, -0.3
 Object.assign(globalThis, { nightOn, LT_MALAM, NDOME });
 // slot overlay Remotion (kosong; hanya waktu): T1-T3 judul + BYUR! opsional (peta_waktu.json)
 globalThis.TK_SLOTS = [{ id: 'T1', teks: 'VIDEO 1: PUISI DI DEPAN POHON PISANG', t0: 91.76, t1: 94.16 }, { id: 'T2', teks: 'VIDEO 2: TUTORIAL MASAK MI', t0: 102.86, t1: 105.26 }, { id: 'T3', teks: 'VIDEO 3: TEORI KONSPIRASI KERUPUK', t0: 111.64, t1: 114.04 }, { id: 'BYUR', teks: 'BYUR!', t0: 144.74, t1: 145.24, opsional: true }];
+
+// objek emas kecil di kasur (bagian grup 'kasur', di bawah dagu pada kamera hook): disembunyikan 0-1.9 s
+const GOLD = []; KM.group.updateMatrixWorld(true); KM.props.filter((p) => p.userData && p.userData.prop === 'kasur').forEach((p) => p.traverse((o) => { if (o.isMesh) { const b = new THREE.Box3().setFromObject(o), c = b.getCenter(V3()), sz = b.getSize(V3()); if (c.distanceTo(V3(298.89, 0.5, -1.54)) < 0.25 && sz.length() < 0.6) GOLD.push(o); } }));
+RESETS.push(() => { for (const o of GOLD) o.visible = true; }); globalThis.GOLD = GOLD;
 const HV = Q.get('hook') || 'a';
 // ================= TK S01-S08 (0 - 37.14 s): HOOK rebahan miring + 3 video TakTok (satu gerak kamera 3.60-32.69) + "kenapa gw nggak?" =================
 // Pose: berbaring di sisi kiri, kepala di bantal, tangan kanan memegang HP (tangan bulat) di depan wajah; cahaya HP menyapu wajah; ambient biru jendela. Mulut diam (narasi).
@@ -769,7 +774,7 @@ globalThis.satLieFrame = (t) => {
   kamarLight({ phone: 1, k: 0.28 }); PH.setCfg(phoneCfg(t));
   const dn = E3(33.0, 33.8, t) * (1 - E3(35.5, 36.2, t));             // S08: HP diturunkan ke kasur lalu diangkat lagi
   const L = lieSide(sat, t, { knees: 0.3, phoneOff: LIE.phoneOff.clone().add(V3(-0.04, -0.1, 0.03).multiplyScalar(dn)) });
-  lieHold(sat, t, L, { rest: t < 1.9 ? 'hook' : false }); { const wr = t < 1.5 ? 1 : 1 - E3(1.5, 2.6, t); if (wr > 0.001) hookTurn(sat, wr); } if (t < 1.9) { const rk = globalThis.__rk ?? 1; PH.group.visible = rk < 0.9; PH.group.scale.setScalar(2.2 * Math.min(1, (1 - rk) * 1.4)); } sat.setFace({ expr: satExpr(t), blink: blinkAt(t, 0.3) }); return L; };
+  lieHold(sat, t, L, { rest: t < 1.9 ? 'hook' : false }); { const wr = t < 1.5 ? 1 : 1 - E3(1.5, 2.6, t); if (wr > 0.001) hookTurn(sat, wr); } if (t < 1.9) { for (const o of GOLD) o.visible = false; const rk = globalThis.__rk ?? 1; PH.group.visible = rk < 0.9; PH.group.scale.setScalar(2.2 * Math.min(1, (1 - rk) * 1.4)); } sat.setFace({ expr: satExpr(t), blink: blinkAt(t, 0.3) }); return L; };
 scn({ id: 'tk_s01', t0: 0, t1: 37.14, indoor: true, light: { inSun: 0.0, inHemi: 0.1, ex: 0.86, env: 0.12, bloom: 0.1, rim: 1.6 },
   segs: [
     { kind: 'mcu', t0: 0, t1: 3.6, dof: 0.003, keys: () => { POSEAT(0.8); const ff = faceFrame(sat), p0 = ff.c.clone().addScaledVector(HOOKD, 0.95).add(V3(0, 0.1, 0)), tg0 = ff.c.clone();
@@ -785,12 +790,12 @@ scn({ id: 'tk_s01', t0: 0, t1: 37.14, indoor: true, light: { inSun: 0.0, inHemi:
 //      "garis" = tekstur streak rendah-kontras DI DALAM berkas yang sama (bergerak pelan, kedip halus dari t); tanpa potongan terpisah, tanpa tepi keras. ?rays=0 mematikan. ----
 overlay((t) => {
   if (t > 1.9 || Q.get('rays') === '0') return; const fade = (1 - E3(1.35, 1.7, t)) * E3(0, 0.15, t) * (0.9 + 0.1 * Math.sin(t * 2.6)); if (fade < 0.01) return;
-  const ox = W * 0.42, oy = H * 1.12, cx = W * 0.5, cy = H * 0.42, L = Math.hypot(cx - ox, cy - oy) * 1.5, base = Math.atan2(cx - ox, oy - cy), half = 0.62;
+  const ox = W * 0.55, oy = H * 1.12, cx = W * 0.5, cy = H * 0.4, L = Math.hypot(cx - ox, cy - oy) * 1.7, base = Math.atan2(cx - ox, oy - cy), half = 0.95;
   const cone = (ang0, ang1, len, col, alpha, blur) => { og.save(); og.filter = `blur(${Math.round(blur)}px)`; const ex0 = ox + Math.sin(ang0) * len, ey0 = oy - Math.cos(ang0) * len, ex1 = ox + Math.sin(ang1) * len, ey1 = oy - Math.cos(ang1) * len, mx = ox + Math.sin((ang0 + ang1) / 2) * len, my = oy - Math.cos((ang0 + ang1) / 2) * len;
-    const g = og.createLinearGradient(ox, oy, mx, my); g.addColorStop(0, `rgba(${col},${alpha})`); g.addColorStop(0.55, `rgba(${col},${alpha * 0.45})`); g.addColorStop(1, `rgba(${col},0)`); og.fillStyle = g; og.beginPath(); og.moveTo(ox, oy); og.lineTo(ex0, ey0); og.lineTo(ex1, ey1); og.closePath(); og.fill(); og.restore(); };
+    const g = og.createLinearGradient(ox, oy, mx, my); g.addColorStop(0, `rgba(${col},${alpha})`); g.addColorStop(0.55, `rgba(${col},${alpha * 0.5})`); g.addColorStop(1, `rgba(${col},0)`); og.fillStyle = g; og.beginPath(); og.moveTo(ox, oy); og.lineTo(ex0, ey0); og.lineTo(ex1, ey1); og.closePath(); og.fill(); og.restore(); };
   og.save(); og.globalCompositeOperation = 'lighter';
-  cone(base - half, base + half, L, '175,205,255', 0.32 * fade, W * 0.05);                                  // satu volume cahaya lembut
-  for (let i = 0; i < 12; i++) { const u = (i + 0.5) / 12, c = base + (u - 0.5) * 2 * half * 0.9 + 0.03 * Math.sin(t * 0.5 + i * 1.9), w = 0.035 + 0.03 * ((i * 7) % 5) / 5; cone(c - w, c + w, L * 0.95, '200,222,255', (0.07 + 0.05 * ((i * 11) % 4) / 4) * fade * (0.8 + 0.2 * Math.sin(t * 1.7 + i * 2.3)), W * 0.025); }       // streak halus dalam berkas yang sama
+  cone(base - half, base + half, L, '175,205,255', 0.3 * fade, W * 0.06);                                  // satu volume cahaya lembut, lebar (menyiram wajah + dinding belakang)
+  for (let i = 0; i < 14; i++) { const u = (i + 0.5) / 14, c = base + (u - 0.5) * 2 * half * 0.92 + 0.03 * Math.sin(t * 0.5 + i * 1.9), w = 0.022 + 0.03 * ((i * 7) % 5) / 5; cone(c - w, c + w, L * 0.95, '205,225,255', (0.1 + 0.07 * ((i * 11) % 4) / 4) * fade * (0.8 + 0.2 * Math.sin(t * 1.7 + i * 2.3)), W * 0.014); }       // garis halus di dalam berkas yang sama
   og.restore(); });
 
 // debug sekali (?dbg=1): panah normal wajah + titik mata
