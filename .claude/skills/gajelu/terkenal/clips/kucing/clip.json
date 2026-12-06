@@ -1,0 +1,11 @@
+{
+ "frames": 96,
+ "fps": 24,
+ "size": [
+  540,
+  960
+ ],
+ "audio": "terkenal/clips/kucing.wav",
+ "source": "buatan sendiri: web/terkenal_clip_kucing.js (lo/kucing.glb di atas motor mainan, satu lap per 4 dtk, loop mulus)",
+ "note": "Mesin mainan + musik marimba + 2 meong sintesis (tools/terkenal/synth_clips.py)."
+}

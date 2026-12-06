@@ -1,0 +1,37 @@
+// =====================================================================================================================
+// HP dengan layar VIDEO (pengganti VideoTexture: urutan gambar frame-akurat dari t) + UI TakTok tiruan + ibu jari 3D yang menggeser.
+// buildPhone({ clips, cfg }) -> { group, update(t), ready(), setMode, thumb, fingerAt(t), screenWorld(), light, canvas }
+// Bingkai lokal: asal = tengah HP; layar menghadap +z; atas = +y. Ukuran 0.080 x 0.158 x 0.0085 m (layar 9:16 0.0735 x 0.1307).
+// Klip: terkenal/clips/{kotak,joget,kucing}/f_0001.jpg ... 540x960 24 fps. Ganti klip: setClipSource(nama, {dir,n,fps,audio}).
+// =====================================================================================================================
+import * as THREE from 'three';
+import { TAU, clamp01, ss, lerp, cvs, ctex, std, mkm, rbox } from './gjtk_core.js';
+import { drawFeed, feedState, fingerState, loadClip, FEED_DEFAULT, clipDuration } from './gjtk_screens.js';
+
+export const PHONE = { W: 0.080, H: 0.158, T: 0.0085, SW: 0.0735, SH: 0.1307 };
+export function buildPhone({ clips = ['kotak', 'joget', 'kucing'], cfg = {}, caseColor = '#3b3d4d', scale = 1, thumb = true } = {}) {
+  const G = new THREE.Group(); G.name = 'hp'; const S = new THREE.Group(); S.scale.setScalar(scale); G.add(S); const { W, H, T, SW, SH } = PHONE;
+  const frameM = new THREE.MeshStandardMaterial({ color: '#8d8f9c', roughness: 0.35, metalness: 0.6, envMapIntensity: 0.9 }), backM = new THREE.MeshStandardMaterial({ color: caseColor, roughness: 0.35, metalness: 0.1, envMapIntensity: 0.8 });
+  mkm(rbox(W, H, T, 0.011, 3), frameM, S, [0, 0, 0]); mkm(rbox(W - 0.0016, H - 0.0016, 0.0006, 0.0105, 3), backM, S, [0, 0, -T / 2 - 0.0001], null, false);
+  const glass = mkm(rbox(W - 0.0018, H - 0.0018, 0.0006, 0.0105, 3), new THREE.MeshStandardMaterial({ color: '#06070a', roughness: 0.12, metalness: 0.2 }), S, [0, 0, T / 2 + 0.0001], null, false);
+  const cv = document.createElement('canvas'); cv.width = 540; cv.height = 960; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; const g = cv.getContext('2d');
+  const alpha = ctex(cvs(64, 112, (c, w, h) => { c.fillStyle = '#000'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.beginPath(); c.roundRect(1, 1, w - 2, h - 2, 9); c.fill(); }), { srgb: false, wrap: false });
+  const scr = mkm(new THREE.PlaneGeometry(SW, SH), new THREE.MeshBasicMaterial({ map: tx, alphaMap: alpha, transparent: true, toneMapped: false }), S, [0, 0.0006, T / 2 + 0.0005], null, false); scr.renderOrder = 2;
+  const gl = cvs(128, 224, (c, w, h) => { const gr = c.createLinearGradient(0, 0, w, h); gr.addColorStop(0.3, 'rgba(255,255,255,0)'); gr.addColorStop(0.45, 'rgba(255,255,255,.5)'); gr.addColorStop(0.55, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h); });
+  const glare = mkm(new THREE.PlaneGeometry(SW, SH), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(gl), alphaMap: alpha, transparent: true, opacity: 0.06, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }), S, [0, 0.0006, T / 2 + 0.0007], null, false); glare.renderOrder = 3;
+  mkm(new THREE.CircleGeometry(0.0022, 14), new THREE.MeshBasicMaterial({ color: '#0b0c10' }), S, [0, H / 2 - 0.0075, T / 2 + 0.0006], null, false); mkm(rbox(0.012, 0.0012, 0.0004, 0.0006, 1), new THREE.MeshBasicMaterial({ color: '#15161c' }), S, [0, H / 2 - 0.0042, T / 2 + 0.0006], null, false);
+  for (const [y, h] of [[0.03, 0.012], [0.014, 0.012]]) mkm(rbox(0.0012, h, 0.0022, 0.0005, 1), frameM, S, [-W / 2 - 0.0003, y, 0]); mkm(rbox(0.0012, 0.022, 0.0022, 0.0005, 1), frameM, S, [W / 2 + 0.0003, 0.026, 0]);
+  { const cam = new THREE.Group(); cam.position.set(-0.015, H / 2 - 0.019, -T / 2 - 0.0016); S.add(cam); mkm(rbox(0.031, 0.031, 0.0022, 0.007, 2), new THREE.MeshStandardMaterial({ color: '#1f2028', roughness: 0.3, metalness: 0.2 }), cam, [0, 0, 0]); for (const [x, y] of [[-0.007, 0.007], [0.007, 0.007], [0, -0.0075]]) { mkm(new THREE.CylinderGeometry(0.0057, 0.0057, 0.0018, 20), new THREE.MeshStandardMaterial({ color: '#6c6f7e', roughness: 0.25, metalness: 0.7 }), cam, [x, y, -0.0012], [Math.PI / 2, 0, 0], false); mkm(new THREE.CylinderGeometry(0.0038, 0.0038, 0.0019, 18), new THREE.MeshStandardMaterial({ color: '#0a0c18', roughness: 0.05, metalness: 0.4 }), cam, [x, y, -0.0013], [Math.PI / 2, 0, 0], false); } mkm(new THREE.CylinderGeometry(0.0018, 0.0018, 0.0014, 12), new THREE.MeshBasicMaterial({ color: '#ffe9b0' }), cam, [0.0075, -0.007, -0.001], [Math.PI / 2, 0, 0], false); }
+  // ibu jari 3D (kulit) + kuku
+  const th = new THREE.Group(); th.name = 'ibu_jari'; G.add(th); { const sk = new THREE.MeshStandardMaterial({ color: '#ecbf96', roughness: 0.62 }); const L = 0.055, r = 0.0088; const cap = mkm(new THREE.CapsuleGeometry(r, L, 6, 14), sk, th, [0, L / 2 + r * 0.2, 0]); cap.scale.set(1.0, 1.0, 0.82); mkm(new THREE.SphereGeometry(r * 1.0, 14, 10), sk, th, [0, 0, 0]).scale.set(1, 0.8, 0.7); mkm(rbox(0.0102, 0.012, 0.0014, 0.0035, 1), new THREE.MeshStandardMaterial({ color: '#f2d6bc', roughness: 0.35 }), th, [0, 0.0045, 0.0062], [0.2, 0, 0]); th.visible = thumb; }
+  const light = new THREE.PointLight('#cfe0ff', 0, 3.0, 1.5); light.position.set(0, 0.0, 0.28); G.add(light);
+  const st = { mode: 'feed', cfg: { ...FEED_DEFAULT, clips, ...cfg }, t: 0, brightness: 1, loaded: false }; const avg = document.createElement('canvas'); avg.width = avg.height = 4; const ag = avg.getContext('2d', { willReadFrequently: true });
+  const ready = () => Promise.all(st.cfg.clips.map((c) => loadClip(c))).then(() => { st.loaded = true; });
+  const toLocal = (u, v) => new THREE.Vector3((u - 0.5) * SW, -(v - 0.5) * SH + 0.0006, T / 2 + 0.0005);
+  function placeThumb(t) { const f = fingerState(t, st.cfg), sh = st.mode === 'feed' || st.mode === 'home'; th.visible = thumb && sh && (f.y < 1.1); const tip = toLocal(f.x, f.y); tip.z += 0.004 * (1 - f.down) + 0.001; const b = new THREE.Vector3(0.28, -0.8, 0.5).normalize(); th.position.copy(tip); th.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b); return f; }
+  function update(t) { st.t = t; if (st.mode === 'off') { g.fillStyle = '#050507'; g.fillRect(0, 0, 540, 960); } else drawFeed(g, 540, 960, t, st.cfg); tx.needsUpdate = true; const f = placeThumb(t);
+    ag.drawImage(cv, 0, 0, 4, 4); const d = ag.getImageData(0, 0, 4, 4).data; let r = 0, gg = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; } const n = d.length / 4; light.color.setRGB(r / n / 255, gg / n / 255, b / n / 255).lerp(new THREE.Color('#d8e6ff'), 0.45); const lum = (0.3 * r + 0.59 * gg + 0.11 * b) / n / 255; light.intensity = (st.mode === 'off' ? 0 : 0.25 + 0.5 * lum) * st.brightness; return f; }
+  const api = { group: G, update, ready, th, thumb: th, light, canvas: cv, texture: tx, state: st, setMode(m) { st.mode = m; }, setCfg(c) { Object.assign(st.cfg, c); }, fingerAt: (t) => fingerState(t, st.cfg), feedAt: (t) => feedState(t, st.cfg), clipDuration,
+    screenWorld() { G.updateMatrixWorld(true); const c = new THREE.Vector3(); scr.localToWorld(c.set(0, 0, 0)); const q = new THREE.Quaternion(); scr.getWorldQuaternion(q); return { center: c, normal: new THREE.Vector3(0, 0, 1).applyQuaternion(q), up: new THREE.Vector3(0, 1, 0).applyQuaternion(q), w: SW * scale, h: SH * scale }; }, size: PHONE };
+  G.userData.api = api; update(0); return api;
+}
