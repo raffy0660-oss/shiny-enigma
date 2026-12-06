@@ -8,8 +8,16 @@ function dapurFrame(t) {
   kitchenLight(0.3 - 0.2 * E3(104.8, 105.4, t)); fireAt(t, f);
   KOM.setBurn(burn); KOM.setFlame(0.35 + f * 0.8); KOM.setBoil(boil); KOM.setSmoke(burn * (0.55 + 0.45 * E3(105.2, 106.5, t)) * (1 - 0.4 * E3(109, 111.5, t))); KOM.update(t);
   globalThis.POSMAP = (nm) => { const k = { SATRIA: 'sat', UCUP: 'ucup', REYHAN: 'rey', ADIT: 'adit', BUDI: 'budi' }[nm]; return k ? kt(k) : null; };
-  const surprised = t > 104.9, spk = (k) => ({ adit: { mouth: 'flat' }, sat: { expr: surprised ? 'shocked' : 'bored' }, rey: { mouth: surprised ? 'shout' : 'smile', brows: surprised ? 'up' : undefined }, ucup: { expr: t > 107.5 ? 'senang' : surprised ? 'kaget' : 'normal', mouth: t > 107.5 ? 'smile' : undefined }, budi: { expr: surprised ? 'surprised' : 'neutral' } }[k]);
-  for (const k of ['adit', 'sat', 'rey', 'ucup', 'budi']) { const P = kt(k); standAt(k, P, KSP[k][2], t, { ...spk(k), bias: 0.35 }); }
+  const surprised = t > 104.9, spk = (k) => ({ adit: { mouth: surprised ? 'shout' : 'flat', brows: surprised ? 'up' : undefined }, sat: { expr: surprised ? 'shocked' : 'bored' }, rey: { mouth: surprised ? 'shout' : 'smile', brows: surprised ? 'up' : undefined }, ucup: { expr: t > 108.2 ? 'senang' : surprised ? 'shock' : 'normal', mouth: t > 108.2 ? 'smile' : undefined }, budi: { expr: surprised ? 'shocked' : 'neutral' } }[k]);
+  const pan = E3(104.95, 105.35, t) * (1 - E3(107.7, 108.6, t)), fp = KOM.group.localToWorld(V3(-0.1, 1.0, 0.0)), PH0 = { adit: 0.0, sat: 1.3, rey: 2.4, ucup: 3.7, budi: 5.1 };
+  const names = ['adit', 'sat', 'rey', 'ucup', 'budi'];
+  for (const k of names) { const P0 = kt(k), away = P0.clone().sub(fp).setY(0).normalize(), jig = Math.sin(t * 17 + PH0[k]) * 0.012 * pan;
+    const P = P0.clone().addScaledVector(away, 0.55 * pan).add(V3(jig, 0, jig * 0.7));
+    if (k === 'budi') P.x -= 0.9 * pan * E3(105.5, 106.2, t) * (1 - E3(106.9, 107.6, t));       // Budi mundur menabrak Reyhan, Reyhan terdorong
+    if (k === 'rey') P.x -= 0.35 * pan * E3(105.8, 106.4, t);
+    const other = kt(names[(names.indexOf(k) + 1 + (Math.floor(t * 1.7) % 3)) % 5]), mix = 0.5 + 0.5 * Math.sin(t * 3.4 + PH0[k]), tgt = fp.clone().lerp(other.add(V3(0, 0.9, 0)), mix * 0.6);
+    standAt(k, P, KSP[k][2] + (PH0[k] > 2 ? 0.15 : -0.15) * pan, t, { ...spk(k), bias: 0.35, fixYaw: KSP[k][2] + 0.1 * pan * Math.sin(t * 2.6 + PH0[k]), clip: 'frightened', cw: 0.85 * pan, look: tgt, lw: 0.9 * pan });
+    if (pan > 0.02) { const fl = 0.5 + 0.5 * Math.sin(t * 9 + PH0[k]); handBlend(CK[k], 'R_', wpos(CK[k], 'Head').add(V3(0.0, 0.05 + 0.12 * fl, 0.3)).add(basis(CK[k]).l.multiplyScalar(-0.1)), gw3(pan) * 0.6, { n: V3(0, 1, 0) }); } }
   // tangan di meja saat memasak; Ucup menunjuk asap ("efek spesial") 108-111; Adit menunjuk kompor 100-102
   const gA = pls(100.3, 102.5, t); if (gA > 0.01) { handBlend(adit, 'R_', wpos(adit, 'Head').add(basis(adit).f.multiplyScalar(0.3)).add(V3(0.0, -0.32, 0)), gw3(gA), { n: V3(0, 1, 0) }); setHand(adit, 'R_', 'tunjuk', gA); }
   const gS = pls(102.9, 104.8, t); if (gS > 0.01) { handBlend(sat, 'R_', KOM.group.localToWorld(V3(0.2, 0.86, 0.15)), gw3(gS), { n: V3(0, 1, 0) }); }

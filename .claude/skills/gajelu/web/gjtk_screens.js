@@ -146,7 +146,8 @@ function drawVideoMeta(g, W, H, name) {
   g.textAlign = 'left'; g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 6; g.fillStyle = '#fff'; g.font = font(25, 700); g.fillText(M.acc, 22, 772); g.font = font(21, 500); g.fillText(M.cap, 22, 804); g.font = font(18, 500); g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText('♪ ' + M.mus, 22, 834); g.restore();
 }
 function drawVid(g, name, im, W, H) {
-  const M = VIDEO_META[name]; if (im || !M || !M.bg) { drawCover(g, im, 0, 0, W, H); return; }
+  const M = VIDEO_META[name];
+  if (im || !M || !M.bg) { drawCover(g, im, 0, 0, W, H); return; }
   const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, M.bg[0]); gr.addColorStop(1, M.bg[1]); g.fillStyle = gr; g.fillRect(0, 0, W, H); const k = W / 540; g.fillStyle = 'rgba(255,255,255,.22)';
   if (M.shape === 'sun') { g.beginPath(); g.arc(W * 0.5, H * 0.38, 120 * k, 0, TAU); g.fill(); } else if (M.shape === 'pot') { rr(g, W * 0.3, H * 0.4, W * 0.4, 150 * k, 30 * k); g.fill(); } else if (M.shape === 'hill') { g.beginPath(); g.ellipse(W * 0.3, H * 0.66, 260 * k, 150 * k, 0, 0, TAU); g.fill(); g.beginPath(); g.ellipse(W * 0.8, H * 0.7, 220 * k, 120 * k, 0, 0, TAU); g.fill(); } else { for (let i = 0; i < 4; i++) { g.beginPath(); g.ellipse(W * (0.2 + i * 0.22), H * (0.5 + 0.06 * (i % 2)), 70 * k, 22 * k, 0, 0, TAU); g.fill(); } }
 }

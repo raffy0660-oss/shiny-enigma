@@ -1,5 +1,5 @@
 // ================= TK S22-S23 (91.66 - 99.63 s): video 1 puisi di kebun pisang. Slot overlay T1 91.76-94.16 (kosong, Remotion terpisah) =================
-const LT_SIANG = { sun: 0.95, sunCol: '#fff2d6', hemi: 1.1, hemiSky: '#c0d0ff', ex: 0.8, fog: '#e4ddd8' };
+const LT_SIANG = { ...LT_PAGI, sunDir: [-0.7, 0.55, 0.3], sun: 1.2, ex: 0.8 };
 const PS = (x = 0, y = 0, z = 0) => V3(-300 + x, y, z);
 function pisangFrame(t) {
   const rp = PS(0, 0, -1.7), A = [PS(-0.55, 0, 3.3), PS(0.55, 0, 3.4)];

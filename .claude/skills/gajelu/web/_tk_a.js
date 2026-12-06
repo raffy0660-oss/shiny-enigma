@@ -20,21 +20,21 @@ globalThis.AO_REF = ao; globalThis.DOF_REF = dof;      // dipakai gjforest.apply
 const TD = {   // defaults = "ep4 awal" table of docs/BRIEF_ANALIS/resep-cahaya-ep4.md (analyst, 2 Des): untested guesses, tune with stills + scripts/ukur_cahaya.py
   ex: 0.74,                       // exposure
   sun: 0.85, sunCol: '#ffd9b0',   // outdoor sun: intensity x (WORLD.sun 3.5) and colour (soft orange)
-  hemi: 1.15, hemiSky: '#b8c6ff', hemiGnd: '#a8927a',   // sky fill blue-lavender = the "blue light" that fills the shadows (key:fill ~ 1:0.5)
+  hemi: 1.15, hemiSky: '#c6d0f2', hemiGnd: '#a8927a',   // sky fill blue-lavender = the "blue light" that fills the shadows (key:fill ~ 1:0.5)
   fog: '#dcd6d8', fogNear: 24, fogFar: 110,
   rim: 0.5, rimCol: '#a9b4ff',    // cool rim directional behind the subject (accent only)
   rk: 0.15, rimBody: '#c9d4ff', cb: 1.2, cr: 0.5,   // body shader: thin cool fresnel rim (rk), bluish underside (cb) and edge (cr)
   clothRough: 0.75, clothEnv: 0.5,                  // matte cloth (Kacaurus is matte; ep3's glossy shirts blew out)
-  shA: 0.08, shR: 0.45, shG: 0.52, shB: 0.75,       // small additive neutral-cool fill in the darkest parts (the hemisphere does the real work)
-  shMulR: 0.95, shMulG: 1.0, shMulB: 1.07, shMulW: 0.35,   // shadow tint multiply: green is NOT lowered (that made ep3 magenta)
-  sat: 0.45, satHi: 0.8,          // mid-tone/shadow saturation boost, reduced in the highlights by satHi (so orange highlights do not glare)
+  shA: 0.035, shR: 0.45, shG: 0.52, shB: 0.7,       // small additive neutral-cool fill in the darkest parts (the hemisphere does the real work)
+  shMulR: 0.97, shMulG: 1.0, shMulB: 1.04, shMulW: 0.22,   // shadow tint multiply: green is NOT lowered (that made ep3 magenta)
+  sat: 0.6, satHi: 0.8,          // mid-tone/shadow saturation boost, reduced in the highlights by satHi (so orange highlights do not glare)
   knee: 0.72, kneeS: 0.8,         // soft shoulder for highlights
   cream: 0.4,
-  liftR: 0.02, liftG: 0.025, liftB: 0.045, gainR: 0.84, gainG: 0.83, gainB: 0.81,   // blacks lifted only a little (floor p2 ~0.21), soft whites
+  liftR: 0.01, liftG: 0.012, liftB: 0.024, gainR: 0.94, gainG: 0.93, gainB: 0.9,   // blacks lifted only a little (floor p2 ~0.21), soft whites
   warmR: 1.03, warmG: 1.0, warmB: 0.95, coolR: 0.94, coolG: 0.98, coolB: 1.06,
-  vig: 0.14,
+  vig: 0.1,
   bloom: 0.07, bloomR: 0.3, bloomT: 1.0,            // narrow glow (<= 16 px)
-  inSat: 0.22, inWarmR: 1.0, inWarmG: 1.0, inWarmB: 1.0, inSun: 2.0, inSunCol: '#ffd9a8', inHemi: 0.55, inLamp: 1.0,   // interior: sun through the window, ambient, lamps multiplier
+  inSat: 0.62, inWarmR: 1.0, inWarmG: 1.0, inWarmB: 1.0, inSun: 2.0, inSunCol: '#ffd9a8', inHemi: 0.55, inLamp: 1.0,   // interior: sun through the window, ambient, lamps multiplier
 };
 const TUNE = globalThis.TUNE = TD; for (const k of Object.keys(TD)) if (typeof TD[k] === 'number' && Q.get(k) !== null) TD[k] = +Q.get(k);
 for (const k of ['sunCol', 'hemiSky', 'hemiGnd', 'fog', 'rimCol', 'rimBody', 'inSunCol']) if (Q.get(k)) TD[k] = '#' + Q.get(k).replace('#', '');

@@ -55,7 +55,7 @@ function mood(t, S, c) {
   u.uLift.value.set(E.liftR, E.liftG, E.liftB); u.uGain.value.set(E.gainR, E.gainG, E.gainB); u.uWarm.value.set(E.warmR, E.warmG, E.warmB); u.uCoolC.value.set(E.coolR, E.coolG, E.coolB); u.cool.value = E.cool;
   if (indoor) { WORLD.sun.intensity = E.inSun; SUNC.set(E.inSunCol); WORLD.sun.color.copy(SUNC);
     const tg = c ? c.tgt : V3(300, 0.5, 0); WORLD.sun.target.position.set(tg.x, 0, tg.z); WORLD.sun.position.copy(WORLD.sun.target.position).addScaledVector(SUNDIR_IN, 30); Object.assign(WORLD.sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 80 }); WORLD.sun.shadow.camera.updateProjectionMatrix(); WORLD.sun.target.updateMatrixWorld(); }
-  else { WORLD.sun.intensity = SUN0 * E.sun; WORLD.sun.color.set(E.sunCol); }
+  else { WORLD.sun.intensity = SUN0 * E.sun; WORLD.sun.color.set(E.sunCol); if (E.sunDir) { const dd = V3(...E.sunDir).normalize(); WORLD.sun.position.copy(WORLD.sun.target.position).addScaledVector(dd, 40); WORLD.sun.target.updateMatrixWorld(); } }
   _hs.set(E.hemiSky); _hg.set(E.hemiGnd); HEMI.forEach((h, i) => { h.intensity = HEMI0[i] * (indoor ? E.inHemi : E.hemi); h.color.copy(_hs); h.groundColor.copy(_hg); });
   scene.fog.color.set(E.fog); scene.fog.near = E.fogNear; scene.fog.far = E.fogFar;
   RIM.intensity = indoor ? E.rim * 0.5 : E.rim; RIM.color.set(E.rimCol);

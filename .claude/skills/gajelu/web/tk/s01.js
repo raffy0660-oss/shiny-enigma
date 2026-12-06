@@ -12,10 +12,10 @@ globalThis.satLieFrame = (t) => {
   lieHold(sat, t, L); sat.setFace({ expr: satExpr(t), blink: blinkAt(t, 0.3) }); return L; };
 scn({ id: 'tk_s01', t0: 0, t1: 37.14, indoor: true, light: { inSun: 0.0, inHemi: 0.1, ex: 0.86, env: 0.12, bloom: 0.1 },
   segs: [
-    { kind: 'mcu', t0: 0, t1: 1.53, dof: 0.003, keys: [K(0, KW(0.45, 1.12, -0.95), KW(-1.36, 0.86, -1.5), 36, 'inout'), K(1.53, KW(0.1, 1.08, -1.0), KW(-1.36, 0.86, -1.5), 36, 'inout')] },        // hook: dari sisi kasur, push pelan ke wajah, HP tertutup tangan
-    { kind: 'ots', t0: 1.53, t1: 3.6, dof: 0.003, keys: () => { POSEAT(2.5); const p = PH.group.getWorldPosition(V3()), n = V3(0, 0, 1).applyQuaternion(PH.group.quaternion), pos = p.clone().addScaledVector(n, 0.15).add(V3(0.1, 1.0, 0.28)); return [K(1.53, pos, p, 32, 'inout'), K(3.6, pos.clone().lerp(p, 0.04), p, 30, 'inout')]; } },      // OTS dari atas bahu/kaki: layar HP + ibu jari membuka TakTok
-    { kind: 'ins', t0: 3.6, t1: 32.69, dof: 0.003, keys: () => { POSEAT(10); const p = PH.group.getWorldPosition(V3()), n = V3(0, 0, 1).applyQuaternion(PH.group.quaternion), pos = p.clone().addScaledVector(n, 0.15).add(V3(0.1, 1.0, 0.28)), p2 = pos.clone().lerp(p, 0.04), p3 = pos.clone().lerp(p, 0.07);
-      return [K(3.6, p2, p, 28, 'hold'), K(25.6, p3, p, 27, 'inout'), K(28.6, KW(0.35, 1.32, -0.15), KW(-1.3, 0.82, -1.45), 40, 'inout'), K(32.69, KW(0.35, 1.32, -0.15), KW(-1.3, 0.82, -1.45), 40, 'hold')]; } },     // layar HP ditahan 22 s; "Gw heran": menjauh pelan ke M (wajah muncul)
-    { kind: 'mcu', t0: 32.69, t1: 37.14, dof: 0.003, keys: [K(32.69, KW(0.45, 1.1, -0.9), KW(-1.36, 0.86, -1.5), 36, 'inout'), K(37.14, KW(0.25, 1.08, -0.95), KW(-1.36, 0.86, -1.5), 36, 'inout')] },
+    { kind: 'mcu', t0: 0, t1: 1.53, dof: 0.003, keys: [K(0, KW(-0.15, 2.15, -0.75), KW(-1.3, 0.72, -1.2), 36, 'inout'), K(1.53, KW(-0.35, 2.05, -0.9), KW(-1.32, 0.74, -1.3), 36, 'inout')] },        // hook: dari sisi kasur, push pelan ke wajah, HP tertutup tangan
+    { kind: 'ots', t0: 1.53, t1: 3.6, dof: 0.003, keys: () => { POSEAT(2.5); const p = PH.group.getWorldPosition(V3()), pos = p.clone().add(V3(-0.78, 1.0, 0.0)); return [K(1.53, pos, p, 30, 'inout'), K(3.6, pos.clone().lerp(p, 0.04), p, 29, 'inout')]; } },      // OTS dari belakang-atas kepala menyusur garis pandang: layar HP lurus di depan wajah
+    { kind: 'ins', t0: 3.6, t1: 32.69, dof: 0.003, keys: () => { POSEAT(10); const p = PH.group.getWorldPosition(V3()), pos = p.clone().add(V3(-0.78, 1.0, 0.0)), p2 = pos.clone().lerp(p, 0.04), p3 = pos.clone().lerp(p, 0.07);
+      return [K(3.6, p2, p, 29, 'hold'), K(25.6, p3, p, 28, 'inout'), K(28.6, KW(0.8, 1.45, 0.6), KW(-1.3, 0.78, -1.0), 40, 'inout'), K(32.69, KW(0.8, 1.45, 0.6), KW(-1.3, 0.78, -1.0), 40, 'hold')]; } },
+    { kind: 'mcu', t0: 32.69, t1: 37.14, dof: 0.003, keys: [K(32.69, KW(0.8, 1.45, 0.6), KW(-1.3, 0.78, -1.0), 40, 'inout'), K(37.14, KW(0.7, 1.4, 0.5), KW(-1.3, 0.78, -1.05), 40, 'inout')] },
   ],
-  perform(t, c) { if (t >= 36.7) satDeskFrame(t); else satLieFrame(t); } });
+  perform(t, c) { if (t >= 36.5) satDeskFrame(t); else satLieFrame(t); } });
