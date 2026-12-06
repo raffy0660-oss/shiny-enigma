@@ -243,3 +243,11 @@ Jebakan ep2: (1) **rumah Satria**: pintu di (-7,84; -13,58), muka -z, pagar+tian
 - **Jebakan**: jangan menyisipkan komentar `//` di tengah baris saat mengedit dengan skrip (sisa baris ikut jadi komentar -> halaman mati diam-diam). `build_ep2.sh` sekarang menjalankan `node --check`. Keys kamera yang bergantung pose dihitung dengan memanggil `perform(t)` scene itu sendiri (aman untuk render paralel/acak).
 - **Hook s01**: 1 detik tenang, lalu push-in tegas (lebih dekat tapi tidak menempel), lalu arc pelan. **Cahaya lebih tegas**: kain tokoh lebih glossy (roughness 0,42 + envMap 1,3), rim hangat 0,95; Budi tetap matte (kantong ikannya jadi putih kalau glossy). Sun outdoor x1,15, hemi x0,85; indoor sun 0,4.
 - **Render final**: `bash scripts/render_ep2_final.sh 3` -> `out/ep2_final_1080x1920.mp4` (bisa dilanjut kalau crash: frame yang sudah ada dilewati; maksimal 3 worker).
+
+## Series "Kampung GajeLu - Misi Jadi Terkenal" (Ep1 "Dua Penonton" selesai, 6 Des 2026)
+Irav takjub dengan kualitas Ep1. **Baca dulu `docs/PELAJARAN_TERKENAL_EP1.md`** (hasil akhir, preferensi Irav, teknik yang berhasil, kegagalan, daftar periksa Ep2/Ep3). Ringkas:
+- Build/render: `bash scripts/build_terkenal.sh` -> `web/terkenal_ep1.html`; `bash scripts/serve.sh 8771`; `bash scripts/render_terkenal.sh 3` (resumable, 3863 frame, 24 fps 1080x1920); audio `terkenal/audio/ep1_mix*.m4a` (`sfxtk/mix_tk_ep1.py`), mux `scripts/mux_tk_ep1.sh`.
+- Overlay Remotion GREENSCREEN di `terkenal/remotion/` (T1-T3, BYUR, BERSAMBUNG), hasil kecil di `terkenal/hasil/`. Irav menempel sendiri; kirim potongan terpisah, jangan gabung kecuali diminta.
+- Cahaya: tiru CARA cahaya menerangi (key terarah, rim, bayangan tegas, bounce, falloff) dari klip Kacaurus beruang, bukan warnanya; fog lama dikurangi ~40% (`fogify`); cahaya HP satu kesatuan (kolam + berkas lembut 2D).
+- Hook: kamera mulai jauh bergerak terus, lewat normal bidang wajah (`faceFrame()`), OTS bahu, lalu POV layar HP. Klip kotak-kotak Kacaurus boleh dipakai utuh (hanya TikTok), audio sintetis.
+- Hemat token: minta referensi di awal, gabungkan koreksi, batasi putaran perbaikan, ukur sebelum melapor, kirim hanya yang diminta.

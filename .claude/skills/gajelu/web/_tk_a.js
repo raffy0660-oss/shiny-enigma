@@ -38,7 +38,7 @@ const TD = {   // defaults = "ep4 awal" table of docs/BRIEF_ANALIS/resep-cahaya-
 };
 // FOG (Irav 6 Des: 'bagusan ada fog'): default = grade berkabut lama (lift/gain/bayangan lavender); ?fog=0 = grade bersih
 const FOGMODE = globalThis.FOGMODE = Q.get('fog') !== '0';
-if (FOGMODE) Object.assign(TD, { liftR: 0.02, liftG: 0.025, liftB: 0.045, gainR: 0.84, gainG: 0.83, gainB: 0.81, shA: 0.08, shR: 0.45, shG: 0.52, shB: 0.75, shMulR: 0.95, shMulG: 1.0, shMulB: 1.07, shMulW: 0.35, sat: 0.45, vig: 0.14, inSat: 0.22, hemiSky: '#b8c6ff' });
+if (FOGMODE) Object.assign(TD, { liftR: 0.012, liftG: 0.015, liftB: 0.027, gainR: 0.90, gainG: 0.89, gainB: 0.87, shA: 0.05, shR: 0.45, shG: 0.52, shB: 0.75, shMulR: 0.95, shMulG: 1.0, shMulB: 1.07, shMulW: 0.35, sat: 0.55, vig: 0.14, inSat: 0.28, hemiSky: '#b8c6ff' });
 const TUNE = globalThis.TUNE = TD; for (const k of Object.keys(TD)) if (typeof TD[k] === 'number' && Q.get(k) !== null) TD[k] = +Q.get(k);
 for (const k of ['sunCol', 'hemiSky', 'hemiGnd', 'fog', 'rimCol', 'rimBody', 'inSunCol']) if (Q.get(k)) TD[k] = '#' + Q.get(k).replace('#', '');
 const TUNE0 = { ...TD };

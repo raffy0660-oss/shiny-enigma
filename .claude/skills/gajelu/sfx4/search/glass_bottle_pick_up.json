@@ -1,0 +1,79 @@
+{
+  "query": "glass bottle pick up",
+  "license_filter": "cc0,by,pdm",
+  "source_filter": "freesound,jamendo",
+  "results": [
+    {
+      "id": "0f9263f8-107b-4132-b52b-c034495e2550",
+      "title": "case of beer.wav",
+      "creator": "cemagar",
+      "license": "by",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "freesound",
+      "duration_s": 18.0,
+      "audio_url": "https://cdn.freesound.org/previews/120/120326_1990687-hq.mp3",
+      "landing_url": "https://freesound.org/people/cemagar/sounds/120326",
+      "attribution": "\"case of beer.wav\" by cemagar is licensed under CC BY 3.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/3.0/."
+    },
+    {
+      "id": "6bb59a3e-b540-4e87-b3b6-1b4ec338d655",
+      "title": "Beer Bottle, move side-to-side on wood table.wav",
+      "creator": "SpliceSound",
+      "license": "cc0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "freesound",
+      "duration_s": 49.11,
+      "audio_url": "https://cdn.freesound.org/previews/150/150437_1480854-hq.mp3",
+      "landing_url": "https://freesound.org/people/SpliceSound/sounds/150437",
+      "attribution": "\"Beer Bottle, move side-to-side on wood table.wav\" by SpliceSound is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/."
+    },
+    {
+      "id": "069359d7-d64f-4f3d-aac5-aac29b699482",
+      "title": "Moving Bottles.wav",
+      "creator": "danielad",
+      "license": "cc0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "freesound",
+      "duration_s": 33.12,
+      "audio_url": "https://cdn.freesound.org/previews/529/529078_1228273-hq.mp3",
+      "landing_url": "https://freesound.org/people/danielad/sounds/529078",
+      "attribution": "\"Moving Bottles.wav\" by danielad is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/."
+    },
+    {
+      "id": "ba82bcaf-41c2-409a-9bd9-c07c93c98765",
+      "title": "24 - Coger botella.wav",
+      "creator": "MichaelGillighan",
+      "license": "cc0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "freesound",
+      "duration_s": 0.92,
+      "audio_url": "https://cdn.freesound.org/previews/429/429234_8338800-hq.mp3",
+      "landing_url": "https://freesound.org/people/MichaelGillighan/sounds/429234",
+      "attribution": "\"24 - Coger botella.wav\" by MichaelGillighan is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/."
+    },
+    {
+      "id": "cda59790-fb7b-467b-a652-9dd43d47bb83",
+      "title": "Box Of Bottles Take Out FF252.aif",
+      "creator": "martinimeniscus",
+      "license": "cc0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "freesound",
+      "duration_s": 3.64,
+      "audio_url": "https://cdn.freesound.org/previews/164/164414_2320755-hq.mp3",
+      "landing_url": "https://freesound.org/people/martinimeniscus/sounds/164414",
+      "attribution": "\"Box Of Bottles Take Out FF252.aif\" by martinimeniscus is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/."
+    },
+    {
+      "id": "4a40f71a-b4f6-48a8-9d8c-60785c476236",
+      "title": "Garbage Truck Trash Pickup.mp3",
+      "creator": "tonycarlisle",
+      "license": "cc0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "freesound",
+      "duration_s": 125.15,
+      "audio_url": "https://cdn.freesound.org/previews/592/592580_3843192-hq.mp3",
+      "landing_url": "https://freesound.org/people/tonycarlisle/sounds/592580",
+      "attribution": "\"Garbage Truck Trash Pickup.mp3\" by tonycarlisle is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/."
+    }
+  ]
+}

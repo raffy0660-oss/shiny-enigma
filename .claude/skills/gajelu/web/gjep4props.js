@@ -83,8 +83,8 @@ export function drawWaveSymbol(g, x, y, size) {
   g.restore();
 }
 /** Dekal ukiran (batu): { map: warna+alfa sRGB, normalMap, w, h }. draw(g,W,H,mode) menggambar goresan (mode 'ink'|'height'). */
-export function carvedDecal(W, H, draw, { depthStrength = 6 } = {}) {
-  const ink = cvs(W, H, (g) => { g.clearRect(0, 0, W, H); g.strokeStyle = 'rgba(58,44,34,0.62)'; g.fillStyle = 'rgba(58,44,34,0.62)'; draw(g, W, H, 'ink'); });
+export function carvedDecal(W, H, draw, { depthStrength = 6, alpha = 0.62 } = {}) {
+  const ink = cvs(W, H, (g) => { g.clearRect(0, 0, W, H); g.strokeStyle = `rgba(44,32,24,${alpha})`; g.fillStyle = `rgba(44,32,24,${alpha})`; draw(g, W, H, 'ink'); });
   const hc = cvs(W, H, (g) => { greyFill(g, W, H); g.filter = `blur(${Math.max(1.5, W / 220)}px)`; g.strokeStyle = '#000'; g.fillStyle = '#000'; draw(g, W, H, 'height'); g.filter = 'none'; });
   const nm = normalFromCanvas(hc, depthStrength, false);
   return { map: ctex(ink, { wrap: false }), normalMap: nm };
@@ -452,7 +452,7 @@ function bambooTex() {
  * buildBambooGrove({ route=ROUTE_P1, u0, u1, count=44, seed }) -> { group, update(t), uT, info }
  * Rumpun di kedua sisi segmen rute [u0,u1] (default bambuMasuk..bambuKeluar), jalur tengah 3 m dibiarkan terbuka. Batang tinggi 5-8 m, ayunan < 1 Hz murni fungsi t.
  */
-export function buildBambooGrove({ route = ROUTE_P1, u0 = ROUTE_P1.marks.bambuMasuk - 0.02, u1 = ROUTE_P1.marks.bambuKeluar + 0.02, count = 120, seed = 5 } = {}) {
+export function buildBambooGrove({ route = ROUTE_P1, u0 = ROUTE_P1.marks.bambuMasuk - 0.02, u1 = ROUTE_P1.marks.bambuKeluar + 0.02, count = 120, seed = 5, off0 = 2.1, offR = 5.5, minOff = 1.7, groundPlane = true, heightAt = null } = {}) {
   const G = new THREE.Group(); G.name = 'bambooGrove'; const rnd = rng(seed), BT = bambooTex(), uT = { value: 0 };
   // geometri satu batang: tinggi 1, 16 ruas, cincin ruas menonjol, warna vertex lebih gelap di ruas
   const NODES = 14, prof = [], cols = []; const r0 = 0.05;
@@ -463,7 +463,7 @@ export function buildBambooGrove({ route = ROUTE_P1, u0 = ROUTE_P1.marks.bambuMa
   const stalks = new THREE.InstancedMesh(sg, sm, count); stalks.castShadow = true; stalks.receiveShadow = true; stalks.frustumCulled = false;
   // daun: kartu bergerombol di 40% teratas
   const LPC = 11, lg = new THREE.PlaneGeometry(0.95, 0.34, 3, 1); lg.translate(0.475, 0, 0); { const p = lg.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, -0.12 * p.getX(i) * p.getX(i)); lg.computeVertexNormals(); }
-  const lm = std({ map: BT.leaf, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.85, color: '#ffffff', emissive: '#2d3a1c', emissiveIntensity: 0.35 }); windify(lm, uT, 'ep4bambooleaf', { amp: 0.16, hMax: 7, attr: true, flutter: 0.012 });
+  const lm = std({ map: BT.leaf, alphaTest: 0.62, side: THREE.DoubleSide, roughness: 0.85, color: '#ffffff', emissive: '#2d3a1c', emissiveIntensity: 0.35 }); windify(lm, uT, 'ep4bambooleaf', { amp: 0.16, hMax: 7, attr: true, flutter: 0.012 });
   const leaves = new THREE.InstancedMesh(lg, lm, count * LPC); leaves.castShadow = true; leaves.receiveShadow = true; leaves.frustumCulled = false;
   const base = new Float32Array(count * LPC * 3); lg.setAttribute('aBase', new THREE.InstancedBufferAttribute(base, 3)); const baseAttr = lg.attributes.aBase;
   const d = new THREE.Object3D(), col = new THREE.Color(), q = new THREE.Quaternion(); let n = 0, nl = 0;
@@ -471,9 +471,9 @@ export function buildBambooGrove({ route = ROUTE_P1, u0 = ROUTE_P1.marks.bambuMa
   let guard = 0;
   while (n < count && guard++ < count * 40) {
     const u = lerp(u0, u1, rnd()), F = route.frame(u), side = rnd() > 0.5 ? 1 : -1, off = side * (1.7 + Math.pow(rnd(), 1.4) * 9), clump = ((n / 8) | 0);
-    const cr = rng(seed * 100 + clump), cu = lerp(u0, u1, cr()), cF = route.frame(cu), cs = cr() > 0.5 ? 1 : -1, coff = cs * (2.1 + cr() * 5.5);   // pusat rumpun (7 batang per rumpun)
-    const cx = cF.p.x + cF.n.x * coff + (rnd() - 0.5) * 1.1, cz = cF.p.z + cF.n.z * coff + (rnd() - 0.5) * 1.1, cy = cF.p.y;
-    if (Math.abs(coff) < 1.7) continue; void off; void side; void F;
+    const cr = rng(seed * 100 + clump), cu = lerp(u0, u1, cr()), cF = route.frame(cu), cs = cr() > 0.5 ? 1 : -1, coff = cs * (off0 + cr() * offR);   // pusat rumpun (7 batang per rumpun)
+    const cx = cF.p.x + cF.n.x * coff + (rnd() - 0.5) * 1.1, cz = cF.p.z + cF.n.z * coff + (rnd() - 0.5) * 1.1, cy = heightAt ? heightAt(cF.p.x + cF.n.x * coff, cF.p.z + cF.n.z * coff) - 0.08 : cF.p.y;
+    if (Math.abs(coff) < minOff) continue; void off; void side; void F;
     const H = 5 + rnd() * 3.2, ph = rnd() * TAU, tilt = 0.02 + rnd() * 0.1, rs = 0.85 + rnd() * 0.5;
     q.setFromAxisAngle(V3(Math.sin(ph), 0, -Math.cos(ph)), tilt); d.position.set(cx, cy, cz); d.quaternion.copy(q); d.scale.set(rs, H, rs); d.updateMatrix(); stalks.setMatrixAt(n, d.matrix);
     stalks.setColorAt(n, col.set(hues[(rnd() * hues.length) | 0]).multiplyScalar(0.92 + rnd() * 0.16));
@@ -484,7 +484,7 @@ export function buildBambooGrove({ route = ROUTE_P1, u0 = ROUTE_P1.marks.bambuMa
   stalks.count = n; leaves.count = nl; for (const m of [stalks, leaves]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } baseAttr.needsUpdate = true;
   G.add(stalks, leaves);
   // lantai serasah daun kering di sepanjang segmen
-  { const g = groundTextures(), L = route.length * (u1 - u0), geo = new THREE.PlaneGeometry(26, L + 16, 1, 1); const mid = route.frame((u0 + u1) / 2); const m = mkm(geo, std({ map: g.map.clone(), normalMap: g.normal.clone(), color: '#c4b27a', roughness: 1 }), G, [mid.p.x, mid.p.y + 0.004, mid.p.z], [-Math.PI / 2, 0, 0], false);
+  if (groundPlane) { const g = groundTextures(), L = route.length * (u1 - u0), geo = new THREE.PlaneGeometry(26, L + 16, 1, 1); const mid = route.frame((u0 + u1) / 2); const m = mkm(geo, std({ map: g.map.clone(), normalMap: g.normal.clone(), color: '#c4b27a', roughness: 1 }), G, [mid.p.x, mid.p.y + 0.004, mid.p.z], [-Math.PI / 2, 0, 0], false);
     m.material.map.repeat.set(26 / 3, (L + 16) / 3); m.material.map.needsUpdate = true; m.material.normalMap.repeat.copy(m.material.map.repeat); m.rotation.z = Math.atan2(-mid.t.x, -mid.t.z) * -1 + Math.PI; m.name = 'serasah'; }
   return { group: G, update(t) { uT.value = t; }, uT, info: { culms: n, leafCards: nl, tris: n * prof.length * 6 * 2 + nl * 6 } };
 }
@@ -506,7 +506,7 @@ function stoneTex() {
  * Saluran batu bertingkat (dinding 0,5 m di atas tanah, dasar mengikuti y rute) sejajar rute dengan jarak lateral `offset`. Air tipis mengalir turun (berlawanan arah jalan).
  * Satu batang batu bertanda memuat simbol tiga gelombang dari drawWaveSymbol (identik dengan peta).
  */
-export function buildChannel({ route = ROUTE_P1, u0 = ROUTE_P1.marks.saluranMulai, u1 = ROUTE_P1.marks.saluranAkhir, offset = -1.5, wide = 0.95, seed = 9 } = {}) {
+export function buildChannel({ route = ROUTE_P1, u0 = ROUTE_P1.marks.saluranMulai, u1 = ROUTE_P1.marks.saluranAkhir, offset = -1.5, wide = 0.95, seed = 9, symAt = 0.34, textAt = null, text = null, ferns = 46, pathSideFerns = true } = {}) {
   const G = new THREE.Group(); G.name = 'channel'; const rnd = rng(seed), ST = stoneTex(), uT = { value: 0 };
   const N = 120, pts = []; for (let i = 0; i <= N; i++) { const F = route.frame(lerp(u0, u1, i / N)); pts.push({ p: F.p.clone().addScaledVector(F.n, offset), t: F.t.clone(), n: F.n.clone() }); }
   const len = pts.reduce((a, c, i) => (i ? a + c.p.distanceTo(pts[i - 1].p) : 0), 0);
@@ -527,19 +527,26 @@ export function buildChannel({ route = ROUTE_P1, u0 = ROUTE_P1.marks.saluranMula
   const wm = new THREE.MeshStandardMaterial({ color: '#9fcfd0', roughness: 0.12, metalness: 0, normalMap: wn, normalScale: new THREE.Vector2(0.6, 0.6), transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.4 });
   const water = mkm(strip(wide / 2 - 0.02, 0.055, 0.5), wm, G, [0, 0, 0], null, false); water.renderOrder = 3; water.name = 'air';
   // batu bersimbol: balok besar di dinding (sisi jalan), simbol terukir identik dengan peta
-  const sym = new THREE.Group(); const ip = pts[Math.round(N * 0.34)]; sym.position.set(ip.p.x + ip.n.x * (wide / 2 + 0.17), ip.p.y + 0.3, ip.p.z + ip.n.z * (wide / 2 + 0.17));
+  const sym = new THREE.Group(); const ip = pts[Math.round(N * symAt)]; sym.position.set(ip.p.x + ip.n.x * (wide / 2 + 0.17), ip.p.y + 0.3, ip.p.z + ip.n.z * (wide / 2 + 0.17));
   sym.rotation.y = Math.atan2(ip.t.x, ip.t.z); const outward = -1;   // dinding sisi +n (sisi jalan): sumbu x lokal = -n, jadi muka yang menghadap pejalan ada di x lokal negatif
   { const blk = mkm(new THREE.Mesh(bg, stoneM).geometry, std({ map: ST.map, normalMap: ST.normal, vertexColors: true, roughness: 0.95, color: '#d6cfc6' }), sym, [0, 0, 0]); blk.scale.set(0.42, 0.62, 0.9); blk.rotation.z = 0.01;
     const dec = carvedDecal(1024, 1024, (g, W, Hh) => { g.strokeStyle = g.strokeStyle; drawWaveSymbol(g, W / 2, Hh / 2, W * 0.74); });
     const dm = new THREE.MeshStandardMaterial({ map: dec.map, normalMap: dec.normalMap, normalScale: new THREE.Vector2(1.2, 1.2), transparent: true, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -3, depthWrite: false });
     const plane = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.56), dm); plane.rotation.y = -Math.PI / 2; plane.position.set(outward * 0.215, 0.02, 0); plane.name = 'simbol'; plane.receiveShadow = true; sym.add(plane); }
   G.add(sym);
+  // batu kedua dengan TULISAN petunjuk 2 (P2 S9): satu balok lebih panjang, teks terukir (kanvas tajam, kapital Oswald), sejajar batu simbol
+  let textStoneG = null;
+  if (textAt !== null && text) { const tp = pts[Math.round(N * textAt)]; const tg = new THREE.Group(); tg.position.set(tp.p.x + tp.n.x * (wide / 2 + 0.17), tp.p.y + 0.3, tp.p.z + tp.n.z * (wide / 2 + 0.17)); tg.rotation.y = Math.atan2(tp.t.x, tp.t.z);
+    const blk = mkm(new THREE.Mesh(bg, stoneM).geometry, std({ map: ST.map, normalMap: ST.normal, vertexColors: true, roughness: 0.95, color: '#d2cbc2' }), tg, [0, 0, 0]); blk.scale.set(0.42, 0.62, 1.55); blk.rotation.z = -0.008;
+    const dec = carvedDecal(2048, 800, (g, Wd, Hh) => { g.textAlign = 'center'; g.textBaseline = 'middle'; const fs = Hh * 0.27; g.font = `700 ${fs}px O`; const lines = Array.isArray(text) ? text : [text]; lines.forEach((ln, i) => g.fillText(ln, Wd / 2, Hh / 2 + (i - (lines.length - 1) / 2) * fs * 1.22)); }, { alpha: 0.92 });
+    const dm = new THREE.MeshStandardMaterial({ map: dec.map, normalMap: dec.normalMap, normalScale: new THREE.Vector2(1.4, 1.4), transparent: true, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -3, depthWrite: false });
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.55), dm); plane.rotation.y = -Math.PI / 2; plane.position.set(-0.215, 0.02, 0); plane.name = 'tulisan'; plane.receiveShadow = true; tg.add(plane); G.add(tg); textStoneG = tg; }
   // pakis/keladi di tepi (kartu daun instans berayun)
   { const fr = cached('fern', () => ctex(cvs(256, 256, (g, w, h) => { g.clearRect(0, 0, w, h); const rnd = rng(81); g.translate(8, h / 2); for (let k = 0; k < 17; k++) { const x = k * 14, L = 90 * (1 - k / 22); for (const sd of [-1, 1]) { g.save(); g.translate(x, 0); g.rotate(sd * (1.0 - k * 0.02)); g.fillStyle = k % 2 ? '#7fa05a' : '#8fae64'; g.beginPath(); g.ellipse(L / 2, 0, L / 2, 7, 0, 0, TAU); g.fill(); g.restore(); } } g.strokeStyle = '#5d7d44'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 0); g.lineTo(240, 0); g.stroke(); }), { wrap: false }));
     const fg = new THREE.PlaneGeometry(1.0, 1.0, 2, 1); fg.rotateX(-Math.PI / 2); fg.translate(0.5, 0.02, 0); const fm = std({ map: fr, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.9, emissive: '#2a3a1c', emissiveIntensity: 0.3 }); windify(fm, uT, 'ep4fern', { amp: 0.05, hMax: 0.5, flutter: 0.01 });
-    const nf = 46, fi = new THREE.InstancedMesh(fg, fm, nf); for (let i = 0; i < nf; i++) { const P = pts[(rnd() * N) | 0], side = rnd() > 0.5 ? 1 : -1, off = wide / 2 + 0.2 + rnd() * 0.7; d.position.set(P.p.x + P.n.x * side * off, P.p.y + 0.18 + rnd() * 0.1, P.p.z + P.n.z * side * off); d.rotation.set(-0.35 - rnd() * 0.3, rnd() * TAU, 0); const sc = 0.7 + rnd() * 0.9; d.scale.set(sc, sc, sc); d.updateMatrix(); fi.setMatrixAt(i, d.matrix); fi.setColorAt(i, col.set('#ffffff').multiplyScalar(0.85 + rnd() * 0.25)); }
+    const nf = ferns, fi = new THREE.InstancedMesh(fg, fm, nf); for (let i = 0; i < nf; i++) { const P = pts[(rnd() * N) | 0], side = pathSideFerns ? (rnd() > 0.5 ? 1 : -1) : -1, off = wide / 2 + 0.2 + rnd() * 0.7; d.position.set(P.p.x + P.n.x * side * off, P.p.y + 0.18 + rnd() * 0.1, P.p.z + P.n.z * side * off); d.rotation.set(-0.35 - rnd() * 0.3, rnd() * TAU, 0); const sc = 0.7 + rnd() * 0.9; d.scale.set(sc, sc, sc); d.updateMatrix(); fi.setMatrixAt(i, d.matrix); fi.setColorAt(i, col.set('#ffffff').multiplyScalar(0.85 + rnd() * 0.25)); }
     fi.instanceMatrix.needsUpdate = true; fi.instanceColor.needsUpdate = true; fi.castShadow = true; fi.receiveShadow = true; fi.frustumCulled = false; G.add(fi); }
-  return { group: G, update(t) { uT.value = t; wn.offset.y = -t * 0.35; }, uT, symbolStone: sym, symbolWorld(v = V3()) { sym.updateMatrixWorld(true); return sym.getWorldPosition(v); }, centerAt(f, v = V3()) { return v.copy(pts[Math.round(clamp01(f) * N)].p); }, length: len };
+  return { group: G, update(t) { uT.value = t; wn.offset.y = -t * 0.35; }, uT, symbolStone: sym, textStone: textStoneG, pts, symbolWorld(v = V3()) { sym.updateMatrixWorld(true); return sym.getWorldPosition(v); }, centerAt(f, v = V3()) { return v.copy(pts[Math.round(clamp01(f) * N)].p); }, length: len };
 }
 
 // =====================================================================================================================
@@ -614,4 +621,147 @@ export function buildWargaFront({ ground = true } = {}) {
   if (ground) { const gt = groundTextures(); const lawn = mkm(new THREE.PlaneGeometry(40, 30), std({ map: gt.map.clone(), color: '#8fae62', roughness: 1 }), G, [0, -0.002, 4], [-Math.PI / 2, 0, 0], false); lawn.material.map.repeat.set(13, 10);
     const rd = mkm(new THREE.PlaneGeometry(40, 3.2), std({ color: '#8c867e', roughness: 0.95 }), G, [0, 0.003, 9.4], [-Math.PI / 2, 0, 0], false); void rd; }
   const front = -0.4 + 3; return { group: G, H, ownerSpot: V3(-0.2 * 7.4, 0.16, front - 0.4) };
+}
+
+// =====================================================================================================================
+// PART 2 (animator, 2 Des 2026): rute hutan menanjak, lantai hutan, kotak logam, foto lama, kertas petunjuk, selang-ular
+// Bingkai situs sama dengan Part 1 (pangkal beringin = (0,0,0), galian = (0.2, 5.0)); letakkan di origin yang sama dengan buildBeringinSite.
+//   makeRoute(points, marks)          spline rute dengan API ROUTE_P1 (at/tangent/frame/marks/length) + nearest(x,z)
+//   buildForestFloor({route})         tanah hutan mengikuti rute (naik pelan) + rumput berayun + pakis + batu; heightAt(x,z) dalam bingkai situs
+//   buildMetalBox(), buildOldPhoto(), buildClueNote(lines), buildHose()
+// =====================================================================================================================
+export const terrainSite = (x, z) => 0.38 * nz(x * 0.06, z * 0.06) * ss(8, 26, Math.hypot(x, z));
+export function makeRoute(points, markPts = {}, { climbFrom = 55, climbRate = 0.07 } = {}) {
+  const flat = new THREE.CatmullRomCurve3(points.map((p) => V3(p[0], 0, p[1])), false, 'centripetal'), flatS = flat.getSpacedPoints(1600), flatL = flat.getLength();
+  const flatU = (x, z) => { let b = 0, bd = 1e9; for (let i = 0; i < flatS.length; i++) { const d = (flatS[i].x - x) ** 2 + (flatS[i].z - z) ** 2; if (d < bd) { bd = d; b = i; } } return b / 1600; };
+  const climb = (s) => { const a = Math.max(0, s - climbFrom); return a < 20 ? climbRate * a * a / 40 : climbRate * (a - 10); };
+  const pts3 = points.map((p) => V3(p[0], terrainSite(p[0], p[1]) + climb(flatU(p[0], p[1]) * flatL), p[1]));
+  const curve = new THREE.CatmullRomCurve3(pts3, false, 'centripetal'), L = curve.getLength(), samp = curve.getSpacedPoints(800);
+  const nearest = (x, z) => { let b = 0, bd = 1e9; for (let i = 0; i < samp.length; i++) { const d = (samp[i].x - x) ** 2 + (samp[i].z - z) ** 2; if (d < bd) { bd = d; b = i; } } return { u: b / 800, d: Math.sqrt(bd), p: samp[b] }; };
+  const R = { curve, length: L, points: pts3, climb, flatL,
+    at: (u, t = V3()) => curve.getPointAt(clamp01(u), t), tangent: (u, t = V3()) => curve.getTangentAt(clamp01(u), t),
+    frame(u) { const p = curve.getPointAt(clamp01(u)), t = curve.getTangentAt(clamp01(u)), n = V3(-t.z, 0, t.x).normalize(); return { p, t, n }; }, nearest, marks: {} };
+  for (const k of Object.keys(markPts)) R.marks[k] = nearest(markPts[k][0], markPts[k][1]).u;
+  return R;
+}
+/** buildForestFloor({ route, siteR=46, width=38, chanFrom }) -> { group, heightAt(x,z), update(t) }  (x,z dalam bingkai situs; di dalam lingkar situs (r < 46 dari galian) tinggi = tanah situs, di luar menanjak mengikuti rute) */
+export function buildForestFloor({ route, siteR = 46, width = 38, cell = 1.5, chanFrom = 1, seed = 31, grass = 5200, fernN = 260, stones = 70 } = {}) {
+  const G = new THREE.Group(); G.name = 'forestFloor'; const GT = groundTextures(), rnd = rng(seed), [cx, cz] = [0.2, 5.0];
+  const bank = (d) => 0.012 * Math.pow(Math.max(0, d - 3), 1.8), rr = (x, z) => Math.hypot(x - cx, z - cz);
+  const heightAt = (x, z) => { const r = rr(x, z), w = ss(40, 50, r), base = terrainSite(x, z); if (w <= 0) return base; const n = route.nearest(x, z); return base + w * (route.climb(n.u * route.flatL) + bank(n.d)); };
+  // mesh: cells whose centre is within `width` of the route and outside the site ring (the ring has its own coarse ground); the overlap is lifted 1 cm
+  const xs = route.points.map((p) => p.x), zs = route.points.map((p) => p.z), x0 = Math.min(...xs) - width, x1 = Math.max(...xs) + width, z0 = Math.min(...zs) - width, z1 = Math.max(...zs) + width + 6;
+  const nx = Math.ceil((x1 - x0) / cell), nz_ = Math.ceil((z1 - z0) / cell), pos = [], col = [], uv = [], idx = [], vid = new Int32Array((nx + 1) * (nz_ + 1)).fill(-1), c0 = new THREE.Color(), cA = new THREE.Color('#86a05e'), cB = new THREE.Color('#9aa766'), cN = new THREE.Color('#8b7a5c'), cD = new THREE.Color('#6f8a55');
+  const dist = new Float32Array((nx + 1) * (nz_ + 1)).fill(-1);
+  const dAt = (i, j) => { const k = j * (nx + 1) + i; if (dist[k] < 0) dist[k] = route.nearest(x0 + i * cell, z0 + j * cell).d; return dist[k]; };
+  const need = (i, j) => { const k = j * (nx + 1) + i; if (vid[k] >= 0) return vid[k]; const x = x0 + i * cell, z = z0 + j * cell, n = route.nearest(x, z), y = heightAt(x, z) + (rr(x, z) < siteR ? 0.012 : 0);
+    const wet = 0.5 + 0.5 * nz(x * 0.2, z * 0.2); c0.copy(cA).lerp(cB, clamp01(wet)).lerp(cD, ss(5, 22, n.d) * 0.6).lerp(cN, (1 - ss(1.2, 4.5, n.d)) * 0.6); pos.push(x, y, z); col.push(c0.r, c0.g, c0.b); uv.push(x / 3, z / 3); vid[k] = pos.length / 3 - 1; return vid[k]; };
+  for (let j = 0; j < nz_; j++) for (let i = 0; i < nx; i++) { const xc = x0 + (i + 0.5) * cell, zc = z0 + (j + 0.5) * cell; if (dAt(i, j) > width && dAt(i + 1, j + 1) > width) continue; if (rr(xc, zc) < siteR - 3) continue;
+    const a = need(i, j), b = need(i + 1, j), c = need(i, j + 1), d = need(i + 1, j + 1); idx.push(a, c, b, b, c, d); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const floor = mkm(g, std({ map: GT.map, normalMap: GT.normal, normalScale: new THREE.Vector2(0.7, 0.7), vertexColors: true, roughness: 1 }), G, [0, 0, 0], null, false); floor.name = 'forestGround'; floor.receiveShadow = true;
+  // vegetation near the route: grass blades (wind), fern cards, stones. Everything from rng(seed): deterministic.
+  const uT = { value: 0 }, d3 = new THREE.Object3D(), col2 = new THREE.Color(), S = route.length, place = (lat0, lat1, uMin = 0.05) => { for (let k = 0; k < 40; k++) { const u = uMin + rnd() * (1 - uMin), F = route.frame(u), side = rnd() > 0.5 ? 1 : -1, lat = side * (lat0 + Math.pow(rnd(), 1.3) * (lat1 - lat0)), x = F.p.x + F.n.x * lat, z = F.p.z + F.n.z * lat;
+      if (rr(x, z) < 4.5) continue; if (u * S > chanFrom && lat > -2.9 && lat < (lat0 > 1.5 ? 3.0 : 1.3)) continue; if (lat > -1.3 && lat < (lat0 > 1.5 ? 3.0 : 1.3)) continue; return { x, z, y: heightAt(x, z) }; } return null; };
+  { const gm = std({ color: '#ffffff', roughness: 1, side: THREE.DoubleSide }); windify(gm, uT, 'ep4grass2', { amp: 0.35, hMax: 0.3 });
+    const geo = new THREE.ConeGeometry(0.03, 0.34, 3, 1, true); geo.translate(0, 0.17, 0); const im = new THREE.InstancedMesh(geo, gm, grass); let n = 0;
+    for (let i = 0; i < grass; i++) { const p = place(1.3, 15); if (!p) continue; d3.position.set(p.x, p.y - 0.01, p.z); d3.rotation.set((rnd() - 0.5) * 0.4, rnd() * TAU, (rnd() - 0.5) * 0.4); const s = 0.6 + rnd() * 0.8; d3.scale.set(s, s * (0.7 + rnd() * 0.6), s); d3.updateMatrix(); im.setMatrixAt(n, d3.matrix);
+      im.setColorAt(n, col2.set(['#8fae62', '#a6bb6e', '#7d9c58', '#c3bb7a'][(rnd() * 4) | 0]).multiplyScalar(0.8 + rnd() * 0.3)); n++; }
+    im.count = n; im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true; im.castShadow = false; im.receiveShadow = true; im.frustumCulled = false; G.add(im); }
+  { const fr = cached('fern', () => ctex(cvs(256, 256, (g2, w, h) => { g2.clearRect(0, 0, w, h); const r2 = rng(81); void r2; g2.translate(8, h / 2); for (let k = 0; k < 17; k++) { const x = k * 14, L = 90 * (1 - k / 22); for (const sd of [-1, 1]) { g2.save(); g2.translate(x, 0); g2.rotate(sd * (1.0 - k * 0.02)); g2.fillStyle = k % 2 ? '#7fa05a' : '#8fae64'; g2.beginPath(); g2.ellipse(L / 2, 0, L / 2, 7, 0, 0, TAU); g2.fill(); g2.restore(); } } g2.strokeStyle = '#5d7d44'; g2.lineWidth = 3; g2.beginPath(); g2.moveTo(0, 0); g2.lineTo(240, 0); g2.stroke(); }), { wrap: false }));
+    const fg = new THREE.PlaneGeometry(1.0, 1.0, 2, 1); fg.rotateX(-Math.PI / 2); fg.translate(0.5, 0.02, 0); const fm = std({ map: fr, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.9, emissive: '#2a3a1c', emissiveIntensity: 0.3 }); windify(fm, uT, 'ep4fern2', { amp: 0.05, hMax: 0.5, flutter: 0.01 });
+    const fi = new THREE.InstancedMesh(fg, fm, fernN); let n = 0; for (let i = 0; i < fernN; i++) { const p = place(2.0, 13); if (!p) continue; d3.position.set(p.x, p.y + 0.12 + rnd() * 0.1, p.z); d3.rotation.set(-0.3 - rnd() * 0.3, rnd() * TAU, 0); const sc = 0.8 + rnd() * 1.1; d3.scale.set(sc, sc, sc); d3.updateMatrix(); fi.setMatrixAt(n, d3.matrix); fi.setColorAt(n, col2.set('#ffffff').multiplyScalar(0.8 + rnd() * 0.3)); n++; }
+    fi.count = n; fi.instanceMatrix.needsUpdate = true; fi.instanceColor.needsUpdate = true; fi.castShadow = true; fi.receiveShadow = true; fi.frustumCulled = false; G.add(fi); }
+  { const sg = new THREE.IcosahedronGeometry(1, 1), sm = std({ color: '#b4adb8', roughness: 1 }), im = new THREE.InstancedMesh(sg, sm, stones); let n = 0; for (let i = 0; i < stones; i++) { const p = place(2.0, 16); if (!p) continue; const s = 0.1 + rnd() * 0.28; d3.position.set(p.x, p.y + s * 0.15, p.z); d3.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3); d3.scale.set(s * 1.4, s * 0.8, s); d3.updateMatrix(); im.setMatrixAt(n, d3.matrix); n++; }
+    im.count = n; im.castShadow = im.receiveShadow = true; im.frustumCulled = false; G.add(im); }
+  return { group: G, heightAt, update(t) { uT.value = t; }, uT, route };
+}
+
+// ---- KOTAK LOGAM KECIL (P2 S2): kotak besi tua kusam berdebu, tutup berengsel di belakang, kait di depan ----
+/** buildMetalBox({w,h,d}) -> { group, setLid(u 0..1), size, lidW(v), insidePoint(v) }  asal = tengah dasar (y=0); depan = +z; tutup membuka ke atas-belakang. */
+export function buildMetalBox({ w = 0.24, h = 0.1, d = 0.16, seed = 41 } = {}) {
+  const G = new THREE.Group(); G.name = 'metalBox'; const R = rustTextures(), rnd = rng(seed);
+  const tex = R.map.clone(); tex.repeat.set(0.6, 0.6); tex.needsUpdate = true;
+  const body = std({ map: tex, normalMap: R.normal, normalScale: new THREE.Vector2(0.6, 0.6), roughness: 0.82, metalness: 0.15, color: '#b9b5ae' }), inner = std({ color: '#4a3d34', roughness: 1, side: THREE.DoubleSide }), brass = std({ color: '#a8884c', roughness: 0.55, metalness: 0.35 });
+  const t = 0.008, hb = h * 0.62;                                  // body height (lower tray); lid is the rest
+  mkm(rbox(w, t, d, 0.004), body, G, [0, t / 2, 0]); for (const sx of [-1, 1]) mkm(rbox(t, hb, d, 0.004), body, G, [sx * (w / 2 - t / 2), hb / 2, 0]); for (const sz of [-1, 1]) mkm(rbox(w, hb, t, 0.004), body, G, [0, hb / 2, sz * (d / 2 - t / 2)]);
+  mkm(new THREE.PlaneGeometry(w - 2 * t, d - 2 * t), inner, G, [0, t + 0.002, 0], [-Math.PI / 2, 0, 0], false);
+  const lid = new THREE.Group(); lid.position.set(0, hb, -d / 2); G.add(lid);                // hinge at the back top edge
+  const lh = h - hb; mkm(rbox(w, t, d, 0.004), body, lid, [0, lh, d / 2]); for (const sx of [-1, 1]) mkm(rbox(t, lh, d, 0.004), body, lid, [sx * (w / 2 - t / 2), lh / 2, d / 2]); mkm(rbox(w, lh, t, 0.004), body, lid, [0, lh / 2, d - t / 2]); mkm(rbox(w, lh, t, 0.004), body, lid, [0, lh / 2, t / 2]);
+  mkm(rbox(0.03, 0.022, 0.008, 0.002), brass, lid, [0, lh * 0.5, d + 0.002]);                    // hasp
+  mkm(rbox(0.018, 0.018, 0.012, 0.002), brass, G, [0, hb - 0.012, d / 2 + 0.004]);              // latch on the tray
+  for (const sx of [-0.7, 0.7]) mkm(new THREE.CylinderGeometry(0.007, 0.007, 0.03, 8), brass, G, [sx * w * 0.32, hb, -d / 2], [0, 0, Math.PI / 2]);   // hinge barrels
+  // dust + rust blobs on top (decals as small flat dark ellipses)
+  const dust = std({ color: '#8d7c64', roughness: 1, transparent: true, opacity: 0.45 }); for (let i = 0; i < 7; i++) { const e = mkm(new THREE.CircleGeometry(0.012 + rnd() * 0.02, 10), dust, lid, [(rnd() - 0.5) * w * 0.8, lh + 0.0015, 0.02 + rnd() * (d - 0.04)], [-Math.PI / 2, 0, 0], false); e.scale.set(1.4, 1, 1); }
+  function setLid(u) { lid.rotation.x = -clamp01(u) * 1.9; }
+  setLid(0);
+  return { group: G, lid, setLid, size: { w, h, d }, hinge: lid, lidTipWorld(v = V3()) { lid.updateMatrixWorld(true); return lid.localToWorld(v.set(0, lh, d)); } };
+}
+
+// ---- FOTO LAMA (P2 S2): foto sepia bergaris tepi putih, siluet warga zaman dulu tanpa wajah. canvas = sumber insert 2D. ----
+export function drawOldPhotoCanvas(W = 1024, Hh = 740) {
+  return cvs(W, Hh, (g, w, h) => { const rnd = rng(55), r = (a, b) => a + (b - a) * rnd();
+    const sky = g.createLinearGradient(0, 0, 0, h * 0.62); sky.addColorStop(0, '#cdbb98'); sky.addColorStop(1, '#e6d7b6'); g.fillStyle = sky; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#a89870'; g.beginPath(); g.moveTo(0, h * 0.5); for (let x = 0; x <= w; x += 32) g.lineTo(x, h * 0.46 + Math.sin(x * 0.012) * 14 + Math.sin(x * 0.031) * 8); g.lineTo(w, h * 0.62); g.lineTo(0, h * 0.62); g.fill();      // distant trees / hills
+    for (const [x, s] of [[0.14, 1.0], [0.88, 1.15], [0.66, 0.7]]) { g.fillStyle = '#7b6a48'; g.fillRect(w * x - 5 * s, h * (0.62 - 0.2 * s), 10 * s, h * 0.22 * s); g.fillStyle = '#8e7e56'; for (let k = 0; k < 6; k++) { g.beginPath(); g.ellipse(w * x + Math.cos(k * 1.05) * 40 * s, h * (0.42 - 0.2 * s + 0.2) - 30 * s + Math.sin(k * 1.05) * 14, 46 * s, 14 * s, k * 0.5, 0, TAU); g.fill(); } }   // palms
+    g.fillStyle = '#9b8a62'; g.fillRect(w * 0.3, h * 0.38, w * 0.26, h * 0.24); g.fillStyle = '#6e5c3e'; g.beginPath(); g.moveTo(w * 0.27, h * 0.38); g.lineTo(w * 0.43, h * 0.24); g.lineTo(w * 0.59, h * 0.38); g.fill(); g.fillStyle = '#5d4d34'; g.fillRect(w * 0.4, h * 0.46, w * 0.06, h * 0.16);   // old thatched house
+    g.fillStyle = '#c4b088'; g.fillRect(0, h * 0.62, w, h * 0.38); const gr = g.createLinearGradient(0, h * 0.62, 0, h); gr.addColorStop(0, 'rgba(160,140,100,.5)'); gr.addColorStop(1, 'rgba(120,100,70,.5)'); g.fillStyle = gr; g.fillRect(0, h * 0.62, w, h * 0.38);
+    // villagers: dark silhouettes in two rows (no faces): peci men, bun women, children
+    const person = (x, y, s, kind) => { g.fillStyle = kind === 'w' ? '#4e4030' : '#3f3326'; g.beginPath(); g.ellipse(x, y - 118 * s, 15 * s, 17 * s, 0, 0, TAU); g.fill();
+      if (kind === 'w') { g.beginPath(); g.arc(x, y - 138 * s, 9 * s, 0, TAU); g.fill(); } else if (kind === 'm') g.fillRect(x - 15 * s, y - 138 * s, 30 * s, 9 * s);
+      g.beginPath(); g.moveTo(x - 24 * s, y - 98 * s); g.quadraticCurveTo(x, y - 108 * s, x + 24 * s, y - 98 * s); g.lineTo(kind === 'w' ? x + 32 * s : x + 22 * s, y); g.lineTo(kind === 'w' ? x - 32 * s : x - 22 * s, y); g.fill(); if (kind !== 'w') { g.fillRect(x - 20 * s, y - 4 * s, 15 * s, 8 * s); g.fillRect(x + 5 * s, y - 4 * s, 15 * s, 8 * s); } };
+    const row2 = [0.2, 0.31, 0.43, 0.55, 0.67, 0.79], row1 = [0.26, 0.38, 0.5, 0.62, 0.74]; row2.forEach((x, i) => person(w * x, h * 0.8, 0.95, i % 3 === 1 ? 'w' : 'm')); row1.forEach((x, i) => person(w * x, h * 0.93, i === 2 ? 0.6 : 1.12, i % 2 ? 'w' : i === 2 ? 'c' : 'm'));
+    // sepia wash, vignette, fold lines, scratches and stains (smooth, no per-pixel grain)
+    g.fillStyle = 'rgba(140,100,50,.18)'; g.fillRect(0, 0, w, h); const vg = g.createRadialGradient(w / 2, h / 2, h * 0.3, w / 2, h / 2, w * 0.68); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(60,36,14,.5)'); g.fillStyle = vg; g.fillRect(0, 0, w, h);
+    blobs(g, w, h, rnd, 14, 40, 140, 'rgba(110,70,30,A)', 0.14); g.strokeStyle = 'rgba(255,248,230,.35)'; g.lineWidth = 2; for (let i = 0; i < 9; i++) { g.beginPath(); const x = rnd() * w, y = rnd() * h; g.moveTo(x, y); g.lineTo(x + r(-80, 80), y + r(-120, 120)); g.stroke(); }
+    g.strokeStyle = 'rgba(255,248,230,.5)'; g.lineWidth = 3; g.beginPath(); g.moveTo(w * 0.5, 0); g.lineTo(w * 0.5 + 10, h); g.stroke(); });
+}
+/** buildOldPhoto() -> { group, canvas, size } foto 0,14 x 0,10 m (tipis, tepi putih krem), muka +z; asal = pusat. */
+export function buildOldPhoto({ w = 0.15 } = {}) {
+  const G = new THREE.Group(); G.name = 'oldPhoto'; const cvp = drawOldPhotoCanvas(), aspect = cvp.height / cvp.width, bw = 0.012, hh = w * aspect;
+  const frameCv = cvs(512, 420, (g, W2, H2) => { g.fillStyle = '#eadfc6'; g.fillRect(0, 0, W2, H2); blobs(g, W2, H2, rng(56), 10, 30, 90, 'rgba(150,110,60,A)', 0.2); g.strokeStyle = 'rgba(120,90,50,.5)'; g.lineWidth = 3; g.strokeRect(2, 2, W2 - 4, H2 - 4); });
+  const edge = std({ map: ctex(frameCv, { wrap: false }), roughness: 0.9 }), img = std({ map: ctex(cvp, { wrap: false }), roughness: 0.75 });
+  const base = mkm(new THREE.BoxGeometry(w + bw * 2, hh + bw * 3, 0.0025), edge, G, [0, 0, 0]); base.name = 'foto';
+  const face = mkm(new THREE.PlaneGeometry(w, hh), img, G, [0, bw * 0.5, 0.00135], null, false); face.name = 'fotoMuka'; face.receiveShadow = true;
+  return { group: G, canvas: cvp, size: { w: w + bw * 2, h: hh + bw * 3 } };
+}
+
+// ---- KERTAS PETUNJUK (P2 S2 dan P3 S1): kertas tua tulisan tangan (kanvas tajam, ejaan persis dari naskah) ----
+export function drawNoteCanvas(lines, { W = 768, Hh = 1024, ink = '#3a2a1e', size = 0.1, seed = 71, torn = true } = {}) {
+  return cvs(W, Hh, (g, w, h) => { const rnd = rng(seed), r = (a, b) => a + (b - a) * rnd(); g.fillStyle = '#e4d3ac'; g.fillRect(0, 0, w, h); blobs(g, w, h, rnd, 26, 50, 180, 'rgba(176,134,76,A)', 0.2); blobs(g, w, h, rnd, 16, 30, 120, 'rgba(255,246,222,A)', 0.2); blobs(g, w, h, rnd, 6, 30, 80, 'rgba(96,60,28,A)', 0.2);
+    g.strokeStyle = 'rgba(120,86,46,.22)'; g.lineWidth = 2; for (let y = h * 0.13; y < h * 0.95; y += h * 0.075) { g.beginPath(); g.moveTo(w * 0.06, y); g.lineTo(w * 0.94, y + r(-2, 2)); g.stroke(); }
+    const fs = w * size; g.font = `700 ${fs}px O`; g.fillStyle = ink; g.textBaseline = 'alphabetic'; let y = h * 0.2; const maxW = w * 0.8;
+    for (const para of lines) { const words = para.split(' '); let ln = ''; const emit = (txt) => { let x = w * 0.1; for (const ch of txt) { g.save(); g.translate(x, y + Math.sin(x * 0.03) * 3 + r(-1.5, 1.5)); g.rotate(r(-0.03, 0.03)); g.globalAlpha = 0.86 + rnd() * 0.12; g.fillText(ch, 0, 0); g.restore(); x += g.measureText(ch).width; } y += fs * 1.25; };
+      for (const wd of words) { const t2 = ln ? ln + ' ' + wd : wd; if (g.measureText(t2).width > maxW && ln) { emit(ln); ln = wd; } else ln = t2; } if (ln) emit(ln); y += fs * 0.3; }
+    if (torn) { g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.moveTo(0, 0); for (let x = 0; x <= w; x += 12) g.lineTo(x, r(0, 12)); g.lineTo(w, 0); g.fill(); g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w; x += 12) g.lineTo(x, h - r(0, 14)); g.lineTo(w, h); g.fill(); for (const sx of [0, w]) { g.beginPath(); g.moveTo(sx, 0); for (let yy = 0; yy <= h; yy += 14) g.lineTo(sx + (sx ? -1 : 1) * r(0, 12), yy); g.lineTo(sx, h); g.fill(); } g.globalCompositeOperation = 'source-over'; }
+    const vg = g.createRadialGradient(w / 2, h / 2, h * 0.25, w / 2, h / 2, h * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(70,40,14,.28)'); g.fillStyle = vg; g.globalCompositeOperation = 'source-atop'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over'; });
+}
+/** buildClueNote(lines, {width}) -> { group, canvas, size } secarik kertas (lengkung halus), muka +z; asal = pusat */
+export function buildClueNote(lines, { width = 0.14, size = 0.085, seed = 71, curl = 0.35 } = {}) {
+  const G = new THREE.Group(); G.name = 'clueNote'; const cv = drawNoteCanvas(lines, { size, seed }), h = width * cv.height / cv.width, geo = new THREE.PlaneGeometry(width, h, 10, 10), p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, curl * (x * x * 1.2 + y * y * 0.35) * 0.4 + 0.004 * Math.sin(x * 40 + y * 25)); } geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: ctex(cv, { wrap: false }), roughness: 0.95, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide })); m.castShadow = true; m.receiveShadow = true; m.name = 'kertas'; G.add(m);
+  return { group: G, canvas: cv, size: { w: width, h } };
+}
+
+// ---- SELANG AIR HIJAU "ULAR" (P2 S7): tabung hijau tua berurat kuning, ujung kuningan; dibentuk dari titik (setPath) supaya bisa meliuk di tanah atau menjuntai dari tangan ----
+export function buildHose({ radius = 0.032, color = '#3f8f4a', seed = 17 } = {}) {
+  const G = new THREE.Group(); G.name = 'hose'; const rnd = rng(seed);
+  const tex = cvs(64, 256, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(0,0,0,.14)'; for (let y = 0; y < h; y += 16) g.fillRect(0, y, w, 3); g.fillStyle = 'rgba(255,235,120,.55)'; g.fillRect(w * 0.18, 0, w * 0.1, h); g.fillRect(w * 0.68, 0, w * 0.05, h); });
+  const mat = std({ color, map: ctex(tex, { wrap: true }), roughness: 0.55 }), brass = std({ color: '#b08a45', roughness: 0.45, metalness: 0.4 });
+  const tube = new THREE.Mesh(new THREE.BufferGeometry(), mat); tube.castShadow = true; tube.receiveShadow = true; tube.frustumCulled = false; G.add(tube);
+  const nozzle = new THREE.Group(); G.add(nozzle); mkm(new THREE.CylinderGeometry(radius * 1.3, radius * 1.3, 0.07, 14), brass, nozzle, [0, 0, 0.035], [Math.PI / 2, 0, 0]); mkm(new THREE.CylinderGeometry(radius * 0.8, radius * 1.15, 0.05, 14), brass, nozzle, [0, 0, 0.095], [Math.PI / 2, 0, 0]);
+  mkm(new THREE.CylinderGeometry(radius * 1.2, radius * 1.2, 0.05, 6), brass, nozzle, [0, 0, -0.025], [Math.PI / 2, 0, 0]);      // ujung kuningan yang tampak setelah reveal
+  const tail = new THREE.Group(); G.add(tail); mkm(new THREE.CylinderGeometry(radius * 1.25, radius * 1.25, 0.04, 14), brass, tail, [0, 0, 0], [Math.PI / 2, 0, 0]);
+  let last = [];
+  function setPath(points) {           // points: >= 4 Vector3 from tail end to nozzle end (world of the group)
+    last = points; const c = new THREE.CatmullRomCurve3(points, false, 'centripetal'), n = Math.max(24, points.length * 6), geo = new THREE.TubeGeometry(c, n, radius, 10, false);
+    const uv = geo.attributes.uv, L = c.getLength(); for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) * L / 0.5);
+    tube.geometry.dispose(); tube.geometry = geo; const e = c.getPoint(1), e2 = c.getPoint(0.98), s0 = c.getPoint(0), s1 = c.getPoint(0.02);
+    nozzle.position.copy(e); nozzle.lookAt(e.clone().add(e.clone().sub(e2))); tail.position.copy(s0); tail.lookAt(s0.clone().add(s0.clone().sub(s1))); return c; }
+  // resting S-curve on the ground (a hose that looks like a snake from afar): origin at the head side
+  function snakePath(origin, dir, { len = 2.2, amp = 0.28, waves = 2.2, lift = 0.03, heightAt = null } = {}) { const f = dir.clone().setY(0).normalize(), n = V3(-f.z, 0, f.x), pts = [], N = 16;
+    for (let i = 0; i <= N; i++) { const u = i / N, a = Math.sin(u * waves * TAU + 0.6) * amp * (0.5 + 0.5 * Math.sin(u * 3.1)), p = origin.clone().addScaledVector(f, u * len * 0.82).addScaledVector(n, a); p.y = (heightAt ? heightAt(p.x, p.z) : origin.y) + radius + lift * Math.sin(u * 3.0) * 0.3 + (i === 0 ? 0 : 0); pts.push(p); } return pts; }
+  void rnd;
+  return { group: G, tube, nozzle, tail, setPath, snakePath, radius };
 }

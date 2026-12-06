@@ -72,6 +72,8 @@ const grade = new ShaderPass({
 });
 composer.addPass(grade);
 composer.addPass(new OutputPass());
+if (Q.get('outline') === '1') { const { installOutline } = await import('./gjoutline.js'); window.OUTLINE = installOutline({ renderer, scene, cam, composer, ao, dof, W, H, Q }); }   // outline hitam (default MATI; lihat gjoutline.js)
+if (Q.get('fastaux') === '1') for (const q of [ao, dof]) { const o = q.render.bind(q); q.render = (r, ...a) => { const sa = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; o(r, ...a); r.shadowMap.autoUpdate = sa; }; }   // opsional: pass bantu GTAO/Bokeh tidak merender ulang shadow map (piksel identik, -0,6 s/frame di 1080x1920 p1)
 
 
 // ================= EPISODE 4 "BERBURU HARTA KARUN" - stage: cast, sets, props, TUNE (calm Kacaurus light) =================
@@ -126,6 +128,9 @@ const mawar = await loadChar('mawar', { scale: 1.65 }), amba = await loadChar('a
 if (!amba.setFace) amba.setFace = () => {};
 const CAST = [sat, ucup, rey, adit, budi, mawar, amba];
 const { installHands, setHand, setHandMix, handAnim, pinchPoint, tipWorld } = await import('./gjhand.js'); for (const C of CAST) installHands(C);      // tangan voxel berjari (3 Des, gjhand.js); ?nohands=1 mematikan
+{ const { installFeet } = await import('./gjfeet.js'); for (const C of CAST) installFeet(C); }      // kaki/sepatu voxel buatan sendiri (4 Des, gjfeet.js): default MATI, ?feet=1 menyalakan, ?nofeet=1 mematikan
+{ const { installArms } = await import('./gjarms.js'); for (const C of CAST) installArms(C); }      // lengan kaku (4 Des, gjarms.js): default MATI, ?arms=rigid menyalakan (juga membatasi jangkauan = panjang asli), ?noarms=1 mematikan
+if (/[?&]solid=1/.test(location.search)) { const { SOLID } = await import('./gjsolid.js'); globalThis.SOLID = SOLID; }      // ?solid=1: proksi tabrakan per frame (gjsolid.js), default MATI
 
 for (const C of CAST) { scene.add(C.root); scene.add(C.blob); C.root.visible = C.blob.visible = false; }
 const SRC = makeSource(sat);
@@ -475,7 +480,7 @@ const FOOTV = new Map(CAST.map((C) => { C.root.updateMatrixWorld(true); const sk
   for (let i = 0; i < n; i += 3) { sk.getVertexPosition(i, v); v.applyMatrix4(sk.matrixWorld); if (v.y < minY + 0.09) idx.push(i); }
   const step = Math.max(1, Math.floor(idx.length / 400)); return [C, idx.filter((_, k) => k % step === 0)]; }));
 const _fv = V3();
-function soleLow(C) { const sk = C.skinned; sk.skeleton.update(); let m = 9; for (const i of FOOTV.get(C)) { sk.getVertexPosition(i, _fv); _fv.applyMatrix4(sk.matrixWorld); if (_fv.y < m) m = _fv.y; } return m; }
+function soleLow(C) { if (C.feet) return C.feet.soleLow(); const sk = C.skinned; sk.skeleton.update(); let m = 9; for (const i of FOOTV.get(C)) { sk.getVertexPosition(i, _fv); _fv.applyMatrix4(sk.matrixWorld); if (_fv.y < m) m = _fv.y; } return m; }
 globalThis.soleLow = soleLow; globalThis.walkVf = (C) => walkVf(C);
 const GROUNDH = (x, z) => (globalThis.GROUND_OVR ? globalThis.GROUND_OVR(x, z) : x < -200 ? gYb(x, z) : gYs(x, z));      // Part 2: the forest floor of the route (p2_common.js)
 const AIRCLIP = new Set(['cheer', 'jump', 'jump_down', 'fall', 'flip', 'dive', 'climb', 'run_upstairs']);
@@ -1425,7 +1430,7 @@ window.DURATION = DURATION;
 function stage(t) { hideAll(); OVER.length = 0; for (const f of RESETS) f(); STATE.flash = STATE.black = STATE.whip = 0; STATE.full = null;
   const S = sceneAt(t); if (S !== CUR) { CUR = S; if (S.setup) S.setup(); } const c = camera(t, S); mood(t, S, c); return { S, c }; }
 window.frame = async (t) => {
-  const { S, c } = stage(t); S.perform(t, c);
+  const { S, c } = stage(t); S.perform(t, c); if (globalThis.SOLID) globalThis.SOLID.solve(CAST.filter((C) => C.root.visible));
   LV.update(t); BER.update(t); SITE.update(t);
   grade.uniforms.flash.value = STATE.flash; whip.uniforms.amt.value = STATE.whip;
   if (STATE.full) { og.clearRect(0, 0, W, H); STATE.full(og, t); }
@@ -1434,7 +1439,7 @@ window.frame = async (t) => {
   return out.toDataURL('image/jpeg', 0.92);
 };
 // ---- QA (no rendering): pose a time, scan for camera inside geometry / in a head / actors walking through walls / Mawar's hat brim through things ----
-window.pose = (t) => { const { S, c } = stage(t); S.perform(t, c); LV.update(t); BER.update(t); SITE.update(t); scene.updateMatrixWorld(true); cam.updateMatrixWorld(true); return S.id; };
+window.pose = (t) => { const { S, c } = stage(t); S.perform(t, c); if (globalThis.SOLID) globalThis.SOLID.solve(CAST.filter((C) => C.root.visible)); LV.update(t); BER.update(t); SITE.update(t); scene.updateMatrixWorld(true); cam.updateMatrixWorld(true); return S.id; };
 // Mawar's hat brim: 8 outermost hat vertices expressed in the Head bone frame (measured once at the bind pose)
 const HAT = (() => { restInfo(mawar); mawar.root.position.set(0, 0, 0); mawar.root.rotation.set(0, 0, 0); resetPose(mawar); mawar.root.updateMatrixWorld(true); mawar.skinned.skeleton.update();
   const sk = mawar.skinned, p = sk.geometry.attributes.position, head = mawar.bones.Head, v = V3(), pts = [], hy = wpos(mawar, 'Head').y + 0.05; let best = new Array(8).fill(null), br = new Array(8).fill(0);

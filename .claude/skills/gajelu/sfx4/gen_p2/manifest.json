@@ -1,0 +1,123 @@
+{
+ "theme": null,
+ "format": "wav",
+ "formats": [
+  "wav"
+ ],
+ "sounds": [
+  {
+   "name": "p2_bam_creak",
+   "file": "p2_bam_creak.wav",
+   "files": [
+    "p2_bam_creak.wav"
+   ],
+   "sound": "door/creak",
+   "dur_s": 3.022,
+   "lufs_max": -15.8,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 3,
+    "recording": "recording 1 of 3"
+   }
+  },
+  {
+   "name": "p2_bam_knock",
+   "file": "p2_bam_knock.wav",
+   "files": [
+    "p2_bam_knock.wav"
+   ],
+   "sound": "knock/door",
+   "dur_s": 0.877,
+   "lufs_max": -19.0,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "p2_clap1_1",
+   "file": "p2_clap1_1.wav",
+   "files": [
+    "p2_clap1_1.wav"
+   ],
+   "sound": "clap/hands",
+   "dur_s": 0.283,
+   "lufs_max": -19.7,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 4,
+    "of": 4,
+    "recording": "recording 4 of 4"
+   }
+  },
+  {
+   "name": "p2_clap1_2",
+   "file": "p2_clap1_2.wav",
+   "files": [
+    "p2_clap1_2.wav"
+   ],
+   "sound": "clap/hands",
+   "dur_s": 0.286,
+   "lufs_max": -20.6,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 3,
+    "of": 4,
+    "recording": "recording 3 of 4"
+   }
+  },
+  {
+   "name": "p2_clap1_3",
+   "file": "p2_clap1_3.wav",
+   "files": [
+    "p2_clap1_3.wav"
+   ],
+   "sound": "clap/hands",
+   "dur_s": 0.289,
+   "lufs_max": -19.8,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 4,
+    "of": 4,
+    "recording": "recording 4 of 4"
+   }
+  },
+  {
+   "name": "p2_clap1_4",
+   "file": "p2_clap1_4.wav",
+   "files": [
+    "p2_clap1_4.wav"
+   ],
+   "sound": "clap/hands",
+   "dur_s": 0.283,
+   "lufs_max": -20.2,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 3,
+    "of": 4,
+    "recording": "recording 3 of 4"
+   }
+  },
+  {
+   "name": "p2_hosedrop",
+   "file": "p2_hosedrop.wav",
+   "files": [
+    "p2_hosedrop.wav"
+   ],
+   "sound": "thump/soft",
+   "dur_s": 0.086,
+   "lufs_max": -22.5,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 3,
+    "of": 8,
+    "recording": "recording 3 of 8"
+   }
+  }
+ ]
+}

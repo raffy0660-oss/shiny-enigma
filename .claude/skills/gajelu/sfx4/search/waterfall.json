@@ -1,0 +1,79 @@
+{
+  "query": "waterfall",
+  "license_filter": "cc0,by,pdm",
+  "source_filter": "freesound,jamendo",
+  "results": [
+    {
+      "id": "d729d04f-ff9a-4606-ae51-ee1a282aa916",
+      "title": "Waterfall, Large, A.wav",
+      "creator": "InspectorJ",
+      "license": "by",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source": "freesound",
+      "duration_s": 10.44,
+      "audio_url": "https://cdn.freesound.org/previews/335/335992_5121236-hq.mp3",
+      "landing_url": "https://freesound.org/people/InspectorJ/sounds/335992",
+      "attribution": "\"Waterfall, Large, A.wav\" by InspectorJ is licensed under CC BY 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/4.0/."
+    },
+    {
+      "id": "0aa16e5b-8373-46c4-8820-42971318b56a",
+      "title": "Waterfall, Small, A.wav",
+      "creator": "InspectorJ",
+      "license": "by",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source": "freesound",
+      "duration_s": 54.49,
+      "audio_url": "https://cdn.freesound.org/previews/365/365915_5121236-hq.mp3",
+      "landing_url": "https://freesound.org/people/InspectorJ/sounds/365915",
+      "attribution": "\"Waterfall, Small, A.wav\" by InspectorJ is licensed under CC BY 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/4.0/."
+    },
+    {
+      "id": "58018390-d66b-4c35-b437-7b0b94672d7e",
+      "title": "Huge Waterfall",
+      "creator": "deleted_user_7146007",
+      "license": "cc0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "freesound",
+      "duration_s": 25.58,
+      "audio_url": "https://cdn.freesound.org/previews/383/383732_7146007-hq.mp3",
+      "landing_url": "https://freesound.org/people/deleted_user_7146007/sounds/383732",
+      "attribution": "\"Huge Waterfall\" by deleted_user_7146007 is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/."
+    },
+    {
+      "id": "c757fd8e-f05b-4d73-bc6b-2929bf936397",
+      "title": "Waterfall",
+      "creator": "nsmusic",
+      "license": "cc0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "freesound",
+      "duration_s": 63.96,
+      "audio_url": "https://cdn.freesound.org/previews/321/321886_252156-hq.mp3",
+      "landing_url": "https://freesound.org/people/nsmusic/sounds/321886",
+      "attribution": "\"Waterfall\" by nsmusic is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/."
+    },
+    {
+      "id": "ee26801a-fafa-4aae-8f91-3906a3e230f4",
+      "title": "river + waterfall 2 .WAV",
+      "creator": "Ninafoletti",
+      "license": "by",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source": "freesound",
+      "duration_s": 27.25,
+      "audio_url": "https://cdn.freesound.org/previews/250/250770_4139664-hq.mp3",
+      "landing_url": "https://freesound.org/people/Ninafoletti/sounds/250770",
+      "attribution": "\"river + waterfall 2 .WAV\" by Ninafoletti is licensed under CC BY 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/4.0/."
+    },
+    {
+      "id": "fd041725-16f8-42a3-a8d8-a965005d2d57",
+      "title": "Waterfall",
+      "creator": "Fabrizio84",
+      "license": "cc0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "freesound",
+      "duration_s": 378.48,
+      "audio_url": "https://cdn.freesound.org/previews/458/458711_2841496-hq.mp3",
+      "landing_url": "https://freesound.org/people/Fabrizio84/sounds/458711",
+      "attribution": "\"Waterfall\" by Fabrizio84 is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/."
+    }
+  ]
+}

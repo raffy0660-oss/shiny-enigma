@@ -978,7 +978,8 @@ function clearing(t) {
 // Dua panggung: A (0-54.9 s) jalur setapak di tepi saluran air tua (z ~ 43 -> gerbang z 30.5) ; B (58.1 s ->) tepi kolam di depan air terjun (z ~ 10.5). Kamera selalu di sisi +z (matahari di belakang kamera: wajah tersinari).
 // Cahaya: timeOfDay(t) dari gjforest.js (pagi -> siang -> sore, PEAK golden hour di 54.86 s). Kamera TENANG (butir 21): shot panjang, statis atau zoom pelan (fov) 1,2-1,8 %/s, tanpa pan cepat/jolt/shake.
 // ---- P3 SMOOTH (5 Des): paket anti-pop gerak (tools/ep4/smooth.js mengukur). Semua fungsi murni dari t (render paralel aman). Part 1-2 TIDAK memakai (flag hanya di sini).
-globalThis.IK_ITER = 16;          // gjinteract.reachPalm: iterasi IK lebih banyak + redaman 0,4 (telapak tak meleset acak dari pose klip yang jauh)
+globalThis.IK_ITER = 32; globalThis.IK_G0 = 0.5; globalThis.IK_DESC = 0;          // gjinteract.reachPalm: iterasi IK lebih banyak + redaman 0,4 (telapak tak meleset acak dari pose klip yang jauh)
+globalThis.ARMS_NOLIMIT = 1;        // gjinteract.limitArm: batas puntir bahu +-80 menjepit lalu MELOMPAT tanda di +-180 (Upperarm 157 derajat dalam 1 frame: Mawar 96.96/97.33/98.21/99.92 s, Adit, Satria): dimatikan
 globalThis.WALK_SMOOTH = 1;       // _ep4_b.walkTab: laju fase klip jalan minimal 40% rata-rata (tabel kaki lama punya plato -> kaki melompat 0,3-0,5 m dalam 1 frame)
 globalThis.SOFT_LOOK = 1;         // gjinteract.lookAtPoint: batas yaw/pitch lunak (tanh) + memudar saat target di belakang (dulu +70 <-> -70 dalam 1 frame)
 globalThis.P3_POSEFILTER = 1;     // _ep4_z: pose akhir = rata-rata berbobot 1-4-6-4-1 dari t-2/24..t+2/24 (?pf=0 mematikan untuk A/B)
@@ -987,7 +988,17 @@ const { RoundedBoxGeometry } = await import('three/addons/geometries/RoundedBoxG
 const FPR = EP4P, PHI = Math.PI;
 const TF = 191.34;                                 // saat rana: semua membeku (foto)
 const e01 = (x) => { const k = cl(x); return k * k * (3 - 2 * k); };
-const pls = (a, b, t, r = 0.4) => ss(a, a + r, t) * (1 - ss(b - r, b, t));      // ramp halus (0,4 s) naik-turun
+const pls = (a, b, t, r = 0.4) => (globalThis.__gk = ss(a, a + r, t) * (1 - ss(b - r, b, t)));      // ramp halus (0,4 s) naik-turun; nilai terakhir disimpan di __gk = bobot gestur yang sedang dipanggil
+// ANTI-LONCAT LENGAN (6 Des 2026, popscan): gestur IK (pointAt/shrug/armsCrossed/handsOnHips/clap/hand) dulu menimpa pose klip PENUH begitu k > 0.01 -> lengan meloncat 200-900 px dalam 1 frame
+// di awal/akhir tiap jendela gestur. Sekarang rotasi tulang lengan di-slerp dari pose klip ke hasil IK dengan bobot halus gw(k) = ss(0, 0.8, k) (blend ~0,25-0,45 s mengikuti ramp pls), seperti handBlend.
+const gw3 = (k) => ss(0.0, 0.8, k), ARMB3 = (C) => ['L_', 'R_'].flatMap((P) => ['Upperarm', 'Forearm', 'Hand'].map((x) => C.bones[P + x]).filter(Boolean));
+function blended3(fn) { return function (C, ...a) { const w = gw3(globalThis.__gk ?? 1); if (w >= 0.999) return fn(C, ...a); const bs = ARMB3(C), q0 = bs.map((b) => b.quaternion.clone()); const r = fn(C, ...a);
+  if (w > 0.002) { for (let i = 0; i < bs.length; i++) { const qi = bs[i].quaternion.clone(); bs[i].quaternion.copy(q0[i]).slerp(qi, w); } } else for (let i = 0; i < bs.length; i++) bs[i].quaternion.copy(q0[i]); C.root.updateMatrixWorld(true); return r; }; }
+// POLE SEJAJAR (popscan): pole siku yang hampir sejajar dengan arah target membalik siku 100+ derajat per frame (Satria shrug 2.9/3.1/3.4 s, Mawar 98.7 s, Adit 30-32 s, dst).
+// Diperbaiki di sumber: jrig.ik mencampur pole ke arah 'siku ke belakang' (globalThis.__IK_F = depan badan) bila sudut < 30 derajat; arm() (acting helper) dan reachPalm mengisi __IK_F.
+arm = function (C, P, target, pf, pl, pu) { const { f, l } = basis(C), sh = wpos(C, P + 'Upperarm'); globalThis.__IK_F = f;
+  ik(B(C, P + 'Upperarm'), B(C, P + 'Forearm'), B(C, P + 'Hand'), target, sh.clone().addScaledVector(f, pf).addScaledVector(l, pl).add(V3(0, pu, 0))); globalThis.__IK_F = null; if (globalThis.IK_DBG) globalThis.IK_DBG.push([C.name, P, 0, 0, false, globalThis.IK_STK ? new Error().stack.split('\n').slice(2, 7).join('|') : '', B(C, P + 'Upperarm').quaternion.toArray(), 'arm']); };
+pointAt = blended3(pointAt); shrug = blended3(shrug); armsCrossed = blended3(armsCrossed); handsOnHips = blended3(handsOnHips); clap = blended3(clap);
 const exOf = (list, t) => { for (const [u, v] of list) if (t < u) return v; return list[list.length - 1][1]; };      // [[sampai, nilai], ...]
 
 // ---------------- 0. dunia: sembunyikan kampung, bangun hutan + air terjun ----------------
@@ -1193,9 +1204,26 @@ function gazeOf(n, t) { const N = 12, win = t >= 58.14 ? 0.9 : 0.5; let tg = nul
 // filter pose (fungsi murni dari t): evalAt(t) memposekan SELURUH panggung (stage+perform+solve) dan mengembalikan {S,c}; sampel t+-1,2 frame di-blend 1-4-6-4-1 ke pose t (bone quaternion, Hip, root)
 const PF_CACHE = new Map();
 function p3Snap(cast) { return cast.map((C) => { const q = []; for (const k in C.bones) q.push(C.bones[k].quaternion.clone()); return { vis: !!C.root.visible, p: C.root.position.clone(), r: C.root.quaternion.clone(), q, hip: C.bones.Hip ? C.bones.Hip.position.clone() : null }; }); }
+// PENSTABIL LANGKAH LENGAN (popscan 6 Des): sisa diskontinuitas IK (lengan loncat > 50 derajat antar dua frame di zona dekat bahu, cabang solusi berpindah) tidak bisa dibuang tanpa blend.
+// Murni fungsi dari t (jendela t +- 6 frame dari pose mentah, tanpa state): bila satu lengan punya langkah > 50 derajat antara dua sampel berurutan, lengan di-crossfade (smoothstep) dari pose sebelum-langkah
+// ke pose sesudah-langkah selama +-5 frame (0,42 s) berpusat di langkah itu; pose sebelum/sesudah ditahan di sisi masing-masing. Lebih dari satu langkah -> rata-rata Gauss jendela penuh.
+const ARM_STEP_DEG = 32, ARM_BONES = ['Upperarm', 'Forearm', 'Hand'];
+function armDestep3(C, ci, nm, cur, wide) {
+  for (const P of ['L_', 'R_']) { const ids = ARM_BONES.map((b) => nm.indexOf(P + b)); if (ids.some((i) => i < 0)) continue;
+    const seq = []; let ok = true; for (let k = -6; k <= 6; k++) { if (k === 0) { seq.push(cur); continue; } const w = wide.find((x) => x.k === k); if (!w || !w.s || !w.s[ci].vis) { seq.push(null); } else seq.push(w.s[ci]); }
+    if (!cur.vis) continue; const at0 = 6; const get = (j) => { const x = seq[j]; return x ? ids.map((i) => x.q[i]) : null; };
+    const ang = (a, b) => { let m = 0; for (let i = 0; i < a.length; i++) m = Math.max(m, 2 * Math.acos(Math.min(1, Math.abs(a[i].dot(b[i]))))); return m * 180 / Math.PI; };
+    const steps = []; for (let j = 0; j < 12; j++) { const a = get(j), b = get(j + 1); if (a && b && ang(a, b) > ARM_STEP_DEG) steps.push(j); }
+    if (!steps.length) continue; const bs = ids.map((i) => C.bones[nm[i]]); let out;
+    if (steps.length === 1) { const j = steps[0] - at0, H = 5, u = (0 - (j + 0.5) + H) / (2 * H), w = Math.min(1, Math.max(0, u)), ws = w * w * (3 - 2 * w), A = get(at0 + Math.min(0, j)), B = get(at0 + Math.max(0, j + 1)); if (!A || !B) continue; out = A.map((q, i) => q.clone().slerp(B[i], ws)); }
+    else { out = ARM_BONES.map((_, bi) => { let x = 0, y = 0, z = 0, w = 0, ref = null; for (let j = 0; j < 13; j++) { const g = get(j); if (!g) continue; const q = g[bi], wt = Math.exp(-0.5 * Math.pow((j - at0) / 2.5, 2)); if (!ref) ref = q; const sg = q.dot(ref) < 0 ? -1 : 1; x += sg * q.x * wt; y += sg * q.y * wt; z += sg * q.z * wt; w += sg * q.w * wt; } return new THREE.Quaternion(x, y, z, w).normalize(); }); }
+    bs.forEach((b, i) => b.quaternion.copy(out[i])); }
+}
 globalThis.P3_FILTER = (t, evalAt, cast) => {
   const W = (Q.get('pfw') || globalThis.P3_PF_W || '1,4,6,4,1').toString().split(',').map(Number), WC = W[2], samp = [], FR = 24, key = (x) => Math.round(x * FR * 1000);
-  for (let k = -2; k <= 2; k++) { if (k === 0) continue; const tk = t + k / FR; if (tk < 0 || tk > DURATION) continue; const ky = key(tk); let sn = PF_CACHE.get(ky); if (!sn) { evalAt(tk); sn = p3Snap(cast); PF_CACHE.set(ky, sn); if (PF_CACHE.size > 40) PF_CACHE.delete(PF_CACHE.keys().next().value); } samp.push({ w: W[k + 2], s: sn }); }
+  const RW = 6, wide = [];       // jendela lebar untuk penstabil langkah lengan (lihat armDestep3)
+  for (let k = -RW; k <= RW; k++) { if (k === 0) continue; const tk = t + k / FR; if (tk < 0 || tk > DURATION) { wide.push({ k, s: null }); continue; } const ky = key(tk); let sn = PF_CACHE.get(ky); if (!sn) { evalAt(tk); sn = p3Snap(cast); PF_CACHE.set(ky, sn); if (PF_CACHE.size > 60) PF_CACHE.delete(PF_CACHE.keys().next().value); } wide.push({ k, s: sn }); }
+  for (let k = -2; k <= 2; k++) { if (k === 0) continue; const tk = t + k / FR; if (tk < 0 || tk > DURATION) continue; const ky = key(tk); let sn = PF_CACHE.get(ky); if (!sn) { evalAt(tk); sn = p3Snap(cast); PF_CACHE.set(ky, sn); if (PF_CACHE.size > 60) PF_CACHE.delete(PF_CACHE.keys().next().value); } samp.push({ w: W[k + 2], s: sn }); }
   const res = evalAt(t), cur = p3Snap(cast), names = (C) => Object.keys(C.bones);
   cast.forEach((C, ci) => { const c = cur[ci]; if (!c.vis) return; const use = samp.filter((x) => x.s[ci].vis && x.s[ci].p.distanceTo(c.p) < 0.5); if (!use.length) return;
     const wsum = WC + use.reduce((a, x) => a + x.w, 0), P = c.p.clone().multiplyScalar(WC / wsum); for (const x of use) P.addScaledVector(x.s[ci].p, x.w / wsum);
@@ -1205,6 +1233,7 @@ globalThis.P3_FILTER = (t, evalAt, cast) => {
       return new THREE.Quaternion(x, y, z, w).normalize(); };
     C.root.position.copy(P); C.root.quaternion.copy(avgQ((s) => s.r)); names(C).forEach((k, bi) => C.bones[k].quaternion.copy(avgQ((s) => s.q[bi])));
     if (C.bones.Hip && c.hip) { const h = c.hip.clone().multiplyScalar(WC / wsum); for (const u of use) h.addScaledVector(u.s[ci].hip, u.w / wsum); C.bones.Hip.position.copy(h); }
+    armDestep3(C, ci, names(C), c, wide);
     C.root.updateMatrixWorld(true); if (C.blob && C.blob.visible && C.bones.L_Foot) { const a = wpos(C, 'L_Foot'), b = wpos(C, 'R_Foot'); C.blob.position.x = (a.x + b.x) / 2; C.blob.position.z = (a.z + b.z) / 2 + 0.02; } });
   return res; };
 // ---------------- 7. aktor per frame ----------------
@@ -1222,6 +1251,7 @@ function crouch3(C, d) { C.root.updateMatrixWorld(true); const Ps = ['L_', 'R_']
   Ps.forEach((P, i) => { const fb = B(C, P + 'Foot'); fb.parent.updateMatrixWorld(true); const pq = fb.parent.getWorldQuaternion(new THREE.Quaternion()); fb.quaternion.copy(pq.invert().multiply(fq[i])); }); C.root.updateMatrixWorld(true); }      // telapak tetap rata
 let STG = {};
 function world3(t, c) {
+  const hand = (C, P, tgt, o = {}) => handBlend(C, P, tgt, gw3(globalThis.__gk ?? 1), o);       // gestur langsung: bobot dari ramp pls terakhir (lihat blended3)
   const tt = Math.min(t, TF); globalThis.__t3 = tt;
   CH3.update(tt); PSTONE.visible = tt < 44; { const sk = clamp3((tt - 5.4) / 3.0); PSTONE.userData.soil.scale.set(1.5 * (1 - 0.92 * sk), 0.22 * (1 - 0.85 * sk), 1.1 * (1 - 0.92 * sk)); }
   const showB = !(tt >= 54.86 && tt < 58.14);        // shot reveal: hanya pemandangan (kelompok berpindah ke tepi kolam di balik potongan)
@@ -1281,11 +1311,11 @@ function world3(t, c) {
     const sj = pls(162.6, 165.6, tt, 0.6); if (sj > 0.01) { reachK(sat, 'R_', chest3(sat, 0.34, -0.2, 0.15), sj); const sw2 = pls(163.6, 166.6, tt); if (sw2 > 0.01) pointAt(sat, 'L_', V3(0, 4.0, 0)); } }
   // ---------- S9 foto: Satria mengambil kamera, memasang di tripod, atur; Reyhan berpose, Mawar mencari posisi, Budi ke tengah, Ucup ke sisi Satria ----------
   // reachCur = tangan menuju target DARI posisi telapak klip saat ini (tanpa lompat dari lengan klip lari ke IK)
-  const reachCur = (C, P, tgt, k, n = V3(0, 1, 0)) => { if (k > 0.02) { const cur = wpos(C, P + 'Palm'); hand(C, P, cur.lerp(tgt, k), { n }); } };
+  const reachCur = (C, P, tgt, k, n = V3(0, 1, 0)) => { if (k > 0.02) { const cur = wpos(C, P + 'Palm'); handBlend(C, P, cur.lerp(tgt, k), ss(0.02, 0.45, k), { n }); } };
   { const tg = e01((tt - 168.0) / 0.7); CAMP.userData.led.visible = tt < 191.34 ? (Math.floor(tt * (tt > 187 ? 6 : 2.5)) % 2 === 0) : true;
     TRIPOD.visible = tt >= 166.8; const ct = TRIP.clone().add(V3(0, TRIPH + 0.075, 0));
     if (tt >= 164.6 && tt < 168.9) { const pk = e01((tt - 164.6) / 0.5);
-      if (tt < 167.6) { reachK(sat, 'R_', chest3(sat, 0.3, -0.18, 0.04), pls(164.6, 168.3, tt, 0.4)); setHand(sat, 'R_', 'genggam-gagang', 1, { r: 0.05 }); }
+      if (tt < 168.35) { reachK(sat, 'R_', chest3(sat, 0.3, -0.18, 0.04), pls(164.6, 168.3, tt, 0.4)); setHand(sat, 'R_', 'genggam-gagang', 1, { r: 0.05 }); }
       const pal = wpos(sat, 'R_Palm'); CAMP.visible = true; const hp = pal.clone().add(V3(0, 0.02, 0)), put = tg;
       CAMP.position.copy(hp.lerp(ct, put)); CAMP.scale.setScalar(Math.max(0.01, pk) * 1.0); CAMP.quaternion.copy(upQ3(lerpYaw(yawOf('sat', tt) + 0.3, PHI, put))); }
     if (tt >= 168.9) { CAMP.visible = true; CAMP.position.copy(ct); CAMP.scale.setScalar(1); CAMP.quaternion.copy(upQ3(PHI)); }
@@ -1454,11 +1484,14 @@ function PICK(C, n, o, t) { const { P = 'R_', prop: pk, G, G2 = G, a, b, c, d, e
   let tg, k = 1; if (t < b) tg = P0.clone().lerp(Gt, e01((t - a) / (b - a))); else if (t < c) tg = Gt.clone().lerp(Hh, e01((t - b) / (c - b))); else if (t < d) tg = Hh.clone().add(V3(0, wob * Math.sin((t - c) * 5), 0)); else if (t < e) tg = Hh.clone().lerp(G2t, e01((t - d) / (e - d))); else tg = G2t.clone().lerp(P0, e01((t - e) / (f - e)));
   const bd = bend * (ss(a, b, t) * (1 - ss(b, c, t)) + (rel === 'keep' ? 0 : ss(d, e, t) * (1 - ss(e, f, t)))); if (bd > 0.01) leanSpine(C, basis(C).f, bd);
   handBlend(C, P, tg, ss(a - 0.05, a + 0.45, t) * (1 - ss(f - 0.4, f + 0.05, t)), { n: V3(0, 1, 0) }); setHand(C, P, 'genggam-gagang', ss(b - 0.1, b + 0.2, t) * (1 - ss(e - 0.1, e + 0.1, t)), { r: 0.04 });
-  const held = t >= b && t < e || (rel === 'keep' && t >= b && t < f); pr.visible = true; pr.scale.setScalar(1);
-  if (held) { pr.position.copy(wpos(C, P + 'Palm')).add(V3(0, 0.035, 0)); pr.quaternion.copy(upQ3(yawOf(n, t))); }
-  else if (t < b) { pr.position.copy(Gt).add(V3(0, -0.04, 0)); pr.quaternion.identity(); }
-  else if (rel === 'drop') { const u = cl((t - e) / 0.45); pr.position.copy(wpos(C, P + 'Palm')).lerp(G2t.clone().add(V3(0, -0.04, 0)), u * u); pr.quaternion.identity(); }
-  else { pr.position.copy(G2t).add(V3(0, -0.04, 0)); pr.quaternion.identity(); }
+  pr.visible = true; pr.scale.setScalar(1);
+  // PICK: benda dulu MELOMPAT dari tanah ke telapak tepat di t=b (dan telapak ke tempat taruh di t=e): telapak lengan chibi tak sampai di tanah (galat jangkauan 10-40 cm) -> loncat 500+ px. Sekarang posisi+arah di-blend halus (0,3 s) di kedua batas.
+  const palmP = () => wpos(C, P + 'Palm').add(V3(0, 0.035, 0)), gP = Gt.clone().add(V3(0, -0.04, 0)), g2P = G2t.clone().add(V3(0, -0.04, 0)), qH = () => upQ3(yawOf(n, t)), qI = new THREE.Quaternion();
+  if (t < b - 0.12) { pr.position.copy(gP); pr.quaternion.identity(); }
+  else if (t < b + 0.2) { const u = ss(b - 0.12, b + 0.2, t); pr.position.copy(gP).lerp(palmP(), u); pr.quaternion.copy(qI).slerp(qH(), u); }
+  else if (rel === 'keep' || t < e - 0.1) { pr.position.copy(palmP()); pr.quaternion.copy(qH()); }
+  else if (rel === 'drop') { if (t < e) { pr.position.copy(palmP()); pr.quaternion.copy(qH()); } else { const u = cl((t - e) / 0.45); pr.position.copy(palmP()).lerp(g2P, u * u); pr.quaternion.copy(qH()).slerp(qI, ss(0, 0.45, t - e)); } }
+  else { const u = ss(e - 0.1, e + 0.25, t); pr.position.copy(palmP()).lerp(g2P, u); pr.quaternion.copy(qH()).slerp(qI, u); }
   return true; }
 
 // ---- jadwal aksi benda + jalan-jalan (detik VO, tanpa menggeser VO) ----
@@ -1629,7 +1662,7 @@ scn({ id: 'p3_s10', t0: PO.tcu, t1: 196.21, indoor: false, segs: [SEG10], perfor
 
 // ================= EP4 frame loop + QA =================
 let CUR = null; const STATE = { flash: 0, black: 0, whip: 0, full: null };
-window.EP4_SCENES = SCENES; Object.assign(globalThis, { dof, sat, ucup, rey, adit, budi, mawar, amba, LV, BER, BB, MAPH, SITE, WF, LVD, SHOVELS, XMARK, DIG, BG, cam, wpos, THREE_: THREE, TUNE, PARTS });
+window.EP4_SCENES = SCENES; Object.assign(globalThis, { dof, sat, ucup, rey, adit, budi, mawar, amba, LV, BER, BB, MAPH, SITE, WF, LVD, SHOVELS, XMARK, DIG, BG, cam, wpos, THREE_: THREE, TUNE, PARTS, PROPS_REF: [...PROPS, ...STAGE_PROPS] });
 window.DURATION = DURATION;
 function stage(t) { hideAll(); OVER.length = 0; for (const f of RESETS) f(); STATE.flash = STATE.black = STATE.whip = 0; STATE.full = null;
   const S = sceneAt(t); if (S !== CUR) { CUR = S; if (S.setup) S.setup(); } const c = camera(t, S); mood(t, S, c); return { S, c }; }
