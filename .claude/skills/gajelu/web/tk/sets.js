@@ -23,7 +23,15 @@ function lieSide(C, t, o = {}) {
   const h = wpos(C, 'Head'); C.root.position.add(L.head.clone().sub(h)); C.root.updateMatrixWorld(true);
   return L;
 }
+// kepala diputar pada SUMBU ATAS KEPALA (sumbu Y lokal tulang Head, di dunia = sumbu atas tubuh yang berbaring) sampai wajah (+Z lokal Head) menghadap titik target
+const HEADAX = new Map(); function headAxes(C) { if (HEADAX.has(C)) return HEADAX.get(C); const p = C.root.position.clone(), r = C.root.rotation.clone(); resetPose(C); C.root.position.set(0, 0, 0); C.root.rotation.set(0, 0, 0); C.root.updateMatrixWorld(true); const q0 = C.bones.Head.getWorldQuaternion(new THREE.Quaternion()).invert();
+  const ax = { f: V3(0, 0, 1).applyQuaternion(q0), u: V3(0, 1, 0).applyQuaternion(q0) }; C.root.position.copy(p); C.root.rotation.copy(r); C.root.updateMatrixWorld(true); HEADAX.set(C, ax); return ax; }
+headAxes(sat);
+function faceToward(C, target, w = 1) { C.root.updateMatrixWorld(true); const hb = C.bones.Head, ax = headAxes(C), q = hb.getWorldQuaternion(new THREE.Quaternion()), A = ax.u.clone().applyQuaternion(q).normalize(), cur = ax.f.clone().applyQuaternion(q), hp = wpos(C, 'Head'), tg = target.clone().sub(hp).normalize();
+  const pc = cur.clone().addScaledVector(A, -cur.dot(A)).normalize(), pt = tg.clone().addScaledVector(A, -tg.dot(A)).normalize(), ang = Math.atan2(A.dot(V3().crossVectors(pc, pt)), pc.dot(pt)); rotWorld(hb, A, ang * w); C.root.updateMatrixWorld(true); }
+globalThis.faceToward = faceToward;
 function lieHold(C, t, L, { phone = true, thumbOn = true, rest = false } = {}) {
+  if (Q.get('ft') === '1') faceToward(C, wpos(C, 'Head').add(L.phoneOff), 1);      // wajah menghadap HP/kamera (bukan ke langit-langit)
   const face = wpos(C, 'Head').add(V3(0, 0, -0.10)), phoneP = face.clone().add(L.phoneOff), n = face.clone().sub(phoneP).normalize();
   // tangan kiri (di bawah): menumpu di bawah bantal, di depan dada
   const lt = wpos(C, 'Head').add(V3(0.1, -0.13, 0.12)); hand(C, 'L_', lt, { n: V3(0, 1, 0) });
