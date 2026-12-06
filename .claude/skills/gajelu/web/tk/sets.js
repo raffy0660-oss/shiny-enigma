@@ -1,0 +1,138 @@
+// ================= EP1 sets (sementara: kamar + laptop + HP) =================
+const TKM = await import('./gjterkenal.js'); globalThis.TKAPI = TKM;
+const KP = V3(300, 0, 0);      // kamar Satria (bingkai lokal: lantai y=0, x -2.2..2.2, z -1.9..1.9; sisi kamera +z)
+const KM = TKM.buildKamar({ night: true, lampOn: false, closed: false }); KM.group.position.copy(KP); scene.add(KM.group); KM.setCutaway(true);
+const LAP = TKM.buildLaptop({ open: 1.85 }); LAP.group.position.copy(KM.anchors.laptop); KM.group.add(LAP.group); LAP.showCharger(true);
+const PH = TKM.buildPhone({}); await PH.ready(); scene.add(PH.group);
+const KW = (x = 0, y = 0, z = 0) => V3(300 + x, y, z);
+globalThis.TKUPDATE = (t) => { KM.update(t); };
+Object.assign(globalThis, { KM, LAP, PH });
+
+// ================= POSE REBAHAN MIRING (koreksi Irav 6 Des: bukan telentang; miring, kepala di bantal, satu tangan memegang HP di depan wajah) =================
+// Karakter berbaring di sisi kirinya: kepala ke dinding belakang (-z), wajah ke +x (sisi kasur / kamera), lutut menekuk (campuran klip 'sit'), batang tubuh melengkung (curl),
+// tangan kanan (sisi atas) memegang HP lewat IK + tangan bulat, tangan kiri menumpu di bawah bantal. Semua fungsi murni dari t.
+const mkBasis = (x, y, z) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
+const SIDEQ = mkBasis(V3(0, -1, 0), V3(0, 0, -1), V3(1, 0, 0));      // lokal x(kiri) -> bawah, y(atas) -> -z (kepala), z(depan) -> +x
+const LIE = { head: KW(-1.36, 0.745, -1.43), curl: 0.55, knees: 0.5, phoneOff: V3(0.15, -0.13, 0.04) };
+function lieSide(C, t, o = {}) {
+  const L = { ...LIE, ...o }; resetPose(C); C.root.visible = true; C.blob.visible = false;
+  clipPose(C, MOTIONS, 'idle', t * 0.5, {}); clipPose(C, MOTIONS, 'sit', 99, { weight: L.knees, loop: false });
+  C.root.quaternion.copy(SIDEQ); C.root.position.set(0, 0, 0); C.root.updateMatrixWorld(true);
+  const br = Math.sin(t * 1.6) * 0.012;                                  // napas halus (<= 0,3 Hz): dada naik-turun
+  rotWorld(B(C, 'Spine01'), V3(0, 1, 0), L.curl * 0.5); rotWorld(B(C, 'Spine02'), V3(0, 1, 0), L.curl * 0.5 + br); C.root.updateMatrixWorld(true);
+  const h = wpos(C, 'Head'); C.root.position.add(L.head.clone().sub(h)); C.root.updateMatrixWorld(true);
+  return L;
+}
+function lieHold(C, t, L, { phone = true, thumbOn = true, rest = false } = {}) {
+  const face = wpos(C, 'Head').add(V3(0, 0, -0.10)), phoneP = face.clone().add(L.phoneOff), n = face.clone().sub(phoneP).normalize();
+  // tangan kiri (di bawah): menumpu di bawah bantal, di depan dada
+  const lt = wpos(C, 'Head').add(V3(0.1, -0.13, 0.12)); hand(C, 'L_', lt, { n: V3(0, 1, 0) });
+  const palmT = rest ? wpos(C, 'Head').add(V3(0.12, -0.2, 0.12)) : phoneP.clone().addScaledVector(n, -0.03); hand(C, 'R_', palmT, rest ? { n: V3(0, 1, 0) } : { n });
+  if (!rest) try { setHand(C, 'R_', 'genggam-botol', 1, { r: 0.05 }); } catch (e) {}
+  C.root.updateMatrixWorld(true);
+  PH.group.visible = phone; if (phone) { PH.group.scale.setScalar(2.2); const pp = wpos(C, 'R_Palm').addScaledVector(n, 0.06), up = V3(0, 0, -1).addScaledVector(n, 0.0), zx = n.clone(), yx = up.clone().sub(zx.clone().multiplyScalar(up.dot(zx))).normalize(), xx = V3().crossVectors(yx, zx);
+    PH.group.position.copy(pp); PH.group.quaternion.copy(mkBasis(xx, yx, zx)); PH.group.updateMatrixWorld(true); PH.update(t); PH.light.intensity = 0; KM.setPhoneLight(pp.clone().addScaledVector(n, 0.12), 9.0); }
+  return { face, phoneP, n };
+}
+Object.assign(globalThis, { lieSide, lieHold, LIE, SIDEQ });
+// cahaya kamar: state (fungsi t dari scene) + peredam malam (k) untuk bulan/hemi jendela; phone = kekuatan sorot HP
+function kamarLight({ lamp = 0, phone = 0, k = 0.3, morning = 0, nightLamp = 0, deskLamp = 0, monitor = 0 } = {}) {
+  KM.setState({ lamp, phone, morning, nightLamp, deskLamp, monitor }); const dim = 1 - (1 - k) * (1 - Math.max(lamp, morning)); KM.lights.moon.intensity *= dim; KM.lights.hemi.intensity *= dim; }
+globalThis.kamarLight = kamarLight;
+
+// ================= LOKASI LAIN =================
+const mkL = (geo, mat, par, p = [0, 0, 0], r = null) => { const m = new THREE.Mesh(geo, mat); m.position.set(...p); if (r) m.rotation.set(...r); m.castShadow = m.receiveShadow = true; par.add(m); return m; };
+const stdM = (c, r = 0.8) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
+function diorama(cx, cz, groundCol, { sky = true } = {}) {
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(160, 120), new THREE.MeshStandardMaterial({ color: groundCol, roughness: 1 })); g.rotation.x = -Math.PI / 2; g.position.set(cx, -0.0, cz); g.receiveShadow = true; scene.add(g);
+  if (sky && globalThis.SKYMESH) { const sk = new THREE.Mesh(globalThis.SKYMESH.geometry, globalThis.SKYMESH.material); sk.position.set(cx, 0, cz); sk.renderOrder = -10; scene.add(sk); } return g; }
+const _G = (list) => list; globalThis.GROUND_FLOOR = (x, z) => 0;
+// ---- portal laptop -> teras ----
+const TKP = await import('./gjtk_portal.js');
+const RIG = TKP.makePortalRig(renderer, { W, H }); LAP.setTerasTexture(RIG.texture, { toneMapped: true });
+const PORTAL = { roomCam: { pos: KW(0.62, 1.42, -0.12).toArray(), tgt: KW(1.25, 0.98, -1.4).toArray(), fov: 46 }, terasCam: { pos: [-9.2, 1.75, -23.3], tgt: [-9.2, 0.95, -14.65], fov: 62 }, zPost: 0.4 };
+PORTAL.cfg = { laptop: LAP, roomCam: PORTAL.roomCam, terasCam: PORTAL.terasCam, zPost: PORTAL.zPost };
+// ---- teras: tokoh berdiri di teras kuning (rumah hero; pagar disembunyikan di _tk_a) ----
+{ const EP = await import('./gjep4props.js'); await EP.ensureEp4Fonts(); const D = EP.dressTeras(HERO.satria, { w: 9.8, d: 8 }); globalThis.TDRESS = D.group; }
+const TSP = { sat: [-9.2, -14.45], ucup: [-10.0, -14.95], rey: [-10.95, -14.5], adit: [-8.4, -14.95], budi: [-7.55, -14.5], mawar: [-6.55, -14.95] };
+const TPOS = (n) => V3(TSP[n][0], 0, TSP[n][1]);
+// ---- kebun pisang (puisi) di (-300,0,0) ----
+const PSG = V3(-300, 0, 0); diorama(-300, 0, '#8fae62');
+const BANANAS = []; for (const [x, z, s, r] of [[-2.2, -3.0, 0.62, 0.3], [0.0, -3.7, 0.7, 1.4], [2.3, -3.1, 0.6, 2.2], [-4.2, -4.6, 0.7, 0.8], [4.0, -4.7, 0.66, 3.0], [-1.2, -6.5, 0.7, 2.0], [1.6, -6.8, 0.66, 4.0]]) { const B = TKM.buildBananaTree({}); B.group.position.set(-300 + x, 0, z); B.group.rotation.y = r; B.group.scale.setScalar(s); scene.add(B.group); BANANAS.push(B); }
+{ const jobs = []; for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2 + 0.4, r = 22 + (i * 7) % 9; jobs.push(tripoProp(scene, i % 3 ? 'pohon_gede' : 'pohon_kelapa', [-300 + Math.cos(a) * r, 0, Math.sin(a) * r], a * 2, i % 3 ? 6 : 8)); } await Promise.all(jobs); }
+const STOOLS = [0, 1].map((i) => { const s = new THREE.Group(); const c = ['#d96f5a', '#5f93b8'][i]; mkL(new THREE.CylinderGeometry(0.2, 0.2, 0.04, 20), stdM(c, 0.5), s, [0, 0.43, 0]); for (let k = 0; k < 4; k++) mkL(new THREE.CylinderGeometry(0.02, 0.016, 0.42, 6), stdM(c, 0.5), s, [Math.cos(k * 1.57 + 0.78) * 0.13, 0.21, Math.sin(k * 1.57 + 0.78) * 0.13]); scene.add(s); s.visible = false; return s; });
+// kamera perekam di tripod: ponsel gelap + LED REC (fisik), dipakai puisi / mi / halaman malam
+function buildRecCam() { const g = new THREE.Group(), m = stdM('#2d3036', 0.6); for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.5; mkL(new THREE.CylinderGeometry(0.012, 0.016, 0.95, 6), m, g, [Math.cos(a) * 0.12, 0.47, Math.sin(a) * 0.12], null).quaternion.setFromUnitVectors(V3(0, 1, 0), V3(-Math.cos(a) * 0.2, 0.95, -Math.sin(a) * 0.2).normalize()); }
+  mkL(new THREE.CylinderGeometry(0.035, 0.035, 0.05, 10), m, g, [0, 0.96, 0]); const ph = new THREE.Group(); ph.position.set(0, 1.12, 0); g.add(ph); mkL(new RoundedBoxGeometry(0.17, 0.34, 0.03, 2, 0.02), stdM('#15161c', 0.3), ph);
+  const scr = mkL(new THREE.PlaneGeometry(0.15, 0.32), new THREE.MeshBasicMaterial({ color: '#0a0b10', toneMapped: false }), ph, [0, 0, -0.0165]); scr.rotation.y = Math.PI;
+  const led = mkL(new THREE.SphereGeometry(0.03, 10, 8), new THREE.MeshBasicMaterial({ color: '#ff2a22', toneMapped: false }), ph, [0.05, 0.14, -0.022]); const lens = mkL(new THREE.CylinderGeometry(0.03, 0.03, 0.02, 14), stdM('#101018', 0.2), ph, [0, 0.1, 0.02], [Math.PI / 2, 0, 0]); lens.visible = true;
+  const ll = new THREE.PointLight('#ff3a2a', 0, 1.2, 2); ll.position.set(0.05, 0.14, -0.06); ph.add(ll); g.userData = { led, ll, ph }; g.visible = false; scene.add(g); return g; }
+const { RoundedBoxGeometry } = await import('three/addons/geometries/RoundedBoxGeometry.js');
+const RECS = [buildRecCam(), buildRecCam()]; RECS.forEach((r) => PROPS.push(r));
+// ---- dapur (mi) di (300,0,-90) ----
+const { buildKitchen } = await import('./gjrooms.js');
+const KTP = V3(300, 0, -90), KTW = (x = 0, y = 0, z = 0) => V3(300 + x, y, -90 + z);
+const KIT = buildKitchen(); KIT.group.position.copy(KTP); scene.add(KIT.group);
+const KOM = TKM.buildKompor({}); KOM.group.position.copy(KTW(0.35, 0, 0.05)); scene.add(KOM.group);
+const FIRE = new THREE.PointLight('#ff8a2a', 0, 7, 1.6); FIRE.castShadow = true; FIRE.shadow.mapSize.set(1024, 1024); FIRE.shadow.bias = -0.0008; FIRE.shadow.radius = 4; scene.add(FIRE);
+const FIRE2 = new THREE.PointLight('#ffb15a', 0, 4, 2); scene.add(FIRE2);       // pengisi hangat kecil dari sisi (rim oranye di pipi/rambut)
+const flick = (t) => 1 + 0.07 * Math.sin(t * 25.8) + 0.05 * Math.sin(t * 39.7 + 1.3) + 0.04 * Math.sin(t * 13.9 + 2.1);      // 4,1 / 6,3 / 2,2 Hz: jumlah sinus tak periodik (deterministik)
+function fireAt(t, k) { const p = KOM.group.localToWorld(V3(-0.1, 0.99, 0.0)); FIRE.position.copy(p); FIRE.position.y += 0.1 * k; FIRE.intensity = k > 0.02 ? (3.5 + 12.0 * k) * flick(t) : 0; FIRE2.position.copy(p).add(V3(0.5, 0.05, 0.45)); FIRE2.intensity = k * 4.5 * flick(t + 0.37); }
+// ---- teori kerupuk: ruang gelap di (300,0,90), papan investigasi + sorot ----
+const TRP = V3(300, 0, 90), TRW = (x = 0, y = 0, z = 0) => V3(300 + x, y, 90 + z);
+const TRG = new THREE.Group(); TRG.position.copy(TRP); scene.add(TRG);
+{ const wall = stdM('#2a2f4a', 0.95); mkL(new THREE.BoxGeometry(8, 3.2, 0.1), wall, TRG, [0, 1.6, -2.2]); mkL(new THREE.BoxGeometry(0.1, 3.2, 6), wall, TRG, [-4, 1.6, 0.8]); mkL(new THREE.BoxGeometry(0.1, 3.2, 6), wall, TRG, [4, 1.6, 0.8]); mkL(new THREE.BoxGeometry(8, 0.08, 6), stdM('#4a3b34', 0.9), TRG, [0, -0.04, 0.8]); mkL(new THREE.BoxGeometry(8, 0.1, 6), stdM('#20233a', 1), TRG, [0, 3.2, 0.8]); }
+const BOARD = TKM.buildTheoryBoard({}); BOARD.group.position.set(0, 0, -1.9); TRG.add(BOARD.group);
+const KRP = [TKM.buildKerupuk({ r: 0.11 }), TKM.buildKerupuk({ r: 0.1, seed: 5 })]; KRP.forEach((k) => { k.visible = false; scene.add(k); PROPS.push(k); });
+const TSPOT = new THREE.SpotLight('#ffe2b0', 0, 12, 0.55, 0.6, 1.2); TSPOT.position.copy(TRW(1.5, 3.0, 2.2)); TSPOT.target.position.copy(TRW(0, 1.1, -1.0)); scene.add(TSPOT, TSPOT.target); TSPOT.castShadow = true; TSPOT.shadow.mapSize.set(1024, 1024);
+const TSPOT2 = new THREE.SpotLight('#ffd9a0', 0, 10, 0.5, 0.7, 1.2); TSPOT2.position.copy(TRW(-1.2, 3.0, 2.0)); TSPOT2.target.position.copy(TRW(-0.6, 1.0, 0.2)); scene.add(TSPOT2, TSPOT2.target);
+// ---- halaman malam: ember + kabel di depan teras ----
+const EMB = TKM.buildEmberKabel({}); EMB.group.position.set(-8.2, 0, -17.2); scene.add(EMB.group); PROPS.push(EMB.group);
+const YARDL = new THREE.PointLight('#ffcf90', 0, 9, 1.6); YARDL.position.set(-9.0, 2.6, -15.2); scene.add(YARDL);      // lampu teras (hangat) di malam hari
+const YARDB = new THREE.SpotLight('#9fb4ff', 0, 14, 0.7, 0.8, 1.2); YARDB.position.set(-12.5, 6, -22); YARDB.target.position.set(-8.4, 0, -16.9); scene.add(YARDB, YARDB.target);
+const LVL = [FIRE, FIRE2, YARDL, YARDB, TSPOT, TSPOT2]; globalThis.TKLIGHTS = LVL;
+const hideSets = () => { for (const s of STOOLS) s.visible = false; };
+Object.assign(globalThis, { TKP, RIG, PORTAL, TSP, TPOS, KOM, FIRE, EMB, BOARD, RECS, STOOLS, KIT });
+const _tku = globalThis.TKUPDATE; globalThis.TKUPDATE = (t) => { _tku(t); };
+
+// ================= lampu per-lokasi: dimatikan tiap frame (RESETS), dinyalakan oleh scene =================
+const KML = []; KM.group.traverse((o) => { if (o.isLight) KML.push(o); }); const KITL = []; KIT.group.traverse((o) => { if (o.isLight) KITL.push([o, o.intensity]); });
+RESETS.push(() => { for (const l of KML) l.visible = false; for (const [l] of KITL) l.visible = false; for (const l of LVL) l.visible = false; PH.group.visible = false; LAP.group.visible = true; });
+const kamarOn = () => { for (const l of KML) l.visible = true; };
+const _kl = globalThis.kamarLight; globalThis.kamarLight = (o) => { kamarOn(); _kl(o); };
+const kitchenLight = (k) => { for (const [l, i0] of KITL) { l.visible = true; l.intensity = i0 * k; } };
+// ================= AKTING umum =================
+const CK = { sat, ucup, rey, adit, budi, mawar, wati }, CNM = { SATRIA: sat, UCUP: ucup, REYHAN: rey, ADIT: adit, BUDI: budi, MAWAR: mawar, IBU: wati }, IDLEC = { sat: 'standing_relax', ucup: 'idle', rey: 'standing_relax', adit: 'idle', budi: 'fold_arms', mawar: 'idle', wati: 'idle' };
+globalThis.POSMAP = () => null;
+// berdiri hidup: klip idle per watak, tegak, kepala menoleh ke lawan bicara (orientAt: badan menghadap lawan bicara pada kalimatnya), wajah/mulut hanya milik sendiri
+function standAt(key, P, yawBase, t, o = {}) { const C = CK[key], nm = Object.keys(CNM).find((k) => CNM[k] === C);
+  const yaw = o.fixYaw !== undefined ? o.fixYaw : orientAt(nm, t, (n) => globalThis.POSMAP(n), yawBase, o.bias ?? 0.5);
+  place(C, P, yaw); play(C, o.clip || IDLEC[key], t * 0.8 + CAST.indexOf(C) * 1.3, o.cw ? { weight: o.cw } : {}); upright(C);
+  if (o.look) lookAtPoint(C, o.look, o.lw ?? 0.6);
+  face(C, t, { expr: o.expr, mouth: o.mouth, brows: o.brows, seed: CAST.indexOf(C) * 0.7 }); return C; }
+// pose per-tulang: blending dua pose penuh (rebahan -> duduk -> berdiri)
+const snapC = (C) => p3Snap([C])[0];
+function applySnap(C, a, b, u) { const nm = Object.keys(C.bones); C.root.position.copy(a.p).lerp(b.p, u); C.root.quaternion.copy(a.r).slerp(b.r, u); nm.forEach((k, i) => C.bones[k].quaternion.copy(a.q[i]).slerp(b.q[i], u)); if (C.bones.Hip && a.hip) C.bones.Hip.position.copy(a.hip).lerp(b.hip, u); C.root.updateMatrixWorld(true); }
+const E3 = (a, b, t) => { const k = cl((t - a) / (b - a)); return k * k * (3 - 2 * k); };
+const zk = (t0, t1, pos, tg, f0, f1 = f0) => (Math.abs(f0 - f1) < 0.01 && pos.distanceTo(pos) === 0 ? [K(t0, pos, tg, f0, 'hold'), K(t1, pos, tg, f0, 'hold')] : [K(t0, pos, tg, f0, 'flow'), K(t1, pos, tg, f1, 'flow')]);
+const POSEAT = (t) => { const S = sceneAt(t); S.perform(t, null); scene.updateMatrixWorld(true); };
+const fcp = (C) => wpos(C, 'Head').add(V3(0, FACEOFF.get(C) ?? 0.08, 0));
+// close-up pada wajah C: kamera di depan wajah (arah hadap badan + ang), tinggi bingkai hf -> hf1 (zoom pelan = fov), lensa diam. Dihitung sekali di frame pertama segmen.
+function CU(C, t0, t1, { hf = 0.9, hf1 = null, fov = 30, ang = 0.4, dy = 0.0, fy = 0.45, tm = null, kind = 'cu', push = false, dof = 0.0045 } = {}) {
+  hf1 = push ? (hf1 ?? hf) : hf; /* lensa DIAM kecuali push:true */ return { kind, t0, t1, dof, maxblur: 0.009, keys: () => { POSEAT(tm ?? (t0 + t1) / 2); const fc = fcp(C), f = basis(C).f, a = Math.atan2(f.x, f.z) + ang, dist = Math.max(hf, hf1) / (2 * Math.tan(fov * Math.PI / 360)), pos = fc.clone().add(V3(Math.sin(a) * dist, dy, Math.cos(a) * dist)), tg = V3(fc.x, fc.y - (0.5 - fy) * Math.max(hf, hf1), fc.z);
+    const f0 = 2 * Math.atan(hf / (2 * dist)) * 180 / Math.PI, f1 = 2 * Math.atan(hf1 / (2 * dist)) * 180 / Math.PI; return Math.abs(f0 - f1) < 0.01 ? [K(t0, pos, tg, f0, 'hold'), K(t1, pos, tg, f0, 'hold')] : [K(t0, pos, tg, f0, 'flow'), K(t1, pos, tg, f1, 'flow')]; } }; }
+// OTS: kamera di belakang bahu pendengar (lis) menghadap pembicara (spk)
+function OTSH(spk, lis, t0, t1, { back = 1.0, side = 0.45, dy = 0.25, fov = 32, hf1 = 1, ty = -0.05, kind = 'ots', tm = null } = {}) { return { kind, t0, t1, dof: 0.0035, maxblur: 0.009, keys: () => { POSEAT(tm ?? (t0 + t1) / 2); const s = fcp(spk), l = fcp(lis); const k0 = camOTS(t0, s, l, { back, side, dy, fov, ty }); const k1 = camOTS(t1, s, l, { back: back * hf1, side, dy, fov, ty }); return hf1 === 1 ? [{ ...k0, ease: 'hold' }, { ...k0, t: t1, ease: 'hold' }] : [k0, k1]; } }; }
+// two-shot / wide statis atau gerak pelan: titik + target + fov (konstanta world)
+const WIDE = (t0, t1, p0, g0, f0, p1 = p0, g1 = g0, f1 = f0, kind = 'wide') => ({ kind, t0, t1, dof: 0.0025, maxblur: 0.007, keys: [K(t0, p0, g0, f0, p0 === p1 && g0 === g1 && f0 === f1 ? 'hold' : 'inout'), K(t1, p1, g1, f1, p0 === p1 && g0 === g1 && f0 === f1 ? 'hold' : 'inout')] });
+Object.assign(globalThis, { standAt, CK, CNM, snapC, applySnap, E3, POSEAT, fcp, CU, OTSH, WIDE, kitchenLight, fireAt, flick });
+
+// ---- kubah langit malam (halaman malam): digambar di belakang semua benda, mengikuti kamera ----
+const NDOME = (() => { const c = document.createElement('canvas'); c.width = 8; c.height = 256; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#1c2350'); gr.addColorStop(0.55, '#3a3f78'); gr.addColorStop(1, '#6a6a96'); g.fillStyle = gr; g.fillRect(0, 0, 8, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.SphereGeometry(120, 24, 16), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: false, depthTest: false, depthWrite: false })); m.renderOrder = -9; m.frustumCulled = false; m.visible = false; scene.add(m); return m; })();
+RESETS.push(() => { NDOME.visible = false; });
+const nightOn = () => { NDOME.visible = true; NDOME.position.copy(cam.position); };
+const LT_MALAM = { sun: 0.06, sunCol: '#8fa8ff', hemi: 0.62, hemiSky: '#7388dc', hemiGnd: '#3d3a62', ex: 0.92, fog: '#33365a', rim: 0.9, rimCol: '#a9b4ff', sat: 0.45 };
+Object.assign(globalThis, { nightOn, LT_MALAM, NDOME });
+// slot overlay Remotion (kosong; hanya waktu): T1-T3 judul + BYUR! opsional (peta_waktu.json)
+globalThis.TK_SLOTS = [{ id: 'T1', teks: 'VIDEO 1: PUISI DI DEPAN POHON PISANG', t0: 91.76, t1: 94.16 }, { id: 'T2', teks: 'VIDEO 2: TUTORIAL MASAK MI', t0: 102.86, t1: 105.26 }, { id: 'T3', teks: 'VIDEO 3: TEORI KONSPIRASI KERUPUK', t0: 111.64, t1: 114.04 }, { id: 'BYUR', teks: 'BYUR!', t0: 144.74, t1: 145.24, opsional: true }];
