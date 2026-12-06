@@ -9,14 +9,14 @@ const satExpr = (t) => (t < 25.8 ? 'bored' : t < 29.5 ? 'confused' : t < 32.7 ? 
 globalThis.satLieFrame = (t) => {
   kamarLight({ phone: 1, k: 0.28 }); PH.setCfg(phoneCfg(t));
   const dn = E3(33.0, 33.8, t) * (1 - E3(35.5, 36.2, t));             // S08: HP diturunkan ke kasur lalu diangkat lagi
-  const hk = t < 1.9 ? 1 - E3(1.1, 1.9, t) : 0;      // hook: HP dipegang rendah (di bawah dagu, di luar frame) lalu terangkat halus ke depan wajah 1.1-1.9 s
-  const L = lieSide(sat, t, { knees: 0.3, phoneOff: LIE.phoneOff.clone().add(V3(-0.04, -0.1, 0.03).multiplyScalar(dn)).add(V3(0, 0, 0.55 * hk)) });
-  lieHold(sat, t, L); { const wr = t < 1.5 ? 1 : 1 - E3(1.5, 2.6, t); if (wr > 0.001) hookTurn(sat, wr); }  sat.setFace({ expr: satExpr(t), look: t < 1.5 ? [0, 0.22] : t < 2.0 ? [0, 0.22 * (1 - E3(1.5, 2.0, t))] : [0, 0], blink: blinkAt(t, 0.3) }); return L; };
+  const hk = t < 2.6 ? 1 - E3(1.9, 2.6, t) : 0;      // hook: HP dipegang tangan kanan DI DALAM frame, ~0.38 m dari wajah (ditahan sedikit lebih jauh), kembali ke jarak normal 1.9-2.6 s
+  const L = lieSide(sat, t, { knees: 0.3, phoneOff: LIE.phoneOff.clone().add(V3(-0.04, -0.1, 0.03).multiplyScalar(dn)).add(V3(0, 0, 0.18 * hk)) });
+  lieHold(sat, t, L); { const wr = t < 1.5 ? 1 : 1 - E3(1.5, 2.6, t); if (wr > 0.001) hookTurn(sat, wr); }  { let lk = [0, 0]; if (t < 2.6) { const ff = faceFrame(sat), d = wpos(sat, 'Head').add(V3(0, 0, -0.1)).add(L.phoneOff).sub(ff.c).normalize(), w = 1 - E3(1.9, 2.6, t); lk = [Math.max(-0.9, Math.min(0.9, d.dot(ff.r) * 1.4)) * w, Math.max(-0.9, Math.min(0.9, -d.dot(ff.u) * 1.4)) * w]; } sat.setFace({ expr: satExpr(t), look: lk, blink: blinkAt(t, 0.3) }); } return L; };      // tatapan ke layar HP (diproyeksikan ke bidang wajah), kelopak setengah ('bored')
 scn({ id: 'tk_s01', t0: 0, t1: 37.14, indoor: true, light: { inSun: 0.0, inHemi: 0.1, ex: 0.86, env: 0.12, bloom: 0.1, rim: 1.6 },
   segs: [
-    { kind: 'mcu', t0: 0, t1: 3.6, dof: 0.003, keys: () => { POSEAT(0.8); const ff = faceFrame(sat), p0 = ff.c.clone().addScaledVector(HOOKD, 0.95).add(V3(0, 0.1, 0)), tg0 = ff.c.clone();
+    { kind: 'mcu', t0: 0, t1: 3.6, dof: 0.003, keys: () => { POSEAT(0.8); const ff = faceFrame(sat), p0 = ff.c.clone().addScaledVector(HOOKD, 1.25).add(V3(0, 0.1, 0)), tg0 = ff.c.clone().add(V3(0.0, -0.05, 0.14));
       POSEAT(2.8); const ph = PH.group.getWorldPosition(V3()), p1 = ph.clone().add(V3(-0.78, 1.0, 0.0));
-      return [K(0, p0, tg0, 40, 'hold'), K(1.0, p0.clone().lerp(tg0, 0.02), tg0, 40, 'inout'), K(2.8, p1, ph, 30, 'inout'), K(3.6, p1.clone().lerp(ph, 0.04), ph, 29, 'inout')]; } },      // hook: kamera di faceCenter + normal wajah (terukur dari mesh wajah) -> halus ke OTS atas bahu
+      return [K(0, p0, tg0, 42, 'inout'), K(1.8, p0.clone().lerp(tg0, 0.06), tg0, 42, 'inout'), K(2.8, p1, ph, 30, 'inout'), K(3.6, p1.clone().lerp(ph, 0.04), ph, 29, 'inout')]; } },      // hook: kamera di faceCenter + normal wajah (terukur dari mesh wajah) -> halus ke OTS atas bahu
     { kind: 'ins', t0: 3.6, t1: 32.69, dof: 0.003, keys: () => { POSEAT(10); const p = PH.group.getWorldPosition(V3()), pos = p.clone().add(V3(-0.78, 1.0, 0.0)), p2 = pos.clone().lerp(p, 0.04), p3 = pos.clone().lerp(p, 0.07);
       return [K(3.6, p2, p, 29, 'hold'), K(25.6, p3, p, 28, 'inout'), K(28.6, KW(0.8, 1.45, 0.6), KW(-1.3, 0.78, -1.0), 40, 'inout'), K(32.69, KW(0.8, 1.45, 0.6), KW(-1.3, 0.78, -1.0), 40, 'hold')]; } },
     { kind: 'mcu', t0: 32.69, t1: 37.14, dof: 0.003, keys: [K(32.69, KW(-0.5, 1.2, -1.0), KW(-1.36, 0.84, -1.5), 42, 'inout'), K(37.14, KW(-0.6, 1.17, -1.05), KW(-1.36, 0.84, -1.5), 42, 'inout')] },

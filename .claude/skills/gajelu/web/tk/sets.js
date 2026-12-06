@@ -34,7 +34,7 @@ function lieHold(C, t, L, { phone = true, thumbOn = true, rest = false } = {}) {
   if (Q.get('ft') === '1') faceToward(C, wpos(C, 'Head').add(L.phoneOff), 1);      // wajah menghadap HP/kamera (bukan ke langit-langit)
   const face = wpos(C, 'Head').add(V3(0, 0, -0.10)), phoneP = face.clone().add(L.phoneOff), n = face.clone().sub(phoneP).normalize();
   // tangan kiri (di bawah): menumpu di bawah bantal, di depan dada
-  const lk2 = t < 1.9 ? 1 - E3(1.1, 1.9, t) : 0, lt = wpos(C, 'Head').add(V3(0.1, -0.13, 0.12).lerp(V3(-0.12, -0.38, -0.08), lk2)); hand(C, 'L_', lt, { n: V3(0, 1, 0) });      // hook: tangan kiri di bawah bantal (di luar frame), bukan kepalan di bawah dagu
+  const lk2 = t < 2.6 ? 1 - E3(1.9, 2.6, t) : 0, lt = wpos(C, 'Head').add(V3(0.1, -0.13, 0.12).lerp(V3(-0.12, -0.38, -0.08), lk2)); hand(C, 'L_', lt, { n: V3(0, 1, 0) });      // hook: tangan kiri di bawah bantal (di luar frame), bukan kepalan di bawah dagu
   const rk = rest === 'hook' ? (t < 1.9 ? 1 - E3(1.1, 1.9, t) : 0) : rest ? 1 : 0, restT = wpos(C, 'Head').add(V3(0.0, -0.28, 0.3)), phT = phoneP.clone().addScaledVector(n, -0.03), palmT = restT.clone().lerp(phT, 1 - rk);      // rk: 1 = tangan istirahat (HP belum ada), 0 = memegang HP; 'hook' = HP terangkat halus 1.1-1.9 s
   hand(C, 'R_', palmT, { n: V3(0, 1, 0).lerp(n, 1 - rk).normalize() });
   if (rk < 0.5) try { setHand(C, 'R_', 'genggam-botol', 1, { r: 0.05 }); } catch (e) {}
@@ -78,7 +78,7 @@ Object.assign(globalThis, { phoneBeams });
 const FACEMESH = new Map();
 function faceFrame(C) { if (!FACEMESH.has(C)) { let m = null; C.bones.Head.traverse((o) => { if (o.isMesh && o.material && o.material.map && C.face && o.material.map === C.face.t) m = o; }); FACEMESH.set(C, m); }
   const m = FACEMESH.get(C); m.updateWorldMatrix(true, false); const q = m.getWorldQuaternion(new THREE.Quaternion()); return { c: m.getWorldPosition(V3()), n: V3(0, 0, 1).applyQuaternion(q), r: V3(1, 0, 0).applyQuaternion(q), u: V3(0, 1, 0).applyQuaternion(q) }; }
-const HOOKD = V3(0.85, 0.3, 0.4).normalize();
+const HOOKD = V3(0.85, 0.3, 0.4).normalize();      // arah dari wajah ke kamera hook (sisi dagu/kaki, di atas): HP di +x tampak di tepi frame
 // memutar kepala dengan quaternion tujuan: normal wajah -> arah ke kamera hook (blend w)
 function hookTurn(C, w) { const ff = faceFrame(C), Q = new THREE.Quaternion().setFromUnitVectors(ff.n, HOOKD), Qw = new THREE.Quaternion().slerp(Q, w), hb = C.bones.Head, qw = hb.getWorldQuaternion(new THREE.Quaternion()), pq = hb.parent.getWorldQuaternion(new THREE.Quaternion());
   hb.quaternion.copy(pq.invert().multiply(Qw.multiply(qw))); C.root.updateMatrixWorld(true); }
