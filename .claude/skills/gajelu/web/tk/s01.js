@@ -9,8 +9,9 @@ const satExpr = (t) => (t < 25.8 ? 'bored' : t < 29.5 ? 'confused' : t < 32.7 ? 
 globalThis.satLieFrame = (t) => {
   kamarLight({ phone: 1, k: 0.28 }); PH.setCfg(phoneCfg(t));
   const dn = E3(33.0, 33.8, t) * (1 - E3(35.5, 36.2, t));             // S08: HP diturunkan ke kasur lalu diangkat lagi
-  const L = lieSide(sat, t, { knees: 0.3, phoneOff: LIE.phoneOff.clone().add(V3(-0.04, -0.1, 0.03).multiplyScalar(dn)) });
-  lieHold(sat, t, L, { rest: t < 1.9 ? 'hook' : false }); { const wr = t < 1.5 ? 1 : 1 - E3(1.5, 2.6, t); if (wr > 0.001) hookTurn(sat, wr); } if (t < 1.9) { for (const o of GOLD) o.visible = false; const rk = globalThis.__rk ?? 1; PH.group.visible = rk < 0.9; PH.group.scale.setScalar(2.2 * Math.min(1, (1 - rk) * 1.4)); } sat.setFace({ expr: satExpr(t), blink: blinkAt(t, 0.3) }); return L; };
+  const hk = t < 1.9 ? 1 - E3(1.1, 1.9, t) : 0;      // hook: HP dipegang rendah (di bawah dagu, di luar frame) lalu terangkat halus ke depan wajah 1.1-1.9 s
+  const L = lieSide(sat, t, { knees: 0.3, phoneOff: LIE.phoneOff.clone().add(V3(-0.04, -0.1, 0.03).multiplyScalar(dn)).add(V3(0, 0, 0.55 * hk)) });
+  lieHold(sat, t, L); { const wr = t < 1.5 ? 1 : 1 - E3(1.5, 2.6, t); if (wr > 0.001) hookTurn(sat, wr); }  sat.setFace({ expr: satExpr(t), look: t < 1.5 ? [0, 0.22] : t < 2.0 ? [0, 0.22 * (1 - E3(1.5, 2.0, t))] : [0, 0], blink: blinkAt(t, 0.3) }); return L; };
 scn({ id: 'tk_s01', t0: 0, t1: 37.14, indoor: true, light: { inSun: 0.0, inHemi: 0.1, ex: 0.86, env: 0.12, bloom: 0.1, rim: 1.6 },
   segs: [
     { kind: 'mcu', t0: 0, t1: 3.6, dof: 0.003, keys: () => { POSEAT(0.8); const ff = faceFrame(sat), p0 = ff.c.clone().addScaledVector(HOOKD, 0.95).add(V3(0, 0.1, 0)), tg0 = ff.c.clone();

@@ -34,7 +34,7 @@ function lieHold(C, t, L, { phone = true, thumbOn = true, rest = false } = {}) {
   if (Q.get('ft') === '1') faceToward(C, wpos(C, 'Head').add(L.phoneOff), 1);      // wajah menghadap HP/kamera (bukan ke langit-langit)
   const face = wpos(C, 'Head').add(V3(0, 0, -0.10)), phoneP = face.clone().add(L.phoneOff), n = face.clone().sub(phoneP).normalize();
   // tangan kiri (di bawah): menumpu di bawah bantal, di depan dada
-  const lt = wpos(C, 'Head').add(V3(0.1, -0.13, 0.12)); hand(C, 'L_', lt, { n: V3(0, 1, 0) });
+  const lk2 = t < 1.9 ? 1 - E3(1.1, 1.9, t) : 0, lt = wpos(C, 'Head').add(V3(0.1, -0.13, 0.12).lerp(V3(-0.12, -0.38, -0.08), lk2)); hand(C, 'L_', lt, { n: V3(0, 1, 0) });      // hook: tangan kiri di bawah bantal (di luar frame), bukan kepalan di bawah dagu
   const rk = rest === 'hook' ? (t < 1.9 ? 1 - E3(1.1, 1.9, t) : 0) : rest ? 1 : 0, restT = wpos(C, 'Head').add(V3(0.0, -0.28, 0.3)), phT = phoneP.clone().addScaledVector(n, -0.03), palmT = restT.clone().lerp(phT, 1 - rk);      // rk: 1 = tangan istirahat (HP belum ada), 0 = memegang HP; 'hook' = HP terangkat halus 1.1-1.9 s
   hand(C, 'R_', palmT, { n: V3(0, 1, 0).lerp(n, 1 - rk).normalize() });
   if (rk < 0.5) try { setHand(C, 'R_', 'genggam-botol', 1, { r: 0.05 }); } catch (e) {}
@@ -180,7 +180,7 @@ const NDOME = (() => { const c = document.createElement('canvas'); c.width = 8; 
 RESETS.push(() => { NDOME.visible = false; });
 const nightOn = () => { NDOME.visible = true; NDOME.position.copy(cam.position); };
 const FOGK = ['liftR', 'liftG', 'liftB', 'gainR', 'gainG', 'gainB', 'shA', 'shMulR', 'shMulG', 'shMulB', 'shMulW', 'sat', 'satHi', 'knee', 'vig', 'fog', 'fogNear', 'fogFar', 'hemiSky', 'cream'];
-const fogify = (L, old = {}) => { if (!FOGMODE) return L; const o = { ...L }; for (const k of FOGK) delete o[k]; return { ...o, ...old }; };      // FOGMODE (default) = grade/kabut lama; arah key, rim, bounce, bayangan tegas tetap
+const fogify = (L, old = {}) => { if (!FOGMODE) return L; const o = { ...L }; for (const k of FOGK) delete o[k]; const r = { ...o, ...old }; const K = 0.6; for (const k of ['liftR', 'liftG', 'liftB', 'shA']) if (r[k] != null) r[k] *= K; for (const k of ['gainR', 'gainG', 'gainB']) if (r[k] != null) r[k] = 1 - (1 - r[k]) * K; if (r.sat != null) r.sat = r.sat + (1 - r.sat) * 0.2; return r; };   // kabut dikurangi ~40% (Irav)      // FOGMODE (default) = grade/kabut lama; arah key, rim, bounce, bayangan tegas tetap
 globalThis.fogify = fogify;
 const LT_MALAM = fogify({ sun: 0.12, sunCol: '#8fa8ff', sunDir: [-0.5, 0.7, -0.3], hemi: 0.5, hemiSky: '#5f78d0', hemiGnd: '#4a3d58', ex: 0.92, fog: '#2c3050', rim: 1.0, rimCol: '#a9b4ff', sat: 0.7, shA: 0.0, shMulB: 1.1, shMulW: 0.4, liftR: 0.0, liftG: 0.004, liftB: 0.012, gainR: 1.0, gainG: 0.97, gainB: 0.93 }, { hemiSky: '#7388dc', fog: '#33365a', sat: 0.45 });
 Object.assign(globalThis, { nightOn, LT_MALAM, NDOME });

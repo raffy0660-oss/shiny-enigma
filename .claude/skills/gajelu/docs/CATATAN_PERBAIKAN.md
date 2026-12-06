@@ -490,3 +490,7 @@ Format entri:
 - Objek emas kecil di bawah dagu: bagian model Satria (gesper/tas selempang kuning), bukan properti kamar; tidak disembunyikan (probe: grup kasur hanya berisi papan kepala/tiang). 
 - QA setelah semua perubahan: qaScan 4 (Satria duduk 40.75-41 s, Budi 105.25-105.5 s); popscan 16 kelompok (baru: Satria 1.92 s ringan 14.7 px, 36.5 s 280 px saat mulai bangun); penetrasi 349/1873 frame > 1 cm, maks 14.0 cm (Reyhan L_ panik), antar karakter 0; footqa 148 frame buruk dari 5123 (Satria slide maks 659 cm/s di 37.8 s).
 - Sheet 39 scene baru (fog default): `docs/ref/terkenal_ep1_sheet.jpg`.
+
+## 6 Des 2026 (lanjutan 9) · animator · Ep1 hook 0-2.6 s: HP dipegang rendah, tangan kiri di bawah bantal, tatapan ke arah lensa/HP
+- Perubahan hanya aktif untuk t < 2.0 s: HP dipegang rendah (offset +0.55 m ke arah bawah-dagu, di luar frame hook; bingkai HP menyembul di bawah frame saat naik), terangkat halus ke depan wajah 1.1-1.9 s; tangan kiri di bawah bantal (bukan kepalan di bawah dagu); mata `look:[0,0.22]` (sedikit ke bawah, ke arah HP) sampai 1.5 s lalu ke lensa; kelopak ekspresi 'bored'. Layar HP tidak terlihat di 0-1.0 s; terbaca di OTS 2.0-2.6 s.
+- FRAME YANG BERUBAH untuk render ulang: indeks 0-based 0 s.d. 68 (t 0-2.83 s; kernel pose-filter +-2 frame, jendela lengan +-6 frame). Frame 69+ identik dengan sebelumnya. Still: `docs/ref/terkenal_hook_sheet.jpg` (t=0, 0.5, 1.0, 1.5, 2.0, 2.6).
