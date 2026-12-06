@@ -35,12 +35,13 @@ function lieHold(C, t, L, { phone = true, thumbOn = true, rest = false } = {}) {
   const face = wpos(C, 'Head').add(V3(0, 0, -0.10)), phoneP = face.clone().add(L.phoneOff), n = face.clone().sub(phoneP).normalize();
   // tangan kiri (di bawah): menumpu di bawah bantal, di depan dada
   const lt = wpos(C, 'Head').add(V3(0.1, -0.13, 0.12)); hand(C, 'L_', lt, { n: V3(0, 1, 0) });
-  const palmT = rest ? wpos(C, 'Head').add(V3(0.12, -0.2, 0.12)) : phoneP.clone().addScaledVector(n, -0.03); hand(C, 'R_', palmT, rest ? { n: V3(0, 1, 0) } : { n });
-  if (!rest) try { setHand(C, 'R_', 'genggam-botol', 1, { r: 0.05 }); } catch (e) {}
+  const rk = rest === 'hook' ? (t < 1.9 ? 1 - E3(1.1, 1.9, t) : 0) : rest ? 1 : 0, restT = wpos(C, 'Head').add(V3(0.12, -0.2, 0.12)), phT = phoneP.clone().addScaledVector(n, -0.03), palmT = restT.clone().lerp(phT, 1 - rk);      // rk: 1 = tangan istirahat (HP belum ada), 0 = memegang HP; 'hook' = HP terangkat halus 1.1-1.9 s
+  hand(C, 'R_', palmT, { n: V3(0, 1, 0).lerp(n, 1 - rk).normalize() });
+  if (rk < 0.5) try { setHand(C, 'R_', 'genggam-botol', 1, { r: 0.05 }); } catch (e) {}
   C.root.updateMatrixWorld(true);
-  PH.group.visible = phone; if (phone) { PH.group.scale.setScalar(2.2); const pp = wpos(C, 'R_Palm').addScaledVector(n, 0.06), up = V3(0, 0, -1).addScaledVector(n, 0.0), zx = n.clone(), yx = up.clone().sub(zx.clone().multiplyScalar(up.dot(zx))).normalize(), xx = V3().crossVectors(yx, zx);
-    PH.group.position.copy(pp); PH.group.quaternion.copy(mkBasis(xx, yx, zx)); PH.group.updateMatrixWorld(true); PH.update(t); const bk = 0.45 + 1.1 * PH.light.intensity; PH.light.intensity = 0; phoneBeams(pp.clone().addScaledVector(n, 0.03), n, face, t, bk); KM.setPhoneLight(t < 1.53 ? face.clone().add(V3(0.3, -0.1, 0.05)) : pp.clone().addScaledVector(n, 0.12), t < 1.53 ? 1.8 : PHS_ON ? 3.5 : 9.0);
-    if (PHS_ON) { PHS.visible = true; PHS.position.copy(t < 1.53 ? face.clone().add(V3(0.26, -0.1, 0.05)) : pp.clone().addScaledVector(n, 0.05)); PHS.target.position.copy(face).add(V3(0, 0.0, 0.04)); PHS.target.updateMatrixWorld(); PHS.intensity = t < 1.53 ? 2.5 : 4.2; } }
+  PH.group.visible = phone; globalThis.__rk = rk; if (phone) { PH.group.scale.setScalar(2.2); const pp = wpos(C, 'R_Palm').addScaledVector(n, 0.06), up = V3(0, 0, -1).addScaledVector(n, 0.0), zx = n.clone(), yx = up.clone().sub(zx.clone().multiplyScalar(up.dot(zx))).normalize(), xx = V3().crossVectors(yx, zx);
+    PH.group.position.copy(pp); PH.group.quaternion.copy(mkBasis(xx, yx, zx)); PH.group.updateMatrixWorld(true); PH.update(t); const bk = 0.45 + 1.1 * PH.light.intensity; PH.light.intensity = 0; phoneBeams(pp.clone().addScaledVector(n, 0.03), n, face, t, bk); KM.setPhoneLight(t < 2.0 ? face.clone().add(V3(0.3, -0.1, 0.05)) : pp.clone().addScaledVector(n, 0.12), t < 2.0 ? 1.8 + 1.7 * E3(1.3, 2.0, t) : PHS_ON ? 3.5 : 9.0);
+    if (PHS_ON) { PHS.visible = true; PHS.position.copy(t < 2.0 ? face.clone().add(V3(0.26, -0.1, 0.05)) : pp.clone().addScaledVector(n, 0.05)); PHS.target.position.copy(face).add(V3(0, 0.0, 0.04)); PHS.target.updateMatrixWorld(); PHS.intensity = t < 2.0 ? 2.5 + 1.7 * E3(1.3, 2.0, t) : 4.2; } }
   return { face, phoneP, n };
 }
 Object.assign(globalThis, { lieSide, lieHold, LIE, SIDEQ });

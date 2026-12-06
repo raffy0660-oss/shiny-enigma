@@ -1,4 +1,4 @@
-const HV = Q.get('hook') || 'b';
+const HV = Q.get('hook') || 'a';
 // ================= TK S01-S08 (0 - 37.14 s): HOOK rebahan miring + 3 video TakTok (satu gerak kamera 3.60-32.69) + "kenapa gw nggak?" =================
 // Pose: berbaring di sisi kiri, kepala di bantal, tangan kanan memegang HP (tangan bulat) di depan wajah; cahaya HP menyapu wajah; ambient biru jendela. Mulut diam (narasi).
 // Waktu video: klip kotak 3.60 (jeda A1 3.60-6.60), swipe 10.35 -> joget (A2 10.55-13.55), swipe 18.35 -> kucing (A3 18.52-21.52), "Gw heran" 25.79 scroll cepat naik-turun, berhenti 28.75 (J1).
@@ -10,11 +10,12 @@ globalThis.satLieFrame = (t) => {
   kamarLight({ phone: 1, k: 0.28 }); PH.setCfg(phoneCfg(t));
   const dn = E3(33.0, 33.8, t) * (1 - E3(35.5, 36.2, t));             // S08: HP diturunkan ke kasur lalu diangkat lagi
   const L = lieSide(sat, t, { knees: 0.3, phoneOff: LIE.phoneOff.clone().add(V3(-0.04, -0.1, 0.03).multiplyScalar(dn)) });
-  lieHold(sat, t, L, { rest: t < 1.53 }); if (t < 1.53) PH.group.visible = false; sat.setFace({ expr: satExpr(t), blink: blinkAt(t, 0.3) }); return L; };
+  lieHold(sat, t, L, { rest: t < 1.9 ? 'hook' : false }); if (t < 1.9) { const rk = globalThis.__rk ?? 1; PH.group.visible = rk < 0.9; PH.group.scale.setScalar(2.2 * Math.min(1, (1 - rk) * 1.4)); } sat.setFace({ expr: satExpr(t), blink: blinkAt(t, 0.3) }); return L; };
 scn({ id: 'tk_s01', t0: 0, t1: 37.14, indoor: true, light: { inSun: 0.0, inHemi: 0.1, ex: 0.86, env: 0.12, bloom: 0.1, rim: 1.6 },
   segs: [
-    { kind: 'mcu', t0: 0, t1: 1.53, dof: 0.003, keys: () => { POSEAT(0.8); const fc = fcp(sat), tg = fc.clone().add(V3(0, -0.02, 0.0)), hq = sat.bones.Head.getWorldQuaternion(new THREE.Quaternion()), ax = headAxes(sat), fr = ax.f.clone().applyQuaternion(hq).normalize(), hu = ax.u.clone().applyQuaternion(hq).normalize(), o0 = HV === 'c' ? fr.clone().multiplyScalar(1.1).addScaledVector(hu, 0.1) : HV === 'b' ? V3(1.1, 0.12, -0.05) : V3(1.2, 0.3, -0.22), o1 = o0.clone().multiplyScalar(0.92); return [K(0, fc.clone().add(o0), tg, HV === 'a' ? 28 : 30, 'inout'), K(1.53, fc.clone().add(o1), tg, HV === 'a' ? 28 : 30, 'inout')]; } },      // 'c' = potongan wajah: kamera di sumbu depan kepala (opsi 4)      // hook: kamera di depan wajah (sedikit ke sisi kepala, lebih tinggi), HP tersembunyi; 'b' = potongan wajah (opsi 4)
-    { kind: 'ots', t0: 1.53, t1: 3.6, dof: 0.003, keys: () => { POSEAT(2.5); const p = PH.group.getWorldPosition(V3()), pos = p.clone().add(V3(-0.78, 1.0, 0.0)); return [K(1.53, pos, p, 30, 'inout'), K(3.6, pos.clone().lerp(p, 0.04), p, 29, 'inout')]; } },      // OTS dari belakang-atas kepala menyusur garis pandang: layar HP lurus di depan wajah
+    { kind: 'mcu', t0: 0, t1: 3.6, dof: 0.003, keys: () => { POSEAT(0.8); const fc = fcp(sat), O = { a: V3(0.45, 0.85, 0.3), b: V3(0.45, 0.85, -0.3), c: V3(0.1, 0.95, 0.2), d: V3(0.7, 0.7, 0.0) }[HV] || V3(0.45, 0.85, 0.3), p0 = fc.clone().add(O), tg0 = fc.clone();
+      POSEAT(2.8); const ph = PH.group.getWorldPosition(V3()), p1 = ph.clone().add(V3(-0.78, 1.0, 0.0));
+      return [K(0, p0, tg0, 35, 'hold'), K(1.0, p0.clone().lerp(fc, 0.02), tg0, 35, 'inout'), K(2.8, p1, ph, 30, 'inout'), K(3.6, p1.clone().lerp(ph, 0.04), ph, 29, 'inout')]; } },      // hook: kamera ATAS-MIRING di depan wajah (HP belum terlihat) -> bergerak halus ke OTS atas bahu (layar HP terbaca)
     { kind: 'ins', t0: 3.6, t1: 32.69, dof: 0.003, keys: () => { POSEAT(10); const p = PH.group.getWorldPosition(V3()), pos = p.clone().add(V3(-0.78, 1.0, 0.0)), p2 = pos.clone().lerp(p, 0.04), p3 = pos.clone().lerp(p, 0.07);
       return [K(3.6, p2, p, 29, 'hold'), K(25.6, p3, p, 28, 'inout'), K(28.6, KW(0.8, 1.45, 0.6), KW(-1.3, 0.78, -1.0), 40, 'inout'), K(32.69, KW(0.8, 1.45, 0.6), KW(-1.3, 0.78, -1.0), 40, 'hold')]; } },
     { kind: 'mcu', t0: 32.69, t1: 37.14, dof: 0.003, keys: [K(32.69, KW(-0.5, 1.2, -1.0), KW(-1.36, 0.84, -1.5), 42, 'inout'), K(37.14, KW(-0.6, 1.17, -1.05), KW(-1.36, 0.84, -1.5), 42, 'inout')] },
