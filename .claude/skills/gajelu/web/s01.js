@@ -31,15 +31,16 @@ scn({ id: 'tk_s01', t0: 0, t1: 37.14, indoor: true, light: { inSun: 0.0, inHemi:
 
 // ---- SATU berkas cahaya menyatu (overlay 2D di komposit, bukan mesh): kerucut lembut dari titik di luar frame (pojok bawah) ke wajah; gradien halus memudar menjauhi sumber, tepi di-blur;
 //      "garis" = tekstur streak rendah-kontras DI DALAM berkas yang sama (bergerak pelan, kedip halus dari t); tanpa potongan terpisah, tanpa tepi keras. ?rays=0 mematikan. ----
-overlay((t) => {
-  if (t > 1.9 || Q.get('rays') === '0') return; const fade = (1 - E3(1.35, 1.7, t)) * E3(0, 0.15, t) * (0.9 + 0.1 * Math.sin(t * 2.6)); if (fade < 0.01) return;
+function raysDraw(t, fade) {
+  if (Q.get('rays') === '0' || fade < 0.01) return;
   const ox = W * 0.55, oy = H * 1.12, cx = W * 0.5, cy = H * 0.4, L = Math.hypot(cx - ox, cy - oy) * 1.7, base = Math.atan2(cx - ox, oy - cy), half = 0.95;
   const cone = (ang0, ang1, len, col, alpha, blur) => { og.save(); og.filter = `blur(${Math.round(blur)}px)`; const ex0 = ox + Math.sin(ang0) * len, ey0 = oy - Math.cos(ang0) * len, ex1 = ox + Math.sin(ang1) * len, ey1 = oy - Math.cos(ang1) * len, mx = ox + Math.sin((ang0 + ang1) / 2) * len, my = oy - Math.cos((ang0 + ang1) / 2) * len;
     const g = og.createLinearGradient(ox, oy, mx, my); g.addColorStop(0, `rgba(${col},${alpha})`); g.addColorStop(0.55, `rgba(${col},${alpha * 0.5})`); g.addColorStop(1, `rgba(${col},0)`); og.fillStyle = g; og.beginPath(); og.moveTo(ox, oy); og.lineTo(ex0, ey0); og.lineTo(ex1, ey1); og.closePath(); og.fill(); og.restore(); };
   og.save(); og.globalCompositeOperation = 'lighter';
   cone(base - half, base + half, L, '175,205,255', 0.3 * fade, W * 0.06);                                  // satu volume cahaya lembut, lebar (menyiram wajah + dinding belakang)
   for (let i = 0; i < 14; i++) { const u = (i + 0.5) / 14, c = base + (u - 0.5) * 2 * half * 0.92 + 0.03 * Math.sin(t * 0.5 + i * 1.9), w = 0.022 + 0.03 * ((i * 7) % 5) / 5; cone(c - w, c + w, L * 0.95, '205,225,255', (0.1 + 0.07 * ((i * 11) % 4) / 4) * fade * (0.8 + 0.2 * Math.sin(t * 1.7 + i * 2.3)), W * 0.014); }       // garis halus di dalam berkas yang sama
-  og.restore(); });
+  og.restore(); }
+overlay((t) => { if (t > 1.9) return; raysDraw(t, (1 - E3(1.35, 1.7, t)) * E3(0, 0.15, t) * (0.9 + 0.1 * Math.sin(t * 2.6))); });
 
 // debug sekali (?dbg=1): panah normal wajah + titik mata
 overlay((tt) => { if (Q.get('dbg') !== '1' || tt > 3) return; const ff = faceFrame(sat), P = (v) => toScreen(v), c = P(ff.c), e = P(ff.c.clone().addScaledVector(ff.n, 0.25)), el = P(ff.c.clone().addScaledVector(ff.r, -0.07).addScaledVector(ff.u, 0.03)), er = P(ff.c.clone().addScaledVector(ff.r, 0.07).addScaledVector(ff.u, 0.03));

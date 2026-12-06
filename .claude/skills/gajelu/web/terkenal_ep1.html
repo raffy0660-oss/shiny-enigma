@@ -283,7 +283,7 @@ const scn = (o) => { SCENES.push(o); return o; };
 const sceneAt = (t) => { let s = SCENES[0]; for (const x of SCENES) if (x.t0 <= t + 1e-6) s = x; return s; };
 const segAt = (S, t) => { let s = S.segs[0]; for (const x of S.segs) if (x.t0 <= t + 1e-6) s = x; return s; };
 // per part: VO length (s) and the silent tail after the last word (BERSAMBUNG... held 3 s in P1/P2, the final photo 4 s in P3; Irav 2 Des)
-const PARTS = { 1: { vo: 155.938, tail: 0, end: null } };      // EP1 'Dua Penonton': durasi video = VO 141.48 + 10 jeda (14.458) = 155.938 s = 3743 frame (terkenal/audio/peta_waktu.json)
+const PARTS = { 1: { vo: 155.938, tail: 5.02, end: null } };      // EP1 'Dua Penonton': durasi video = VO 141.48 + 10 jeda (14.458) = 155.938 s = 3743 frame (terkenal/audio/peta_waktu.json)
 const DURATION = globalThis.DURATION = PARTS[PART].vo + PARTS[PART].tail;
 
 // ---- who speaks when: audio4/partN_spk.json [[start, end, label]] (NARASI = Satria's voice-over: nobody's mouth moves, caption white, no name label) ----
@@ -390,7 +390,7 @@ function watermark() { const fs = 30 * W / 720, x = 24 * W / 720, y = 50 * W / 7
 function nameTag(cx, cy, text, fs, col = '#fff') { og.save(); og.font = `700 ${fs}px O`; const tw = og.measureText(text).width, h = fs * 1.45, w = tw + fs * 1.1;
   og.fillStyle = 'rgba(0,0,0,.38)'; og.beginPath(); og.roundRect(cx - w / 2, cy - h / 2, w, h, h / 2); og.fill(); og.strokeStyle = col; og.lineWidth = fs * 0.1; og.stroke();
   og.fillStyle = col; og.textAlign = 'center'; og.textBaseline = 'middle'; og.fillText(text, cx, cy + fs * 0.04); og.restore(); }
-function caption(t) { watermark(); if (Q.get('captions') === '0') return; if (NOCAP.some(([a, b]) => t >= a && t < b)) return; if (t > PARTS[PART].vo + 0.05 && PARTS[PART].end) return;
+function caption(t) { watermark(); if (t > 155.9384) return;      /* ending 5 s: tanpa caption */ if (Q.get('captions') === '0') return; if (NOCAP.some(([a, b]) => t >= a && t < b)) return; if (t > PARTS[PART].vo + 0.05 && PARTS[PART].end) return;
   const c = [...CAPS].reverse().find((x) => t >= x.t0 && t < x.t1); if (!c || !c.text) return;
   const who = spkAt(c.t0 + 0.05), u = t - c.t0;
   const size = 58 * (W / 720) * (1 + 0.1 * Math.max(0, 1 - u / 0.1)), cy = H * 0.70;      // EP1: 58*W/720 px, y 0.70 (permintaan produser)
@@ -516,8 +516,8 @@ function armDestep3(C, ci, nm, cur, wide) {
 globalThis.P3_FILTER = (t, evalAt, cast) => {
   const W = (Q.get('pfw') || globalThis.P3_PF_W || '1,4,6,4,1').toString().split(',').map(Number), WC = W[2], samp = [], FR = 24, key = (x) => Math.round(x * FR * 1000);
   const RW = 6, wide = [];       // jendela lebar untuk penstabil langkah lengan (lihat armDestep3)
-  for (let k = -RW; k <= RW; k++) { if (k === 0) continue; const tk = t + k / FR; if (tk < 0 || tk > DURATION) { wide.push({ k, s: null }); continue; } const ky = key(tk); let sn = PF_CACHE.get(ky); if (!sn) { evalAt(tk); sn = p3Snap(cast); PF_CACHE.set(ky, sn); if (PF_CACHE.size > 60) PF_CACHE.delete(PF_CACHE.keys().next().value); } wide.push({ k, s: sn }); }
-  for (let k = -2; k <= 2; k++) { if (k === 0) continue; const tk = t + k / FR; if (tk < 0 || tk > DURATION) continue; const ky = key(tk); let sn = PF_CACHE.get(ky); if (!sn) { evalAt(tk); sn = p3Snap(cast); PF_CACHE.set(ky, sn); if (PF_CACHE.size > 60) PF_CACHE.delete(PF_CACHE.keys().next().value); } samp.push({ w: W[k + 2], s: sn }); }
+  for (let k = -RW; k <= RW; k++) { if (k === 0) continue; const tk = t + k / FR; if (tk < 0 || tk > (t <= 155.9384 ? 155.9384 : DURATION)) { wide.push({ k, s: null }); continue; } const ky = key(tk); let sn = PF_CACHE.get(ky); if (!sn) { evalAt(tk); sn = p3Snap(cast); PF_CACHE.set(ky, sn); if (PF_CACHE.size > 60) PF_CACHE.delete(PF_CACHE.keys().next().value); } wide.push({ k, s: sn }); }
+  for (let k = -2; k <= 2; k++) { if (k === 0) continue; const tk = t + k / FR; if (tk < 0 || tk > (t <= 155.9384 ? 155.9384 : DURATION)) continue; const ky = key(tk); let sn = PF_CACHE.get(ky); if (!sn) { evalAt(tk); sn = p3Snap(cast); PF_CACHE.set(ky, sn); if (PF_CACHE.size > 60) PF_CACHE.delete(PF_CACHE.keys().next().value); } samp.push({ w: W[k + 2], s: sn }); }
   const res = evalAt(t), cur = p3Snap(cast), names = (C) => Object.keys(C.bones);
   cast.forEach((C, ci) => { const c = cur[ci]; if (!c.vis) return; const use = samp.filter((x) => x.s[ci].vis && x.s[ci].p.distanceTo(c.p) < 0.5); if (!use.length) return;
     const wsum = WC + use.reduce((a, x) => a + x.w, 0), P = c.p.clone().multiplyScalar(WC / wsum); for (const x of use) P.addScaledVector(x.s[ci].p, x.w / wsum);
@@ -795,15 +795,16 @@ scn({ id: 'tk_s01', t0: 0, t1: 37.14, indoor: true, light: { inSun: 0.0, inHemi:
 
 // ---- SATU berkas cahaya menyatu (overlay 2D di komposit, bukan mesh): kerucut lembut dari titik di luar frame (pojok bawah) ke wajah; gradien halus memudar menjauhi sumber, tepi di-blur;
 //      "garis" = tekstur streak rendah-kontras DI DALAM berkas yang sama (bergerak pelan, kedip halus dari t); tanpa potongan terpisah, tanpa tepi keras. ?rays=0 mematikan. ----
-overlay((t) => {
-  if (t > 1.9 || Q.get('rays') === '0') return; const fade = (1 - E3(1.35, 1.7, t)) * E3(0, 0.15, t) * (0.9 + 0.1 * Math.sin(t * 2.6)); if (fade < 0.01) return;
+function raysDraw(t, fade) {
+  if (Q.get('rays') === '0' || fade < 0.01) return;
   const ox = W * 0.55, oy = H * 1.12, cx = W * 0.5, cy = H * 0.4, L = Math.hypot(cx - ox, cy - oy) * 1.7, base = Math.atan2(cx - ox, oy - cy), half = 0.95;
   const cone = (ang0, ang1, len, col, alpha, blur) => { og.save(); og.filter = `blur(${Math.round(blur)}px)`; const ex0 = ox + Math.sin(ang0) * len, ey0 = oy - Math.cos(ang0) * len, ex1 = ox + Math.sin(ang1) * len, ey1 = oy - Math.cos(ang1) * len, mx = ox + Math.sin((ang0 + ang1) / 2) * len, my = oy - Math.cos((ang0 + ang1) / 2) * len;
     const g = og.createLinearGradient(ox, oy, mx, my); g.addColorStop(0, `rgba(${col},${alpha})`); g.addColorStop(0.55, `rgba(${col},${alpha * 0.5})`); g.addColorStop(1, `rgba(${col},0)`); og.fillStyle = g; og.beginPath(); og.moveTo(ox, oy); og.lineTo(ex0, ey0); og.lineTo(ex1, ey1); og.closePath(); og.fill(); og.restore(); };
   og.save(); og.globalCompositeOperation = 'lighter';
   cone(base - half, base + half, L, '175,205,255', 0.3 * fade, W * 0.06);                                  // satu volume cahaya lembut, lebar (menyiram wajah + dinding belakang)
   for (let i = 0; i < 14; i++) { const u = (i + 0.5) / 14, c = base + (u - 0.5) * 2 * half * 0.92 + 0.03 * Math.sin(t * 0.5 + i * 1.9), w = 0.022 + 0.03 * ((i * 7) % 5) / 5; cone(c - w, c + w, L * 0.95, '205,225,255', (0.1 + 0.07 * ((i * 11) % 4) / 4) * fade * (0.8 + 0.2 * Math.sin(t * 1.7 + i * 2.3)), W * 0.014); }       // garis halus di dalam berkas yang sama
-  og.restore(); });
+  og.restore(); }
+overlay((t) => { if (t > 1.9) return; raysDraw(t, (1 - E3(1.35, 1.7, t)) * E3(0, 0.15, t) * (0.9 + 0.1 * Math.sin(t * 2.6))); });
 
 // debug sekali (?dbg=1): panah normal wajah + titik mata
 overlay((tt) => { if (Q.get('dbg') !== '1' || tt > 3) return; const ff = faceFrame(sat), P = (v) => toScreen(v), c = P(ff.c), e = P(ff.c.clone().addScaledVector(ff.n, 0.25)), el = P(ff.c.clone().addScaledVector(ff.r, -0.07).addScaledVector(ff.u, 0.03)), er = P(ff.c.clone().addScaledVector(ff.r, 0.07).addScaledVector(ff.u, 0.03));
@@ -1102,6 +1103,37 @@ function pagiFrame(t) {
 scn({ id: 'tk_s11', t0: 152.79, t1: 156, indoor: true, light: { inSun: 0.0, inHemi: 0.55, env: 0.6, ex: 0.88, sat: 0.3 },
   segs: [{ kind: 'ins', t0: 152.79, t1: 156, dof: 0.003, keys: [K(152.79, KW(-0.55, 1.05, -0.5), KW(-1.0, 0.68, -1.14), 30, 'hold'), K(154.2, KW(-0.55, 1.05, -0.5), KW(-1.0, 0.68, -1.14), 30, 'inout'), K(155.3, KW(0.25, 1.1, -0.6), KW(-1.36, 0.86, -1.5), 36, 'inout'), K(156, KW(0.25, 1.1, -0.6), KW(-1.36, 0.86, -1.5), 36, 'hold')] }],
   perform(t, c) { pagiFrame(t); if (t > 155.94) STATE.black = 1; } });
+// ================= TK ENDING (155.95 - 160.958 s, frame 3743-3862): HP bunyi, layar menyala berkedip, cahaya berdenyut; lanjutan shot S39; ruang aman di atas/tengah untuk "BERSAMBUNG" (overlay Remotion nanti, TIDAK ada teks di scene) =================
+// Frame 0-3742 tidak berubah: scene baru mulai 155.95 s; pose dasar = pagiFrame (identik dengan S39), semua tambahan berbobot mulai 0.
+const END0 = 155.938;
+const callScreen = (t, u) => {
+  const R = PH.canvas.width / 540, g = PH.canvas.getContext('2d'), a = E3(0, 0.5, u), b = 0.5 + 0.5 * Math.tanh(3 * Math.sin(2 * Math.PI * 1.7 * u)); g.save(); g.scale(R, R); g.globalAlpha = a;
+  const bg = g.createLinearGradient(0, 0, 0, 960); bg.addColorStop(0, `rgb(${20 + 40 * b},${50 + 70 * b},${120 + 90 * b})`); bg.addColorStop(1, `rgb(${6 + 10 * b},${10 + 20 * b},${40 + 40 * b})`); g.fillStyle = bg; g.fillRect(0, 0, 540, 960);
+  for (let k = 0; k < 3; k++) { const ph = ((u * 1.7 + k / 3) % 1), r = 110 + 260 * ph; g.strokeStyle = `rgba(190,225,255,${0.45 * (1 - ph) * (0.4 + 0.6 * b)})`; g.lineWidth = 10 * (1 - ph) + 2; g.beginPath(); g.arc(270, 430, r, 0, 6.3); g.stroke(); }
+  g.fillStyle = `rgba(150,215,255,${0.28 + 0.5 * b})`; g.beginPath(); g.arc(270, 430, 120 * (0.92 + 0.14 * b), 0, 6.3); g.fill();
+  g.strokeStyle = `rgba(255,255,255,${0.7 + 0.3 * b})`; g.lineWidth = 22; g.lineCap = 'round'; g.beginPath(); g.arc(270, 430, 52, Math.PI * 0.62, Math.PI * 1.38, false); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(226, 468, 17, 0, 6.3); g.arc(314, 468, 17, 0, 6.3); g.fill();      // ikon panggilan abstrak (tanpa teks)
+  g.restore(); PH.texture.needsUpdate = true; return b; };
+let ENDB = 0;
+function endFrame(t) {
+  const u = t - END0; globalThis.PH_RES = 1; pagiFrame(t);
+  const f = 1 - 0.7 * E3(2.8, 5.0, u);
+  const vw = E3(0, 0.3, u), vib = Math.sin(t * 2 * Math.PI * 4.3) * 0.004 * vw, pk = E3(2.4, 4.2, u);
+  const bedP = KW(-0.98 + vib, 0.665, -1.12 + vib * 0.6), face = wpos(sat, 'Head').add(V3(0, 0, -0.1)), Hp = face.clone().add(V3(0.3, -0.1, 0.06)), n = face.clone().sub(Hp).normalize();
+  const up = V3(0, 0, -1), zx = n.clone(), yx = up.clone().sub(zx.clone().multiplyScalar(up.dot(zx))).normalize(), xx = V3().crossVectors(yx, zx), qHold = mkBasis(xx, yx, zx), qBed = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0.35));
+  const P = bedP.clone().lerp(Hp, pk), Qn = qBed.clone().slerp(qHold, pk);
+  if (pk > 0.01) { handBlend(sat, 'R_', P.clone().addScaledVector(n, -0.03), ss(0.02, 0.6, pk), { n }); if (pk > 0.5) try { setHand(sat, 'R_', 'genggam-botol', ss(0.5, 0.9, pk), { r: 0.05 }); } catch (e) {} }
+  PH.group.visible = true; PH.group.scale.setScalar(1.7 + 0.5 * pk); PH.group.position.copy(P); PH.group.quaternion.copy(Qn); PH.group.updateMatrixWorld(true); PH.update(t + 100);
+  ENDB = callScreen(t, u); const al = E3(0, 0.5, u);
+  // cahaya layar berdenyut ke wajah/bantal/dinding (mengikuti kedip layar), ambient turun ke 30 %
+  PHS.visible = PHP.visible = true; PHS.position.copy(P).addScaledVector(n, 0.05); PHS.target.position.copy(face); PHS.target.updateMatrixWorld(); PHS.intensity = al * (0.5 + 1.6 * ENDB); PHP.position.copy(PHS.position); PHP.intensity = al * (0.15 + 0.5 * ENDB); KM.setPhoneLight(P.clone().addScaledVector(n, 0.12), al * (0.6 + 1.8 * ENDB));
+  KM.lights.hemi.intensity *= f; KM.lights.moon.intensity *= f;
+  // wajah: kaget -> antusias; mata ke HP
+  const ff = faceFrame(sat), d = P.clone().sub(ff.c).normalize(), w = E3(0.2, 0.8, u); sat.setFace({ expr: u < 1.0 ? 'surprised' : 'excited', look: [Math.max(-0.9, Math.min(0.9, d.dot(ff.r) * 1.4)) * w, Math.max(-0.9, Math.min(0.9, -d.dot(ff.u) * 1.4)) * w], blink: 0 });
+}
+overlay((t) => { if (t < END0 + 0.01) return; const u = t - END0, b = 0.5 + 0.5 * Math.tanh(3 * Math.sin(2 * Math.PI * 1.7 * u)); raysDraw(t, E3(0, 0.6, u) * (0.35 + 0.65 * b) * (1 - 0.6 * E3(2.8, 5.0, u))); });
+scn({ id: 'tk_s12', t0: 155.95, t1: 160.958, indoor: true, lightFn: (t) => { const f = 1 - 0.7 * E3(END0 + 2.8, END0 + 5.0, t); return { inSun: 0.0, inHemi: 0.55 * f, env: 0.6 * f, ex: 0.88, sat: 0.3 }; },
+  segs: [{ kind: 'ins', t0: 155.95, t1: 160.958, dof: 0.003, keys: () => { const a = KW(0.25, 1.1, -0.6), tg = KW(-1.36, 0.86, -1.5), mid = KW(-1.17, 0.76, -1.3); return [K(155.95, a, tg, 36, 'inout'), K(160.958, a.clone().lerp(mid, 0.1), tg.clone().lerp(mid, 0.4), 36, 'inout')]; } }],
+  perform(t, c) { endFrame(t); } });
 
 // ================= EP1 frame loop + QA (fork _ep4_z.js) =================
 let CUR = null; const STATE = { flash: 0, black: 0, whip: 0, full: null };
