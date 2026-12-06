@@ -13,7 +13,7 @@ Object.assign(globalThis, { KM, LAP, PH });
 // tangan kanan (sisi atas) memegang HP lewat IK + tangan bulat, tangan kiri menumpu di bawah bantal. Semua fungsi murni dari t.
 const mkBasis = (x, y, z) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
 const SIDEQ = mkBasis(V3(0, -1, 0), V3(0, 0, -1), V3(1, 0, 0));      // lokal x(kiri) -> bawah, y(atas) -> -z (kepala), z(depan) -> +x
-const LIE = { head: KW(-1.36, 0.745, -1.43), curl: 0.55, knees: 0.5, phoneOff: V3(0.23, 0.0, 0.05) };
+const LIE = { head: KW(-1.36, 0.745, -1.43), curl: 0.55, knees: 0.5, phoneOff: V3(0.23, -0.08, 0.05) };
 function lieSide(C, t, o = {}) {
   const L = { ...LIE, ...o }; resetPose(C); C.root.visible = true; C.blob.visible = false;
   clipPose(C, MOTIONS, 'idle', t * 0.5, {}); clipPose(C, MOTIONS, 'sit', 99, { weight: L.knees, loop: false });
@@ -31,8 +31,8 @@ function lieHold(C, t, L, { phone = true, thumbOn = true, rest = false } = {}) {
   if (!rest) try { setHand(C, 'R_', 'genggam-botol', 1, { r: 0.05 }); } catch (e) {}
   C.root.updateMatrixWorld(true);
   PH.group.visible = phone; if (phone) { PH.group.scale.setScalar(2.2); const pp = wpos(C, 'R_Palm').addScaledVector(n, 0.06), up = V3(0, 0, -1).addScaledVector(n, 0.0), zx = n.clone(), yx = up.clone().sub(zx.clone().multiplyScalar(up.dot(zx))).normalize(), xx = V3().crossVectors(yx, zx);
-    PH.group.position.copy(pp); PH.group.quaternion.copy(mkBasis(xx, yx, zx)); PH.group.updateMatrixWorld(true); PH.update(t); PH.light.intensity = 0; KM.setPhoneLight(pp.clone().addScaledVector(n, 0.12), PHS_ON ? 3.5 : 9.0);
-    if (PHS_ON) { PHS.visible = true; PHS.position.copy(pp).addScaledVector(n, 0.05); PHS.target.position.copy(face).add(V3(0, 0.0, 0.04)); PHS.target.updateMatrixWorld(); PHS.intensity = 2.6; } }
+    PH.group.position.copy(pp); PH.group.quaternion.copy(mkBasis(xx, yx, zx)); PH.group.updateMatrixWorld(true); PH.update(t); const bk = 0.45 + 1.1 * PH.light.intensity; PH.light.intensity = 0; phoneBeams(pp.clone().addScaledVector(n, 0.03), n, face, t, bk); KM.setPhoneLight(pp.clone().addScaledVector(n, 0.12), PHS_ON ? 3.5 : 9.0);
+    if (PHS_ON) { PHS.visible = true; PHS.position.copy(pp).addScaledVector(n, 0.05); PHS.target.position.copy(face).add(V3(0, 0.0, 0.04)); PHS.target.updateMatrixWorld(); PHS.intensity = 4.2; } }
   return { face, phoneP, n };
 }
 Object.assign(globalThis, { lieSide, lieHold, LIE, SIDEQ });
@@ -40,6 +40,30 @@ Object.assign(globalThis, { lieSide, lieHold, LIE, SIDEQ });
 function kamarLight({ lamp = 0, phone = 0, k = 0.3, morning = 0, nightLamp = 0, deskLamp = 0, monitor = 0 } = {}) {
   KM.setState({ lamp, phone, morning, nightLamp, deskLamp, monitor }); const dim = 1 - (1 - k) * (1 - Math.max(lamp, morning)); KM.lights.moon.intensity *= dim; KM.lights.hemi.intensity *= dim; }
 globalThis.kamarLight = kamarLight;
+
+// ================= BERKAS SINAR HP (volumetrik palsu, ala Kacaurus): 8 kerucut tipis aditif dari layar ke wajah/pipi/bantal + debu =================
+// Gradien alpha memudar menjauhi layar; tebal/terang bervariasi; kedip halus = fungsi t x kecerahan layar (tanpa acak per frame). ?beam=0 mematikan. Arah ke pipi/dahi/dagu/bantal (tidak menutup mata).
+const BEAM_ON = Q.get('beam') !== '0';
+const BEAMG = new THREE.Group(); BEAMG.visible = false; scene.add(BEAMG);
+const BEAM_TEX = (() => { const c = document.createElement('canvas'); c.width = 4; c.height = 128; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.35, '#8a96a8'); gr.addColorStop(1, '#000000'); g.fillStyle = gr; g.fillRect(0, 0, 4, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const BEAM_TH = [0.05, 0.02, 0.032, 0.016, 0.048, 0.02, 0.03, 0.016], BEAM_OP = [1.0, 0.8, 1.0, 0.6, 1.0, 0.7, 0.8, 0.55], BEAM_L = [0.7, 0.7, 0.85, 0.8, 0.95, 0.75, 0.9, 0.6];
+const BEAMS = BEAM_TH.map((r, i) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.003, r, BEAM_L[i], 12, 1, true), new THREE.MeshBasicMaterial({ color: '#cfe0ff', map: BEAM_TEX, transparent: true, opacity: BEAM_OP[i], blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false })); m.frustumCulled = false; m.renderOrder = 6; BEAMG.add(m); return m; });
+const DUST_N = 40, DUST_G = new THREE.BufferGeometry(); DUST_G.setAttribute('position', new THREE.BufferAttribute(new Float32Array(DUST_N * 3), 3));
+const DUST_TEX = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'), gr = g.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })();
+const DUST = new THREE.Points(DUST_G, new THREE.PointsMaterial({ color: '#dfeaff', size: 0.012, map: DUST_TEX, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true, fog: false, toneMapped: false })); DUST.frustumCulled = false; BEAMG.add(DUST);
+RESETS.push(() => { BEAMG.visible = false; });
+const hsh1 = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+function phoneBeams(pp, n, face, t, k = 1) {
+  if (!BEAM_ON) return; BEAMG.visible = true; const side = V3().crossVectors(V3(0, 1, 0), n).normalize(), up = V3().crossVectors(n, side).normalize();
+  const DS = [[0, -0.15], [0.7, 0.15], [-0.7, 0.2], [0.3, -0.7], [-0.4, -0.7], [1.5, -0.3], [-1.5, -0.2], [0.1, 0.9]], dirs = [];
+  BEAMS.forEach((m, i) => { const d = n.clone().addScaledVector(side, DS[i][0]).addScaledVector(up, DS[i][1]).normalize(); dirs.push(d);
+    m.position.copy(pp).addScaledVector(d, BEAM_L[i] / 2); m.quaternion.setFromUnitVectors(V3(0, 1, 0), d.clone().negate());
+    const fl = 0.8 + 0.2 * Math.sin(t * 2.3 + i * 1.7) * Math.cos(t * 1.1 + i); m.material.opacity = BEAM_OP[i] * Math.min(1.4, k) * fl; });
+  const a = DUST_G.attributes.position;
+  for (let i = 0; i < DUST_N; i++) { const b = i % 8, d = dirs[b], s = (0.1 + 0.9 * ((hsh1(i) + t * 0.05 * (0.5 + hsh1(i + 9))) % 1)) * BEAM_L[b], lat = (hsh1(i + 3) - 0.5) * BEAM_TH[b] * 1.6 * (s / BEAM_L[b]), dr = Math.sin(t * 0.9 + i) * 0.006;
+    a.setXYZ(i, pp.x + d.x * s + side.x * lat + up.x * dr, pp.y + d.y * s + side.y * lat + up.y * dr + dr, pp.z + d.z * s + side.z * lat + up.z * dr); }
+  a.needsUpdate = true; DUST.material.opacity = 0.7 * Math.min(1.2, k); }
+Object.assign(globalThis, { phoneBeams });
 
 // ================= LOKASI LAIN =================
 const mkL = (geo, mat, par, p = [0, 0, 0], r = null) => { const m = new THREE.Mesh(geo, mat); m.position.set(...p); if (r) m.rotation.set(...r); m.castShadow = m.receiveShadow = true; par.add(m); return m; };
@@ -92,7 +116,7 @@ const EMB = TKM.buildEmberKabel({}); EMB.group.position.set(-8.2, 0, -17.2); sce
 const YARDL = new THREE.PointLight('#ffcf90', 0, 9, 1.6); YARDL.position.set(-9.0, 2.6, -15.2); scene.add(YARDL);      // lampu teras (hangat) di malam hari
 const YARDB = new THREE.SpotLight('#9fb4ff', 0, 14, 0.7, 0.8, 1.2); YARDB.position.set(-12.5, 6, -22); YARDB.target.position.set(-8.4, 0, -16.9); scene.add(YARDB, YARDB.target);
 const PHS_ON = Q.get('phs') !== '0';
-const PHS = new THREE.SpotLight('#cfe0ff', 0, 1.6, 0.62, 1.0, 2); PHS.castShadow = true; PHS.shadow.mapSize.set(1024, 1024); PHS.shadow.bias = -0.0006; PHS.shadow.radius = 5; scene.add(PHS, PHS.target);       // sorot layar HP ke wajah: terang dekat sumber, meredup menjauh, bayangan hidung/alis/dagu
+const PHS = new THREE.SpotLight('#d6e6ff', 0, 1.5, 0.5, 1.0, 2); PHS.castShadow = true; PHS.shadow.mapSize.set(1024, 1024); PHS.shadow.bias = -0.0006; PHS.shadow.radius = 5; scene.add(PHS, PHS.target);       // sorot layar HP ke wajah: terang dekat sumber, meredup menjauh, bayangan hidung/alis/dagu
 const LVL = [FIRE, FIRE2, YARDL, YARDB, TSPOT, TSPOT2, PHS]; globalThis.TKLIGHTS = LVL;
 const hideSets = () => { for (const s of STOOLS) s.visible = false; };
 Object.assign(globalThis, { TKP, RIG, PORTAL, TSP, TPOS, KOM, FIRE, EMB, BOARD, RECS, STOOLS, KIT });
@@ -135,7 +159,10 @@ const NDOME = (() => { const c = document.createElement('canvas'); c.width = 8; 
   const m = new THREE.Mesh(new THREE.SphereGeometry(120, 24, 16), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: false, depthTest: false, depthWrite: false })); m.renderOrder = -9; m.frustumCulled = false; m.visible = false; scene.add(m); return m; })();
 RESETS.push(() => { NDOME.visible = false; });
 const nightOn = () => { NDOME.visible = true; NDOME.position.copy(cam.position); };
-const LT_MALAM = { sun: 0.12, sunCol: '#8fa8ff', sunDir: [-0.5, 0.7, -0.3], hemi: 0.5, hemiSky: '#5f78d0', hemiGnd: '#4a3d58', ex: 0.92, fog: '#2c3050', rim: 1.0, rimCol: '#a9b4ff', sat: 0.7, shA: 0.0, shMulB: 1.1, shMulW: 0.4, liftR: 0.0, liftG: 0.004, liftB: 0.012, gainR: 1.0, gainG: 0.97, gainB: 0.93 };
+const FOGK = ['liftR', 'liftG', 'liftB', 'gainR', 'gainG', 'gainB', 'shA', 'shMulR', 'shMulG', 'shMulB', 'shMulW', 'sat', 'satHi', 'knee', 'vig', 'fog', 'fogNear', 'fogFar', 'hemiSky', 'cream'];
+const fogify = (L, old = {}) => { if (!FOGMODE) return L; const o = { ...L }; for (const k of FOGK) delete o[k]; return { ...o, ...old }; };      // FOGMODE (default) = grade/kabut lama; arah key, rim, bounce, bayangan tegas tetap
+globalThis.fogify = fogify;
+const LT_MALAM = fogify({ sun: 0.12, sunCol: '#8fa8ff', sunDir: [-0.5, 0.7, -0.3], hemi: 0.5, hemiSky: '#5f78d0', hemiGnd: '#4a3d58', ex: 0.92, fog: '#2c3050', rim: 1.0, rimCol: '#a9b4ff', sat: 0.7, shA: 0.0, shMulB: 1.1, shMulW: 0.4, liftR: 0.0, liftG: 0.004, liftB: 0.012, gainR: 1.0, gainG: 0.97, gainB: 0.93 }, { hemiSky: '#7388dc', fog: '#33365a', sat: 0.45 });
 Object.assign(globalThis, { nightOn, LT_MALAM, NDOME });
 // slot overlay Remotion (kosong; hanya waktu): T1-T3 judul + BYUR! opsional (peta_waktu.json)
 globalThis.TK_SLOTS = [{ id: 'T1', teks: 'VIDEO 1: PUISI DI DEPAN POHON PISANG', t0: 91.76, t1: 94.16 }, { id: 'T2', teks: 'VIDEO 2: TUTORIAL MASAK MI', t0: 102.86, t1: 105.26 }, { id: 'T3', teks: 'VIDEO 3: TEORI KONSPIRASI KERUPUK', t0: 111.64, t1: 114.04 }, { id: 'BYUR', teks: 'BYUR!', t0: 144.74, t1: 145.24, opsional: true }];

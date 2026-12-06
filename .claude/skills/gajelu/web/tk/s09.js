@@ -9,7 +9,7 @@ function phoneHold2(C, t, off, { thumbU = 0.5, thumbV = 0.62, hover = 0.05 } = {
   PH.setCfg({ ...CFG_A, swipes: [] }); PH.setMode('feed'); PH.update(t); const g = PH.canvas.getContext('2d'); drawHapus(g); PH.texture.needsUpdate = true;
   // jempol: melayang di atas tombol (u 0.5, v 0.78), turun sedikit lalu ragu
   const S = TKM.PHONE, loc = V3((thumbU - 0.5) * S.SW, -(thumbV - 0.5) * S.SH, S.T / 2 + 0.003 + hover); PH.th.visible = true; PH.th.position.copy(loc); PH.th.quaternion.setFromUnitVectors(V3(0, 1, 0), V3(0.28, -0.8, 0.5).normalize());
-  PH.light.intensity = 0; KM.setPhoneLight(PH.group.position.clone().addScaledVector(n, 0.12), 2.6); return { P, n }; }
+  const bk = 0.45 + 1.1 * PH.light.intensity; PH.light.intensity = 0; KM.setPhoneLight(PH.group.position.clone().addScaledVector(n, 0.12), 2.6); phoneBeams(PH.group.position.clone().addScaledVector(n, 0.03), n, face, t, bk); return { P, n }; }
 function malamKamar(t, ex) {
   kamarLight({ phone: 1, k: 0.22 }); const BED = KW(-0.9, 0.52, 0.12); sitOn(sat, BED, Math.PI / 2 - 0.9, t); upright(sat);
   const hv = 0.035 + 0.02 * Math.sin(t * 1.3) - 0.03 * E3(135.7, 136.5, t) * (1 - E3(136.5, 137.0, t)); phoneHold2(sat, t, V3(0, 0, 0), { thumbU: 0.5, thumbV: 0.78, hover: Math.max(0.006, hv) });

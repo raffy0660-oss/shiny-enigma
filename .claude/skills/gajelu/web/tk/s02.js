@@ -27,7 +27,7 @@ globalThis.satDeskFrame = (t, camLook = true) => {
   sat.setFace({ expr, blink: blinkAt(t, 0.3) });
   if (t > 40.3 && t < 46.8) { const fl = fcp(sat), tgt = t < 43.0 ? KW(1.18, 1.0, -1.38) : t < 45.2 ? KW(1.18, 1.0, -1.38) : cam.position.clone(); lookAtPoint(sat, tgt, 0.8); }
 };
-scn({ id: 'tk_s02', t0: 37.14, t1: 46.96, indoor: true, lightFn: (t) => ({ inSun: 0.0, inHemi: 0.1 + 0.55 * lampK(t), ex: 0.86 + 0.0 * lampK(t), env: 0.12 + 0.55 * lampK(t), sat: 0.38, bloom: 0.1 }),
+scn({ id: 'tk_s02', t0: 37.14, t1: 46.96, indoor: true, lightFn: (t) => ({ inSun: 0.0, inHemi: 0.1 + 0.55 * lampK(t), ex: 0.86 + 0.0 * lampK(t), env: 0.12 + 0.55 * lampK(t), sat: FOGMODE ? 0.22 : 0.38, bloom: 0.1 }),
   segs: [
     { kind: 'med', t0: 37.14, t1: 39.9, dof: 0.0022, keys: [K(37.14, KW(-0.9, 1.45, 3.6), KW(-1.2, 0.8, 0.0), 50, 'inout'), K(39.9, KW(0.3, 1.45, 3.6), KW(0.3, 0.8, -0.2), 50, 'inout')] },
     { kind: 'ins', t0: 39.9, t1: 43.08, dof: 0.003, keys: [K(39.9, KW(0.05, 1.12, -0.85), KW(1.18, 1.0, -1.4), 34, 'inout'), K(43.08, KW(0.12, 1.12, -0.88), KW(1.18, 1.0, -1.4), 33, 'inout')] },
