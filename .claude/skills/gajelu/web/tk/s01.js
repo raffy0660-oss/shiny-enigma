@@ -9,13 +9,25 @@ globalThis.satLieFrame = (t) => {
   kamarLight({ phone: 1, k: 0.28 }); PH.setCfg(phoneCfg(t));
   const dn = E3(33.0, 33.8, t) * (1 - E3(35.5, 36.2, t));             // S08: HP diturunkan ke kasur lalu diangkat lagi
   const L = lieSide(sat, t, { knees: 0.3, phoneOff: LIE.phoneOff.clone().add(V3(-0.04, -0.1, 0.03).multiplyScalar(dn)) });
-  lieHold(sat, t, L); sat.setFace({ expr: satExpr(t), blink: blinkAt(t, 0.3) }); return L; };
+  lieHold(sat, t, L, { rest: t < 1.53 }); if (t < 1.53) PH.group.visible = false; sat.setFace({ expr: satExpr(t), blink: blinkAt(t, 0.3) }); return L; };
 scn({ id: 'tk_s01', t0: 0, t1: 37.14, indoor: true, light: { inSun: 0.0, inHemi: 0.1, ex: 0.86, env: 0.12, bloom: 0.1, rim: 1.6 },
   segs: [
-    { kind: 'mcu', t0: 0, t1: 1.53, dof: 0.003, keys: [K(0, KW(-0.5, 1.2, -1.0), KW(-1.36, 0.84, -1.5), 42, 'inout'), K(1.53, KW(-0.66, 1.15, -1.1), KW(-1.36, 0.84, -1.5), 42, 'inout')] },        // hook: dari sisi kasur, push pelan ke wajah, HP tertutup tangan
+    { kind: 'mcu', t0: 0, t1: 1.53, dof: 0.003, keys: () => { POSEAT(0.8); const fc = fcp(sat), tg = fc.clone().add(V3(0, 0.0, 0.0)); return [K(0, fc.clone().add(V3(0.62, -0.2, 0.1)), tg, 58, 'inout'), K(1.53, fc.clone().add(V3(0.52, -0.17, 0.07)), tg, 58, 'inout')]; } },      // hook: KAMERA di posisi HP (di bawah/depan wajah), HP tidAK terlihat; wajah tersorot frontal        // hook: dari sisi kasur, push pelan ke wajah, HP tertutup tangan
     { kind: 'ots', t0: 1.53, t1: 3.6, dof: 0.003, keys: () => { POSEAT(2.5); const p = PH.group.getWorldPosition(V3()), pos = p.clone().add(V3(-0.78, 1.0, 0.0)); return [K(1.53, pos, p, 30, 'inout'), K(3.6, pos.clone().lerp(p, 0.04), p, 29, 'inout')]; } },      // OTS dari belakang-atas kepala menyusur garis pandang: layar HP lurus di depan wajah
     { kind: 'ins', t0: 3.6, t1: 32.69, dof: 0.003, keys: () => { POSEAT(10); const p = PH.group.getWorldPosition(V3()), pos = p.clone().add(V3(-0.78, 1.0, 0.0)), p2 = pos.clone().lerp(p, 0.04), p3 = pos.clone().lerp(p, 0.07);
       return [K(3.6, p2, p, 29, 'hold'), K(25.6, p3, p, 28, 'inout'), K(28.6, KW(0.8, 1.45, 0.6), KW(-1.3, 0.78, -1.0), 40, 'inout'), K(32.69, KW(0.8, 1.45, 0.6), KW(-1.3, 0.78, -1.0), 40, 'hold')]; } },
     { kind: 'mcu', t0: 32.69, t1: 37.14, dof: 0.003, keys: [K(32.69, KW(-0.5, 1.2, -1.0), KW(-1.36, 0.84, -1.5), 42, 'inout'), K(37.14, KW(-0.6, 1.17, -1.05), KW(-1.36, 0.84, -1.5), 42, 'inout')] },
   ],
   perform(t, c) { if (t >= 36.5) satDeskFrame(t); else satLieFrame(t); } });
+
+// ---- SATU berkas cahaya menyatu (overlay 2D di komposit, bukan mesh): kerucut lembut dari titik di luar frame (pojok bawah) ke wajah; gradien halus memudar menjauhi sumber, tepi di-blur;
+//      "garis" = tekstur streak rendah-kontras DI DALAM berkas yang sama (bergerak pelan, kedip halus dari t); tanpa potongan terpisah, tanpa tepi keras. ?rays=0 mematikan. ----
+overlay((t) => {
+  if (t > 1.9 || Q.get('rays') === '0') return; const fade = (1 - E3(1.35, 1.7, t)) * E3(0, 0.15, t) * (0.9 + 0.1 * Math.sin(t * 2.6)); if (fade < 0.01) return;
+  const ox = W * 0.42, oy = H * 1.12, cx = W * 0.5, cy = H * 0.42, L = Math.hypot(cx - ox, cy - oy) * 1.5, base = Math.atan2(cx - ox, oy - cy), half = 0.62;
+  const cone = (ang0, ang1, len, col, alpha, blur) => { og.save(); og.filter = `blur(${Math.round(blur)}px)`; const ex0 = ox + Math.sin(ang0) * len, ey0 = oy - Math.cos(ang0) * len, ex1 = ox + Math.sin(ang1) * len, ey1 = oy - Math.cos(ang1) * len, mx = ox + Math.sin((ang0 + ang1) / 2) * len, my = oy - Math.cos((ang0 + ang1) / 2) * len;
+    const g = og.createLinearGradient(ox, oy, mx, my); g.addColorStop(0, `rgba(${col},${alpha})`); g.addColorStop(0.55, `rgba(${col},${alpha * 0.45})`); g.addColorStop(1, `rgba(${col},0)`); og.fillStyle = g; og.beginPath(); og.moveTo(ox, oy); og.lineTo(ex0, ey0); og.lineTo(ex1, ey1); og.closePath(); og.fill(); og.restore(); };
+  og.save(); og.globalCompositeOperation = 'lighter';
+  cone(base - half, base + half, L, '175,205,255', 0.2 * fade, W * 0.05);                                  // satu volume cahaya lembut
+  for (let i = 0; i < 12; i++) { const u = (i + 0.5) / 12, c = base + (u - 0.5) * 2 * half * 0.9 + 0.03 * Math.sin(t * 0.5 + i * 1.9), w = 0.035 + 0.03 * ((i * 7) % 5) / 5; cone(c - w, c + w, L * 0.95, '200,222,255', (0.035 + 0.03 * ((i * 11) % 4) / 4) * fade * (0.8 + 0.2 * Math.sin(t * 1.7 + i * 2.3)), W * 0.025); }       // streak halus dalam berkas yang sama
+  og.restore(); });

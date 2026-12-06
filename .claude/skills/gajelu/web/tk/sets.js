@@ -31,8 +31,8 @@ function lieHold(C, t, L, { phone = true, thumbOn = true, rest = false } = {}) {
   if (!rest) try { setHand(C, 'R_', 'genggam-botol', 1, { r: 0.05 }); } catch (e) {}
   C.root.updateMatrixWorld(true);
   PH.group.visible = phone; if (phone) { PH.group.scale.setScalar(2.2); const pp = wpos(C, 'R_Palm').addScaledVector(n, 0.06), up = V3(0, 0, -1).addScaledVector(n, 0.0), zx = n.clone(), yx = up.clone().sub(zx.clone().multiplyScalar(up.dot(zx))).normalize(), xx = V3().crossVectors(yx, zx);
-    PH.group.position.copy(pp); PH.group.quaternion.copy(mkBasis(xx, yx, zx)); PH.group.updateMatrixWorld(true); PH.update(t); const bk = 0.45 + 1.1 * PH.light.intensity; PH.light.intensity = 0; phoneBeams(pp.clone().addScaledVector(n, 0.03), n, face, t, bk); KM.setPhoneLight(pp.clone().addScaledVector(n, 0.12), PHS_ON ? 3.5 : 9.0);
-    if (PHS_ON) { PHS.visible = true; PHS.position.copy(pp).addScaledVector(n, 0.05); PHS.target.position.copy(face).add(V3(0, 0.0, 0.04)); PHS.target.updateMatrixWorld(); PHS.intensity = 4.2; } }
+    PH.group.position.copy(pp); PH.group.quaternion.copy(mkBasis(xx, yx, zx)); PH.group.updateMatrixWorld(true); PH.update(t); const bk = 0.45 + 1.1 * PH.light.intensity; PH.light.intensity = 0; phoneBeams(pp.clone().addScaledVector(n, 0.03), n, face, t, bk); KM.setPhoneLight(t < 1.53 ? face.clone().add(V3(0.4, -0.14, 0.06)) : pp.clone().addScaledVector(n, 0.12), PHS_ON ? 3.5 : 9.0);
+    if (PHS_ON) { PHS.visible = true; PHS.position.copy(t < 1.53 ? face.clone().add(V3(0.5, -0.17, 0.07)) : pp.clone().addScaledVector(n, 0.05)); PHS.target.position.copy(face).add(V3(0, 0.0, 0.04)); PHS.target.updateMatrixWorld(); PHS.intensity = t < 1.53 ? 7.0 : 4.2; } }
   return { face, phoneP, n };
 }
 Object.assign(globalThis, { lieSide, lieHold, LIE, SIDEQ });
@@ -43,7 +43,7 @@ globalThis.kamarLight = kamarLight;
 
 // ================= BERKAS SINAR HP (volumetrik palsu, ala Kacaurus): 8 kerucut tipis aditif dari layar ke wajah/pipi/bantal + debu =================
 // Gradien alpha memudar menjauhi layar; tebal/terang bervariasi; kedip halus = fungsi t x kecerahan layar (tanpa acak per frame). ?beam=0 mematikan. Arah ke pipi/dahi/dagu/bantal (tidak menutup mata).
-const BEAM_ON = Q.get('beam') !== '0';
+const BEAM_ON = Q.get('beam') === '1';      // kerucut 3D dimatikan (default); berkas sekarang = overlay 2D (raysOverlay di s01.js)
 const BEAMG = new THREE.Group(); BEAMG.visible = false; scene.add(BEAMG);
 const BEAM_TEX = (() => { const c = document.createElement('canvas'); c.width = 4; c.height = 128; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.35, '#8a96a8'); gr.addColorStop(1, '#000000'); g.fillStyle = gr; g.fillRect(0, 0, 4, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
 const BEAM_TH = [0.05, 0.02, 0.032, 0.016, 0.048, 0.02, 0.03, 0.016], BEAM_OP = [1.0, 0.8, 1.0, 0.6, 1.0, 0.7, 0.8, 0.55], BEAM_L = [0.7, 0.7, 0.85, 0.8, 0.95, 0.75, 0.9, 0.6];
