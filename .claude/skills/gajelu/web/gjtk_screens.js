@@ -113,15 +113,50 @@ const iconHeart = (g, x, y, s, col = '#fff') => { g.fillStyle = col; g.beginPath
 const iconBubble = (g, x, y, s) => { g.fillStyle = '#fff'; rr(g, x - s * 0.42, y - s * 0.36, s * 0.84, s * 0.62, s * 0.2); g.fill(); g.beginPath(); g.moveTo(x - s * 0.1, y + s * 0.2); g.lineTo(x - s * 0.2, y + s * 0.44); g.lineTo(x + s * 0.12, y + s * 0.2); g.fill(); g.fillStyle = 'rgba(0,0,0,.35)'; for (let i = -1; i <= 1; i++) { g.beginPath(); g.arc(x + i * s * 0.2, y - s * 0.05, s * 0.05, 0, TAU); g.fill(); } };
 const iconMark = (g, x, y, s) => { g.fillStyle = '#fff'; g.beginPath(); g.moveTo(x - s * 0.28, y - s * 0.4); g.lineTo(x + s * 0.28, y - s * 0.4); g.lineTo(x + s * 0.28, y + s * 0.42); g.lineTo(x, y + s * 0.2); g.lineTo(x - s * 0.28, y + s * 0.42); g.closePath(); g.fill(); };
 const iconShare = (g, x, y, s) => { g.fillStyle = '#fff'; g.beginPath(); g.moveTo(x + s * 0.45, y - s * 0.05); g.lineTo(x + s * 0.02, y - s * 0.42); g.lineTo(x + s * 0.02, y - s * 0.2); g.quadraticCurveTo(x - s * 0.45, y - s * 0.12, x - s * 0.45, y + s * 0.4); g.quadraticCurveTo(x - s * 0.25, y + s * 0.05, x + s * 0.02, y + s * 0.08); g.lineTo(x + s * 0.02, y + s * 0.3); g.closePath(); g.fill(); };
+
+// ---------------------------------------------------------------------------------- identitas per video (pp, akun, caption, musik) - buatan sendiri, tanpa logo/akun nyata, tanpa angka
+export const VIDEO_META = {
+  kotak:  { acc: '@kotak.kuning', cap: 'si kotak lari', mus: 'suara asli - kotak.kuning', av: ['kotak', '#f2c14e', '#3b3b55'] },
+  joget:  { acc: '@bunga.joget', cap: 'goyang sore', mus: 'musik joget ceria', av: ['bunga', '#ff9ccf', '#ffd54a'] },
+  kucing: { acc: '@kucingmotor', cap: 'ngebut dikit', mus: 'suara asli - kucingmotor', av: ['kucing', '#f0a050', '#2a2230'] },
+  s1: { acc: '@bintang.malam', cap: 'langit hari ini', mus: 'lagu santai', av: ['bintang', '#ffd54a', '#5b4a9a'], bg: ['#5b4a9a', '#e58fb8'], shape: 'sun' },
+  s2: { acc: '@dapur.hati', cap: 'resep cepat', mus: 'masak ria', av: ['hati', '#ff4d6d', '#ffe3e8'], bg: ['#f29a4a', '#f7d37a'], shape: 'pot' },
+  s3: { acc: '@bulan.sepi', cap: 'jalan pagi', mus: 'piano pelan', av: ['bulan', '#f4e9a8', '#1c2a5a'], bg: ['#2f6f8f', '#9fd6a8'], shape: 'hill' },
+  s4: { acc: '@ikan.biru', cap: 'kolam kecil', mus: 'suara air', av: ['ikan', '#3fc6c6', '#12506a'], bg: ['#0f8a9a', '#7fe0d0'], shape: 'wave' },
+  s5: { acc: '@api.unggun', cap: 'malam api', mus: 'gitar santai', av: ['api', '#ff8a2a', '#3a1a1a'], bg: ['#3a1018', '#d9602a'], shape: 'sun' },
+  s6: { acc: '@awan.kapas', cap: 'langit pagi', mus: 'lagu tenang', av: ['awan', '#ffffff', '#7fb3e8'], bg: ['#6fa8e8', '#f6e6d0'], shape: 'hill' },
+};
+function drawAvatar(g, x, y, r, kind, c1, c2) {
+  g.save(); g.translate(x, y); g.beginPath(); g.arc(0, 0, r, 0, TAU); g.clip(); g.fillStyle = c2; g.fillRect(-r, -r, 2 * r, 2 * r); g.fillStyle = c1; g.strokeStyle = c1;
+  if (kind === 'kotak') { rr(g, -r * 0.62, -r * 0.62, r * 1.24, r * 1.24, r * 0.2); g.fill(); g.fillStyle = c2; g.fillRect(-r * 0.3, -r * 0.18, r * 0.16, r * 0.3); g.fillRect(r * 0.14, -r * 0.18, r * 0.16, r * 0.3); }
+  else if (kind === 'bunga') { for (let i = 0; i < 5; i++) { const a = i * TAU / 5; g.beginPath(); g.arc(Math.cos(a) * r * 0.42, Math.sin(a) * r * 0.42, r * 0.3, 0, TAU); g.fill(); } g.fillStyle = c2; g.beginPath(); g.arc(0, 0, r * 0.26, 0, TAU); g.fill(); }
+  else if (kind === 'kucing') { g.beginPath(); g.arc(0, r * 0.1, r * 0.62, 0, TAU); g.fill(); for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * r * 0.62, -r * 0.1); g.lineTo(s * r * 0.55, -r * 0.8); g.lineTo(s * r * 0.15, -r * 0.46); g.closePath(); g.fill(); } g.fillStyle = c2; for (const s of [-1, 1]) { g.beginPath(); g.arc(s * r * 0.25, 0, r * 0.08, 0, TAU); g.fill(); } g.beginPath(); g.arc(0, r * 0.22, r * 0.07, 0, TAU); g.fill(); g.lineWidth = 1.6; g.strokeStyle = c2; for (const s of [-1, 1]) for (const d of [-0.1, 0.1]) { g.beginPath(); g.moveTo(s * r * 0.2, r * 0.3 + d * r); g.lineTo(s * r * 0.62, r * 0.3 + d * r * 2.2); g.stroke(); } }
+  else if (kind === 'bintang') { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? r * 0.3 : r * 0.7; g.lineTo(Math.cos(a) * rad, Math.sin(a) * rad); } g.closePath(); g.fill(); }
+  else if (kind === 'hati') { iconHeart(g, 0, 0, r * 1.5, c1); }
+  else if (kind === 'bulan') { g.beginPath(); g.arc(0, 0, r * 0.62, 0, TAU); g.fill(); g.fillStyle = c2; g.beginPath(); g.arc(r * 0.28, -r * 0.1, r * 0.55, 0, TAU); g.fill(); }
+  else if (kind === 'ikan') { g.beginPath(); g.ellipse(-r * 0.08, 0, r * 0.55, r * 0.34, 0, 0, TAU); g.fill(); g.beginPath(); g.moveTo(r * 0.4, 0); g.lineTo(r * 0.78, -r * 0.34); g.lineTo(r * 0.78, r * 0.34); g.closePath(); g.fill(); g.fillStyle = c2; g.beginPath(); g.arc(-r * 0.35, -r * 0.08, r * 0.07, 0, TAU); g.fill(); }
+  else if (kind === 'api') { g.beginPath(); g.moveTo(0, -r * 0.78); g.bezierCurveTo(r * 0.7, -r * 0.1, r * 0.6, r * 0.7, 0, r * 0.7); g.bezierCurveTo(-r * 0.6, r * 0.7, -r * 0.7, -r * 0.1, 0, -r * 0.78); g.fill(); g.fillStyle = '#ffd54a'; g.beginPath(); g.arc(0, r * 0.3, r * 0.26, 0, TAU); g.fill(); }
+  else if (kind === 'awan') { for (const [ox, oy, rad] of [[-0.3, 0.1, 0.32], [0.05, -0.1, 0.4], [0.35, 0.1, 0.3]]) { g.beginPath(); g.arc(ox * r, oy * r, rad * r, 0, TAU); g.fill(); } g.fillRect(-0.3 * r, 0.1 * r, 0.65 * r, 0.3 * r); }
+  g.restore(); g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke();
+}
+function drawVideoMeta(g, W, H, name) {
+  const M = VIDEO_META[name]; if (!M) return; const sc = W / 540; g.save(); g.scale(sc, sc); const rx = 484;
+  drawAvatar(g, rx, 520, 31, M.av[0], M.av[1], M.av[2]); g.fillStyle = '#ff3b6b'; g.beginPath(); g.arc(rx, 556, 11, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.fillRect(rx - 5, 555, 10, 2.4); g.fillRect(rx - 1.2, 551, 2.4, 10);
+  g.fillStyle = '#222'; g.beginPath(); g.arc(rx, 894, 26, 0, TAU); g.fill(); g.fillStyle = M.av[1]; g.beginPath(); g.arc(rx, 894, 11, 0, TAU); g.fill(); g.fillStyle = '#111'; g.beginPath(); g.arc(rx, 894, 3, 0, TAU); g.fill();
+  g.textAlign = 'left'; g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 6; g.fillStyle = '#fff'; g.font = font(25, 700); g.fillText(M.acc, 22, 772); g.font = font(21, 500); g.fillText(M.cap, 22, 804); g.font = font(18, 500); g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText('♪ ' + M.mus, 22, 834); g.restore();
+}
+function drawVid(g, name, im, W, H) {
+  const M = VIDEO_META[name]; if (im || !M || !M.bg) { drawCover(g, im, 0, 0, W, H); return; }
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, M.bg[0]); gr.addColorStop(1, M.bg[1]); g.fillStyle = gr; g.fillRect(0, 0, W, H); const k = W / 540; g.fillStyle = 'rgba(255,255,255,.22)';
+  if (M.shape === 'sun') { g.beginPath(); g.arc(W * 0.5, H * 0.38, 120 * k, 0, TAU); g.fill(); } else if (M.shape === 'pot') { rr(g, W * 0.3, H * 0.4, W * 0.4, 150 * k, 30 * k); g.fill(); } else if (M.shape === 'hill') { g.beginPath(); g.ellipse(W * 0.3, H * 0.66, 260 * k, 150 * k, 0, 0, TAU); g.fill(); g.beginPath(); g.ellipse(W * 0.8, H * 0.7, 220 * k, 120 * k, 0, 0, TAU); g.fill(); } else { for (let i = 0; i < 4; i++) { g.beginPath(); g.ellipse(W * (0.2 + i * 0.22), H * (0.5 + 0.06 * (i % 2)), 70 * k, 22 * k, 0, 0, TAU); g.fill(); } }
+}
 export function drawTikTokChrome(g, W, H, { tab = 1, dim = 0 } = {}) {
   const sc = W / 540; g.save(); g.scale(sc, sc);
   const tg = g.createLinearGradient(0, 0, 0, 150); tg.addColorStop(0, 'rgba(0,0,0,.5)'); tg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = tg; g.fillRect(0, 0, 540, 150);
   g.font = font(27, 600); g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.62)'; g.fillText('Mengikuti', 190, 78); g.fillStyle = '#fff'; g.fillText('Untuk Anda', 340, 78); g.fillRect(310, 90, 60, 4); g.textAlign = 'left';
   g.strokeStyle = '#fff'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.arc(482, 70, 11, 0, TAU); g.stroke(); g.beginPath(); g.moveTo(490, 78); g.lineTo(499, 87); g.stroke();
   // rel kanan: avatar, hati, komentar, tandai, bagikan (tanpa angka)
-  const rx = 484; g.fillStyle = '#e8b890'; g.beginPath(); g.arc(rx, 520, 31, 0, TAU); g.fill(); g.fillStyle = '#3a2e3a'; g.beginPath(); g.arc(rx, 516, 31, Math.PI * 1.08, Math.PI * 1.92); g.closePath(); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(rx, 520, 31, 0, TAU); g.stroke(); g.fillStyle = '#ff3b6b'; g.beginPath(); g.arc(rx, 556, 11, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.fillRect(rx - 5, 555, 10, 2.4); g.fillRect(rx - 1.2, 551, 2.4, 10);
-  iconHeart(g, rx, 630, 60); iconBubble(g, rx, 710, 60); iconMark(g, rx, 790, 52); iconShare(g, rx, 868, 56);
-  g.fillStyle = '#222'; g.beginPath(); g.arc(rx, 932 - 38, 26, 0, TAU); g.fill(); g.fillStyle = '#f2a05a'; g.beginPath(); g.arc(rx, 894, 11, 0, TAU); g.fill(); g.fillStyle = '#111'; g.beginPath(); g.arc(rx, 894, 3, 0, TAU); g.fill();
+  const rx = 484; iconHeart(g, rx, 630, 60); iconBubble(g, rx, 710, 60); iconMark(g, rx, 790, 52); iconShare(g, rx, 868, 56);
   // bilah bawah
   const bg = g.createLinearGradient(0, 850, 0, 960); bg.addColorStop(0, 'rgba(0,0,0,0)'); bg.addColorStop(0.3, 'rgba(0,0,0,.6)'); bg.addColorStop(1, 'rgba(0,0,0,.92)'); g.fillStyle = bg; g.fillRect(0, 850, 540, 110); g.fillStyle = 'rgba(8,8,10,.94)'; g.fillRect(0, 880, 540, 80);
   const nav = ['Beranda', 'Teman', '', 'Kotak masuk', 'Profil']; g.font = font(17, 600); g.textAlign = 'center'; nav.forEach((n, i) => { const x = 78 + i * 96; if (i === 2) { g.fillStyle = '#27d8e8'; rr(g, x - 30, 896, 56, 38, 11); g.fill(); g.fillStyle = '#ff3b6b'; rr(g, x - 24, 896, 56, 38, 11); g.fill(); g.fillStyle = '#fff'; rr(g, x - 27, 896, 56, 38, 11); g.fill(); g.fillStyle = '#111'; g.fillRect(x - 12, 913.5, 24, 5); g.fillRect(x - 2.5, 904, 5, 24); return; } g.fillStyle = i === 0 ? '#fff' : 'rgba(255,255,255,.6)'; g.fillText(n, x, 945);
@@ -153,8 +188,8 @@ export function drawFeed(g, W, H, t, cfg = FEED_DEFAULT) {
   else if (S.mode === 'splash') drawSplash(g, W, H, (S.lt - C.openAt) / C.splashLen);
   else { const names = C.clips, a = names[Math.min(S.idx, names.length - 1)], b = names[Math.min(S.idx + 1, names.length - 1)];
     const ta = Math.max(0, t - C.t0 - S.starts[Math.min(S.idx, S.starts.length - 1)]), tb = Math.max(0, t - C.t0 - S.starts[Math.min(S.idx + 1, S.starts.length - 1)]);
-    const dy = S.p * H; g.save(); g.translate(0, -dy); drawCover(g, clipFrame(a, S.prog > 0 ? Math.max(0, S.starts[S.idx + 1] - S.starts[S.idx] + 0) * 0 + ta : ta), 0, 0, W, H); g.restore();
-    if (S.prog > 0 && S.idx + 1 < names.length) { g.save(); g.translate(0, H - dy); drawCover(g, clipFrame(b, 0), 0, 0, W, H); g.restore(); }
+    const dy = S.p * H; g.save(); g.translate(0, -dy); drawVid(g, a, clipFrame(a, ta), W, H); drawVideoMeta(g, W, H, a); g.restore();
+    if (S.prog > 0 && S.idx + 1 < names.length) { g.save(); g.translate(0, H - dy); drawVid(g, b, clipFrame(b, 0), W, H); drawVideoMeta(g, W, H, b); g.restore(); }
     drawTikTokChrome(g, W, H, {}); }
   g.restore();
 }
