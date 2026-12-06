@@ -13,7 +13,7 @@ Object.assign(globalThis, { KM, LAP, PH });
 // tangan kanan (sisi atas) memegang HP lewat IK + tangan bulat, tangan kiri menumpu di bawah bantal. Semua fungsi murni dari t.
 const mkBasis = (x, y, z) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
 const SIDEQ = mkBasis(V3(0, -1, 0), V3(0, 0, -1), V3(1, 0, 0));      // lokal x(kiri) -> bawah, y(atas) -> -z (kepala), z(depan) -> +x
-const LIE = { head: KW(-1.36, 0.745, -1.43), curl: 0.55, knees: 0.5, phoneOff: V3(0.23, -0.08, 0.05) };
+const LIE = { head: KW(-1.36, 0.745, -1.43), curl: 0.55, knees: 0.5, phoneOff: V3(0.32, -0.1, 0.06) };
 function lieSide(C, t, o = {}) {
   const L = { ...LIE, ...o }; resetPose(C); C.root.visible = true; C.blob.visible = false;
   clipPose(C, MOTIONS, 'idle', t * 0.5, {}); clipPose(C, MOTIONS, 'sit', 99, { weight: L.knees, loop: false });
@@ -40,8 +40,8 @@ function lieHold(C, t, L, { phone = true, thumbOn = true, rest = false } = {}) {
   if (rk < 0.5) try { setHand(C, 'R_', 'genggam-botol', 1, { r: 0.05 }); } catch (e) {}
   C.root.updateMatrixWorld(true);
   PH.group.visible = phone; globalThis.__rk = rk; if (phone) { PH.group.scale.setScalar(2.2); const pp = wpos(C, 'R_Palm').addScaledVector(n, 0.06), up = V3(0, 0, -1).addScaledVector(n, 0.0), zx = n.clone(), yx = up.clone().sub(zx.clone().multiplyScalar(up.dot(zx))).normalize(), xx = V3().crossVectors(yx, zx);
-    PH.group.position.copy(pp); PH.group.quaternion.copy(mkBasis(xx, yx, zx)); PH.group.updateMatrixWorld(true); PH.update(t); const bk = 0.45 + 1.1 * PH.light.intensity; PH.light.intensity = 0; phoneBeams(pp.clone().addScaledVector(n, 0.03), n, face, t, bk); KM.setPhoneLight(t < 2.0 ? face.clone().add(V3(0.3, -0.1, 0.05)) : pp.clone().addScaledVector(n, 0.12), t < 2.0 ? 1.8 + 1.7 * E3(1.3, 2.0, t) : PHS_ON ? 3.5 : 9.0);
-    if (PHS_ON) { PHS.visible = true; PHS.position.copy(t < 2.0 ? face.clone().add(V3(0.26, -0.1, 0.05)) : pp.clone().addScaledVector(n, 0.05)); PHS.target.position.copy(face).add(V3(0, 0.0, 0.04)); PHS.target.updateMatrixWorld(); PHS.intensity = t < 2.0 ? 2.5 + 1.7 * E3(1.3, 2.0, t) : 4.2; } }
+    PH.group.position.copy(pp); PH.group.quaternion.copy(mkBasis(xx, yx, zx)); PH.group.updateMatrixWorld(true); PH.update(t); const bk = 0.45 + 1.1 * PH.light.intensity; PH.light.intensity = 0; phoneBeams(pp.clone().addScaledVector(n, 0.03), n, face, t, bk); KM.setPhoneLight(t < 2.0 ? face.clone().add(V3(0.4, -0.12, 0.06)) : pp.clone().addScaledVector(n, 0.12), t < 2.0 ? 2.8 + 2.4 * E3(1.3, 2.0, t) : PHS_ON ? 5.2 : 9.0);
+    if (PHS_ON) { PHS.visible = true; PHS.position.copy(t < 2.0 ? face.clone().add(V3(0.34, -0.12, 0.06)) : pp.clone().addScaledVector(n, 0.05)); PHS.target.position.copy(face).add(V3(0, 0.0, 0.04)); PHS.target.updateMatrixWorld(); PHS.intensity = t < 2.0 ? 4.2 + 2.6 * E3(1.3, 2.0, t) : 6.8; } }
   return { face, phoneP, n };
 }
 Object.assign(globalThis, { lieSide, lieHold, LIE, SIDEQ });
@@ -73,6 +73,16 @@ function phoneBeams(pp, n, face, t, k = 1) {
     a.setXYZ(i, pp.x + d.x * s + side.x * lat + up.x * dr, pp.y + d.y * s + side.y * lat + up.y * dr + dr, pp.z + d.z * s + side.z * lat + up.z * dr); }
   a.needsUpdate = true; DUST.material.opacity = 0.7 * Math.min(1.2, k); }
 Object.assign(globalThis, { phoneBeams });
+
+// ---- pengukuran langsung bidang wajah: mesh wajah (PlaneGeometry di bawah tulang Head, tekstur = C.face.t); normal = +Z lokal mesh, keluar dari kepala ----
+const FACEMESH = new Map();
+function faceFrame(C) { if (!FACEMESH.has(C)) { let m = null; C.bones.Head.traverse((o) => { if (o.isMesh && o.material && o.material.map && C.face && o.material.map === C.face.t) m = o; }); FACEMESH.set(C, m); }
+  const m = FACEMESH.get(C); m.updateWorldMatrix(true, false); const q = m.getWorldQuaternion(new THREE.Quaternion()); return { c: m.getWorldPosition(V3()), n: V3(0, 0, 1).applyQuaternion(q), r: V3(1, 0, 0).applyQuaternion(q), u: V3(0, 1, 0).applyQuaternion(q) }; }
+const HOOKD = V3(0.85, 0.3, 0.4).normalize();
+// memutar kepala dengan quaternion tujuan: normal wajah -> arah ke kamera hook (blend w)
+function hookTurn(C, w) { const ff = faceFrame(C), Q = new THREE.Quaternion().setFromUnitVectors(ff.n, HOOKD), Qw = new THREE.Quaternion().slerp(Q, w), hb = C.bones.Head, qw = hb.getWorldQuaternion(new THREE.Quaternion()), pq = hb.parent.getWorldQuaternion(new THREE.Quaternion());
+  hb.quaternion.copy(pq.invert().multiply(Qw.multiply(qw))); C.root.updateMatrixWorld(true); }
+Object.assign(globalThis, { faceFrame, hookTurn, HOOKD });
 
 // ================= LOKASI LAIN =================
 const mkL = (geo, mat, par, p = [0, 0, 0], r = null) => { const m = new THREE.Mesh(geo, mat); m.position.set(...p); if (r) m.rotation.set(...r); m.castShadow = m.receiveShadow = true; par.add(m); return m; };
@@ -125,7 +135,7 @@ const EMB = TKM.buildEmberKabel({}); EMB.group.position.set(-8.2, 0, -17.2); sce
 const YARDL = new THREE.PointLight('#ffcf90', 0, 9, 1.6); YARDL.position.set(-9.0, 2.6, -15.2); scene.add(YARDL);      // lampu teras (hangat) di malam hari
 const YARDB = new THREE.SpotLight('#9fb4ff', 0, 14, 0.7, 0.8, 1.2); YARDB.position.set(-12.5, 6, -22); YARDB.target.position.set(-8.4, 0, -16.9); scene.add(YARDB, YARDB.target);
 const PHS_ON = Q.get('phs') !== '0';
-const PHS = new THREE.SpotLight('#d6e6ff', 0, 1.5, 0.5, 1.0, 2); PHS.castShadow = true; PHS.shadow.mapSize.set(1024, 1024); PHS.shadow.bias = -0.0006; PHS.shadow.radius = 5; scene.add(PHS, PHS.target);       // sorot layar HP ke wajah: terang dekat sumber, meredup menjauh, bayangan hidung/alis/dagu
+const PHS = new THREE.SpotLight('#d6e6ff', 0, 2.2, 0.5, 1.0, 2); PHS.castShadow = true; PHS.shadow.mapSize.set(1024, 1024); PHS.shadow.bias = -0.0006; PHS.shadow.radius = 5; scene.add(PHS, PHS.target);       // sorot layar HP ke wajah: terang dekat sumber, meredup menjauh, bayangan hidung/alis/dagu
 const LVL = [FIRE, FIRE2, YARDL, YARDB, TSPOT, TSPOT2, PHS]; globalThis.TKLIGHTS = LVL;
 const hideSets = () => { for (const s of STOOLS) s.visible = false; };
 Object.assign(globalThis, { TKP, RIG, PORTAL, TSP, TPOS, KOM, FIRE, EMB, BOARD, RECS, STOOLS, KIT });

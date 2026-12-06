@@ -10,12 +10,12 @@ globalThis.satLieFrame = (t) => {
   kamarLight({ phone: 1, k: 0.28 }); PH.setCfg(phoneCfg(t));
   const dn = E3(33.0, 33.8, t) * (1 - E3(35.5, 36.2, t));             // S08: HP diturunkan ke kasur lalu diangkat lagi
   const L = lieSide(sat, t, { knees: 0.3, phoneOff: LIE.phoneOff.clone().add(V3(-0.04, -0.1, 0.03).multiplyScalar(dn)) });
-  lieHold(sat, t, L, { rest: t < 1.9 ? 'hook' : false }); if (t < 1.9) { const rk = globalThis.__rk ?? 1; PH.group.visible = rk < 0.9; PH.group.scale.setScalar(2.2 * Math.min(1, (1 - rk) * 1.4)); } sat.setFace({ expr: satExpr(t), blink: blinkAt(t, 0.3) }); return L; };
+  lieHold(sat, t, L, { rest: t < 1.9 ? 'hook' : false }); { const wr = t < 1.5 ? 1 : 1 - E3(1.5, 2.6, t); if (wr > 0.001) hookTurn(sat, wr); } if (t < 1.9) { const rk = globalThis.__rk ?? 1; PH.group.visible = rk < 0.9; PH.group.scale.setScalar(2.2 * Math.min(1, (1 - rk) * 1.4)); } sat.setFace({ expr: satExpr(t), blink: blinkAt(t, 0.3) }); return L; };
 scn({ id: 'tk_s01', t0: 0, t1: 37.14, indoor: true, light: { inSun: 0.0, inHemi: 0.1, ex: 0.86, env: 0.12, bloom: 0.1, rim: 1.6 },
   segs: [
-    { kind: 'mcu', t0: 0, t1: 3.6, dof: 0.003, keys: () => { POSEAT(0.8); const fc = fcp(sat), O = { a: V3(0.45, 0.85, 0.3), b: V3(0.45, 0.85, -0.3), c: V3(0.1, 0.95, 0.2), d: V3(0.7, 0.7, 0.0) }[HV] || V3(0.45, 0.85, 0.3), p0 = fc.clone().add(O), tg0 = fc.clone();
+    { kind: 'mcu', t0: 0, t1: 3.6, dof: 0.003, keys: () => { POSEAT(0.8); const ff = faceFrame(sat), p0 = ff.c.clone().addScaledVector(HOOKD, 0.95).add(V3(0, 0.1, 0)), tg0 = ff.c.clone();
       POSEAT(2.8); const ph = PH.group.getWorldPosition(V3()), p1 = ph.clone().add(V3(-0.78, 1.0, 0.0));
-      return [K(0, p0, tg0, 35, 'hold'), K(1.0, p0.clone().lerp(fc, 0.02), tg0, 35, 'inout'), K(2.8, p1, ph, 30, 'inout'), K(3.6, p1.clone().lerp(ph, 0.04), ph, 29, 'inout')]; } },      // hook: kamera ATAS-MIRING di depan wajah (HP belum terlihat) -> bergerak halus ke OTS atas bahu (layar HP terbaca)
+      return [K(0, p0, tg0, 40, 'hold'), K(1.0, p0.clone().lerp(tg0, 0.02), tg0, 40, 'inout'), K(2.8, p1, ph, 30, 'inout'), K(3.6, p1.clone().lerp(ph, 0.04), ph, 29, 'inout')]; } },      // hook: kamera di faceCenter + normal wajah (terukur dari mesh wajah) -> halus ke OTS atas bahu
     { kind: 'ins', t0: 3.6, t1: 32.69, dof: 0.003, keys: () => { POSEAT(10); const p = PH.group.getWorldPosition(V3()), pos = p.clone().add(V3(-0.78, 1.0, 0.0)), p2 = pos.clone().lerp(p, 0.04), p3 = pos.clone().lerp(p, 0.07);
       return [K(3.6, p2, p, 29, 'hold'), K(25.6, p3, p, 28, 'inout'), K(28.6, KW(0.8, 1.45, 0.6), KW(-1.3, 0.78, -1.0), 40, 'inout'), K(32.69, KW(0.8, 1.45, 0.6), KW(-1.3, 0.78, -1.0), 40, 'hold')]; } },
     { kind: 'mcu', t0: 32.69, t1: 37.14, dof: 0.003, keys: [K(32.69, KW(-0.5, 1.2, -1.0), KW(-1.36, 0.84, -1.5), 42, 'inout'), K(37.14, KW(-0.6, 1.17, -1.05), KW(-1.36, 0.84, -1.5), 42, 'inout')] },
@@ -33,3 +33,7 @@ overlay((t) => {
   cone(base - half, base + half, L, '175,205,255', 0.32 * fade, W * 0.05);                                  // satu volume cahaya lembut
   for (let i = 0; i < 12; i++) { const u = (i + 0.5) / 12, c = base + (u - 0.5) * 2 * half * 0.9 + 0.03 * Math.sin(t * 0.5 + i * 1.9), w = 0.035 + 0.03 * ((i * 7) % 5) / 5; cone(c - w, c + w, L * 0.95, '200,222,255', (0.07 + 0.05 * ((i * 11) % 4) / 4) * fade * (0.8 + 0.2 * Math.sin(t * 1.7 + i * 2.3)), W * 0.025); }       // streak halus dalam berkas yang sama
   og.restore(); });
+
+// debug sekali (?dbg=1): panah normal wajah + titik mata
+overlay((tt) => { if (Q.get('dbg') !== '1' || tt > 3) return; const ff = faceFrame(sat), P = (v) => toScreen(v), c = P(ff.c), e = P(ff.c.clone().addScaledVector(ff.n, 0.25)), el = P(ff.c.clone().addScaledVector(ff.r, -0.07).addScaledVector(ff.u, 0.03)), er = P(ff.c.clone().addScaledVector(ff.r, 0.07).addScaledVector(ff.u, 0.03));
+  og.save(); og.strokeStyle = '#00ff66'; og.fillStyle = '#ff2255'; og.lineWidth = 6; og.beginPath(); og.moveTo(c[0], c[1]); og.lineTo(e[0], e[1]); og.stroke(); for (const p of [el, er, c]) { og.beginPath(); og.arc(p[0], p[1], 9, 0, 6.3); og.fill(); } og.restore(); });
