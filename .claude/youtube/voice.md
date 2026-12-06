@@ -1,33 +1,13 @@
-# voice.md
-
-Copy this to `~/.claude/youtube/voice.md` and fill it in. Every skill in this pack reads it. Ten
-minutes here is worth more than any prompt you will ever write, because on YouTube you have to say
-the words out loud and a script in the wrong voice is unreadable on camera.
-
-## Who I am talking to
-
-One person. Name them properly - not "creators", but "someone with under a thousand subs who has
-made nine videos and cannot work out why none of them break 400 views".
-
-## How I actually talk
-
-Paste the transcript of your best-performing video here, or three of them. Not what you wish you
-sounded like.
-
-## Words I never use
-
-The ones that are not mine. Be specific: "unlock", "game-changer", "dive in", "let's get into it".
-
-## Words I do use
-
-Your tics. The phrases that are yours. Keep them.
-
-## What I will not claim
-
-Numbers I cannot show, results that are not mine, tools I have not used. Write them down so the
-skills refuse them for you instead of you catching it in the edit.
-
-## My format
-
-Length, how a video opens, whether there is an intro, whether you swear, whether you appear on
-camera, what the desk looks like.
+# voice.md (disimpulkan dari naskah Ep4 Irav, 6 Des 2026)
+## Yang diajak bicara
+Penonton kampung/remaja Indonesia di HP (Shorts/TikTok), santai. Narator = Satria (voice orang pertama).
+## Cara bicara
+Narasi orang pertama "gw" (Irav minta 'gw', naskah Ep4 lama pakai "Gue"), santai, datar, pasrah, kalimat pendek 5–9 kata, humor kering dengan angka konkret ("ditonton dua orang. Satu ibunya temen gw"). Pola: 'Jadi gw...', 'Gw langsung sadar...', 'Akhirnya...'. Narator memegang ±80% kata (gaya Kacaurus), dialog teman 1 kalimat saja.
+## Kata yang tidak dipakai
+Bahasa formal/ baku kaku, 'guys', 'subscribe', 'langsung aja kita mulai', gaya MC, kata-kata kasar, humor gelap/ngeri.
+## Kata yang dipakai
+gw, nggak, banget, katanya, doang, ya udah, terus, tiba-tiba, 'tim ... paling nggak meyakinkan di Kampung GajeLu'.
+## Tidak boleh diklaim
+Angka nyata penonton/ hasil yang bukan milik Irav; potongan video asli Kacaurus/ kanal lain di layar HP (pakai parodi buatan sendiri).
+## Format
+9:16, ±2 menit per episode, 3 episode berseri (Ep1-2 'Bersambung', Ep3 loop ke hook), hook 2 detik: Satria pegang HP, tanpa intro/ subscribe, 1 kalimat = 1 shot, jeda beat disisipkan produser.
