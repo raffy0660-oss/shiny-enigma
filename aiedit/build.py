@@ -21,18 +21,18 @@ ws = lambda i: WORDS[i]['s']
 # Shot: (kata_awal, klip, src_detik, zoom, [kata_punch], [overlay])
 # overlay: (png, kata_mulai, kata_selesai|None, [(dt,cx,cy,lebar)...], bob(x,y), pulse)
 SHOTS = [
- (0,  'c9', 0.0,  'inout', [3],  [('arrow_dr', 0, 8, [(-.05,-200,300,540),(.35,175,670,540),(1.0,190,690,540)], (9,5), 0)]),   # hook
+ (0,  'c9', 0.0,  'inout', [],  [('arrow_dr', 0, 8, [(-.05,-200,300,540),(.35,175,670,540),(1.0,190,690,540)], (9,5), 0)]),   # hook
  (9,  'c4', 6.9,  'in',    [],   []),                                  # used in real sports?
- (13, 'c2', 6.0,  'in',    [14], []),                                  # From basketball (bola basket)
- (16, 'c1', 2.6,  'out',   [18], []),                                  # to football, these hollow prototypes (football)
- (22, 'c3', 12.7, 'out',   [27], []),                                  # promising balls that never deflate (ditekan)
+ (13, 'c2', 6.0,  'in',    [], []),                                  # From basketball (bola basket)
+ (16, 'c1', 2.6,  'out',   [], []),                                  # to football, these hollow prototypes (football)
+ (22, 'c3', 12.7, 'out',   [], []),                                  # promising balls that never deflate (ditekan)
  (28, 'c10', 53.4, 'in',   [33], []),                                  # But every airless design shares fatal flaws
- (35, 'c10', 36.0, 'in',   [37], []),                                  # The open honeycomb lattice traps
- (40, 'c10', 57.0, 'inout',[40], [('arrow_ur', 40, 46, [(0,-400,1700,1050),(.35,60,1430,1050),(1.6,90,1410,1050)], (11,-8), 0)]),  # dirt that can never be cleaned out
- (47, 'c10', 75.0, 'in',   [48], []),                                  # permanently ruining the ball's balance
+ (35, 'c10', 36.0, 'in',   [], []),                                  # The open honeycomb lattice traps
+ (40, 'c10', 57.0, 'inout',[], [('arrow_ur', 40, 46, [(0,-400,1700,1050),(.35,60,1430,1050),(1.6,90,1410,1050)], (11,-8), 0)]),  # dirt that can never be cleaned out
+ (47, 'c10', 75.0, 'in',   [], []),                                  # permanently ruining the ball's balance
  (52, 'c5', 7.0,  'in',    [],   [('arrow_dr', 58, 61, [(0,-150,420,540),(.3,70,610,540),(1.4,90,630,540)], (9,5), 0)]),   # wind cuts through the holes
- (60, 'c9', 14.25,'in',    [63], []),                                  # making throws completely unpredictable
- (64, 'c9', 4.4,  'in',    [68], [('arrow_dr', 68, None, [(0,-200,500,480),(.34,110,700,480),(1.1,140,725,480)], (9,5), 0)]),  # stiff plastic stings your hands
+ (60, 'c9', 14.25,'in',    [], []),                                  # making throws completely unpredictable
+ (64, 'c9', 4.4,  'in',    [], [('arrow_dr', 68, None, [(0,-200,500,480),(.34,110,700,480),(1.1,140,725,480)], (9,5), 0)]),  # stiff plastic stings your hands
  (71, 'c1', 10.5, 'out',   [79], [('circle', 79, None, [(0,900,980,560),(.28,900,980,195),(2.0,900,980,200)], (0,0), .05),
                                   ('ball_icon', 79, None, [(0,900,980,150),(2.0,900,980,150)], (0,0), 0)]),  # double-tap
 ]
@@ -68,7 +68,7 @@ def render_shot(n, bnd, out):
     i, key, src, zm, punch, fx = SHOTS[n]
     t0, t1 = bnd[n], bnd[n+1]; D = t1 - t0
     base = {'in': f"(1+0.20*t/{D:.3f})", 'out': f"(1.20-0.20*t/{D:.3f})", 'inout': f"(1+0.20*sin(3.1416*t/{D:.3f}))"}[zm]
-    pun = "".join(f"+if(gte(t,{ws(p)-t0:.3f}),0.13*exp(-9*(t-{ws(p)-t0:.3f})),0)" for p in punch)
+    pun = "".join(f"+if(gte(t,{ws(p)-t0:.3f}),0.08*exp(-9*(t-{ws(p)-t0:.3f})),0)" for p in punch)
     Z = f"({base}{pun})"
     ins = ["-ss", f"{src:.3f}", "-t", f"{D+0.05:.3f}", "-i", B + CLIPS[key]]
     fc = (f"[0:v]fps={FPS},scale={W}:{H}:flags=bicubic,"
