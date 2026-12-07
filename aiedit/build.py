@@ -6,6 +6,7 @@ import json, subprocess, sys, os, re
 W, H, FPS = 1080, 1920, 30
 B = "/home/user/aiedit_dl/ex/Ai Editor/Raw Footage/"
 CLIPS = {
+ 'c2': "AhaTik_caseyhurbis_7c4386dd-0626-4eae-ac94-01cbe3799f7d_.mp4",
  'c1': "AhaTik_bambulab_official_9f2404e4-f9e4-46b4-969a-ac98c223fde2_.mp4",
  'c3': "AhaTik_davidlikestoprint_3a4b5d59-5c7d-4b50-be33-078c2680a154_.mp4",
  'c4': "AhaTik_dfriga98_b54f2e32-40d3-4ad2-83ad-3ad583266baa_.mp4",
@@ -20,15 +21,20 @@ ws = lambda i: WORDS[i]['s']
 # Shot: (kata_awal, klip, src_detik, zoom, [kata_punch], [overlay])
 # overlay: (png, kata_mulai, kata_selesai|None, [(dt,cx,cy,lebar)...], bob(x,y), pulse)
 SHOTS = [
- (0,  'c9', 0.0,  'inout', [3],  [('arrow_dr', 0, 8, [(-.05,-200,300,540),(.35,175,670,540),(1.0,190,690,540)], (9,5), 0)]),
- (13, 'c4', 0.0,  'in',    [21], []),
- (22, 'c3', 12.0, 'out',   [27], []),
- (28, 'c10', 51.2, 'in',   [33], []),
- (35, 'c10', 57.0, 'inout',[40], [('arrow_ur', 40, 46, [(0,-400,1700,1050),(.35,60,1430,1050),(1.6,90,1410,1050)], (11,-8), 0)]),
- (52, 'c5', 7.0,  'in',    [63], [('arrow_dr', 58, 61, [(0,-150,420,540),(.3,70,610,540),(1.4,90,630,540)], (9,5), 0)]),
- (64, 'c9', 3.6,  'in',    [68], [('arrow_dr', 68, None, [(0,-200,500,480),(.34,110,700,480),(1.1,140,725,480)], (9,5), 0)]),
+ (0,  'c9', 0.0,  'inout', [3],  [('arrow_dr', 0, 8, [(-.05,-200,300,540),(.35,175,670,540),(1.0,190,690,540)], (9,5), 0)]),   # hook
+ (9,  'c4', 6.9,  'in',    [],   []),                                  # used in real sports?
+ (13, 'c2', 6.0,  'in',    [14], []),                                  # From basketball (bola basket)
+ (16, 'c1', 2.6,  'out',   [18], []),                                  # to football, these hollow prototypes (football)
+ (22, 'c3', 12.7, 'out',   [27], []),                                  # promising balls that never deflate (ditekan)
+ (28, 'c10', 53.4, 'in',   [33], []),                                  # But every airless design shares fatal flaws
+ (35, 'c10', 36.0, 'in',   [37], []),                                  # The open honeycomb lattice traps
+ (40, 'c10', 57.0, 'inout',[40], [('arrow_ur', 40, 46, [(0,-400,1700,1050),(.35,60,1430,1050),(1.6,90,1410,1050)], (11,-8), 0)]),  # dirt that can never be cleaned out
+ (47, 'c10', 75.0, 'in',   [48], []),                                  # permanently ruining the ball's balance
+ (52, 'c5', 7.0,  'in',    [],   [('arrow_dr', 58, 61, [(0,-150,420,540),(.3,70,610,540),(1.4,90,630,540)], (9,5), 0)]),   # wind cuts through the holes
+ (60, 'c9', 14.25,'in',    [63], []),                                  # making throws completely unpredictable
+ (64, 'c9', 4.4,  'in',    [68], [('arrow_dr', 68, None, [(0,-200,500,480),(.34,110,700,480),(1.1,140,725,480)], (9,5), 0)]),  # stiff plastic stings your hands
  (71, 'c1', 10.5, 'out',   [79], [('circle', 79, None, [(0,900,980,560),(.28,900,980,195),(2.0,900,980,200)], (0,0), .05),
-                                  ('ball_icon', 79, None, [(0,900,980,150),(2.0,900,980,150)], (0,0), 0)]),
+                                  ('ball_icon', 79, None, [(0,900,980,150),(2.0,900,980,150)], (0,0), 0)]),  # double-tap
 ]
 PNG = {'arrow_ur':'assets/arrow_ur.png','arrow_dr':'assets/arrow_dr.png','arrow':'assets/arrow.png','circle':'assets/circle.png','ball_icon':'assets/ball_icon.png'}
 
@@ -114,9 +120,26 @@ Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
         ev.append(f"Dialogue: 0,{ass_time(st)},{ass_time(en)},W,,0,0,0,,{{\\pos({W//2},1190)\\1c{color}\\fscx82\\fscy82\\t(0,90,\\fscx104\\fscy104)\\t(90,160,\\fscx100\\fscy100)}}{txt}")
     open(path, 'w').write(hdr + "\n".join(ev) + "\n")
 
+# SFX per aksi di footage: {nomor_shot: [(file, detik_sejak_awal_shot, gain)]}  (waktu dibaca dari sheet frame tiap 0,25 s)
+SFX_EV = {
+ 1:  [("toss.wav",.75,.30)],
+ 2:  [("grab.wav",.05,.45)],
+ 3:  [("squeeze1.wav",.15,.55),("squeeze2.wav",.60,.50),("squeeze1.wav",1.00,.55),("squeeze2.wav",1.40,.50),("squeeze1.wav",1.75,.50)],
+ 4:  [("squeeze1.wav",.05,.55),("squeeze2.wav",.45,.50),("squeeze1.wav",.90,.50)],
+ 5:  [("toss.wav",.15,.30),("impact.wav",.35,.75),("bounce_lo.wav",.75,.50),("bounce.wav",1.10,.40),("bounce.wav",1.50,.30),("grab.wav",2.85,.40)],
+ 6:  [("tapw.wav",.10,.45),("tapw.wav",.85,.45),("tapw.wav",1.30,.40)],
+ 7:  [("rustle.wav",.15,.22)],
+ 8:  [("toss.wav",.25,.30),("bounce_lo.wav",.70,.60),("bounce.wav",1.15,.45),("tapw.wav",1.35,.40)],
+ 9:  [("squeeze1.wav",.10,.55),("squeeze2.wav",.50,.50),("squeeze1.wav",.80,.50),("grab.wav",1.00,.45)],
+ 10: [("rustle.wav",.10,.25),("toss.wav",.75,.40)],
+ 11: [("grab.wav",.20,.50),("squeeze1.wav",.50,.55),("squeeze2.wav",.95,.50),("squeeze1.wav",1.45,.50),("squeeze2.wav",1.90,.50)],
+ 12: [("grab.wav",.15,.45),("rustle.wav",.55,.25),("bounce.wav",1.10,.50)],
+}
 def mix_audio(out, bnd):
-    ev = [("whoosh.wav", bnd[n] - 0.10, 0.30) for n in range(1, len(SHOTS))]
+    ev = [("whoosh.wav", bnd[n] - 0.10, 0.20) for n in range(1, len(SHOTS))]   # transisi (pelan)
     ev.append(("hit.wav", ws(33), 0.55))
+    for n, lst in SFX_EV.items():
+        for f, dt, g in lst: ev.append((f, bnd[n] + dt, g))
     for sh in SHOTS:
         for ov in sh[5]:
             if ov[0] in ('arrow_ur', 'arrow_dr'): ev.append(("pop.wav", ws(ov[1]) - 0.05, 0.50))
@@ -129,6 +152,7 @@ def mix_audio(out, bnd):
         fc += f"[{k+1}:a]aformat=sample_rates=48000:channel_layouts=mono,volume={g},adelay={int(max(t,0)*1000)}:all=1,apad[s{k}];"
         labs += f"[s{k}]"
     fc += f"{labs}amix=inputs={len(ev)+1}:normalize=0:duration=first,alimiter=limit=0.89[m]"
+    print("jumlah SFX:", len(ev))
     subprocess.run(["ffmpeg","-y","-v","error",*ins,"-filter_complex",fc,"-map","[m]","-ar","48000","-ac","2",out], check=True)
 
 if __name__ == "__main__":
@@ -138,11 +162,11 @@ if __name__ == "__main__":
     only = int(sys.argv[sys.argv.index("--preview")+1]) if "--preview" in sys.argv else None
     for n in range(len(SHOTS)):
         if only is not None and n != only: continue
-        render_shot(n, bnd, f"shots/v2_{n:02d}.mp4"); print("shot", n, "ok", round(bnd[n+1]-bnd[n], 2), "s", flush=True)
+        render_shot(n, bnd, f"shots/v3_{n:02d}.mp4"); print("shot", n, "ok", round(bnd[n+1]-bnd[n], 2), "s", flush=True)
     if only is not None: sys.exit()
-    open("shots/list2.txt", "w").write("".join(f"file 'v2_{n:02d}.mp4'\n" for n in range(len(SHOTS))))
-    subprocess.run(["ffmpeg","-y","-v","error","-f","concat","-safe","0","-i","shots/list2.txt","-c","copy","video_nocap.mp4"], check=True)
+    open("shots/list3.txt", "w").write("".join(f"file 'v3_{n:02d}.mp4'\n" for n in range(len(SHOTS))))
+    subprocess.run(["ffmpeg","-y","-v","error","-f","concat","-safe","0","-i","shots/list3.txt","-c","copy","video_nocap.mp4"], check=True)
     make_ass("captions.ass"); mix_audio("mix.wav", bnd)
     subprocess.run(["ffmpeg","-y","-v","error","-i","video_nocap.mp4","-i","mix.wav","-vf","ass=captions.ass:fontsdir=assets",
-        "-c:v","libx264","-crf","18","-preset","medium","-pix_fmt","yuv420p","-c:a","aac","-b:a","192k","-shortest","-movflags","+faststart","airless_v2.mp4"], check=True)
-    print("DONE airless_v2.mp4")
+        "-c:v","libx264","-crf","18","-preset","medium","-pix_fmt","yuv420p","-c:a","aac","-b:a","192k","-shortest","-movflags","+faststart","airless_v3.mp4"], check=True)
+    print("DONE airless_v3.mp4")
