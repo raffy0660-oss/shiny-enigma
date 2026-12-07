@@ -1,90 +1,95 @@
 #!/usr/bin/env python3
-"""Video airless ball: potong sesuai VO, zoom, overlay panah/lingkaran, caption per kata, SFX.
-Jalankan: python3 build.py [--preview N]  (N = hanya render shot ke-N untuk cek)"""
-import json, subprocess, sys, os, re, math
+"""Video airless ball v2: shot panjang (8), jeda VO dipertahankan, zoom in/out, panah+lingkaran berkeyframe, caption per kata, SFX.
+python3 build.py            -> render semua
+python3 build.py --preview N -> render shot N saja"""
+import json, subprocess, sys, os, re
 W, H, FPS = 1080, 1920, 30
 B = "/home/user/aiedit_dl/ex/Ai Editor/Raw Footage/"
 CLIPS = {
  'c1': "AhaTik_bambulab_official_9f2404e4-f9e4-46b4-969a-ac98c223fde2_.mp4",
- 'c2': "AhaTik_caseyhurbis_7c4386dd-0626-4eae-ac94-01cbe3799f7d_.mp4",
  'c3': "AhaTik_davidlikestoprint_3a4b5d59-5c7d-4b50-be33-078c2680a154_.mp4",
  'c4': "AhaTik_dfriga98_b54f2e32-40d3-4ad2-83ad-3ad583266baa_.mp4",
  'c5': "AhaTik_engineering_addiction_6e606512-e541-4e83-96e4-96a994066a04_.mp4",
  'c9': "AhaTik_itisdexton_ece704d8-3591-480d-ad8d-27adfb4e58ad_.mp4",
  'c10': "AhaTik_unclejessy4real_b5b2d7f3-105b-416c-ba23-8fe9a3925e31_.mp4",
 }
+WORDS = json.load(open('words_new.json'))
 TOTAL = json.load(open('segs.json'))['total']
+ws = lambda i: WORDS[i]['s']
 
-# (t0, t1, clip, src, zoom, [punch_t_abs], [fx], (fx_focus, fy_focus))
-# fx = (png, cx, cy, lebar_px, t0_abs, t1_abs)
+# Shot: (kata_awal, klip, src_detik, zoom, [kata_punch], [overlay])
+# overlay: (png, kata_mulai, kata_selesai|None, [(dt,cx,cy,lebar)...], bob(x,y), pulse)
 SHOTS = [
- (0.00, 1.14, 'c9', 0.2, 'in', [], [], (.5,.5)),
- (1.14, 2.68, 'c10', 0.4, 'out', [], [], (.5,.5)),
- (2.68, 3.88, 'c4', 9.3, 'in', [], [], (.5,.5)),
- (3.88, 4.80, 'c2', 6.0, 'in', [], [], (.5,.5)),
- (4.80, 6.32, 'c9', 1.2, 'out', [], [], (.5,.5)),
- (6.32, 7.22, 'c4', 0.6, 'in', [6.62], [], (.5,.5)),
- (7.22, 8.60, 'c2', 17.6, 'out', [], [], (.5,.5)),
- (8.60, 9.22, 'c3', 12.8, 'in', [], [], (.5,.5)),
- (9.22, 10.96, 'c10', 50.5, 'in', [], [], (.5,.5)),
- (10.96, 11.90, 'c10', 62.5, 'in', [10.96], [], (.5,.5)),
- (11.90, 13.22, 'c10', 35.5, 'in', [], [], (.5,.5)),
- (13.22, 14.96, 'c10', 56.9, 'out', [], [('circle', [(13.46,540,850,700),(13.80,478,690,380),(14.20,478,700,380),(14.62,610,880,390),(14.90,615,900,390)], 13.46, 14.92, (0,0), 0.05)], (.5,.5)),
- (14.96, 17.16, 'c10', 75.0, 'in', [], [], (.5,.5)),
- (17.16, 18.74, 'c9', 12.6, 'in', [], [], (.5,.5)),
- (18.74, 19.76, 'c5', 8.0, 'in', [], [], (.5,.5)),
- (19.76, 21.32, 'c3', 19.6, 'in', [20.30], [], (.5,.5)),
- (21.32, 23.40, 'c9', 3.8, 'in', [22.32], [('arrow_dr', [(22.32,-120,520,300),(22.66,125,735,300),(23.38,150,755,300)], 22.32, 23.38, (9,5), 0)], (.5,.5)),
- (23.40, TOTAL, 'c1', 10.5, 'out', [24.82], [('circle', [(24.82,900,980,560),(25.10,900,980,195),(TOTAL,900,980,200)], 24.82, TOTAL, (0,0), 0.05), ('ball_icon', [(24.82,900,980,150),(TOTAL,900,980,150)], 24.82, TOTAL, (0,0), 0)], (.5,.5)),
+ (0,  'c9', 0.0,  'inout', [3],  [('arrow_dr', 0, 8, [(-.05,-200,300,540),(.35,175,670,540),(1.0,190,690,540)], (9,5), 0)]),
+ (13, 'c4', 0.0,  'in',    [21], []),
+ (22, 'c3', 12.0, 'out',   [27], []),
+ (28, 'c10', 51.2, 'in',   [33], []),
+ (35, 'c10', 57.0, 'inout',[40], [('arrow_ur', 40, 46, [(0,-400,1700,1050),(.35,60,1430,1050),(1.6,90,1410,1050)], (11,-8), 0)]),
+ (52, 'c5', 7.0,  'in',    [63], [('arrow_dr', 58, 61, [(0,-150,420,540),(.3,70,610,540),(1.4,90,630,540)], (9,5), 0)]),
+ (64, 'c9', 3.6,  'in',    [68], [('arrow_dr', 68, None, [(0,-200,500,480),(.34,110,700,480),(1.1,140,725,480)], (9,5), 0)]),
+ (71, 'c1', 10.5, 'out',   [79], [('circle', 79, None, [(0,900,980,560),(.28,900,980,195),(2.0,900,980,200)], (0,0), .05),
+                                  ('ball_icon', 79, None, [(0,900,980,150),(2.0,900,980,150)], (0,0), 0)]),
 ]
-PNG = {'arrow': 'assets/arrow.png', 'arrow_dr': 'assets/arrow_dr.png', 'circle': 'assets/circle.png', 'ball_icon': 'assets/ball_icon.png'}
+PNG = {'arrow_ur':'assets/arrow_ur.png','arrow_dr':'assets/arrow_dr.png','arrow':'assets/arrow.png','circle':'assets/circle.png','ball_icon':'assets/ball_icon.png'}
 
-def pop(t0):  # skala overlay 0 -> 1.15 -> 1 (pop)
+def bounds():
+    b = []
+    for n, sh in enumerate(SHOTS):
+        i = sh[0]
+        b.append(0.0 if n == 0 else max(WORDS[i-1]['e'], ws(i) - 0.12))
+    b.append(TOTAL)
+    return b
+
+def pop(t0):
     x = f"(t-{t0:.3f})"
     return f"if(lt({x},0),0.001,if(lt({x},0.16),{x}/0.16*1.15,if(lt({x},0.28),1.15-0.15*({x}-0.16)/0.12,1)))"
 
-def kexpr(keys, idx, T0):
-    # interpolasi mulus (smoothstep) antar keyframe; t lokal = t_abs - T0
-    ks = [(k[0]-T0, k[idx]) for k in keys]
+def kexpr(keys, idx):
+    ks = [(k[0], k[idx]) for k in keys]
     e = f"{ks[-1][1]}"
     for (ta, va), (tb, vb) in reversed(list(zip(ks, ks[1:]))):
-        u = f"clip((t-{ta:.3f})/{tb-ta:.3f},0,1)"
+        u = f"clip((t-({ta:.3f}))/{tb-ta:.3f},0,1)"
         e = f"if(lt(t,{tb:.3f}),{va}+({vb}-{va})*({u}*{u}*(3-2*{u})),{e})"
     return e
 
-def render_shot(i, sh, out):
-    t0, t1, key, src, zm, punches, fx, (fxx, fyy) = sh
-    D = t1 - t0
-    base = f"(1+0.14*t/{D:.3f})" if zm == 'in' else f"(1.14-0.14*t/{D:.3f})"
-    pun = "".join(f"+if(gte(t,{p-t0:.3f}),0.10*exp(-9*(t-{p-t0:.3f})),0)" for p in punches)
+def overlay_times(t0, t1, ov):
+    png, wa, wb, keys, bob, pulse = ov
+    a = ws(wa) - 0.05
+    b = (ws(wb) - 0.05) if wb is not None else t1
+    return a, b
+
+def render_shot(n, bnd, out):
+    i, key, src, zm, punch, fx = SHOTS[n]
+    t0, t1 = bnd[n], bnd[n+1]; D = t1 - t0
+    base = {'in': f"(1+0.20*t/{D:.3f})", 'out': f"(1.20-0.20*t/{D:.3f})", 'inout': f"(1+0.20*sin(3.1416*t/{D:.3f}))"}[zm]
+    pun = "".join(f"+if(gte(t,{ws(p)-t0:.3f}),0.13*exp(-9*(t-{ws(p)-t0:.3f})),0)" for p in punch)
     Z = f"({base}{pun})"
     ins = ["-ss", f"{src:.3f}", "-t", f"{D+0.05:.3f}", "-i", B + CLIPS[key]]
     fc = (f"[0:v]fps={FPS},scale={W}:{H}:flags=bicubic,"
           f"scale=w='trunc({W}*{Z}/2)*2':h='trunc({H}*{Z}/2)*2':eval=frame:flags=bicubic,"
-          f"crop={W}:{H}:x='(iw-{W})*{fxx}':y='(ih-{H})*{fyy}',eq=contrast=1.06:saturation=1.12,setsar=1[v0];")
+          f"crop={W}:{H}:x='(iw-{W})*0.5':y='(ih-{H})*0.5',"
+          f"eq=contrast=1.08:saturation=1.18:gamma=0.97,unsharp=5:5:0.7,vignette=PI/5,setsar=1[v0];")
     last = "v0"
-    for k, (name, keys, a, b, bob, pulse) in enumerate(fx):
-        ins += ["-loop", "1", "-framerate", str(FPS), "-i", PNG[name]]
-        lt0, lt1 = a - t0, b - t0
-        wk, xk, yk = kexpr(keys, 3, t0), kexpr(keys, 1, t0), kexpr(keys, 2, t0)
-        pl = f"(1+{pulse}*sin(6.2832*2.4*(t-{lt0:.3f})))" if pulse else "1"
-        bx = f"+{bob[0]}*sin(6.2832*2.6*(t-{lt0:.3f}))" if bob[0] else ""
-        by = f"+{bob[1]}*sin(6.2832*2.6*(t-{lt0:.3f}))" if bob[1] else ""
-        fc += (f"[{k+1}:v]format=rgba,scale=w='max(2,({wk})*{pop(lt0)}*{pl})':h=-2:eval=frame[o{k}];"
-               f"[{last}][o{k}]overlay=x='({xk}){bx}-w/2':y='({yk}){by}-h/2':enable='between(t,{lt0:.3f},{lt1:.3f})':eval=frame:shortest=1[v{k+1}];")
+    for k, ov in enumerate(fx):
+        png, wa, wb, keys, bob, pulse = ov
+        a, b = overlay_times(t0, t1, ov); la, lb = a - t0, b - t0
+        ins += ["-loop", "1", "-framerate", str(FPS), "-i", PNG[png]]
+        kk = [(la + dt, cx, cy, w) for dt, cx, cy, w in keys]
+        wk, xk, yk = kexpr(kk, 3), kexpr(kk, 1), kexpr(kk, 2)
+        pl = f"(1+{pulse}*sin(6.2832*2.4*(t-{la:.3f})))" if pulse else "1"
+        bx = f"+{bob[0]}*sin(6.2832*2.6*(t-{la:.3f}))" if bob[0] else ""
+        by = f"+{bob[1]}*sin(6.2832*2.6*(t-{la:.3f}))" if bob[1] else ""
+        fc += (f"[{k+1}:v]format=rgba,scale=w='max(2,({wk})*{pop(la)}*{pl})':h=-2:eval=frame[o{k}];"
+               f"[{last}][o{k}]overlay=x='({xk}){bx}-w/2':y='({yk}){by}-h/2':enable='between(t,{max(la,0):.3f},{lb:.3f})':eval=frame:shortest=1[v{k+1}];")
         last = f"v{k+1}"
     fc = fc.rstrip(';')
-    cmd = ["ffmpeg", "-y", "-v", "error", *ins, "-filter_complex", fc, "-map", f"[{last}]", "-an",
-           "-t", f"{D:.3f}", "-r", str(FPS), "-c:v", "libx264", "-crf", "15", "-preset", "veryfast", "-pix_fmt", "yuv420p", out]
-    subprocess.run(cmd, check=True)
+    subprocess.run(["ffmpeg","-y","-v","error",*ins,"-filter_complex",fc,"-map",f"[{last}]","-an","-t",f"{D:.3f}","-r",str(FPS),
+        "-c:v","libx264","-crf","15","-preset","veryfast","-pix_fmt","yuv420p",out], check=True)
 
-# ---------- caption ASS ----------
 EMPH = {'never','airless','fatal','flaws','dirt','unpredictable','stings','double','tap','hollow','viral'}
 def ass_time(t):
-    h = int(t//3600); m = int(t%3600//60); s = t%60
-    return f"{h}:{m:02d}:{s:05.2f}"
+    return f"{int(t//3600)}:{int(t%3600//60):02d}:{t%60:05.2f}"
 def make_ass(path):
-    words = json.load(open('words_new.json'))
     hdr = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {W}
@@ -99,46 +104,45 @@ Style: W,Anton,150,&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,0,0,0,0,100,100,2
 Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
 """
     ev = []
-    for n, w in enumerate(words):
-        txt = re.sub(r"[^\w\-'?]", "", w['w']).lstrip('-').upper()
+    for n, w in enumerate(WORDS):
+        txt = re.sub(r"[^\w\-'?]", "", w['w']).lstrip('-').upper().rstrip('?')
         if not txt: continue
-        txt = txt.rstrip('?')
-        nxt = words[n+1]['s'] if n+1 < len(words) else TOTAL
+        nxt = WORDS[n+1]['s'] if n+1 < len(WORDS) else TOTAL
         st = w['s']; en = nxt if nxt - w['e'] < 0.5 else w['e'] + 0.12
         en = min(max(en, st + 0.12), TOTAL)
         color = "&H0000E6FF&" if re.sub(r"\W", "", w['w']).lower() in EMPH else "&H00FFFFFF&"
         ev.append(f"Dialogue: 0,{ass_time(st)},{ass_time(en)},W,,0,0,0,,{{\\pos({W//2},1190)\\1c{color}\\fscx82\\fscy82\\t(0,90,\\fscx104\\fscy104)\\t(90,160,\\fscx100\\fscy100)}}{txt}")
     open(path, 'w').write(hdr + "\n".join(ev) + "\n")
 
-# ---------- audio ----------
-def mix_audio(out):
-    sfx = "sfx/"
-    ev = []  # (file, t, gain)
-    for t in (3.88, 9.22, 11.90, 17.16, 21.32, 23.40): ev.append(("whoosh.wav", t-0.10, 0.30))
-    ev += [("hit.wav", 10.96, 0.55), ("pop.wav", 13.46, 0.50), ("pop.wav", 22.32, 0.50),
-           ("click.wav", 24.82, 0.50), ("ping.wav", 24.95, 0.45)]
-    ins = ["-i", "vo_cut.wav"]; fc = "[0:a]highpass=f=70,acompressor=threshold=-20dB:ratio=3:attack=5:release=80,loudnorm=I=-14:TP=-1.5:LRA=7,aresample=48000,aformat=sample_rates=48000:channel_layouts=mono[vo];"
+def mix_audio(out, bnd):
+    ev = [("whoosh.wav", bnd[n] - 0.10, 0.30) for n in range(1, len(SHOTS))]
+    ev.append(("hit.wav", ws(33), 0.55))
+    for sh in SHOTS:
+        for ov in sh[5]:
+            if ov[0] in ('arrow_ur', 'arrow_dr'): ev.append(("pop.wav", ws(ov[1]) - 0.05, 0.50))
+            if ov[0] == 'circle': ev += [("click.wav", ws(ov[1]) - 0.05, 0.50), ("ping.wav", ws(ov[1]) + 0.08, 0.45)]
+    ins = ["-i", "vo_cut.wav"]
+    fc = "[0:a]highpass=f=70,acompressor=threshold=-20dB:ratio=3:attack=5:release=80,loudnorm=I=-14:TP=-1.5:LRA=7,aresample=48000,aformat=sample_rates=48000:channel_layouts=mono[vo];"
     labs = "[vo]"
     for k, (f, t, g) in enumerate(ev):
-        ins += ["-i", sfx + f]
-        ms = int(t*1000)
-        fc += f"[{k+1}:a]aformat=sample_rates=48000:channel_layouts=mono,volume={g},adelay={ms}:all=1,apad[s{k}];"
+        ins += ["-i", "sfx/" + f]
+        fc += f"[{k+1}:a]aformat=sample_rates=48000:channel_layouts=mono,volume={g},adelay={int(max(t,0)*1000)}:all=1,apad[s{k}];"
         labs += f"[s{k}]"
     fc += f"{labs}amix=inputs={len(ev)+1}:normalize=0:duration=first,alimiter=limit=0.89[m]"
-    subprocess.run(["ffmpeg", "-y", "-v", "error", *ins, "-filter_complex", fc, "-map", "[m]", "-ar", "48000", "-ac", "2", out], check=True)
+    subprocess.run(["ffmpeg","-y","-v","error",*ins,"-filter_complex",fc,"-map","[m]","-ar","48000","-ac","2",out], check=True)
 
 if __name__ == "__main__":
     os.makedirs("shots", exist_ok=True)
-    only = None
-    if "--preview" in sys.argv: only = int(sys.argv[sys.argv.index("--preview")+1])
-    for i, sh in enumerate(SHOTS):
-        if only is not None and i != only: continue
-        render_shot(i, sh, f"shots/s{i:02d}.mp4"); print("shot", i, "ok", flush=True)
+    bnd = bounds()
+    print("batas shot:", [round(x, 2) for x in bnd])
+    only = int(sys.argv[sys.argv.index("--preview")+1]) if "--preview" in sys.argv else None
+    for n in range(len(SHOTS)):
+        if only is not None and n != only: continue
+        render_shot(n, bnd, f"shots/v2_{n:02d}.mp4"); print("shot", n, "ok", round(bnd[n+1]-bnd[n], 2), "s", flush=True)
     if only is not None: sys.exit()
-    open("shots/list.txt", "w").write("".join(f"file 's{i:02d}.mp4'\n" for i in range(len(SHOTS))))
-    subprocess.run(["ffmpeg","-y","-v","error","-f","concat","-safe","0","-i","shots/list.txt","-c","copy","video_nocap.mp4"], check=True)
-    make_ass("captions.ass"); mix_audio("mix.wav")
-    subprocess.run(["ffmpeg","-y","-v","error","-i","video_nocap.mp4","-i","mix.wav",
-        "-vf","ass=captions.ass:fontsdir=assets","-c:v","libx264","-crf","18","-preset","medium","-pix_fmt","yuv420p",
-        "-c:a","aac","-b:a","192k","-shortest","-movflags","+faststart","airless_v1.mp4"], check=True)
-    print("DONE airless_v1.mp4")
+    open("shots/list2.txt", "w").write("".join(f"file 'v2_{n:02d}.mp4'\n" for n in range(len(SHOTS))))
+    subprocess.run(["ffmpeg","-y","-v","error","-f","concat","-safe","0","-i","shots/list2.txt","-c","copy","video_nocap.mp4"], check=True)
+    make_ass("captions.ass"); mix_audio("mix.wav", bnd)
+    subprocess.run(["ffmpeg","-y","-v","error","-i","video_nocap.mp4","-i","mix.wav","-vf","ass=captions.ass:fontsdir=assets",
+        "-c:v","libx264","-crf","18","-preset","medium","-pix_fmt","yuv420p","-c:a","aac","-b:a","192k","-shortest","-movflags","+faststart","airless_v2.mp4"], check=True)
+    print("DONE airless_v2.mp4")
