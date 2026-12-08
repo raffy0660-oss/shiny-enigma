@@ -13,20 +13,19 @@ Durasi: lihat bagian Naskah VO.
 - Kenyataan (mimpi) baru terbongkar di awal Ep3, saat ibu menyiram Satria dengan ember biru yang sama.
 - Ep2 ditutup dengan hujan deras mendadak, Satria sendirian dan bingung, lalu suara "byur" dan layar hitam, BERSAMBUNG.
 
-## Naskah VO (format narasi + dialog, ±74% narasi)
+## Naskah VO (format narasi + dialog, ±71% narasi)
 Format seperti `docs/NASKAH_FINAL_v2_DIALOG.md`: `SATRIA (N)` = narasi (voice-over, mulut Satria tidak bergerak). Pembicara lain = dialog langsung dengan lip-sync dan kamera fokus ke yang bicara. Caption narasi putih, dialog berwarna pakaian pembicara.
-Kata: narasi 215, dialog 76. VO murni ±88 detik; dengan jeda, hujan tanpa VO, dan napas visual ±90–100 detik.
+Kata: narasi 186, dialog 76. VO murni ±79 detik; dengan jeda, hujan tanpa VO, dan napas visual ±90–100 detik.
 
 SATRIA (N): [amazed] Video Ucup jatuh kemarin: sepuluh juta penonton.
 SATRIA (N): [flat] HP gw sampai panas.
-SATRIA (N): [deadpan] Ucup emang gitu. Dia selalu ngerekam. Gw jatuh, direkam. Gw ngelamun, direkam. Gw makan, direkam.
-SATRIA (N): [casual] Gw kira itu cuma hobi. Gw nggak pernah nanya buat apa.
 SATRIA (N): [flat] Gw jalan ke warung. Semua orang nyapa. Tapi bukan nyapa gw.
 BU WATI: [excited] Mas Ucup! Mas Ember! Gorengannya gratis, Mas!
 SATRIA (N): [deadpan] Mereka nyapa Ucup. Atau lebih tepatnya, embernya.
 SATRIA (N): [amused] Ucup langsung berubah. Kacamata hitam. Di dalam rumah.
 UCUP: [cool] Aku siap, Kak. Aduh!
 SATRIA (N): [deadpan] Nabrak pintu.
+SATRIA (N): [thoughtful] Anehnya, di saat-saat kayak gini, Ucup selalu ngerekam...
 *(jeda beat)*
 SATRIA (N): [shocked] Siangnya terdengar suara baling-baling. Helikopter mendarat di lapangan kampung.
 SATRIA (N): [flat] Turun Tuan Buas. Dia nyariin Ucup.
@@ -38,14 +37,14 @@ SATRIA (N): [flat] Pas dia ngomong gitu, ada bau menyengat dari warung sebelah.
 SATRIA (N): [deadpan] Ternyata Koh Wilim lagi masak gorengan. Seribu kilo.
 KOH WILIM: [loud] Ucup! Kolaborasi sama koh! Seribu kilo gorengan, semuanya buat kamu!
 SATRIA (N): [sarcastic] Dua-duanya nyari Ucup. Bukan gw. Ucup langsung direbutin kayak pemain bola.
-SATRIA (N): [deadpan] Ucup bilang dia mau mikir dulu. Lagi sarapan gorengan. Sambil ngerekam, tentu aja.
+SATRIA (N): [deadpan] Ucup bilang dia mau mikir dulu. Lagi sarapan gorengan.
 UCUP: [mouth full] Bentar ya, Koh. Aku lagi makan.
 *(jeda beat)*
 SATRIA (N): [flat] Gw balik masuk ke warung Bu Wati. Pintunya nggak bisa kebuka lebar. Ada yang ngganjel.
 SATRIA (N): [shocked] Ternyata Diamond Play Button. Punya Tuan Buas. Dipakai buat ganjel pintu.
 TUAN BUAS: [casual] Oh, itu? Pintunya suka nutup sendiri.
 SATRIA (N): [flat] Impian gw dipakai buat ganjel pintu. Dan pemiliknya santai banget. Gw bahkan nggak bisa marah.
-SATRIA (N): [thoughtful] Gw bengong lama. Terus gw bisik ke Adit. Dari pojok warung, Ucup ngerekam. Seperti biasa.
+SATRIA (N): [thoughtful] Gw bengong lama. Terus gw bisik ke Adit.
 SATRIA: [whispers] Dit, kira-kira gw kapan bisa dapet itu? Kan udah sepuluh juta penonton.
 ADIT: [deadpan] Sat, Play Button itu dapetnya dari subscriber. Bukan dari like.
 SATRIA (N): [flat] Gw diem. Gw ngitung ulang. Kayaknya ada yang salah.
@@ -80,10 +79,9 @@ SATRIA: [confused] Kok... basah banget?
 | S15 | — | BERSAMBUNG | `terkenal/remotion/Bersambung.tsx`. |
 
 ## Ucup selalu mendokumentasikan (petunjuk untuk Ep3)
-Arahan Irav: ini disampaikan lewat **narasi Satria**, BUKAN teks layar atau gaya rekaman HP di video.
-- Narasi di awal: Ucup selalu merekam (Satria jatuh, ngelamun, makan), Satria kira itu hobi dan tidak pernah bertanya buat apa.
-- Ucup terlihat memegang HP di sudut frame (S1, S4, S5, S6b, S10), tanpa kamera POV, REC, atau timecode.
-- Dua pengingat pendek di narasi: saat Ucup "mikir sambil ngerekam" dan saat Satria bisik ke Adit ("Dari pojok warung, Ucup ngerekam. Seperti biasa.").
+Arahan Irav: cukup **satu kalimat narasi Satria**, bukan teks layar atau gaya rekaman HP di video:
+"Anehnya, di saat-saat kayak gini, Ucup selalu ngerekam..." (setelah "Nabrak pintu.", sebelum helikopter).
+- Di layar Ucup terlihat memegang HP di sudut frame (S1, S3, S4, S5, S6b, S10), tanpa kamera POV, REC, atau timecode.
 - Tidak ada kata YouTube/channel/subscriber di Ep2.
 - **Ep3 frame akhir:** Satria bingung karena video itu ada di akun YouTube Ucup. Aset layar channel dibuat saat Ep3. "Video itu" = video apa masih perlu diputuskan (lihat pertanyaan no. 6).
 
