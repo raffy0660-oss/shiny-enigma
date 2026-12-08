@@ -1,4 +1,6 @@
-# Ep2 "Viral Tapi Salah" (Satria Pengen Terkenal, bagian 2 dari 3)
+# Ep2 (REWORK) "Viral Banget… Tapi Cuma Mimpi" (Satria Pengen Terkenal, bagian 2 dari 3)
+
+> **Update 8 Des 2026:** Ep2 dibuat ulang dengan konsep baru. Mulai dari `NASKAH_EP2_REWORK.md` (draft v1, daftar shot, aset, keputusan terbuka) dan `KONSEP_REWORK_EP2_EP3.txt`. Naskah di bawah ini adalah versi LAMA, dipertahankan hanya sebagai arsip.
 
 **Status:** baru ada naskah. Belum ada VO, storyboard, analisa shot, aset, scene, atau render.
 Ep1 "Dua Penonton" sudah selesai (lihat `../hasil/` dan `../../docs/PELAJARAN_TERKENAL_EP1.md`). Ep3 "Kampung GajeLu" naskahnya ada di `../../docs/NASKAH_FINAL_SATRIA_TERKENAL.md`.
