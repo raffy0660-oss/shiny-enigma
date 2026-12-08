@@ -5,43 +5,52 @@ Status: **DRAFT v2** (8 Des 2026, setelah arahan Irav: hook dibuka dengan video 
 
 Suara: SATRIA (narator, "gw"), satu suara untuk semua baris. Tag `[..]` = arahan ekspresi (tidak dibaca keras). Baris miring dalam kurung = catatan produser (tidak dibaca).
 Gaya: kalimat pendek 5–9 kata, humor kering, narator ±80% kata (`.claude/youtube/voice.md`).
-Durasi: VO murni ±50 detik, dengan jeda beat dan napas visual ±75–85 detik.
+Durasi: lihat bagian Naskah VO.
 
 ## Aturan cerita Ep2
 - Ep2 diceritakan seolah-olah NYATA. Tidak ada kata "mimpi", "ketiduran", atau "bangun" di VO maupun caption. Tidak ada grade/bloom mimpi yang mencolok.
 - Kenyataan (mimpi) baru terbongkar di awal Ep3, saat ibu menyiram Satria dengan ember biru yang sama.
 - Ep2 ditutup dengan suara "byur" lalu layar hitam, BERSAMBUNG.
 
-## Naskah VO (16 baris)
+## Naskah VO (format baru: narasi + dialog, ±65% narasi)
+Format seperti `docs/NASKAH_FINAL_v2_DIALOG.md`: `SATRIA (N)` = narasi (voice-over, mulut Satria tidak bergerak). Pembicara lain = dialog langsung dengan lip-sync dan kamera fokus ke yang bicara. Caption narasi putih, dialog berwarna pakaian pembicara.
+Kata: narasi 157, dialog 84. VO murni ±73 detik; dengan jeda dan napas visual ±85–95 detik.
 
-*(HOOK, 2 detik pertama: kamera bergerak, Satria memegang HP, layar HP: video Ucup jatuh ke ember, angka 10.000.000)*
-1. [amazed] Video Ucup jatuh kemarin: sepuluh juta penonton.
-2. [flat] HP gw sampai panas.
-3. [flat] Gw jalan ke warung. Semua orang nyapa. Tapi bukan nyapa gw.
-4. [deadpan] Mereka nyapa Ucup. Atau lebih tepatnya, embernya.
-5. [amused] Ucup langsung berubah. Kacamata hitam. Di dalam rumah. Nabrak pintu.
-
+SATRIA (N): [amazed] Video Ucup jatuh kemarin: sepuluh juta penonton.
+SATRIA (N): [flat] HP gw sampai panas.
+SATRIA (N): [flat] Gw jalan ke warung. Semua orang nyapa. Tapi bukan nyapa gw.
+BU WATI: [excited] Mas Ucup! Mas Ember! Gorengannya gratis, Mas!
+SATRIA (N): [deadpan] Mereka nyapa Ucup. Atau lebih tepatnya, embernya.
+SATRIA (N): [amused] Ucup langsung berubah. Kacamata hitam. Di dalam rumah.
+UCUP: [cool] Aku siap, Kak. Aduh!
+SATRIA (N): [deadpan] Nabrak pintu.
 *(jeda beat)*
-
-6. [shocked] Siangnya terdengar suara baling-baling. Helikopter mendarat di lapangan kampung.
-7. [flat] Turun Tuan Buas. Dia cuma nanya satu hal: Ucup di mana?
-8. [sarcastic] Lima menit kemudian, Om Wili nyusul naik gerobak. Dia juga nanya Ucup. Bukan gw. Mereka rebutan Ucup kayak rebutan pemain bola.
-9. [deadpan] Ucup bilang dia mau mikir dulu. Lagi sarapan gorengan.
-10. [amazed] Seluruh kampung ikut heboh. Bu Wati bikin gorengan edisi ember. Budi jual ember seratus ribu. Laku seribu biji.
-11. [laughs] Mawar minta kolaborasi dari sisi kiri. Reyhan pose depan kamera tiga jam. Nggak ada yang nanya.
-
+SATRIA (N): [shocked] Siangnya terdengar suara baling-baling. Helikopter mendarat di lapangan kampung.
+SATRIA (N): [flat] Turun Tuan Buas.
+TUAN BUAS: [booming] Di mana Ucup? Gue terbang jauh-jauh buat Ucup!
+SATRIA (N): [sarcastic] Lima menit kemudian, Om Wili nyusul naik gerobak.
+OM WILI: [friendly] Mana Ucup, Nak? Om udah siapin nasi buat kolaborasi.
+SATRIA (N): [sarcastic] Dua-duanya nyari Ucup. Bukan gw. Mereka rebutan kayak rebutan pemain bola.
+TUAN BUAS: [competitive] Ucup ikut gue! Gue kasih studio!
+OM WILI: [calm] Ikut Om aja, Cup. Om kasih tempat paling enak.
+SATRIA (N): [deadpan] Ucup bilang dia mau mikir dulu. Lagi sarapan gorengan.
+UCUP: [mouth full] Bentar ya, Om. Aku lagi makan.
 *(jeda beat)*
-
-12. [flat] Ucup dikawal tiga bodyguard. Satu bawa ember cadangan.
-13. [thoughtful] Di situ gw mulai ngitung. Kalau Ucup sebesar ini... berarti gw manajernya.
-14. [excited] Gw nyusun rencana. Kolaborasi sama keduanya. Terus studio. Terus piala emas.
-15. [smug] Gw lihat angka kami, terus nanya ke Budi dengan percaya diri:
-16. [proud] Kurang berapa lagi kita bisa nyalip Tuan Buas?
-
-*(jeda beat panjang ±1 detik, layar menghitam, suara air mendekat)*
-
-17. [startled] Terus... byur.
-
+SATRIA (N): [amazed] Seluruh kampung ikut heboh. Bu Wati bikin gorengan edisi ember. Budi jual ember seratus ribu.
+BUDI: [smug] Ember seratus ribu! Limited edition, bekas Ucup!
+SATRIA (N): [flat] Laku seribu biji.
+SATRIA (N): [laughs] Mawar minta kolaborasi dari sisi kiri.
+MAWAR: [sweet] Kameranya dari kiri aja, ya, Cup. Sisi kanan lagi libur.
+SATRIA (N): [laughs] Reyhan pose depan kamera tiga jam. Nggak ada yang nanya.
+*(jeda beat)*
+SATRIA (N): [flat] Ucup dikawal tiga bodyguard. Satu bawa ember cadangan.
+SATRIA (N): [thoughtful] Di situ gw mulai ngitung. Kalau Ucup sebesar ini... berarti gw manajernya.
+SATRIA (N): [excited] Gw nyusun rencana. Kolaborasi sama keduanya. Terus studio. Terus piala emas.
+SATRIA (N): [smug] Gw lihat angka kami, terus nanya ke Budi dengan percaya diri.
+SATRIA: [proud] Bud, kurang berapa lagi kita bisa nyalip Tuan Buas?
+BUDI: [deadpan] Kurang sepuluh juta lagi. Tapi gue minta komisi dulu.
+*(jeda panjang ±1 detik, layar hitam, suara air mendekat)*
+SATRIA (N): [startled] Terus... byur.
 *(Bersambung)*
 
 ## Daftar shot (draf kasar; detik akan dihitung ulang dari VO yang direkam)
@@ -52,7 +61,7 @@ Durasi: VO murni ±50 detik, dengan jeda beat dan napas visual ±75–85 detik.
 | S2 | 3–4 | Jalan ke warung Bu Wati; orang-orang menyapa ke arah Ucup yang membawa ember | Warung + etalase. |
 | S3 | 5 | Ucup kacamata hitam di dalam rumah, menabrak pintu | Lelucon fisik, satu take. |
 | S4 | 6 | Suara baling-baling, helikopter mendarat di lapangan kampung, warga berlari melihat | Helikopter + lapangan kampung. |
-| S5 | 7 | Tuan Buas turun dari helikopter, bertanya mencari Ucup (mulut sinkron VO, tanpa suara sendiri) | Model Tuan Buas dari Irav. |
+| S5 | 7 | Tuan Buas turun dari helikopter, bertanya mencari Ucup (lip-sync dialog, kamera fokus ke dia) | Model Tuan Buas dari Irav. |
 | S6 | 8 | Om Wili datang naik gerobak, keduanya rebutan Ucup, menarik kiri-kanan | Model Om Wili dari Irav + gerobak. |
 | S7 | 9 | Ucup makan gorengan sambil "mikir" | Close-up komedi. |
 | S8 | 10 | Kampung heboh: etalase "gorengan edisi ember", stan ember Budi Rp100.000 antre | Aset warung + stan. |
