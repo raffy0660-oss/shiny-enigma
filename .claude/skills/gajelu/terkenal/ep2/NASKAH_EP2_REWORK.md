@@ -64,7 +64,7 @@ SATRIA: [confused] Kok... basah banget?
 | S1 | 1–2 | HOOK: kamar Satria, kamera bergerak dari awal, HP di tangan Satria menampilkan video Ucup jatuh + angka 10.000.000, HP bergetar/panas. Ucup di sudut frame memegang HP, merekam. | Aturan hook Ep1: kamera tidak diam, wajah terbaca >=25%, cahaya HP menyatu. Ucup merekam = petunjuk Ep3. |
 | S2 | 3–4 | Jalan ke warung Bu Wati; orang-orang menyapa ke arah Ucup yang membawa ember | Warung + etalase. |
 | S3 | 5 | Ucup kacamata hitam di dalam rumah, menabrak pintu | Lelucon fisik, satu take. |
-| S4 | 6 | Suara baling-baling, helikopter mendarat di lapangan kampung, warga berlari melihat | Helikopter + lapangan. Tampil sebagai rekaman HP Ucup (REC). |
+| S4 | 6 | Suara baling-baling, helikopter mendarat di lapangan kampung, warga berlari melihat | Helikopter + lapangan. |
 | S5 | 7 | Tuan Buas turun, mencari Ucup, menawarkan kolaborasi + 5 miliar (koper/tumpukan uang, papan "Rp5.000.000.000") | Model Tuan Buas dari Irav. Lip-sync, kamera fokus ke dia lalu ke Ucup. |
 | S6 | 8 | Saat Tuan Buas bicara, asap tebal dan bau menyengat dari warung sebelah (efek asap kuning, warga menutup hidung); Koh Wilim di depan wajan raksasa dengan gunungan gorengan 1000 kg, menawarkan kolaborasi | Model Koh Wilim dari Irav, wajan raksasa, gunungan gorengan, asap. |
 | S6b | 8 | Ucup direbutin: ditarik kiri (Tuan Buas) dan kanan (Koh Wilim), kacamata hitam miring, tetap pegang HP | Slapstick, tanpa dialog tambahan. |
@@ -103,7 +103,6 @@ Perlu dibuat:
 4. Helikopter (mendarat, baling-baling berputar), lapangan kampung, koper/tumpukan uang 5 miliar.
 4b. Warung Koh Wilim (sebelah warung Bu Wati), wajan raksasa, gunungan gorengan 1000 kg, efek asap/bau menyengat.
 4d. Hujan deras (partikel + suara), transisi langit cerah ke gelap (cahaya, fog, awan), genangan/basah di lapangan, animasi karakter berlari berteduh.
-4c. Efek tampilan HP Ucup: titik REC merah, timecode, bingkai viewfinder (lihat "Gaya dokumentasi Ucup").
 5. Cutaway pintu rumah Satria dengan Play Button (S11).
 6. Layar HP: layar video 10.000.000 (hook). Tidak perlu UI notifikasi kolab lagi.
 
