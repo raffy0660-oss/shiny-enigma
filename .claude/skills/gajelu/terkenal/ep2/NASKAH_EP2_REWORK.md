@@ -15,7 +15,7 @@ Durasi: lihat bagian Naskah VO.
 
 ## Naskah VO (format narasi + dialog, ±72% narasi)
 Format seperti `docs/NASKAH_FINAL_v2_DIALOG.md`: `SATRIA (N)` = narasi (voice-over, mulut Satria tidak bergerak). Pembicara lain = dialog langsung dengan lip-sync dan kamera fokus ke yang bicara. Caption narasi putih, dialog berwarna pakaian pembicara.
-Kata: narasi 222, dialog 85. VO murni ±93 detik; dengan jeda, hujan tanpa VO, dan napas visual ±90–100 detik.
+Kata: narasi 222, dialog 85. VO murni ±93 detik; dengan jeda, hujan tanpa VO, dan napas visual ±105–115 detik.
 
 SATRIA (N): [amazed] Video Ucup jatuh kemarin: sepuluh juta penonton.
 SATRIA (N): [flat] HP gw sampai panas.
@@ -54,8 +54,8 @@ SATRIA (N): [proud] Semua diem. Tuan Buas nunggu. Koh Wilim nunggu. Gw berdehem.
 SATRIA: [booming] Hadirin sekalian! Setelah pertimbangan panjang, Ucup akan berkolaborasi dengan...
 *(jeda setengah detik. Gemuruh. Langit yang cerah banget tiba-tiba berubah biru pekat)*
 SATRIA (N): [confused] Tapi sebelum pengumumannya selesai, langit yang tadi cerah banget tiba-tiba berubah biru pekat. Terus langsung hujan deras.
-*(±6–8 detik TANPA VO: semua orang lari berteduh, Tuan Buas ke helikopter, Koh Wilim menyelamatkan gorengan, Adit menutupi kepala pakai buku catatan. Hanya Satria yang masih berdiri di atas meja, diam di tengah hujan. Kamera zoom out lebar, lalu pelan-pelan zoom in ke wajah Satria yang bingung. Suara hujan makin keras.)*
-SATRIA: [confused] Kok... basah banget?
+*(±6–8 detik TANPA VO. Begitu hujan turun, kamera zoom out KENCANG ke wide: semua orang sibuk dan panik, Tuan Buas lari ke helikopter, Koh Wilim menyelamatkan gorengan, Adit menutupi kepala pakai buku catatan. Satria tetap berdiri di atas meja, tidak bergerak. Lalu kamera zoom in pelan-pelan ke wajah Satria yang bingung dan basah kuyup. Suara hujan makin keras.)*
+SATRIA: [confused] Kok... kok... basah banget?
 *(layar menghitam, suara byur)*
 *(Bersambung)*
 
@@ -77,8 +77,8 @@ SATRIA: [confused] Kok... basah banget?
 | S11 | 15–16 | Satria diam menghitung dengan jari, lalu membayangkan Play Button di pintu rumahnya sendiri (gelembung pikiran / cutaway pintu rumah) | Cutaway pendek. |
 | S12 | 17–18 | Satria naik ke atas meja warung di halaman terbuka yang cerah, semua orang diam menunggu (Tuan Buas dan Koh Wilim di kiri-kanan), Satria berdehem dan mengumumkan; dolly pelan ke wajahnya yang percaya diri | Siang terang, bayangan tegas. Meja panjang warung. Lip-sync dialog. |
 | S13 | 19 | Pengumuman terputus: gemuruh, langit cerah tiba-tiba berubah biru pekat (key light meredup, awan, fog naik) dan hujan deras langsung turun; semua berlari berteduh, kecuali Satria di atas meja | Transisi cahaya cepat (±1 dtk), partikel hujan, genangan, karakter berlari (panik ringan, lucu). Tuan Buas ke helikopter, Koh Wilim menutupi gorengan, Adit menutupi kepala pakai buku catatan. |
-| S14 | — | Kamera zoom out lebar (halaman kosong kecuali Satria berdiri sendirian di atas meja), lalu pelan-pelan zoom in sampai wajah Satria yang bingung, hujan makin keras | Zoom lanjut tanpa cut, wajah terbaca >=25% di akhir. Satu take kontinu. Rekaman bergaya HP Ucup tidak dipakai di shot ini. |
-| S14b | 18 | Close-up wajah Satria basah: "Kok... basah banget?" lalu layar hitam, suara BYUR | Hujan = air ember yang disiram ibu (diungkap di Ep3). |
+| S14 | — | Hujan turun: zoom out KENCANG ke wide (halaman penuh orang sibuk berlarian; Satria tetap berdiri tegak di atas meja), lalu zoom in pelan sampai wajah Satria yang bingung dan basah | Zoom kontinu tanpa cut, wajah >=25% frame di akhir. Zoom out cepat (±1 dtk), zoom in lambat (±4–5 dtk). |
+| S14b | 18 | Close-up wajah Satria basah: "Kok... kok... basah banget?" lalu layar hitam, suara BYUR | Hujan = air ember yang disiram ibu (diungkap di Ep3). |
 | S15 | — | BERSAMBUNG | `terkenal/remotion/Bersambung.tsx`. |
 
 ## Ucup selalu mendokumentasikan (petunjuk untuk Ep3)

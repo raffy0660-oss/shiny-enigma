@@ -1,9 +1,9 @@
 # SATRIA PENGEN TERKENAL — EP 2 (REWORK): NASKAH LENGKAP
-Versi: draft v7 (8 Des 2026). Rencana shot, aset, dan pertanyaan terbuka: `NASKAH_EP2_REWORK.md`.
+Versi: draft v8 (8 Des 2026). Rencana shot, aset, dan pertanyaan terbuka: `NASKAH_EP2_REWORK.md`.
 
 **Tokoh bersuara:** Satria (narator, "gw"), Bu Wati, Ucup, Tuan Buas, Koh Wilim, Adit.
 **Format:** `SATRIA (N)` = narasi (voice-over, mulut Satria tidak bergerak). Pembicara lain = dialog langsung dengan lip-sync, kamera fokus ke yang bicara. Tag `[..]` = arahan ekspresi (tidak dibaca keras). Baris miring dalam kurung = catatan produser.
-**Rasio:** narasi 222 kata, dialog 85 kata (72% narasi). VO murni ±93 detik; dengan jeda dan hujan tanpa VO ±90–100 detik.
+**Rasio:** narasi 222 kata, dialog 85 kata (72% narasi). VO murni ±93 detik; dengan jeda dan hujan tanpa VO ±105–115 detik.
 **Aturan:** Ep2 diceritakan seolah NYATA. Tidak ada kata "mimpi", "ketiduran", atau "bangun". Ucup selalu merekam, disampaikan lewat satu kalimat narasi Satria (bukan teks layar atau gaya rekaman HP di video).
 
 ---
@@ -45,7 +45,7 @@ SATRIA (N): [proud] Semua diem. Tuan Buas nunggu. Koh Wilim nunggu. Gw berdehem.
 SATRIA: [booming] Hadirin sekalian! Setelah pertimbangan panjang, Ucup akan berkolaborasi dengan...
 *(jeda setengah detik. Gemuruh. Langit yang cerah banget tiba-tiba berubah biru pekat)*
 SATRIA (N): [confused] Tapi sebelum pengumumannya selesai, langit yang tadi cerah banget tiba-tiba berubah biru pekat. Terus langsung hujan deras.
-*(±6–8 detik TANPA VO: semua orang lari berteduh, Tuan Buas ke helikopter, Koh Wilim menyelamatkan gorengan, Adit menutupi kepala pakai buku catatan. Hanya Satria yang masih berdiri di atas meja, diam di tengah hujan. Kamera zoom out lebar, lalu pelan-pelan zoom in ke wajah Satria yang bingung. Suara hujan makin keras.)*
-SATRIA: [confused] Kok... basah banget?
+*(±6–8 detik TANPA VO. Begitu hujan turun, kamera zoom out KENCANG ke wide: semua orang sibuk dan panik, Tuan Buas lari ke helikopter, Koh Wilim menyelamatkan gorengan, Adit menutupi kepala pakai buku catatan. Satria tetap berdiri di atas meja, tidak bergerak. Lalu kamera zoom in pelan-pelan ke wajah Satria yang bingung dan basah kuyup. Suara hujan makin keras.)*
+SATRIA: [confused] Kok... kok... basah banget?
 *(layar menghitam, suara byur)*
 *(Bersambung)*
