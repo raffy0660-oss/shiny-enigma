@@ -25,29 +25,34 @@ Ucup = ADIK Satria ("Kak"), jadi "ibunya Ucup" = ibu Satria.
 18. SATRIA (N): [flat] Kontraknya ditulis di meja warung. Tinta emas. Budi sama Reyhan rebutan jadi manajer. Mereka berantem soal komisi.
 19. SATRIA (N): [casual] Cuma satu orang yang tenang. Ucup. Dari tadi dia ngerekam semuanya pakai HP. Katanya buat kenang-kenangan. Kayak biasa.   <-- CLUE kecil (Ucup suka merekam/menyimpan momen)
 20. SATRIA (N): [thoughtful] Terus gw sadar. Kalau Ucup udah segini, gw ini... kakaknya. Berarti kita semua ikut naik.
-21. SATRIA (N): [excited] Gw mulai ngitung. Tuan Buas seratus juta pengikut. Kami sepuluh juta penonton.
-22. SATRIA: [excited] Kurang berapa lagi kita bisa nyalip Tuan Buas?
-23. ADIT: [serious] Secara matematis? Sembilan puluh juta lagi. Atau sembilan juta kali Ucup jatuh.
-24. SATRIA (N): [proud] Gw berdiri di atas meja warung. Langit sore oranye. Semua orang tepuk tangan. Helikopter muter. Confetti turun. Gw hampir nangis. Akhirnya.
-    *(jeda beat panjang ±1 detik: semua diam, angin berhenti)*
-25. SATRIA (N): [confused, softly] Kok... langitnya...
-26. *(PAYOFF visual: langit oranye berubah jadi biru tua dalam 1-2 detik; hujan deras turun tiba-tiba; confetti berubah jadi tetes air; semua orang, helikopter, dan suara tepuk tangan meredup/larut)*
-27. SATRIA (N): [startled] Hujan?! Kok deras banget?! Kok... dingin?!
-28. *(SFX: BYUR! layar putih, napas kaget)*   <- baris terakhir yang diucapkan/bunyi
-    *(Visual tanpa narasi: Satria membuka mata, basah kuyup, atap kamar; ibu berdiri memegang ember biru. Tahan 1-2 detik. BERSAMBUNG.)*
+21. SATRIA (N): [calm] Gw ambil tisu warung. Gw mulai ngitung.
+22. SATRIA (N): [excited] Satu video: sepuluh juta. Sepuluh video: seratus juta. Seratus juta. Itu sama kayak Tuan Buas.
+23. SATRIA: [excited] Kurang berapa lagi kita bisa nyalip Tuan Buas?
+24. ADIT: [serious] Secara matematis? Sembilan video lagi. Atau satu ember yang lebih besar.
+25. SATRIA (N): [proud] Gw naik ke atas meja warung. Langit sore oranye. Tuan Buas sama Om Wili ngangkat Ucup di pundak. Helikopter muter. Confetti turun.
+26. KERUMUNAN: [chanting] UCUP! UCUP! UCUP!
+27. SATRIA: [proud] Dan ini kakaknya! Satria!
+28. KERUMUNAN: [flat, murmuring] ...Siapa?
+    *(jeda beat panjang sekitar 1 detik: sorak berhenti, angin berhenti)*
+29. SATRIA (N): [confused, softly] Kok... langitnya...
+30. *(PAYOFF visual: langit oranye berubah biru tua dalam 1-2 detik; hujan deras mendadak; kerumunan bubar berhamburan; Tuan Buas dan Om Wili berlari menutupi kepala; helikopter menjauh; Ucup ikut tersapu bersama kerumunan; kuali dan confetti hanyut)*
+31. SATRIA (N): [confused, softly] Lho... pada ke mana?
+32. *(Satria sendirian di atas meja warung, basah kuyup, hujan deras terus. Kamera zoom in perlahan ke wajahnya yang bingung. Tahan sekitar 3 detik.)*
+33. *(TRANSISI: tulisan BERSAMBUNG, fade-in di atas hujan, greenscreen seperti Ep1. Hujan tetap terdengar lalu fade out.)*
 
-## Arahan visual PAYOFF (langit oranye -> biru tua + hujan deras)
-- Sebelum payoff: grade hangat (golden hour oranye, cahaya tegas dari kanan) selama seluruh mimpi, supaya perubahan terasa mengejutkan.
-- Perubahan: dalam 1-2 detik, langit dan semua cahaya bergeser ke biru tua (sama dengan warna ember), kontras turun, bayangan hilang. Hujan deras langsung penuh (bukan gerimis bertahap).
-- Hujan = air dari ember ibu: tetes besar, deras, mengenai kamera/wajah Satria. Bunyi hujan naik cepat, suara tepuk tangan dan baling-baling helikopter ditarik turun (muffled).
-- Orang-orang dan helikopter tidak "pergi": mereka larut/menghilang di balik tirai hujan, seperti mimpi yang terbasuh.
-- Penonton boleh merasa ini cuma cuaca absurd dulu, baru "oalah" saat BYUR dan Satria membuka mata dengan baju basah, ibu memegang ember biru.
-- Callback: ember biru Ep1 (jatuhnya Ucup) = ember biru ibu = biru langit hujan. Satu warna menghubungkan tiga momen.
+## Arahan visual akhir (hujan deras, kerumunan bubar, zoom ke Satria)
+- Sebelum payoff: grade hangat (golden hour oranye) selama seluruh mimpi.
+- Perubahan: dalam 1-2 detik langit dan semua cahaya bergeser ke biru tua (warna ember), kontras turun, bayangan hilang. Hujan langsung deras (bukan gerimis bertahap).
+- Kerumunan bubar: orang-orang berhamburan mencari tempat berteduh; tidak ada yang menoleh ke Satria. Helikopter menjauh dan hilang. Ucup terbawa arus kerumunan.
+- Suara: bunyi hujan naik cepat; sorak, tepuk tangan, dan baling-baling ditarik turun lalu hilang; yang tersisa hanya hujan dan napas Satria.
+- Shot terakhir: Satria sendirian di meja warung, basah kuyup, wajah bingung (alis turun, mulut sedikit terbuka). Zoom in pelan (dolly lambat, sekitar 3 detik) dari medium ke close-up wajah. Tanpa musik.
+- Callback warna: ember biru Ep1, biru langit hujan, dan ember biru ibu di awal Ep3 satu warna. Air hujan = air ember (terungkap di awal Ep3, bukan di sini).
+- Sambungan ke Ep3: Ep3 dibuka dengan BYUR dan Satria terbangun basah, ibu memegang ember biru.
 
 ## Petunjuk mimpi (supaya twist terasa adil, "oalah" saat bangun)
 - Helikopter di gang sempit, kontrak tinta emas, confetti di warung, angka yang terlalu besar: absurditas bertambah pelan-pelan.
 - Ep1 berakhir "Paginya, HP gw bunyi nggak berhenti": bisa dibaca sebagai awal mimpi (Satria tertidur setelah merekam BYUR). Tidak perlu diubah di Ep1.
-- Urutan: langit berubah dan hujan deras dulu (baris 26-27), baru BYUR dan layar putih (baris 28), lalu bangun (baris 29).
+- Ep2 sengaja berhenti di hujan; penonton belum tahu itu air ember. Pengungkapan (BYUR, bangun) ada di awal Ep3.
 
 ## Karakter/aset baru (hemat Tripo)
 1. Tuan Buas (pakaian khas, wajib beda siluet), 2. Om Wili (kuali besar, apron/peci), 3. Ibu Satria/Ucup (Ep2 akhir + Ep3 awal), props: helikopter (cukup suara + bayangan/rotor di atas), kuali raksasa, kontrak tinta emas, ember biru (sudah ada).
