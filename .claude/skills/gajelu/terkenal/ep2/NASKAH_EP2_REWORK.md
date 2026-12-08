@@ -10,11 +10,11 @@ Durasi: lihat bagian Naskah VO.
 ## Aturan cerita Ep2
 - Ep2 diceritakan seolah-olah NYATA. Tidak ada kata "mimpi", "ketiduran", atau "bangun" di VO maupun caption. Tidak ada grade/bloom mimpi yang mencolok.
 - Kenyataan (mimpi) baru terbongkar di awal Ep3, saat ibu menyiram Satria dengan ember biru yang sama.
-- Ep2 ditutup dengan suara "byur" lalu layar hitam, BERSAMBUNG.
+- Ep2 ditutup dengan hujan deras mendadak, Satria sendirian dan bingung, lalu suara "byur" dan layar hitam, BERSAMBUNG.
 
 ## Naskah VO (format narasi + dialog, ±69% narasi)
 Format seperti `docs/NASKAH_FINAL_v2_DIALOG.md`: `SATRIA (N)` = narasi (voice-over, mulut Satria tidak bergerak). Pembicara lain = dialog langsung dengan lip-sync dan kamera fokus ke yang bicara. Caption narasi putih, dialog berwarna pakaian pembicara.
-Kata: narasi 176, dialog 80. VO murni ±78 detik; dengan jeda dan napas visual ±90–100 detik.
+Kata: narasi 181, dialog 83. VO murni ±80 detik; dengan jeda, hujan tanpa VO, dan napas visual ±95–105 detik.
 
 SATRIA (N): [amazed] Video Ucup jatuh kemarin: sepuluh juta penonton.
 SATRIA (N): [flat] HP gw sampai panas.
@@ -51,8 +51,11 @@ SATRIA (N): [excited] Gw nyusun rencana. Kolaborasi sama keduanya. Terus studio.
 SATRIA (N): [smug] Gw lihat angka kami, terus nanya ke Budi dengan percaya diri.
 SATRIA: [proud] Bud, kurang berapa lagi kita bisa nyalip Tuan Buas?
 BUDI: [deadpan] Kurang sepuluh juta lagi. Tapi gue minta komisi dulu.
-*(jeda panjang ±1 detik, layar hitam, suara air mendekat)*
-SATRIA (N): [startled] Terus... byur.
+*(jeda beat. Langit cerah tiba-tiba gelap, hujan deras mendadak)*
+SATRIA (N): [confused] Terus langit mendadak gelap. Hujan. Deras banget.
+*(±6–8 detik TANPA VO: semua orang lari berteduh, Tuan Buas ke helikopter, Koh Wilim menyelamatkan gorengan, Budi memeluk ember. Hanya Satria diam di tengah lapangan. Kamera zoom out lebar, lalu pelan-pelan zoom in ke wajah Satria yang bingung. Suara hujan makin keras.)*
+SATRIA: [confused] Kok... basah banget?
+*(layar menghitam, suara byur)*
 *(Bersambung)*
 
 ## Daftar shot (draf kasar; detik akan dihitung ulang dari VO yang direkam)
@@ -71,9 +74,10 @@ SATRIA (N): [startled] Terus... byur.
 | S9 | 11 | Mawar (kamera sisi kiri), Reyhan pose tiga jam (tiga frame lompat waktu) | Model sudah ada. |
 | S10 | 12 | Ucup dikawal tiga bodyguard, satu memegang ember cadangan | Model karakter pinjaman. |
 | S11 | 13–14 | Satria menghitung dengan jari, papan rencana: kolab, studio, piala emas | Ego Satria naik. |
-| S12 | 15–16 | Satria dan Budi berhadapan, HP menunjukkan angka, Satria menatap langit; dolly pelan ke wajah | Punchline "Tuan Buas". |
-| S13 | (jeda) | Layar menghitam, suara air mendekat | Jembatan ke Ep3. |
-| S14 | 17 | BYUR: guyuran air ember biru ke arah kamera, hitam | Overlay greenscreen BYUR. |
+| S12 | 15–16 | Satria dan Budi berhadapan di lapangan cerah, HP menunjukkan angka, Satria menatap langit dengan percaya diri; dolly pelan ke wajah | Punchline "Tuan Buas". Siang terang, bayangan tegas. |
+| S13 | 17 | Langit mendadak gelap (key light meredup, awan, fog naik) dan hujan deras langsung turun; semua berlari berteduh, kecuali Satria | Transisi cahaya cepat (±1 dtk), partikel hujan, genangan, karakter berlari (panik ringan, lucu). Tuan Buas ke helikopter, Koh Wilim menutupi gorengan, Budi memeluk ember, Ucup tetap memegang HP merekam. |
+| S14 | — | Kamera zoom out lebar (lapangan kosong kecuali Satria di tengah), lalu pelan-pelan zoom in sampai wajah Satria yang bingung, hujan makin keras | Zoom lanjut tanpa cut, wajah terbaca >=25% di akhir. Satu take kontinu. Rekaman bergaya HP Ucup tidak dipakai di shot ini. |
+| S14b | 18 | Close-up wajah Satria basah: "Kok... basah banget?" lalu layar hitam, suara BYUR | Hujan = air ember yang disiram ibu (diungkap di Ep3). |
 | S15 | — | BERSAMBUNG | `terkenal/remotion/Bersambung.tsx`. |
 
 ## Gaya dokumentasi Ucup (petunjuk untuk Ep3)
@@ -84,7 +88,7 @@ Irav: di Ep2 buat seolah-olah **Ucup mendokumentasikan**, supaya di Ep3 reveal c
 - **Ep3 frame akhir:** Satria bingung karena video itu ada di akun YouTube Ucup. Aset yang perlu dibuat nanti: layar HP/laptop dengan halaman channel Ucup. Yang masih perlu diputuskan: "video itu" = video apa tepatnya (lihat pertanyaan no. 6).
 
 ## Kontinuitas
-- Ember biru muncul di S1 (HP), S2, S8, S10, dan S14. Satu model yang sama dengan Ep1 dan Ep3.
+- Ember biru muncul di S1 (HP), S2, S8, S10, S13 (Budi memeluknya) dan di suara BYUR akhir. Satu model yang sama dengan Ep1 dan Ep3.
 - Satria "gw", Ucup memanggil "Kak". Dialog teman tetap lewat narasi satu suara.
 - Sengatan listrik Ucup terjadi di luar layar; tidak ada adegan listrik di Ep2.
 - Petunjuk untuk Ep3: Ucup memegang HP dan merekam di S1, sekilas di S9 dan S10.
@@ -98,6 +102,7 @@ Perlu dibuat:
 3. Kacamata hitam Ucup + pintu.
 4. Helikopter (mendarat, baling-baling berputar), lapangan kampung, koper/tumpukan uang 5 miliar.
 4b. Warung Koh Wilim (sebelah warung Bu Wati), wajan raksasa, gunungan gorengan 1000 kg, efek asap/bau menyengat.
+4d. Hujan deras (partikel + suara), transisi langit cerah ke gelap (cahaya, fog, awan), genangan/basah di lapangan, animasi karakter berlari berteduh.
 4c. Efek tampilan HP Ucup: titik REC merah, timecode, bingkai viewfinder (lihat "Gaya dokumentasi Ucup").
 5. Tiga bodyguard (pinjam model, ubah pakaian) + ember cadangan.
 6. Layar HP: layar video 10.000.000 (hook). Tidak perlu UI notifikasi kolab lagi.
