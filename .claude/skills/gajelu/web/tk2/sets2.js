@@ -26,13 +26,22 @@ const SKYD = new THREE.Mesh(new THREE.SphereGeometry(120, 32, 16), new THREE.Sha
 SKYD.renderOrder = -9; SKYD.frustumCulled = false; SKYD.visible = false; scene.add(SKYD);
 RESETS.push(() => { SKYD.visible = false; });
 globalThis.SKYD = SKYD; globalThis.skyOn = (storm = 0, dim = 1) => { SKYD.visible = true; SKYD.position.copy(cam.position); SKYU.k.value = Math.min(1, Math.max(0, storm)); SKYU.dim.value = dim; };
-// ---- latar: rumah + pohon mengelilingi lapangan
-{ const jobs = [], H = (n, x, z, ry, h) => jobs.push(tripoProp(scene, n, [600 + x, 0, z], ry, h));
-  H('rumah_tingkat_npc', -26, -2, Math.PI / 2, 7.2); H('rumah_kecil', -26, 12, Math.PI / 2, 4.4); H('rumah_tingkat_npc', -27, 26, Math.PI / 2 + 0.1, 7.0); H('rumah_kecil', -24, 40, Math.PI / 2, 4.4);
-  H('rumah_kecil', 27, -3, -Math.PI / 2, 4.4); H('rumah_tingkat_npc', 27, 12, -Math.PI / 2, 7.0); H('rumah_kecil', 26, 28, -Math.PI / 2, 4.4); H('rumah_tingkat_npc', 25, 42, -Math.PI / 2, 7.2);
-  H('rumah_kecil', -14, 54, Math.PI, 4.4); H('rumah_tingkat_npc', 2, 56, Math.PI, 7.2); H('rumah_kecil', 18, 54, Math.PI, 4.4);
-  H('rumah_tingkat_npc', -20, -22, 0, 7.2); H('rumah_kecil', -6, -24, 0, 4.4); H('rumah_tingkat_npc', 8, -23, 0, 7.0); H('rumah_kecil', 22, -22, 0, 4.4);
-  for (const [n, x, z, h] of [['pohon_gede', -19, 4, 9.5], ['pohon_kelapa', -21, 20, 12], ['pohon_gede', 20, 6, 9], ['pohon_kelapa', 21, 24, 12], ['pohon_gede', -12, 46, 9], ['pohon_kelapa', 12, 47, 12], ['pohon_gede', -13, -14, 9.5], ['pohon_kelapa', 14, -15, 12], ['pohon_gede', 30, 18, 9.5], ['pohon_kelapa', -31, 6, 12], ['pohon_pisang', -9, 36, 3.2], ['pohon_pisang', 10, 38, 3.2], ['pohon_pisang', -17, -10, 3.4], ['pohon_pisang', 18, -11, 3.4]]) H(n, x, z, (x * 7 + z * 3) % 6, h);
+// ---- latar: PERMUKIMAN PADAT mengelilingi lapangan + warung (rumah Tripo berlapis, tiang listrik, pohon)
+{ const jobs = [], H = (n, x, z, ry, h) => jobs.push(tripoProp(scene, n, [600 + x, 0, z], ry, h)), K_ = 4.4, T_ = 7.0;
+  // baris 1: tepat di belakang warung (z -14.5), saling berdempetan, menghadap lapangan
+  for (const [x, n, h] of [[-19.5, 'rumah_kecil', K_], [-13.8, 'rumah_tingkat_npc', T_], [-8.4, 'rumah_kecil', K_ + 0.4], [-2.8, 'rumah_tingkat_npc', T_ + 0.4], [2.6, 'rumah_kecil', K_], [7.8, 'rumah_tingkat_npc', T_], [13.4, 'rumah_kecil', K_ + 0.3], [19.0, 'rumah_tingkat_npc', T_ + 0.3]]) H(n, x, -14.8, ((x * 3) % 5) * 0.03, h);
+  // baris 2: lebih belakang (z -21.5), selang-seling dengan baris 1
+  for (const [x, n, h] of [[-22, 'rumah_tingkat_npc', T_], [-16.5, 'rumah_kecil', K_], [-10.8, 'rumah_tingkat_npc', T_ + 0.5], [-5.4, 'rumah_kecil', K_ + 0.3], [0.2, 'rumah_tingkat_npc', T_], [5.6, 'rumah_kecil', K_], [11, 'rumah_tingkat_npc', T_ + 0.6], [16.5, 'rumah_kecil', K_ + 0.4], [22, 'rumah_tingkat_npc', T_]]) H(n, x, -21.8, 0, h);
+  // baris 3: jauh (z -29) supaya cakrawala penuh atap
+  for (const [x, n, h] of [[-20, 'rumah_kecil', K_], [-12, 'rumah_tingkat_npc', T_], [-4, 'rumah_kecil', K_], [4, 'rumah_tingkat_npc', T_], [12, 'rumah_kecil', K_], [20, 'rumah_tingkat_npc', T_]]) H(n, x, -29.5, 0, h);
+  // sisi kiri (x -19) dan kanan (x +20): menghadap ke tengah, rapat dari z -8 sampai 46
+  for (let z = -8, i = 0; z <= 46; z += 7.4, i++) { H(i % 2 ? 'rumah_kecil' : 'rumah_tingkat_npc', -19.5, z, Math.PI / 2, i % 2 ? K_ : T_); H(i % 2 ? 'rumah_tingkat_npc' : 'rumah_kecil', 20.5, z, -Math.PI / 2, i % 2 ? T_ : K_); }
+  for (let z = -4, i = 0; z <= 46; z += 9.2, i++) { H(i % 2 ? 'rumah_tingkat_npc' : 'rumah_kecil', -27.5, z, Math.PI / 2, i % 2 ? T_ : K_); H(i % 2 ? 'rumah_kecil' : 'rumah_tingkat_npc', 28.5, z, -Math.PI / 2, i % 2 ? K_ : T_); }
+  // ujung lapangan (z +54) dan belakangnya
+  for (const [x, n, h] of [[-22, 'rumah_tingkat_npc', T_], [-15, 'rumah_kecil', K_], [-8, 'rumah_tingkat_npc', T_], [-1, 'rumah_kecil', K_], [6, 'rumah_tingkat_npc', T_], [13, 'rumah_kecil', K_], [20, 'rumah_tingkat_npc', T_]]) H(n, x, 55, Math.PI, h);
+  // tiang listrik + pohon sebagai sela
+  for (const [x, z] of [[-14.5, -4], [15.5, -3.5], [-15, 17], [16, 19], [-15.5, 36], [16, 37]]) H('tiang_listrik_01', x, z, x < 0 ? 0.3 : -0.3, 7.6);
+  for (const [n, x, z, h] of [['pohon_gede', -16.5, 2, 9.5], ['pohon_kelapa', -17.2, 24, 12], ['pohon_gede', 17.6, 8, 9], ['pohon_kelapa', 17.8, 28, 12], ['pohon_gede', -11, 47, 9], ['pohon_kelapa', 11, 48, 12], ['pohon_gede', -10.8, -11, 9.5], ['pohon_kelapa', 11.2, -11.5, 12], ['pohon_pisang', -15.4, 10, 3.2], ['pohon_pisang', 16.4, 13, 3.2], ['pohon_pisang', -13, -9.6, 3.4], ['pohon_pisang', 14.2, -9.8, 3.4], ['pohon_gede', 24, 14, 9.5], ['pohon_kelapa', -24, 12, 12]]) H(n, x, z, (x * 7 + z * 3) % 6, h);
   globalThis.LAPJOBS = Promise.all(jobs); await globalThis.LAPJOBS; }
 // ---- warung
 const WBU = WRG.buildWarung({ w: 6.4, d: 4.2, title: 'WARUNG BU WATI', sub: 'GORENGAN - KOPI - ES TEH', wall: '#f2d58e', roof: '#c0583a', trim: '#8a4a2a', door: true, awnA: '#d9473a', awnB: '#fbf1de', seed: 3 }); WBU.group.position.copy(LW(-5.6, 0, -8)); scene.add(WBU.group);
@@ -99,7 +108,27 @@ function rbox2(w, h, d, r) { return new RoundedBoxGeometry(w, h, d, 2, Math.min(
 globalThis.GOR = GOR;
 
 // CU dengan arah kamera ABSOLUT (az = sudut dunia dari wajah ke kamera, atan2(x, z)); untuk adegan padat di mana "depan wajah" terhalang lawan bicara
-function CUW(C, t0, t1, { az = 0, hf = 0.9, hf1 = null, fov = 30, dy = 0.0, fy = 0.45, tm = null, kind = 'cu', push = false, dof = 0.0045 } = {}) {
-  hf1 = push ? (hf1 ?? hf) : hf; return { kind, t0, t1, dof, maxblur: 0.009, keys: () => { POSEAT(tm ?? (t0 + t1) / 2); const fc = fcp(C), dist = Math.max(hf, hf1) / (2 * Math.tan(fov * Math.PI / 360)), pos = fc.clone().add(V3(Math.sin(az) * dist, dy, Math.cos(az) * dist)), tg = V3(fc.x, fc.y - (0.5 - fy) * Math.max(hf, hf1), fc.z);
+function CUW(C, t0, t1, { az = 0, hf = 0.9, hf1 = null, fov = 30, dy = 0.0, fy = 0.36, tm = null, kind = 'cu', push = false, dof = 0.0045 } = {}) {
+  hf *= HFK; if (hf1 !== null) hf1 *= HFK; hf1 = push ? (hf1 ?? hf) : hf; return { kind, t0, t1, dof, maxblur: 0.009, keys: () => { POSEAT(tm ?? (t0 + t1) / 2); const fc = fcp(C), dist = Math.max(hf, hf1) / (2 * Math.tan(fov * Math.PI / 360)), pos = fc.clone().add(V3(Math.sin(az) * dist, dy, Math.cos(az) * dist)), tg = V3(fc.x, fc.y - (0.5 - fy) * Math.max(hf, hf1), fc.z);
     const f0 = 2 * Math.atan(hf / (2 * dist)) * 180 / Math.PI, f1 = 2 * Math.atan(hf1 / (2 * dist)) * 180 / Math.PI; return Math.abs(f0 - f1) < 0.01 ? [K(t0, pos, tg, f0, 'hold'), K(t1, pos, tg, f0, 'hold')] : [K(t0, pos, tg, f0, 'flow'), K(t1, pos, tg, f1, 'flow')]; } }; }
 globalThis.CUW = CUW;
+
+// overlay PERMANEN (stage() mengosongkan OVER tiap frame, jadi overlay level-berkas harus lewat sini; digambar di _tk2_z sesudah OVER)
+globalThis.POV = []; const overlayP = (fn) => globalThis.POV.push(fn); globalThis.overlayP = overlayP;
+
+// ---- ekstra warga: Reyhan, Mawar, Budi, Pak RT, Pak Wowo berdiri di sekeliling lapangan (semua tokoh model Irav masuk frame)
+const EXP = { rey: LW(-12.3, 0, -3.6), mawar: LW(-10.8, 0, 5.0), budi: LW(9.6, 0, -3.4), pakrt: LW(8.2, 0, 5.8), wowo: LW(11.8, 0, 1.6) };
+const EXC = { rey: rey, mawar: mawar, budi: budi, pakrt: pakrt, wowo: wowo }, SHELTER = { rey: LW(-8.6, 0.14, -6.7), mawar: LW(-7.0, 0.14, -6.7), pakrt: LW(-5.3, 0.14, -6.9), budi: LW(6.2, 0.14, -6.9), wowo: LW(4.7, 0.14, -6.9) };
+function extras(t, { focus = LW(0, 0, 3), look = null, wave = 0, flee = null, expr = 'surprised', only = null } = {}) {
+  Object.keys(EXP).forEach((k, i) => { if (only && !only.includes(k)) return; const C = EXC[k], P = EXP[k]; const yawF = yawFrom(P, focus);
+    if (flee !== null && t >= flee + 0.1 * i) { const t0 = flee + 0.1 * i, to = SHELTER[k], d = to.distanceTo(P), t1 = t0 + Math.max(1.3, d / 4.2); const lin = cl((t - t0) / (t1 - t0)), Q = P.clone().lerp(to, lin);
+      place(C, Q, yawFrom(P, to)); if (lin < 1) { play(C, 'run', (t - t0) * 1.15); upright(C); } else { play(C, 'standing_relax', t); upright(C); } if (k === 'budi') C.setFace({ expr: 'surprised', open: 0.6, blink: 0 }); return; }
+    st(k, P, yawF, t, { expr: k === 'budi' ? expr : undefined });
+    if (wave > 0.01) { play(C, ['wave_goodbye_01', 'wave_goodbye_02', 'greet_01', 'greet_02', 'greet_03'][i % 5], ((t - 6.5) * (0.9 + 0.1 * i) + i * 0.7) % 3, { weight: wave * 0.9 }); upright(C); }
+    else if (look) lookAtPoint(C, look, 0.85);
+    else lookAtPoint(C, focus.clone().add(V3(0, 1.0, 0)), 0.7); }); }
+globalThis.extras = extras;
+
+// cahaya siang (revisi Irav 8 Des: "bagusin kualitas cahaya"): kunci hangat lebih kuat dari kiri-depan (bayangan jelas), fill biru lebih rendah (kontras), kabut tipis, hitam tidak terlalu terangkat
+globalThis.LIGHT_DAY = { sun: 1.7, ex: 0.86, hemi: 0.6, sunDir: [-0.5, 0.6, 0.6], liftR: 0.004, liftG: 0.005, liftB: 0.012, gainR: 0.98, gainG: 0.97, gainB: 0.95, sat: 0.85, satHi: 0.6, fogNear: 60, fogFar: 260, vig: 0.2, cream: 0.2, shA: 0.05 };
+const LIGHT_DAY = globalThis.LIGHT_DAY;

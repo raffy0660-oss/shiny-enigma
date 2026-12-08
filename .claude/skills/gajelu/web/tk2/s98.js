@@ -1,6 +1,6 @@
 // ================= EP2 klip HP 'ucup' (video 'Ucup jatuh ke ember', direkam HP di tripod): salinan fungsi ucupFall/halamanFrame dari Ep1 s10 (waktu relatif u = 0..4) =================
 // Render frame: node scripts/render.js terkenal_ep2.html out/clip_ucup 1000 1004 24 540 960 "clip=1"  -> salin ke web/terkenal/clips/ucup/f_0001.jpg (jpg)
-const ZE = V3(-8.2, 0, -17.2), TRIP = V3(-8.62, 0, -16.6), UST = V3(-12.0, 0, -15.95), RECP = V3(-12.7, 0, -18.4);
+const ZE = V3(-8.2, 0, -17.2), TRIP = V3(-8.62, 0, -16.6), UST = V3(-11.0, 0, -15.95), RECP = V3(-12.7, 0, -18.4);
 const arcP = (a, b, u, h) => { const p = a.clone().lerp(b, u); p.y += Math.sin(Math.PI * u) * h; return p; };
 function ucupFall(t, tTrip, tSplash, run) {
   const P0 = UST.clone(), tw0 = tTrip - (run ? 1.1 : 1.6), pre = E3(0, 1, (t - tw0) / (tTrip - tw0));
@@ -19,5 +19,5 @@ function halamanClip(u) { nightOn(); YARDL.visible = YARDB.visible = true; YARDL
   EMB.setSplash(sp); EMB.setSpill(E3(tS + 0.1, tS + 1.6, u)); EMB.setTilt(0.45 * E3(tS, tS + 0.5, u) * (1 - 0.6 * E3(tS + 0.6, tS + 1.6, u))); EMB.setCableTaut(E3(UCLIP.tTrip - 0.25, UCLIP.tTrip, u) * (1 - E3(UCLIP.tTrip, UCLIP.tTrip + 0.2, u))); EMB.update(u);
   const R = RECS[0]; R.visible = false; }
 scn({ id: 'tk2_clip_ucup', t0: 1000, t1: 1004, indoor: false, light: { ...LT_MALAM },
-  segs: [{ kind: 'pov', t0: 1000, t1: 1004, dof: 0.0015, keys: [K(1000, V3(-11.3, 1.0, -19.7), V3(-11.1, 0.78, -16.5), 46, 'inout'), K(1001.9, V3(-9.7, 1.0, -19.5), V3(-9.3, 0.72, -16.6), 44, 'inout'), K(1004, V3(-8.9, 1.0, -19.0), V3(-8.4, 0.55, -17.0), 42, 'inout')] }],
+  segs: [{ kind: 'pov', t0: 1000, t1: 1004, dof: 0.0015, keys: [K(1000, V3(-9.6, 1.05, -21.7), V3(-9.6, 0.72, -16.6), 52, 'inout'), K(1004, V3(-9.4, 1.0, -20.9), V3(-9.2, 0.62, -16.7), 46, 'inout')] }],
   perform(t, c) { halamanClip(t - 1000); } });

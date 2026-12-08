@@ -38,8 +38,8 @@ export const FACES = {
   // ep3 (1 Des): mas penjaga gerobak (voxel boy, donor-rigged). Wajah 'beam' dilukis mirip foto referensi Irav: alis tebal lurus, mata almond menyipit saat senyum, senyum lebar gigi atas, garis senyum; kulit digelapkan (skinTint)
   masbakso: { x0: -0.085, x1: 0.085, y0: 0.665, y1: 0.8, eyes: [[0.29, 0.42], [0.71, 0.42]], eyeW: 0.21, eyeH: 0.14, mouth: [0.5, 0.8], skin: '#7c4a33', probeY: 0.75, beam: true, skinTint: [0.66, 0.6, 0.64] },
   // ---- ep2 "Viral Banget" (8 Des): Tuan Buas + Koh Wilim (model Irav, voxel, donor Satria srcRotY -PI/2). Wajah lukis 'beam' ala referensi Irav (diukur di facegrid.html) ----
-  tuan_buas: { x0: -0.09, x1: 0.09, y0: 0.655, y1: 0.805, eyes: [[0.26, 0.31], [0.74, 0.31]], eyeW: 0.25, eyeH: 0.2, mouth: [0.5, 0.78], skin: '#e8a981', probeY: 0.70, beam: true, iris: '#5b7f95', browCol: '#4a2c1a', browY: 0.13, browH: 2.8, browW: 0.28, dark: '#2b160c', lip: '#5a2a1c', lidH: 1.3 },
-  koh_wilim: { x0: -0.09, x1: 0.09, y0: 0.615, y1: 0.745, eyes: [[0.27, 0.33], [0.73, 0.33]], eyeW: 0.24, eyeH: 0.07, mouth: [0.5, 0.74], skin: '#e0a07a', probeY: 0.70, beam: true, defMouth: 'smile', iris: '#1c0f0a', browCol: '#1b0f0a', browY: 0.11, browH: 3.2, browW: 0.27, lidH: 2.6, sipit: true },
+  tuan_buas: { x0: -0.09, x1: 0.09, y0: 0.655, y1: 0.805, eyes: [[0.26, 0.31], [0.74, 0.31]], eyeW: 0.25, eyeH: 0.2, mouth: [0.5, 0.78], skin: '#e8a981', probeY: 0.70, beam: true, mouth2: true, stache: '#4a2c1a', iris: '#5b7f95', browCol: '#4a2c1a', browY: 0.13, browH: 2.8, browW: 0.28, dark: '#2b160c', lip: '#5a2a1c', lidH: 1.3 },
+  koh_wilim: { x0: -0.09, x1: 0.09, y0: 0.615, y1: 0.745, eyes: [[0.27, 0.33], [0.73, 0.33]], eyeW: 0.24, eyeH: 0.07, mouth: [0.5, 0.74], skin: '#e0a07a', probeY: 0.70, beam: true, mouth2: true, defMouth: 'smile', iris: '#1c0f0a', browCol: '#1b0f0a', browY: 0.11, browH: 3.2, browW: 0.27, lidH: 2.6, sipit: true },
   // ep4 (2 Des): Mawar (gebetan Satria). Rig Tripo sendiri (78 tulang, tanpa donor). Diukur lewat rasterizer bind-pose: kulit wajah x -0.06..0.062, dagu y 0.63; poni tengah menggantung sampai y 0.682 (z 0.13), kulit z 0.10-0.115 -> bidang wajah di z kulit (probeY 0.645). Mata ditaruh di celah kulit di bawah poni; benjol bibir merah muda bawaan model ditutup (cover) lalu mulut kecil digambar
   mawar:  { x0: -0.06, x1: 0.062, y0: 0.63, y1: 0.728, eyes: [[0.21, 0.54], [0.79, 0.54]], eyeW: 0.17, eyeH: 0.22, mouth: [0.5, 0.745], skin: '#fcd1c6', probeY: 0.645, mawar: true, cover: [0.37, 0.58, 0.61, 0.86], skinProbe: [0.03, 0.645] },
   // ---- film "Tiga Unsur dalam Satu Cahaya" (3 Des): 5 siswa + Bu Tuha, donor Satria srcRotY -PI/2. Mata/alis sudah ada di model, jadi hanya kelopak/alis pengganti + MULUT yang digambar (cfg.iman). Diukur di facegrid.html (satuan model) ----
@@ -85,6 +85,20 @@ function drawBeam0(F, cfg, f) {
     if (smile) { g.fillStyle = 'rgba(70,30,18,.75)'; g.fillRect(cx - ew / 2 + px, cy + eh / 2 - px * 0.6, ew - 2 * px, px * 1.2); } }    // lower lid pushed up by the cheeks
   // mouth
   const [mx, my] = P(cfg.mouth[0], cfg.mouth[1]);
+  if (cfg.mouth2) {                                                    // mulut ala foto referensi: lebar sedang, lengkung senyum, bukaan mengikuti suara, gigi atas tipis, lidah muda (Tuan Buas + Koh Wilim)
+    const grin = mode === 'grin', hw = (grin ? 10.5 : 8.6) * px * (cfg.mouthW || 1), lift = (grin ? 3.4 : 2.1) * px, lipC = cfg.lip || '#4a2016', inner = '#3a0d0a';
+    if (mode === 'o') { const r = (2.6 + 3.6 * o) * px; g.fillStyle = lipC; g.beginPath(); g.ellipse(mx, my + r * 0.4, r * 1.05, r * 1.25, 0, 0, 7); g.fill(); g.fillStyle = inner; g.beginPath(); g.ellipse(mx, my + r * 0.4, r * 0.8, r * 1.0, 0, 0, 7); g.fill(); return; }
+    if (mode === 'flat') { g.fillStyle = lipC; for (let x = -6; x <= 6; x++) g.fillRect(mx + x * px, my + Math.abs(x) * 0.0 * px - px * 0.2, px, px * 1.5); return; }
+    const depth = o < 0.06 ? 0 : (1.0 + 7.4 * o) * px, top = (k) => my + lift * (0.5 - k * k), step = Math.max(1, px * 0.55);
+    if (cfg.stache) { g.fillStyle = cfg.stache; g.globalAlpha = 0.55; for (let x = -hw * 1.12; x < hw * 1.12; x += step) { const k = x / (hw * 1.12); g.fillRect(mx + x, top(Math.min(1, Math.abs(k))) - 2.7 * px - lift * 0.1, step + 0.6, 1.7 * px); } g.globalAlpha = 1; }
+    for (let x = -hw; x < hw; x += step) { const k = Math.max(-1, Math.min(1, (x + step / 2) / hw)), t0 = top(k), edge = 1 - k * k, bot = t0 + (depth > 0 ? depth * Math.pow(edge, 0.75) + 1.1 * px : 1.0 * px);
+      g.fillStyle = lipC; g.fillRect(mx + x, t0 - px * 0.8, step + 0.6, bot - t0 + px * 1.5);
+      if (depth > 0) { g.fillStyle = inner; g.fillRect(mx + x, t0 + px * 0.2, step + 0.6, Math.max(0, bot - t0 - px * 0.5));
+        const th = Math.min(2.6 * px, (bot - t0) * 0.6) * Math.min(1, edge * 2.2); g.fillStyle = '#fbf8f0'; g.fillRect(mx + x, t0 + px * 0.2, step + 0.6, th);
+        if (o > 0.4) { g.fillStyle = '#c4545a'; g.fillRect(mx + x, bot - px * 1.9 * Math.min(1, edge * 2), step + 0.6, px * 1.3 * Math.min(1, edge * 2)); } }
+      else if (grin) { g.fillStyle = '#fbf8f0'; g.fillRect(mx + x, t0 + px * 0.1, step + 0.6, px * 1.0 * Math.min(1, edge * 2.4)); } }
+    g.fillStyle = 'rgba(55,22,12,.42)'; for (const sg of [-1, 1]) g.fillRect(mx + sg * (hw + px * 0.6), top(1) - px * 1.4, px * 0.9, px * 2.2);
+    return; }
   if (mode === 'flat' && o < 0.15) { g.fillStyle = lip; for (let x = -12; x <= 12; x++) g.fillRect(mx + x * px, my + Math.round(-(x * x) / 70) * px * 0.5, px, px * 1.5); return; }
   if (mode === 'smile' && o < 0.12) { g.fillStyle = lip; for (let x = -11; x <= 11; x++) g.fillRect(mx + x * px, my + Math.round(3 - (x * x) / 40) * px * 0.55, px, px * 1.6); g.fillStyle = 'rgba(55,22,12,.3)'; for (const sg of [-1, 1]) g.fillRect(mx + sg * 12 * px, my - 2 * px, px, px * 2.2); return; }
   if (mode === 'o') { const r = (4 + 5 * o) * px; g.fillStyle = lip; g.fillRect(mx - r - px, my - r - px, 2 * r + 2 * px, 2 * r + 2 * px); g.fillStyle = '#2a0c08'; g.fillRect(mx - r, my - r, 2 * r, 2 * r); return; }

@@ -1,8 +1,8 @@
 // ================= EP2 S10-S14 (34.80 - 49.05 s): Tuan Buas "Mana Ucup?" -> "Aku, Tuan?" -> "Kolaborasi sama gue. Gue kasih lima miliar. Tunai." -> Satria lupa napas =================
 const PT = LW(0.6, 0, 7.8), PU = LW(-1.5, 0, 4.5), PS = LW(-3.9, 0, 5.4), PA = LW(-5.7, 0, 4.2);
 function act07(t) {
-  skyOn(0); const yT = yawFrom(PT, PU) + 0.0, yU = yawFrom(PU, PT);
-  HELI.group.visible = true; HELI.group.position.copy(LW(2, 0, 22)); HELI.group.rotation.set(0, Math.PI, 0); HELI.setRotor(3.0 - 1.2 * ss(36, 46, t)); HELI.setGrounded(true); HELI.setDoor(1); HELI.update(t);
+  skyOn(0); extras(t, { focus: PT }); const yT = yawFrom(PT, PU) + 0.0, yU = yawFrom(PU, PT);
+  HELI.group.visible = true; HELI.group.position.copy(LW(2, 0, 22)); HELI.group.rotation.set(0, Math.PI, 0); HELI.setRotor(3.0 - 1.2 * ss(36, 46, t)); HELI.setGrounded(true); HELI.setLights(false); HELI.setDoor(1); HELI.update(t);
   // Tuan Buas
   const talkT = talking(t, 'TUAN BUAS'); st('tuan', PT, yT, t, { expr: t < 40.3 ? 'smug' : 'happy' });
   const spr = E3(35.0, 35.7, t) * (1 - E3(36.8, 37.3, t)) + E3(37.5, 37.9, t) * (1 - E3(38.7, 39.1, t)); spread(tuan, Math.min(1, spr));
@@ -20,7 +20,7 @@ function act07(t) {
   st('adit', PA, yawFrom(PA, PT), t, { expr: 'surprised' }); face(adit, t, { mouth: 'o' }); st('wati', LW(-6.3, 0, -5.7), yawFrom(LW(-6.3, 0, -5.7), PT), t, { expr: 'surprised' }); face(wati, t, { mouth: 'o', brows: 'up' });
   warungLight(0);
 }
-scn({ id: 'tk2_s07', t0: 34.80, t1: 49.05, indoor: false, light: { sun: 1.0, ex: 0.78 },
+scn({ id: 'tk2_s07', t0: 34.80, t1: 49.05, indoor: false, light: LIGHT_DAY,
   segs: [
     OTSH(tuan, ucup, 34.80, 38.95, { back: 1.15, side: 0.5, dy: 0.22, fov: 34, hf1: 0.78, ty: 0.02, tm: 36.5 }),
     CU(ucup, 38.95, 40.37, { hf: 0.62, hf1: 0.5, fov: 28, ang: 0.35, push: true, dof: 0.003, tm: 39.6 }),
@@ -32,7 +32,7 @@ scn({ id: 'tk2_s07', t0: 34.80, t1: 49.05, indoor: false, light: { sun: 1.0, ex:
   ],
   perform(t) { act07(t); } });
 // ---- teks uang: "Rp 5.000.000.000" + stempel "TUNAI"
-overlay((t) => { if (t < 42.55 || t > 46.8) return; const k = E3(42.55, 42.95, t) * (1 - E3(46.3, 46.8, t)); if (k < 0.01) return; const fs = 76 * W / 720 * (0.92 + 0.08 * k);
+overlayP((t) => { if (t < 42.55 || t > 46.8) return; const k = E3(42.55, 42.95, t) * (1 - E3(46.3, 46.8, t)); if (k < 0.01) return; const fs = 76 * W / 720 * (0.92 + 0.08 * k);
   og.save(); og.globalAlpha = k; og.translate(W / 2, H * 0.24); og.rotate(-0.05); og.font = `700 ${fs}px O`; og.textAlign = 'center'; og.textBaseline = 'middle'; og.lineJoin = 'round'; og.lineWidth = fs * 0.14; og.strokeStyle = '#3a0f06'; og.shadowColor = 'rgba(0,0,0,.5)'; og.shadowBlur = fs * 0.3;
   const txt = 'Rp 5.000.000.000'; og.strokeText(txt, 0, 0); const gr = og.createLinearGradient(0, -fs / 2, 0, fs / 2); gr.addColorStop(0, '#fff2a0'); gr.addColorStop(1, '#f2a21c'); og.fillStyle = gr; og.fillText(txt, 0, 0); og.restore();
   const u = t - 44.37; if (u > 0) { const sc = 1 + 0.5 * Math.exp(-u * 9) * Math.cos(u * 14), a = E3(44.37, 44.5, t) * (1 - E3(46.3, 46.8, t)); og.save(); og.globalAlpha = a; og.translate(W / 2, H * 0.36); og.rotate(0.16); og.scale(sc, sc); og.font = `700 ${100 * W / 720}px O`; og.textAlign = 'center'; og.textBaseline = 'middle'; og.lineWidth = 9; og.strokeStyle = '#d63a2a'; og.strokeRect(-210 * W / 720, -78 * W / 720, 420 * W / 720, 156 * W / 720); og.fillStyle = '#d63a2a'; og.fillText('TUNAI', 0, 4); og.restore(); } });

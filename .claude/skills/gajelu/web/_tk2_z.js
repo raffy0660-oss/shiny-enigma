@@ -1,7 +1,7 @@
 
 // ================= EP1 frame loop + QA (fork _ep4_z.js) =================
 let CUR = null; const STATE = { flash: 0, black: 0, whip: 0, full: null };
-window.EP4_SCENES = SCENES; Object.assign(globalThis, { dof, sat, ucup, rey, adit, budi, mawar, wati, tuan, koh, amba: wati, GROUNDS: GROUNDH, GROUNDB: GROUNDH, cam, wpos, THREE_: THREE, TUNE, PARTS, PROPS_REF: [...PROPS, ...STAGE_PROPS], TK: globalThis.TKAPI });
+window.EP4_SCENES = SCENES; Object.assign(globalThis, { dof, sat, ucup, rey, adit, budi, mawar, wati, tuan, koh, pakrt, wowo, amba: wati, GROUNDS: GROUNDH, GROUNDB: GROUNDH, cam, wpos, THREE_: THREE, TUNE, PARTS, PROPS_REF: [...PROPS, ...STAGE_PROPS], TK: globalThis.TKAPI });
 window.DURATION = DURATION;
 function stage(t) { hideAll(); OVER.length = 0; for (const f of RESETS) f(); STATE.flash = STATE.black = STATE.whip = 0; STATE.full = null;
   const S = sceneAt(t); if (S !== CUR) { CUR = S; if (S.setup) S.setup(); } const c = camera(t, S); mood(t, S, c); return { S, c }; }
@@ -12,7 +12,7 @@ window.frame = async (t) => {
   grade.uniforms.flash.value = STATE.flash; whip.uniforms.amt.value = STATE.whip;
   if (STATE.full) { og.clearRect(0, 0, W, H); STATE.full(og, t); }
   else { if (Q.get('raw') === '1') renderer.render(scene, cam); else composer.render(); og.clearRect(0, 0, W, H); og.drawImage(renderer.domElement, 0, 0); }
-  for (const fn of OVER) fn(t); caption(t); ending(t); fadeBlack(STATE.black);
+  for (const fn of OVER) fn(t); for (const fn of globalThis.POV || []) fn(t); caption(t); ending(t); fadeBlack(STATE.black);
   return out.toDataURL('image/jpeg', 0.92);
 };
 // ---- QA (no rendering): pose a time, scan for camera inside geometry / in a head / actors walking through walls / Mawar's hat brim through things ----

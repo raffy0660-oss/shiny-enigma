@@ -1,6 +1,6 @@
 # Ep2 (REWORK) "Viral Banget… Tapi Cuma Mimpi" (Satria Pengen Terkenal, bagian 2 dari 3)
 
-**Status (8 Des 2026): naskah final-draft v10 + aset 3D tahap 1 selesai. Belum ada VO, scene, atau render.**
+**Status (8 Des 2026 malam): Ep2 SELESAI dibuat sekali jalan (VO Irav 150,7 s, 15 scene, render 1080x1920, audio -14 LUFS): lihat `docs/PELAJARAN_TERKENAL_EP2.md`. Hasil: `out/ep2_final_1080x1920.mp4`.**
 Cerita Ep2 yang lama sudah dihapus. Jangan dipakai lagi.
 
 ## Mulai dari sini (untuk sesi baru)

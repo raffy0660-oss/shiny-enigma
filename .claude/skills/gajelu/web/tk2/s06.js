@@ -1,8 +1,8 @@
 // ================= EP2 S07-S09 (26.70 - 34.80 s): baling-baling -> helikopter mendarat di lapangan -> turun Tuan Buas =================
 const heliP = (t) => { const u = E3(26.7, 31.95, t), k = 1 - u; return V3(602 - 14 * k, 24 * Math.pow(k, 1.5), 22 + 78 * k); };
 function actHeli(t) {
-  skyOn(0); const p = heliP(t), k = 1 - E3(26.7, 31.95, t);
-  HELI.group.visible = true; HELI.group.position.copy(p); HELI.group.rotation.set(0.14 * Math.min(1, k * 3) * (1 - ss(30.5, 31.9, t) * 0.0), Math.PI + 0.12 * Math.sin(t * 0.8) * Math.min(1, k), 0, 'YXZ'); HELI.setRotor(t < 34.0 ? 7.5 : 7.5 - 4.5 * ss(34.0, 36.5, t)); HELI.setLights(true); HELI.setGrounded(p.y < 0.25); HELI.setDoor(E3(32.45, 33.0, t)); HELI.update(t);
+  skyOn(0); const p = heliP(t), k = 1 - E3(26.7, 31.95, t); extras(t, { focus: LW(2, 0, 22), look: heliP(t).add(V3(0, 1, 0)) });
+  HELI.group.visible = true; HELI.group.position.copy(p); HELI.group.rotation.set(0.14 * Math.min(1, k * 3) * (1 - ss(30.5, 31.9, t) * 0.0), Math.PI + 0.12 * Math.sin(t * 0.8) * Math.min(1, k), 0, 'YXZ'); HELI.setRotor(t < 34.0 ? 7.5 : 7.5 - 4.5 * ss(34.0, 36.5, t)); HELI.setLights(false); HELI.setGrounded(p.y < 0.25); HELI.setDoor(E3(32.45, 33.0, t)); HELI.update(t);
   heliDust(t, LW(2, 0, 22), ss(29.6, 31.3, t) * (1 - ss(33.2, 36.0, t)) * (p.y < 9 ? 1 : 0.4));
   // penonton berdiri membelakangi kamera, menengadah ke helikopter
   const hp = p.clone().add(V3(0, 1, 0)); const yawUp = 0.0; const look = (C) => lookAtPoint(C, hp, 0.9);
@@ -11,7 +11,7 @@ function actHeli(t) {
   if (t > 32.75) { const door = HELI.group.localToWorld(HELI.anchors.doorStep.clone()); const pts = [door.clone().add(V3(-0.3, 0, 0.0)), LW(-0.5, 0, 17.5), LW(-1.0, 0, 11.4)]; const sw = t > 33.3 ? pathWalk(tuan, pts, 33.3, 34.9, t, { yaw1: yawFrom(LW(-1, 0, 11.4), LW(-1.6, 0, 4.6)) }) : null;
     if (!sw) { place(tuan, door.clone().add(V3(-0.3, 0, 0.0)), Math.PI - 0.5); tuan.root.position.y = 0.0; play(tuan, 'standing_relax', t); } upright(tuan); face(tuan, t, { expr: 'smug' }); holdKoper(tuan, t, { open: 0 }); }
 }
-scn({ id: 'tk2_s06', t0: 26.70, t1: 34.80, indoor: false, light: { sun: 1.0, ex: 0.78 },
+scn({ id: 'tk2_s06', t0: 26.70, t1: 34.80, indoor: false, light: LIGHT_DAY,
   segs: [
     { kind: 'wide', t0: 26.70, t1: 28.30, dof: 0.002, maxblur: 0.006, keys: [K(26.7, LW(-4.2, 1.25, -0.9), LW(-2.0, 7.5, 40), 52, 'inout'), K(28.3, LW(-4.0, 1.25, -0.4), LW(-1.0, 6.5, 40), 50, 'inout')] },
     CU(sat, 28.30, 29.60, { hf: 0.74, hf1: 0.62, fov: 30, ang: 0.0, push: true, dy: -0.05, dof: 0.003, tm: 28.9 }),

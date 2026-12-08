@@ -251,3 +251,9 @@ Irav takjub dengan kualitas Ep1. **Baca dulu `docs/PELAJARAN_TERKENAL_EP1.md`** 
 - Cahaya: tiru CARA cahaya menerangi (key terarah, rim, bayangan tegas, bounce, falloff) dari klip Kacaurus beruang, bukan warnanya; fog lama dikurangi ~40% (`fogify`); cahaya HP satu kesatuan (kolam + berkas lembut 2D).
 - Hook: kamera mulai jauh bergerak terus, lewat normal bidang wajah (`faceFrame()`), OTS bahu, lalu POV layar HP. Klip kotak-kotak Kacaurus boleh dipakai utuh (hanya TikTok), audio sintetis.
 - Hemat token: minta referensi di awal, gabungkan koreksi, batasi putaran perbaikan, ukur sebelum melapor, kirim hanya yang diminta.
+
+
+## Episode 2 "Viral Banget" (Misi Jadi Terkenal 2) - dibuat 8 Des 2026 (satu sesi malam)
+Catatan lengkap + alur ulang dari nol: **`docs/PELAJARAN_TERKENAL_EP2.md`**. Ringkas: `bash scripts/build_tk2.sh` -> `web/terkenal_ep2.html` (15 scene `web/tk2/s*.js`, set `tk2/sets2.js`: lapangan kampung diorama x=600, 2 warung, heli, wajan, meja, hujan, langit siang/badai); uji cepat lewat daemon `tools/terkenal/rpc.cjs` + `scripts/rpc.sh` (muat halaman sekali); render `bash scripts/render_tk2.sh 250` (1 worker, ±4,3 s/frame, 3736 frame); audio `python3 -I sfxtk/mix_tk_ep2.py`; mux `bash scripts/mux_tk2.sh` -> `out/ep2_final_1080x1920.mp4`.
+- Tokoh baru **Tuan Buas** (MrBeast, topi jerami, ungu) dan **Koh Wilim** (topi ayam, mata sipit): `web/lo/tuan_buas.glb`, `koh_wilim.glb` (dari 7z Irav, gltfpack), wajah lukis di `FACES` (jrig.js).
+- Jebakan baru: `stage()` mengosongkan `OVER` tiap frame -> overlay level-berkas harus `overlayP(...)` (persisten, digambar di `_tk2_z.js`); kubah langit harus opaque; 1 halaman = ±7 GB RAM (jangan 2 halaman sekaligus); karakter chibi pendek (pakai `fcp(C)` = pusat bidang wajah; `CUW` untuk arah kamera absolut).

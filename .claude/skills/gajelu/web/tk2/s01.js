@@ -30,6 +30,6 @@ scn({ id: 'tk2_s01', t0: 0, t1: 6.3, indoor: true, light: { inSun: 0.0, inHemi: 
   ],
   perform(t, c) { satHookFrame(t); } });
 // kilau panas di layar HP + uap (overlay 2D, fungsi t): tint oranye saat HP panas, uap lembut naik dari HP
-overlay((t) => { const h = heat2(t); if (h < 0.01 || t > 6.3) return; const p = toScreen(PH.group.getWorldPosition(V3())); og.save(); og.globalCompositeOperation = 'lighter';
+overlayP((t) => { const h = heat2(t); if (h < 0.01 || t > 6.3) return; const p = toScreen(PH.group.getWorldPosition(V3())); og.save(); og.globalCompositeOperation = 'lighter';
   for (let i = 0; i < 5; i++) { const u = ((t * 0.55 + i * 0.2) % 1), x = p[0] + Math.sin(t * 2.2 + i * 2.1) * W * 0.04 * u, y = p[1] - u * H * 0.16, r = W * (0.03 + 0.05 * u), gr = og.createRadialGradient(x, y, 0, x, y, r); const a = 0.2 * h * Math.sin(Math.PI * u); gr.addColorStop(0, `rgba(255,215,190,${a})`); gr.addColorStop(1, 'rgba(255,200,170,0)'); og.fillStyle = gr; og.beginPath(); og.arc(x, y, r, 0, 7); og.fill(); }
   og.restore(); });

@@ -1,7 +1,7 @@
 // ================= EP2 S20-S23 (66.30 - 78.55 s): Ucup direbutin kayak pemain bola -> mau mikir dulu, sarapan gorengan -> "Bentar ya, Koh. Aku lagi makan." =================
 const PU9 = LW(1.3, 0, 0.6), PT9 = LW(-0.1, 0, 0.5), PK9 = LW(2.7, 0, 0.5);
 function act09(t) {
-  skyOn(0); WAJAN.group.visible = true; WAJAN.setFire(1); WAJAN.setSteam(1); WAJAN.update(t); HELI.group.visible = true; HELI.group.position.copy(LW(2, 0, 22)); HELI.group.rotation.set(0, Math.PI, 0); HELI.setRotor(0.6); HELI.setGrounded(true); HELI.setDoor(1); HELI.update(t);
+  skyOn(0); extras(t, { focus: PU9 }); WAJAN.group.visible = true; WAJAN.setFire(1); WAJAN.setSteam(1); WAJAN.update(t); HELI.group.visible = true; HELI.group.position.copy(LW(2, 0, 22)); HELI.group.rotation.set(0, Math.PI, 0); HELI.setRotor(0.6); HELI.setGrounded(true); HELI.setLights(false); HELI.setDoor(1); HELI.update(t);
   warungLight(0);
   if (t < 71.6) {                                    // ---- rebutan: Tuan Buas tarik tangan kanan, Koh Wilim tarik tangan kiri, Ucup terseret kiri-kanan
     const sw = Math.sin(t * 2.4) * 0.28 + Math.sin(t * 1.1 + 1) * 0.12;
@@ -29,7 +29,7 @@ function act09(t) {
   }
   st('wati', LW(-6.3, 0, -5.7), yawFrom(LW(-6.3, 0, -5.7), LW(0, 0, 2)), t, { expr: 'surprised' }); face(wati, t, { mouth: 'smile' }); st('adit', LW(-5.0, 0, 5.8), 0.4, t, { expr: 'bored' });
 }
-scn({ id: 'tk2_s09', t0: 66.30, t1: 78.55, indoor: false, light: { sun: 1.0, ex: 0.78 },
+scn({ id: 'tk2_s09', t0: 66.30, t1: 78.55, indoor: false, light: LIGHT_DAY,
   segs: [
     { kind: 'orbit', t0: 66.30, t1: 71.70, dof: 0.003, maxblur: 0.008, keys: [K(66.3, LW(1.3, 1.5, 7.2), LW(1.3, 1.1, 0.6), 46, 'flow'), K(68.6, LW(-2.4, 1.4, 6.4), LW(1.2, 1.1, 0.6), 46, 'flow'), K(71.7, LW(4.6, 1.4, 6.2), LW(1.4, 1.1, 0.6), 46, 'flow')] },
     { kind: 'mcu', t0: 71.70, t1: 75.96, dof: 0.0035, maxblur: 0.009, keys: () => { POSEAT(73.0); const h = fcp(ucup); return [K(71.7, h.clone().add(V3(0.3, 0.1, -1.5)), h.clone().add(V3(0, -0.1, 0)), 38, 'flow'), K(75.96, h.clone().add(V3(0.5, 0.02, -1.0)), h.clone().add(V3(0, -0.05, 0)), 32, 'flow')]; } },

@@ -2,7 +2,7 @@
 const P10 = [LW(-3.6, 0, 0.6), LW(-3.7, 0, -3.4), LW(-3.55, 0, -5.9)], KNOB = (a) => { WBU.setDoor(Math.min(1, a / 1.75)); return WBU.hinge.localToWorld(V3(0.93, 1.05, 0.07)); };
 const doorU = (t) => 0.26 * E3(81.45, 82.0, t) + 0.0 * t, DANG = (t) => 0.46 * ss(81.4, 82.05, t) * (1 + 0.0) - 0.04 * Math.exp(-Math.max(0, t - 82.05) * 8) * Math.sin(Math.max(0, t - 82.05) * 30);
 function act10(t) {
-  skyOn(0); WAJAN.group.visible = true; WAJAN.setFire(1); WAJAN.setSteam(1); WAJAN.update(t); warungLight(0.25 + 0.5 * ss(81.5, 83.5, t));
+  skyOn(0); extras(t, { focus: LW(-3.7, 0, -6) }); WAJAN.group.visible = true; WAJAN.setFire(1); WAJAN.setSteam(1); WAJAN.update(t); warungLight(0.25 + 0.5 * ss(81.5, 83.5, t));
   const a = Math.max(0, DANG(t)); WBU.setDoor(a / 1.75); const wedgeP = WBU.doorStop(0.52); DIAM.group.visible = true; DIAM.group.position.copy(wedgeP).add(V3(0.1, 0, 0.12)); DIAM.group.rotation.set(0, Math.PI - 0.3, 0); DIAM.update(t);
   // Satria jalan ke pintu 78.69-81.2, berhenti, menarik gagang (81.45), pintu macet, membungkuk melihat bawah (82.5), tegak kaget (83.5)
   const walking = t < 81.2; let yaw = Math.PI;
@@ -15,7 +15,7 @@ function act10(t) {
   st('tuan', LW(-1.9, 0, -5.2), -0.5, t, { expr: 'bored' }); if (t < 88.9) armsCrossed(tuan);
   st('ucup', LW(1.3, 0, 0.5), 0.4, t, { expr: 'senang' }); sunglassesOn(ucup, 1); st('koh', LW(3.7, 0, 0.5), -0.5, t, { expr: 'happy' });
 }
-scn({ id: 'tk2_s10', t0: 78.55, t1: 88.96, indoor: false, light: { sun: 1.0, ex: 0.78 },
+scn({ id: 'tk2_s10', t0: 78.55, t1: 88.96, indoor: false, light: LIGHT_DAY,
   segs: [
     { kind: 'track', t0: 78.55, t1: 81.25, dof: 0.0022, maxblur: 0.006, keys: () => { const ks = []; for (let t = 78.55; t <= 81.25 + 1e-6; t += 0.4) { const { P } = pathAt(P10, 78.69, 81.1, t), u = (t - 78.55) / 2.7; ks.push(K(t, P.clone().add(V3(1.7 - 0.5 * u, 1.35 - 0.1 * u, 2.2 - 0.6 * u)), P.clone().add(V3(0, 1.15, -0.6)), 40 - 4 * u, 'flow')); } return ks; } },
     { kind: 'cu', t0: 81.25, t1: 82.45, dof: 0.003, maxblur: 0.009, keys: () => { const k = KNOB(0.0); return [K(81.25, k.clone().add(V3(0.5, 0.25, 0.9)), k.clone().add(V3(-0.1, 0.0, 0)), 34, 'flow'), K(82.45, k.clone().add(V3(0.7, 0.3, 1.1)), k.clone().add(V3(-0.15, -0.1, 0.1)), 36, 'flow')]; } },

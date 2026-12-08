@@ -56,9 +56,12 @@ const { reachPalm, reachWeighted, resetStretch, buildCollider, placeInPalm, grip
 // ---------------- cast ----------------
 const sat = await loadChar('satria'), ucup = await loadChar('ucup', { ...donor, scale: 1.38 }), rey = await loadChar('reyhan', { rotY: -Math.PI / 2 }), adit = await loadChar('adit'), budi = await loadChar('budi', donor);
 const mawar = await loadChar('mawar', { scale: 1.65 }), wati = await loadChar('wati', { ...donor, scale: 1.68 }), amba = wati;      // wati = IBU REYHAN (penanda penonton, S23); amba = alias (kode ep4)
+globalThis.ARM_CUSTOM = { tuan_buas: { R: 0.088, sleeve: [0.40, 0.15, 0.58], skin: [0.91, 0.64, 0.49] }, koh_wilim: { R: 0.092, long: true, sleeve: [0.09, 0.09, 0.12] } };
 const tuan = await loadChar('tuan_buas', { ...donor, scale: 1.92 }), koh = await loadChar('koh_wilim', { ...donor, scale: 1.66 });
-const CAST = [sat, ucup, rey, adit, budi, mawar, wati, tuan, koh]; globalThis.CAST_REF = CAST;
-const { installHands, setHand, setHandMix, handAnim, pinchPoint, tipWorld } = await import('./gjhand.js'); for (const C of CAST) installHands(C);      // tangan voxel berjari (3 Des, gjhand.js); ?nohands=1 mematikan
+const pakrt = await loadChar('pakrt', { ...donor, scale: 1.8 }), wowo = await loadChar('wowo', { scale: 1.95 });      // ekstra warga: seluruh tokoh model Irav ikut masuk frame
+const CAST = [sat, ucup, rey, adit, budi, mawar, wati, tuan, koh, pakrt, wowo]; globalThis.CAST_REF = CAST;
+const { installHands, setHand, setHandMix, handAnim, pinchPoint, tipWorld } = await import('./gjhand.js'); { globalThis.HAND_ANY = true; installHands(tuan); installHands(koh); globalThis.HAND_ANY = false; }      // revisi Irav 8 Des: tangan Tuan Buas + Koh Wilim = tangan BULAT gaya animasi kita (buatan sendiri); sisa segitiga lengan/tangan model asli dibuang total (HAND_ANY)
+for (const C of CAST) installHands(C);      // tangan voxel berjari (3 Des, gjhand.js); ?nohands=1 mematikan
 { const { installFeet } = await import('./gjfeet.js'); for (const C of CAST) installFeet(C); }      // kaki/sepatu voxel buatan sendiri (4 Des, gjfeet.js): default MATI, ?feet=1 menyalakan, ?nofeet=1 mematikan
 { const { installArms } = await import('./gjarms.js'); for (const C of CAST) installArms(C); }      // lengan kaku (4 Des, gjarms.js): default MATI, ?arms=rigid menyalakan (juga membatasi jangkauan = panjang asli), ?noarms=1 mematikan
 if (/[?&]solid=1/.test(location.search)) { const { SOLID } = await import('./gjsolid.js'); globalThis.SOLID = SOLID; }      // ?solid=1: proksi tabrakan per frame (gjsolid.js), default MATI

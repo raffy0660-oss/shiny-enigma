@@ -29,6 +29,10 @@ function buildArm(C, P, meshes, info) {
     const col = bins.map((vs) => { const st = Math.max(1, Math.floor(vs.length / 40)), cs = vs.filter((_, q) => q % st === 0).map((q) => vcolor(meshes[q.mi], q.i)); return cs.length ? [med(cs.map((c) => c[0])), med(cs.map((c) => c[1])), med(cs.map((c) => c[2]))] : null; });
     for (let b = 0; b < NB; b++) if (!col[b]) col[b] = col.find((c) => c) || [0.8, 0.6, 0.5];
     out.segs.push({ rad, col, len: sg.len }); }
+  { const AC = (globalThis.ARM_CUSTOM || {})[C.name]; if (AC) {      // LENGAN BUATAN SENDIRI (8 Des, Irav: 'potong tangan lengan Tuan Buas + Koh Wilim, ganti versi buatan kamu'): tabung bersih, warna lengan baju + kulit, tanpa sisa model asli
+    const Rm = AC.R || Math.max(...out.segs[0].rad, 0.03) * AC.k, sl = AC.sleeve || out.segs[0].col[0], sk = AC.long ? sl : (AC.skin || out.segs[1].col[1] || out.segs[0].col[NB - 1]), lighter = (c) => c.map((x) => Math.min(1, x * 1.35 + 0.05));
+    out.segs[0].rad = [1.08, 1.04, AC.long ? 1.0 : 1.14, 0.95, 0.92].map((x) => Rm * x); out.segs[0].col = AC.long ? [sl, sl, sl, sl, sl] : [sl, sl, sl, sk, sk];
+    out.segs[1].rad = [0.88, 0.84, 0.8, 0.76, AC.long ? 0.82 : 0.72].map((x) => Rm * x); out.segs[1].col = AC.long ? [sl, sl, sl, sl, lighter(sl)] : [sk, sk, sk, sk, sk]; } }
   const shoulderR = out.segs[0].rad[0] * 1.05, elbowR = Math.max(out.segs[0].rad[NB - 1], out.segs[1].rad[0]) * 1.0;
   const mats = new Map(), mat = (c) => { const k = c.map((x) => x.toFixed(2)).join(); if (!mats.has(k)) { const m = new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(c[0], c[1], c[2], THREE.SRGBColorSpace), roughness: 0.84, metalness: 0, normalMap: clothNormal(), normalScale: new THREE.Vector2(0.5, 0.5) }); addRim(m); mats.set(k, m); } return mats.get(k); };
   const mkMesh = (g, c) => { const me = new THREE.Mesh(g, mat(c)); me.castShadow = true; me.receiveShadow = false; me.frustumCulled = false; return me; };
@@ -53,8 +57,9 @@ export function installArms(C, { on = false, sides = ['L_', 'R_'] } = {}) {
     info.push({ m, P3, wUp, wFo }); });
   const sd = {}, parts = []; for (const P of sides) { const S = buildArm(C, P, meshes, info); if (S) { sd[P] = S; parts.push(...S.parts); } }
   // buang segitiga lengan (sesudah pengukuran): bobot Upperarm/Forearm > 0,5 pada vertex mana pun
-  let removed = 0, total = 0; info.forEach(({ m, wUp, wFo }) => { const g = m.geometry, ix = g.index ? g.index.array : null, T = ix ? ix.length : g.attributes.position.count, keep = [];
-    for (let k = 0; k < T; k += 3) { const a = ix ? ix[k] : k, b = ix ? ix[k + 1] : k + 1, c = ix ? ix[k + 2] : k + 2; let hit = false; for (const P of Object.keys(sd)) for (const i of [a, b, c]) if (wUp[P][i] > 0.5 || wFo[P][i] > 0.5) hit = true; if (hit) removed++; else keep.push(a, b, c); total++; }
+  const AC2 = (globalThis.ARM_CUSTOM || {})[C.name], FAR = {}; if (AC2) { const rp = C.root.getWorldPosition(V()); for (const P of Object.keys(sd)) { const S = C.bones[P + 'Upperarm'].getWorldPosition(V()); FAR[P] = { dx: Math.abs(S.x - rp.x) * 1.04, cx: rp.x, y: S.y + 0.14, yLo: S.y - 0.3 }; } }      // buang SEMUA segitiga di luar lebar bahu (sisa lengan baju/tangan model asli) di bawah garis bahu
+  let removed = 0, total = 0; info.forEach(({ m, wUp, wFo, P3 }) => { const g = m.geometry, ix = g.index ? g.index.array : null, T = ix ? ix.length : g.attributes.position.count, keep = [];
+    for (let k = 0; k < T; k += 3) { const a = ix ? ix[k] : k, b = ix ? ix[k + 1] : k + 1, c = ix ? ix[k + 2] : k + 2; let hit = false; const thr = (globalThis.ARM_CUSTOM || {})[C.name] ? 0.1 : 0.5; for (const P of Object.keys(sd)) for (const i of [a, b, c]) { if (wUp[P][i] > thr || wFo[P][i] > thr) hit = true; if (AC2) { const f = FAR[P]; if (f && Math.abs(P3[i * 3] - f.cx) > f.dx && P3[i * 3 + 1] < f.y && P3[i * 3 + 1] > f.yLo) hit = true; } } if (hit) removed++; else keep.push(a, b, c); total++; }
     g.setIndex(new THREE.BufferAttribute(g.attributes.position.count > 65535 ? new Uint32Array(keep) : new Uint16Array(keep), 1)); });
   if (!Object.keys(sd).length) return null; globalThis.ARMS_RIGID = 1.0; C.arms = { sides: sd, removed, total, parts }; return C.arms;
 }
