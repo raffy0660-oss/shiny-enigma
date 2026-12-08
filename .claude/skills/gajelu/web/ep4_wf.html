@@ -1,0 +1,154 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// Halaman uji air terjun ep4 "Berburu Harta Karun" (art director + sinematografer, 2 Des 2026).
+// Pasca-proses dan cahaya = resep ep3 (TUNE bloom 0.14/0.92, saturasi 0.55, rim 0.8, cb=4/cr=3), tanpa kampung (ringan).
+// URL: ep4_wf.html?w=540&h=960&t=3  |  t: 0-6 shot A lebar, 6-12 B tilt, 12-18 C close-up kolam, 18-24 D reveal dari belakang
+//      ?cam=x,y,z,tx,ty,tz,fov  kamera bebas   ?off=pool,mist,spray,shafts,rainbow,plants,boulders  matikan lapisan   ?ao=0  ?raw=1  ?chars=0  ?q=0.5  ?refl=0
+import * as THREE from 'three';
+import { loadChar, resetPose, loadMotions, clipPose } from './jrig.js';
+import { buildWaterfall } from './gjwaterfall.js';
+import { applyCamera } from './camtrack.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+
+const Q = new URLSearchParams(location.search);
+const W = +(Q.get('w') || 540), H = +(Q.get('h') || 960);
+const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const ss = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(new THREE.Color('#ddd6e4'), 24, 100);          // kabut lavender-krem, makin pekat ke arah air terjun
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.05, 160);
+const _q = (k, d) => (Q.get(k) !== null ? +Q.get(k) : d); const F = (v) => (+v).toFixed(3);
+const TUNE = globalThis.TUNE = { sk: _q('sk', 0.45), hk: _q('hk', 0.5), hs: _q('hs', 1.8), ex: _q('ex', 0.6), bs: _q('bs', 0.14), bt: _q('bt', 0.92), ri: _q('ri', 0.8), rk: _q('rk', 0.4), cb: _q('cb', 4), cr: _q('cr', 3) };
+renderer.toneMappingExposure = TUNE.ex;
+
+// ---------- langit + env + cahaya (resep GajeLu: key #ffe2c2, hemisphere lavender, rim #a9b4ff yang mengikuti kamera) ----------
+const SUN_DIR = new THREE.Vector3(_q('sx', -0.72), _q('sy', 0.72), _q('sz', -0.2)).normalize();   // matahari dari kiri-belakang air terjun: tirai tembus cahaya, tokoh disinari samping, bayangan jatuh ke kanan-depan
+const sky = new THREE.Mesh(new THREE.SphereGeometry(120, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { sun: { value: SUN_DIR } },
+  vertexShader: 'varying vec3 p; void main(){ p = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+  fragmentShader: `uniform vec3 sun; varying vec3 p; void main(){ float h = clamp(p.y, -.1, 1.);
+    vec3 top = vec3(.46,.56,.82), mid = vec3(.84,.80,.86), low = vec3(.95,.88,.80);
+    vec3 c = mix(low, mid, smoothstep(0., .14, h)); c = mix(c, top, smoothstep(.14, .8, h));
+    float s = max(dot(p, sun), 0.); c += vec3(1., .88, .72) * (pow(s, 6.) * .18 + pow(s, 200.) * .5); gl_FragColor = vec4(c, 1.); }` }));
+scene.add(sky);
+{ const es = new THREE.Scene(); es.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { sun: { value: SUN_DIR } }, vertexShader: 'varying vec3 p; void main(){ p = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+  fragmentShader: 'uniform vec3 sun; varying vec3 p; void main(){ float h = p.y; vec3 c = mix(vec3(.5,.42,.36), vec3(.98,.82,.62), smoothstep(-.3, .05, h)); c = mix(c, vec3(.5,.62,.86), smoothstep(.1, .8, h)); c += vec3(1.,.8,.55) * pow(max(dot(p, sun), 0.), 30.) * 3.; gl_FragColor = vec4(c, 1.); }' })));
+  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(es, 0.03).texture; scene.environmentIntensity = _q('ei', 0.32); pm.dispose(); }
+const sun = new THREE.DirectionalLight('#ffe2c2', _q('sun', 4.4)); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -14, near: 1, far: 110 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 3;
+sun.target.position.set(0, 3, 4); sun.position.copy(SUN_DIR).multiplyScalar(48).add(sun.target.position); scene.add(sun, sun.target);
+const hemi = new THREE.HemisphereLight('#b4c0ff', '#9a8aa8', _q('hm', 0.62)); scene.add(hemi);
+const RIM = new THREE.DirectionalLight('#a9b4ff', TUNE.ri); scene.add(RIM, RIM.target);
+
+// ---------- air terjun ----------
+const WF = buildWaterfall({ quality: _q('q', 1), reflect: Q.get('refl') !== '0', rainbow: _q('rb', 0), clear: [{ x: 0, z: 10.5, r: 3.6 }], sunDir: SUN_DIR.clone(), shafts: _q('sh', 5) });
+scene.add(WF.group); window.WF = WF;
+for (const k of (Q.get('off') || '').split(',').filter(Boolean)) { const p = WF.parts[k]; if (Array.isArray(p)) p.forEach((m) => (m.visible = false)); else if (p) p.visible = false; }
+
+// ---------- hutan di sisi: batang + tajuk chunky (flatShading, pastel) supaya serasi dengan gaya voxel; deterministik ----------
+{ let a = 12345; const r = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const trunks = [], crowns = []; const col = (g, c) => { const n = g.attributes.position.count, arr = new Float32Array(n * 3); for (let i = 0; i < n; i++) { arr[i * 3] = c.r; arr[i * 3 + 1] = c.g; arr[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(arr, 3)); return g; };
+  const tree = (x, z, h, cr) => { const y0 = WF.heightAt(x, z); const tr = new THREE.CylinderGeometry(0.25 + h * 0.012, 0.4 + h * 0.02, h, 7, 1); tr.translate(x, y0 + h / 2 - 0.2, z); trunks.push(col(tr.toNonIndexed(), new THREE.Color('#8a6a58').offsetHSL(0, 0, (r() - 0.5) * 0.08)));
+    for (let k = 0; k < 5; k++) { const rr = cr * (0.55 + r() * 0.5), g = new THREE.IcosahedronGeometry(rr, 1); g.translate(x + (r() - 0.5) * cr * 1.3, y0 + h + (r() - 0.3) * cr * 0.9, z + (r() - 0.5) * cr * 1.3);
+      crowns.push(col(g, new THREE.Color().setHSL(0.27 + r() * 0.07, 0.38 + r() * 0.12, 0.40 + r() * 0.16))); } };
+  for (let i = 0; i < 9; i++) { const s = i % 2 ? 1 : -1; tree(s * (12 + r() * 14), 1 + r() * 16, 7 + r() * 8, 3 + r() * 2); }
+  for (let i = 0; i < 10; i++) { const x = (r() - 0.5) * 44, rr = 3 + r() * 2.5, g = new THREE.IcosahedronGeometry(rr, 1); g.translate(x, 20 + r() * 4, -8 - r() * 3); crowns.push(col(g, new THREE.Color().setHSL(0.27 + r() * 0.07, 0.35 + r() * 0.1, 0.36 + r() * 0.12))); }
+  for (let i = 0; i < 14; i++) { const x = (r() - 0.5) * 70, z = -16 - r() * 14, g = new THREE.IcosahedronGeometry(6 + r() * 5, 1); g.translate(x, 14 + r() * 14, z); crowns.push(col(g, new THREE.Color().setHSL(0.30 + r() * 0.05, 0.28, 0.42 + r() * 0.1))); }
+  const mk = (list, rough) => { const g = mergeGeometries(list); g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, flatShading: true })); m.castShadow = rough < 0.88; m.receiveShadow = true; scene.add(m); return m; };
+  mk(trunks, 0.87); mk(crowns, 0.9); }
+
+// ---------- tokoh untuk skala ----------
+const CAST = [];
+let MOTIONS = null; const clipOK = {};
+if (Q.get('chars') !== '0') {
+  const donor = { donor: 'satria', srcRotY: -Math.PI / 2 };
+  const sat = await loadChar('satria'), ucup = await loadChar('ucup', { ...donor, scale: 1.38 }), mawar = await loadChar('mawar', { scale: 1.65 });
+  CAST.push(sat, mawar, ucup); window.CAST = CAST;
+  for (const C of CAST) { scene.add(C.root); scene.add(C.blob);
+    C.root.traverse((o) => { if (!o.isMesh || !o.material) return; for (const m of (Array.isArray(o.material) ? o.material : [o.material])) { if (!m.isMeshStandardMaterial) continue;
+      m.roughness = 0.42; m.envMap = scene.environment; m.envMapIntensity = 1.3;
+      m.onBeforeCompile = (sh) => { sh.uniforms.rimColor = { value: new THREE.Color('#ffe2c2') }; sh.uniforms.rimK = { value: 0.95 * TUNE.rk }; sh.uniforms.rimP = { value: 2.3 }; sh.uniforms.coolB = { value: TUNE.cb }; sh.uniforms.coolR = { value: TUNE.cr };
+        sh.fragmentShader = 'uniform vec3 rimColor; uniform float rimK; uniform float rimP; uniform float coolB; uniform float coolR;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>',
+          '#include <emissivemap_fragment>\n float rimF = pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), rimP);\n totalEmissiveRadiance += rimColor * rimF * rimK;\n vec3 nW = inverseTransformDirection(normalize(normal), viewMatrix); float dn = clamp(-nW.y * 0.8 + 0.2, 0.0, 1.0); float up = clamp(nW.y, 0.0, 1.0);\n totalEmissiveRadiance += diffuseColor.rgb * vec3(0.42, 0.55, 1.0) * (dn * dn * coolB + rimF * coolR) * (1.0 - 0.6 * up);'); };
+      m.customProgramCacheKey = () => 'gajelu-rim3'; m.needsUpdate = true; } }); }
+  MOTIONS = await loadMotions();
+}
+// posisi di tepi kolam (x, z, yaw tambahan untuk C); menghadap -z (air terjun) = yaw PI
+const STAND = [[-1.2, 10.4, 0.5], [0.3, 10.9, 0.0], [1.7, 10.2, -0.45]];
+function placeCast(t, shot) {
+  CAST.forEach((C, i) => { const [x, z, dy] = STAND[i]; resetPose(C); C.root.visible = C.blob.visible = true; const yaw = Math.PI + (shot === 2 ? dy * 1.1 + 0.55 : dy * 0.35);
+    const y = WF.heightAt(x, z); C.root.position.set(x, y, z); C.root.rotation.set(0, yaw, 0); C.root.updateMatrixWorld(true);
+    try { clipPose(C, MOTIONS, i === 1 ? 'idle' : 'standing_relax', t + i * 0.9); } catch (e) {}
+    try { C.setFace(i === 0 ? { expr: shot === 2 ? 'happy' : 'neutral' } : i === 1 ? { expr: shot === 2 ? 'happy' : 'surprised' } : { expr: shot === 2 ? 'senang' : 'kaget' }); } catch (e) {}
+    C.blob.position.set(x, y + 0.01, z); C.blob.scale.setScalar(0.55); });
+}
+
+// ---------- post: resep ep3 ----------
+const composer = new EffectComposer(renderer); composer.setSize(W, H);
+composer.addPass(new RenderPass(scene, cam));
+const ao = new GTAOPass(scene, cam, W, H); ao.blendIntensity = 0.6; ao.updateGtaoMaterial({ radius: 0.18, distanceExponent: 1.5, thickness: 0.6, scale: 1.0, samples: 24 }); ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 12, rings: 3, samples: 24 }); if (Q.get('ao') !== '0') composer.addPass(ao);
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), TUNE.bs, 0.65, TUNE.bt); composer.addPass(bloom);
+const dof = new BokehPass(scene, cam, { focus: 3.0, aperture: 0.0, maxblur: 0.0045 }); if (Q.get('dof') !== '0') composer.addPass(dof);
+const wrap = (p) => { const r = p.render.bind(p); p.render = (...a) => { WF.setTransparentVisible(false); r(...a); WF.setTransparentVisible(true); }; }; wrap(ao); wrap(dof);   // GTAO/Bokeh menggambar ulang dengan material depth/normal
+const grade = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, time: { value: 0 }, flash: { value: 0 }, bw: { value: 0 }, cool: { value: 0 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float time, flash, bw, cool; varying vec2 vUv;
+    void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb;
+      float l = dot(c, vec3(.299,.587,.114));
+      c = mix(c, c * vec3(.9,.9,1.12), smoothstep(.5, 0., l) * .5);
+      c = mix(c, c * vec3(1.05,1.0,.92), smoothstep(.35, 1., l) * .4);
+      c *= vec3(1.06, 1.0, .9);
+      c = mix(vec3(l), c, 1.25);
+      c = vec3(.065, .055, .07) + c * (vec3(.95) - vec3(.065, .055, .07));
+      vec2 q = vUv - .5; q.x *= .75; c *= 1. - smoothstep(.38, .85, length(q)) * .42;
+      c += flash;
+      gl_FragColor = vec4(c, 1.); }` });
+grade.material.fragmentShader = grade.material.fragmentShader.replace('c = mix(vec3(l), c, 1.25);', `float wm = clamp((c.r - c.b) / max(max(c.r, c.g), .001), 0., 1.); c = mix(vec3(l), c, 1. + (mix(2.5, 1.3, wm) - 1.) * ${F(TUNE.sk)}); { vec3 hi = max(c - ${F(TUNE.hk)}, 0.); c = min(c, vec3(${F(TUNE.hk)})) + hi / (1. + hi * ${F(TUNE.hs)}); }`).replace('vec3(1.05,1.0,.92)', 'vec3(1.03,1.0,.96)')
+  .replace('smoothstep(.5, 0., l) * .5', 'smoothstep(.55, 0., l) * .7')
+  .replace('c = vec3(.065, .055, .07) + c * (vec3(.95) - vec3(.065, .055, .07));', 'c = vec3(.04, .038, .075) + c * (vec3(.84, .83, .82) - vec3(.04, .038, .075));')
+  .replace('smoothstep(.38, .85, length(q)) * .42', 'smoothstep(.45, .95, length(q)) * .18')
+  .replace('c *= vec3(1.06, 1.0, .9);', 'c *= mix(vec3(1.025, 1.0, .955), vec3(.94, .98, 1.06), cool); c *= 1. - cool * .16;');
+grade.material.fragmentShader = grade.material.fragmentShader.replace('c += flash;', 'c += vec3(.02, .03, .085) * smoothstep(.5, 0., l); c += flash;');   // bayangan = cahaya biru-lavender lembut (koreksi Irav 2 Des)
+grade.material.needsUpdate = true; composer.addPass(grade); composer.addPass(new OutputPass());
+
+// ---------- kamera (9:16). t lokal per shot, pelan (push 3-8 %/s, tanpa whip) ----------
+const SHOTS = [
+  { t0: 0, t1: 6, dof: 0, keys: [{ t: 0, pos: [0, 6.0, 30.5], tgt: [0, 7.6, 0], fov: 46, ease: 'inout' }, { t: 6, pos: [0, 6.2, 28.5], tgt: [0, 7.8, 0], fov: 46 }] },
+  { t0: 6, t1: 12, dof: 0, keys: [{ t: 6, pos: [3.2, 2.4, 19.5], tgt: [0, 3.2, 0], fov: 40, ease: 'inout' }, { t: 12, pos: [2.6, 2.6, 19.0], tgt: [0, 11.0, 0], fov: 40 }] },
+  { t0: 12, t1: 18, dof: 1, keys: [{ t: 12, pos: [8.8, 1.45, 12.8], tgt: [-0.2, 1.45, 8.6], fov: 38, ease: 'inout' }, { t: 18, pos: [8.0, 1.5, 12.0], tgt: [-0.2, 1.5, 8.7], fov: 38 }] },
+  { t0: 18, t1: 24, dof: 1, keys: [{ t: 18, pos: [0.5, 1.45, 14.2], tgt: [0, 3.2, 0], fov: 42, ease: 'inout' }, { t: 24, pos: [0.4, 1.6, 12.6], tgt: [0, 7.5, 0], fov: 42 }] },
+];
+const shotIdx = (t) => Math.min(3, Math.max(0, Math.floor(t / 6)));
+const FOG_N = scene.fog.far;
+window.frame = async (t) => {
+  const si = Q.get('shot') !== null ? +Q.get('shot') : shotIdx(t), S = SHOTS[si]; if (Q.get('shot') !== null) t = S.t0 + (+Q.get('lt') || 0);
+  const c = applyCamera(cam, S.keys, t);
+  if (Q.get('cam')) { const v = Q.get('cam').split(',').map(Number); cam.position.set(v[0], v[1], v[2]); cam.lookAt(v[3], v[4], v[5]); cam.fov = v[6] || 40; cam.updateProjectionMatrix(); }
+  const tg = Q.get('cam') ? V3(...Q.get('cam').split(',').slice(3, 6).map(Number)) : c.tgt;
+  if (CAST.length) placeCast(t, si);
+  const dir = tg.clone().sub(cam.position).setY(0).normalize(), sd = V3(-dir.z, 0, dir.x); RIM.position.copy(tg).addScaledVector(dir, 7).addScaledVector(sd, 2.2).add(V3(0, 4.5, 0)); RIM.target.position.copy(tg); RIM.target.updateMatrixWorld();
+  WF.update(t, cam);
+  const d = cam.position.distanceTo(V3(CAST.length ? 0 : tg.x, CAST.length ? 1.4 : tg.y, CAST.length ? 10.5 : tg.z)); dof.uniforms.focus.value = S.dof ? d : cam.position.distanceTo(tg); dof.uniforms.aperture.value = S.dof ? 0.0022 : 0.0;
+  grade.uniforms.cool.value = 0;
+  if (Q.get('raw') === '1') renderer.render(scene, cam); else composer.render();
+  return renderer.domElement.toDataURL('image/jpeg', 0.92);
+};
+window.__R = { renderer, scene, cam, composer };
+window.frame(+(Q.get('t') || 0)); document.body.appendChild(renderer.domElement);
+window.DONE = true;
+</script></body></html>

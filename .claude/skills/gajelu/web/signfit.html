@@ -1,0 +1,37 @@
+<!doctype html><html><body>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Find signboards on Tripo assets by colour inside a rough region of an orthographic view, then raycast their depth.
+// Output (window.RESULT): per spec { asset, yaw, center:[x,y,z] (model space), w, h }  -> web/signs.json
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const SPECS = await (await fetch('signspecs.json')).json(), S = 480, res = [];
+const r = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true }); r.setSize(S, S); r.outputColorSpace = THREE.SRGBColorSpace;
+const cache = {};
+for (const sp of SPECS) {
+  const sc = cache[sp.asset] || (cache[sp.asset] = (await new GLTFLoader().loadAsync('tripo_env/' + sp.asset + '.glb')).scene); sc.updateMatrixWorld(true);
+  const bb = new THREE.Box3().setFromObject(sc), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3()), half = Math.max(sz.x, sz.y, sz.z) * 0.55;
+  const s = new THREE.Scene(); s.background = new THREE.Color('#556'); s.add(new THREE.AmbientLight('#fff', 3.2)); s.add(sc);
+  const a = sp.yaw * Math.PI / 180, dir = new THREE.Vector3(Math.sin(a), 0, Math.cos(a)), right = new THREE.Vector3(Math.cos(a), 0, -Math.sin(a)), cr = c.dot(right);
+  const cam = new THREE.OrthographicCamera(-half, half, half, -half, 0.01, 100); cam.position.copy(c).addScaledVector(dir, 10); cam.lookAt(c); r.render(s, cam);
+  const gl = r.getContext(), px = new Uint8Array(S * S * 4); gl.readPixels(0, 0, S, S, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  const [rx0, rx1, ry0, ry1] = sp.region; let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1, n = 0;
+  for (let y = Math.floor(ry0 * S); y < ry1 * S; y++) for (let x = Math.floor(rx0 * S); x < rx1 * S; x++) {
+    const i = ((S - 1 - y) * S + x) * 4, R = px[i] / 255, G = px[i + 1] / 255, B = px[i + 2] / 255, mx = Math.max(R, G, B), mn = Math.min(R, G, B), sat = mx ? (mx - mn) / mx : 0;
+    let h = 0; if (mx !== mn) { if (mx === R) h = 60 * (((G - B) / (mx - mn)) % 6); else if (mx === G) h = 60 * ((B - R) / (mx - mn) + 2); else h = 60 * ((R - G) / (mx - mn) + 4); } if (h < 0) h += 360;
+    const ok = sp.color === 'yellow' ? (h > 32 && h < 60 && sat > 0.4 && mx > 0.55) : (sat < 0.32 && mx > 0.68);
+    if (ok) { n++; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
+  if (n < 20) { res.push({ ...sp, error: 'not found' }); continue; }
+  const toV = (x) => cr - half + (x / S) * 2 * half, toY = (y) => c.y + half - (y / S) * 2 * half;
+  const vc = (toV(x0) + toV(x1 + 1)) / 2, yc = (toY(y0) + toY(y1 + 1)) / 2;
+  const o = right.clone().multiplyScalar(vc).add(new THREE.Vector3(0, yc, 0)).addScaledVector(dir, c.dot(dir) + 5);
+  const cast = (v, y) => { const oo = right.clone().multiplyScalar(v).add(new THREE.Vector3(0, y, 0)).addScaledVector(dir, c.dot(dir) + 5); const h = new THREE.Raycaster(oo, dir.clone().negate()).intersectObject(sc, true)[0]; return h ? h.point.dot(dir) : null; };
+  const hit = new THREE.Raycaster(o, dir.clone().negate()).intersectObject(sc, true)[0];
+  const vw = toV(x1 + 1) - toV(x0), dl = cast(vc - vw * 0.36, yc), dr = cast(vc + vw * 0.36, yc), du = cast(vc, yc + (toY(y0) - toY(y1 + 1)) * 0.3), dd = cast(vc, yc - (toY(y0) - toY(y1 + 1)) * 0.3);
+  const tiltY = dl !== null && dr !== null && Math.abs(dl - dr) < vw * 0.4 ? Math.atan2(dl - dr, vw * 0.72) : 0;          // board turned about the vertical axis
+  const tiltX = du !== null && dd !== null && Math.abs(du - dd) < vw * 0.4 ? Math.atan2(du - dd, (toY(y0) - toY(y1 + 1)) * 0.6) : 0;
+  const front = Math.max(...[hit ? hit.point.dot(dir) : -1e9, dl ?? -1e9, dr ?? -1e9, du ?? -1e9, dd ?? -1e9]);
+  const ctr = hit ? hit.point.clone().addScaledVector(dir, (hit ? (front + hit.point.dot(dir)) / 2 - hit.point.dot(dir) : 0) + 0.003 * Math.max(sz.x, sz.y)) : null;
+  res.push({ asset: sp.asset, yaw: sp.yaw, tiltY: +tiltY.toFixed(4), tiltX: +tiltX.toFixed(4), center: ctr ? ctr.toArray().map((v) => +v.toFixed(5)) : null, w: +(toV(x1 + 1) - toV(x0)).toFixed(5), h: +(toY(y0) - toY(y1 + 1)).toFixed(5), px: n, key: sp.key });
+}
+window.RESULT = res; window.DONE = true;
+</script></body></html>

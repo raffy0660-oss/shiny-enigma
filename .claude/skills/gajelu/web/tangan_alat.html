@@ -1,0 +1,26 @@
+<!doctype html><html><body style="margin:0;background:#cfc8d0">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Uji genggam dua tangan: sekop (buildShovel asli, gripTool = reachPalm + genggam-gagang) dan peta (dua tangan menjepit sisi). tangan_alat.html?n=satria,ucup,...
+import * as THREE from 'three'; import { loadChar, resetPose, wpos } from './jrig.js'; import { reachPalm, buildCollider, resetStretch } from './gjinteract.js'; import { installHands, setHand, pinchPoint } from './gjhand.js'; import { buildShovel } from './gjep4props.js';
+const Q = new URLSearchParams(location.search), names = (Q.get('n') || 'satria,ucup,reyhan,adit').split(','), S = +(Q.get('S') || 300);
+const DON = { donor: 'satria', srcRotY: -Math.PI / 2 }; const CFG = { satria: {}, reyhan: { rotY: -Math.PI / 2 }, adit: {}, wowo: { scale: 1.95 }, mawar: { scale: 1.65 }, ucup: { ...DON, scale: 1.38 }, budi: DON, amba: { ...DON, scale: 1.8 }, wati: { ...DON, scale: 1.68 }, pakrt: { ...DON, scale: 1.8 } };
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const sc = new THREE.Scene(); sc.background = new THREE.Color('#d9d0d6'); sc.add(new THREE.HemisphereLight('#fff', '#a98', 2.2)); const d = new THREE.DirectionalLight('#fff', 1.6); d.position.set(1, 2, 3); sc.add(d);
+const gnd = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.MeshStandardMaterial({ color: '#9a9a70', roughness: 1 })); gnd.rotation.x = -Math.PI / 2; sc.add(gnd);
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(S, S * 1.25);
+const out = document.createElement('canvas'); out.width = S * 4; out.height = S * 1.25 * names.length; const g = out.getContext('2d'); const cam = new THREE.PerspectiveCamera(30, 1 / 1.25, 0.01, 30);
+const paperM = new THREE.MeshStandardMaterial({ color: '#ecd9a8', roughness: 0.9, side: THREE.DoubleSide });
+const gt = (C, P, w) => { const n = P === 'R_' ? V(1, 0, 0) : V(-1, 0, 0); reachPalm(C, P, w, { n, stretch: true }); setHand(C, P, 'genggam-gagang', 1, { r: 0.019 }); };
+for (let ri = 0; ri < names.length; ri++) { const nm = names[ri], C = await loadChar(nm, CFG[nm] || {}); sc.add(C.root); buildCollider(C); installHands(C); const k = C.root.scale.x;
+  for (let mode = 0; mode < 2; mode++) { resetPose(C); resetStretch(C); C.root.position.set(0, 0, 0); C.root.rotation.set(0, 0, 0); C.root.updateMatrixWorld(true); const sh = wpos(C, 'Spine02'); let focus, prop = null, pp = [];
+    if (mode === 0) { const S_ = buildShovel({ kind: 'sekop' }); const ya = sh.y - 0.02, yb = ya - 0.3 * k, fz = 0.42 * k; S_.group.position.set(0, ya - 1.3, fz); S_.group.updateMatrixWorld(true); gt(C, 'R_', V(0, ya, fz)); gt(C, 'L_', V(0, yb, fz)); prop = S_.group; focus = V(0, (ya + yb) / 2, fz); }
+    else { const yy = sh.y - 0.04, fz = 0.4 * k, hw = 0.17 * k; for (const [P, sg] of [['R_', -1], ['L_', 1]]) { reachPalm(C, P, V(sg * hw, yy, fz), { n: V(-sg, 0, 0), f: V(0, 0, 1), stretch: true }); setHand(C, P, 'pinch', 1); }
+      C.root.updateMatrixWorld(true); const a = pinchPoint(C, 'R_'), b = pinchPoint(C, 'L_'), m = new THREE.Mesh(new THREE.PlaneGeometry(a.distanceTo(b), 0.42 * k), paperM); m.position.copy(a).add(b).multiplyScalar(0.5).add(V(0, -0.21 * k, 0)); prop = m; focus = a.clone().add(b).multiplyScalar(0.5); }
+    sc.add(prop); C.root.updateMatrixWorld(true);
+    for (let v = 0; v < 2; v++) { const dist = v ? 0.95 * k : 2.1 * k; cam.position.copy(focus).add(V(0.5, 0.25, 1).normalize().multiplyScalar(dist)); cam.lookAt(focus); r.render(sc, cam); g.drawImage(r.domElement, (mode * 2 + v) * S, ri * S * 1.25);
+      g.fillStyle = '#111'; g.font = 'bold 15px sans-serif'; g.fillText(nm + (mode ? ' peta' : ' sekop') + (v ? ' dekat' : ''), (mode * 2 + v) * S + 6, ri * S * 1.25 + 18); }
+    sc.remove(prop); }
+  sc.remove(C.root); }
+window.OUT = out.toDataURL('image/jpeg', 0.9); window.DONE = true;
+</script></body></html>

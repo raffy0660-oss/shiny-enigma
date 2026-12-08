@@ -1,0 +1,38 @@
+cork_squeak.mp3: "Squeaky cork pull" by Kinoton is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.
+cork_pop.mp3: "bottlepop44.wav" by ahill86 is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.
+fs_ext.mp3: "Footsteps - Exterior - various steps, stumble, stops, dirty, stony path" by PITCHEDsenses is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.
+fs_gravel.mp3: "Footsteps on light gravel path stride 4" by Sadiquecat is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.
+door_close.mp3: "Wooden door closes" by jorickhoofd is licensed under CC BY 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/4.0/.
+parchment.mp3: "Unrolling parchment paper in a garage" by RavenWolfProds is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.
+bottle_grab.mp3: "24 - Coger botella.wav" by MichaelGillighan is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.
+dig_b.mp3: "Digging a Hole and Shovelling Soil/Dirt" by Ali_6868 is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.
+dig_a.mp3: "Shovel in dirt" by RavenWolfProds is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.
+metal_hit1.mp3: "long-metal-hit-01.wav" by newagesoup is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.
+pipe_hits.mp3: "Hollow Metal Pipe Hits" by Zott820 is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.
+birds_morning.mp3: "Birds Ambience Atmosphere early morning field slight breeze.wav" by WavJunction.com is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.
+birds_tree.mp3: "Tree Bird Ambience" by EminYILDIRIM is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.
+bottle_table.mp3: "Beer Bottle, move side-to-side on wood table.wav" by SpliceSound is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.
+bottles_move.mp3: "Moving Bottles.wav" by danielad is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.
+gen_wa/*.wav (3 Des, v2 mix): earshot 1.0.0 `make` (notify/pair on harp, pop/soft, camera/shutter, tap/soft, floor/creak): new takes of public-domain recordings / code-made tonal figure, free to use without credit. Not brand sounds.
+water_stream.mp3: "gentle river flow" by Garuda1982 is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.
+mud_steps.mp3: "Footsteps, Muddy, B.wav" by InspectorJ is licensed under CC BY 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/4.0/.
+water_stream.mp3 / mud_steps.mp3 (4 Des, Part 2): see the two lines above (CC0 "gentle river flow" Garuda1982; CC BY 4.0 "Footsteps, Muddy, B.wav" InspectorJ: the credit MUST go in the description of the Part 2 video).
+gen_p2/*.wav (4 Des, Part 2 mix): earshot `make` (door/creak, knock/door, clap/hands, thump/soft, hit/metal): new takes of public-domain recordings, free to use without credit. Not brand sounds.
+wf_a.mp3: "Waterfall" by nsmusic is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.
+wf_b.mp3: "Huge Waterfall" by deleted_user_7146007 is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.
+gen_p3/p3_*.wav (5 Des, Part 3 mix): earshot `make` (splash/small, water/drop, tap/knuckle, shutter/dslr, camera/shutter): new takes of public-domain recordings, free to use without credit. Not brand sounds. wf_a / wf_b: the two CC0 waterfall lines above.
+
+## Ep1 "Dua Penonton" (Misi Jadi Terkenal), 6 Des 2026: asset baru dari Openverse (semua CC0, tidak ada kredit wajib; sfxtk/gen). Mixer: sfxtk/mix_tk_ep1.py
+light_switch.mp3: "Light Switch Click On and Off" by SomeoneCool15 is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/. [https://freesound.org/people/SomeoneCool15/sounds/423512]
+stove_ignite.mp3: "Turning on Gas Stove.wav" by TheSupremeMuffinPooter is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/. [https://freesound.org/people/TheSupremeMuffinPooter/sounds/525273]
+water_pour.mp3: "Pouring Water Into Metal Pot or Kettle" by ahriik is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/. [https://freesound.org/people/ahriik/sounds/585516]
+sizzle.mp3: "Frying Pan Sizzle" by BenjaminNelan is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/. [https://freesound.org/people/BenjaminNelan/sounds/353124]
+fire_crackle.mp3: "Fire Crackling 01.wav" by kingsrow is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/. [https://freesound.org/people/kingsrow/sounds/181563]
+bucket_a.mp3: "Water splash, emptying a bucket 1" by wormer2 is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/. [https://freesound.org/people/wormer2/sounds/415668]
+bucket_b.mp3: "Water splash, emptying a bucket 4" by wormer2 is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/. [https://freesound.org/people/wormer2/sounds/416496]
+bucket_c.mp3: "Water splash, emptying a bucket 6" by wormer2 is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/. [https://freesound.org/people/wormer2/sounds/417752]
+phone_vib.mp3: "iPhone Vibrate on Wood Table" by steeltowngaming is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/. [https://freesound.org/people/steeltowngaming/sounds/537738]
+pen_write.mp3: "writing - pen 01.wav" by Anthousai is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/. [https://freesound.org/people/Anthousai/sounds/337086]
+mus_uke_interm.mp3: "Ukulele Intermezzo" by tripjazz is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/. [https://freesound.org/people/tripjazz/sounds/544345]
+sfxtk/gen_es/*.wav (6 Des): earshot make (tap/glass, swipe/glide, swipe/flick, thump/soft, hurt/thud, bed/creak, drip/drop, drip/bloop, fire/whoosh, slide/paper): new takes of public-domain recordings, free to use without credit. Not brand sounds.
+mus_light/mus_active/mus_mystery (sfx3/gen, ElevenLabs loop 22 s), mus_parallel (sfximan, CC0 Andrewkn), amb_*/birds_tree/fs_*: lihat bagian ep3/ep4/Iman di atas.

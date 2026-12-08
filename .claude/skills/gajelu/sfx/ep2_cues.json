@@ -1,0 +1,536 @@
+[
+ {
+  "id": "s01",
+  "t0": 0,
+  "t1": 2.7,
+  "sfx": [
+   {
+    "t": 0,
+    "dur": 2.7,
+    "prompt": "aquarium bubbles ambience, soft water filter hum"
+   },
+   {
+    "t": 0.95,
+    "dur": 0.4,
+    "prompt": "mysterious soft pop"
+   },
+   {
+    "t": 1.55,
+    "dur": 0.4,
+    "prompt": "mysterious soft pop"
+   },
+   {
+    "t": 1.9,
+    "dur": 0.5,
+    "prompt": "comedic confusion wobble sound"
+   }
+  ]
+ },
+ {
+  "id": "s02",
+  "t0": 2.7,
+  "t1": 8.3,
+  "sfx": [
+   {
+    "t": 2.7,
+    "dur": 5.6,
+    "prompt": "TV sitcom ambience in the background, quiet room"
+   },
+   {
+    "t": 2.9,
+    "dur": 2.6,
+    "prompt": "comedic exaggerated boy shout from another room echoing \"PAAAK\""
+   },
+   {
+    "t": 6.1,
+    "dur": 0.6,
+    "prompt": "comedic impact thump on quick zoom"
+   },
+   {
+    "t": 7.3,
+    "dur": 1,
+    "prompt": "TV ambience comes back, laugh track"
+   }
+  ]
+ },
+ {
+  "id": "s03",
+  "t0": 8.3,
+  "t1": 12.2,
+  "sfx": [
+   {
+    "t": 8.3,
+    "dur": 3.9,
+    "prompt": "aquarium bubbles ambience, bedroom"
+   },
+   {
+    "t": 10.9,
+    "dur": 0.6,
+    "prompt": "comedic sigh, subtle pop"
+   },
+   {
+    "t": 11.6,
+    "dur": 0.8,
+    "prompt": "cartoon hands drop thud"
+   }
+  ]
+ },
+ {
+  "id": "s04",
+  "t0": 12.2,
+  "t1": 21,
+  "sfx": [
+   {
+    "t": 12.2,
+    "dur": 8.8,
+    "prompt": "aquarium bubbles ambience, soft"
+   },
+   {
+    "t": 16.7,
+    "dur": 0.9,
+    "prompt": "stone sliding on gravel underwater"
+   },
+   {
+    "t": 19.9,
+    "dur": 0.7,
+    "prompt": "small comedic failure trombone sound, short"
+   },
+   {
+    "t": 20.4,
+    "dur": 0.6,
+    "prompt": "comedic shrug sigh"
+   }
+  ]
+ },
+ {
+  "id": "s05",
+  "t0": 21,
+  "t1": 25.65,
+  "sfx": [
+   {
+    "t": 21,
+    "dur": 4.6,
+    "prompt": "kitchen room tone, faint tap drip"
+   },
+   {
+    "t": 21.2,
+    "dur": 0.5,
+    "prompt": "fast footsteps running on tile"
+   },
+   {
+    "t": 22.2,
+    "dur": 0.5,
+    "prompt": "bathroom door creak open"
+   },
+   {
+    "t": 22.7,
+    "dur": 0.5,
+    "prompt": "whoosh wind sweep short"
+   },
+   {
+    "t": 23.3,
+    "dur": 0.5,
+    "prompt": "wooden cabinet door opening"
+   },
+   {
+    "t": 24.3,
+    "dur": 0.5,
+    "prompt": "whoosh wind sweep short"
+   },
+   {
+    "t": 24.85,
+    "dur": 0.7,
+    "prompt": "refrigerator door opening suction and hum"
+   }
+  ]
+ },
+ {
+  "id": "s06",
+  "t0": 25.65,
+  "t1": 38.5,
+  "sfx": [
+   {
+    "t": 25.65,
+    "dur": 3.8,
+    "prompt": "refrigerator hum, room tone"
+   },
+   {
+    "t": 28.9,
+    "dur": 0.7,
+    "prompt": "refrigerator door closing thud"
+   },
+   {
+    "t": 29.9,
+    "dur": 0.6,
+    "prompt": "footsteps running on wooden floor"
+   },
+   {
+    "t": 30.7,
+    "dur": 1.2,
+    "prompt": "heavy lifting strain grunt cartoon, exaggerated"
+   },
+   {
+    "t": 32.4,
+    "dur": 0.8,
+    "prompt": "huge mattress dropping impact thud, exaggerated"
+   },
+   {
+    "t": 34.1,
+    "dur": 1.2,
+    "prompt": "empty plastic bucket echo, hollow"
+   },
+   {
+    "t": 35.1,
+    "dur": 0.8,
+    "prompt": "comedic failure sound, sad trombone short"
+   },
+   {
+    "t": 37.6,
+    "dur": 0.9,
+    "prompt": "long tired sigh cartoon"
+   }
+  ]
+ },
+ {
+  "id": "s07",
+  "t0": 38.5,
+  "t1": 56.3,
+  "sfx": [
+   {
+    "t": 38.5,
+    "dur": 5.4,
+    "prompt": "soft footsteps on wooden floor walking slowly"
+   },
+   {
+    "t": 43.96,
+    "dur": 1.2,
+    "prompt": "wooden door creak opening slowly"
+   },
+   {
+    "t": 45,
+    "dur": 1,
+    "prompt": "boy calling cat \"ming ming\" playful"
+   },
+   {
+    "t": 46.35,
+    "dur": 1.2,
+    "prompt": "authentic cat meow, high pitched, one meow"
+   },
+   {
+    "t": 47.7,
+    "dur": 0.6,
+    "prompt": "cat looks away, tiny paws step"
+   },
+   {
+    "t": 51.2,
+    "dur": 1.4,
+    "prompt": "cat paws hopping away on concrete"
+   },
+   {
+    "t": 54.3,
+    "dur": 1,
+    "prompt": "comedic disappointment sigh wobble"
+   }
+  ]
+ },
+ {
+  "id": "s08",
+  "t0": 56.3,
+  "t1": 61.35,
+  "sfx": [
+   {
+    "t": 57.3,
+    "dur": 0.8,
+    "prompt": "memory sparkle chime, magical"
+   },
+   {
+    "t": 57.5,
+    "dur": 0.5,
+    "prompt": "soft magical bubble pop"
+   },
+   {
+    "t": 59.5,
+    "dur": 1,
+    "prompt": "smooth zoom whoosh, magical transition"
+   },
+   {
+    "t": 60.3,
+    "dur": 0.8,
+    "prompt": "dreamy shimmer"
+   }
+  ]
+ },
+ {
+  "id": "s09",
+  "t0": 61.35,
+  "t1": 68,
+  "sfx": [
+   {
+    "t": 61.4,
+    "dur": 0.7,
+    "prompt": "bubble burst shimmer sparkle"
+   },
+   {
+    "t": 62.1,
+    "dur": 1,
+    "prompt": "fast footsteps running on concrete"
+   },
+   {
+    "t": 63.2,
+    "dur": 3.9,
+    "prompt": "scooter engine revving comedic, riding by, wind whoosh"
+   },
+   {
+    "t": 65.4,
+    "dur": 0.4,
+    "prompt": "whoosh time skip"
+   },
+   {
+    "t": 66.9,
+    "dur": 0.9,
+    "prompt": "scooter hard brake tire squeak"
+   },
+   {
+    "t": 67.4,
+    "dur": 0.6,
+    "prompt": "feet landing, small dust"
+   }
+  ]
+ },
+ {
+  "id": "s10",
+  "t0": 68,
+  "t1": 75.6,
+  "sfx": [
+   {
+    "t": 68,
+    "dur": 7.6,
+    "prompt": "kampung afternoon ambience, distant birds, light breeze"
+   },
+   {
+    "t": 68.2,
+    "dur": 1.2,
+    "prompt": "boy shouting calling a friend outdoors \"bud budi\""
+   },
+   {
+    "t": 69.9,
+    "dur": 1,
+    "prompt": "wooden door creaking open slowly"
+   },
+   {
+    "t": 70.7,
+    "dur": 1.2,
+    "prompt": "relaxed flip flop sandal footsteps"
+   },
+   {
+    "t": 71.9,
+    "dur": 0.8,
+    "prompt": "glass tinkle ice cubes in iced tea"
+   },
+   {
+    "t": 72.3,
+    "dur": 0.8,
+    "prompt": "sipping through a straw"
+   },
+   {
+    "t": 74.9,
+    "dur": 0.8,
+    "prompt": "sipping through a straw"
+   }
+  ]
+ },
+ {
+  "id": "s11",
+  "t0": 75.6,
+  "t1": 87,
+  "sfx": [
+   {
+    "t": 75.6,
+    "dur": 3,
+    "prompt": "quick footsteps stepping closer on grass"
+   },
+   {
+    "t": 78.5,
+    "dur": 1,
+    "prompt": "soft thinking hum"
+   },
+   {
+    "t": 82.2,
+    "dur": 0.5,
+    "prompt": "cartoon pop"
+   },
+   {
+    "t": 82.4,
+    "dur": 4.2,
+    "prompt": "underwater bubbles gentle"
+   },
+   {
+    "t": 84.2,
+    "dur": 1,
+    "prompt": "light spinning swoosh"
+   },
+   {
+    "t": 85.6,
+    "dur": 1.1,
+    "prompt": "water swirl bubbles light"
+   },
+   {
+    "t": 86.9,
+    "dur": 0.5,
+    "prompt": "cartoon pop disappear"
+   }
+  ]
+ },
+ {
+  "id": "s12",
+  "t0": 87,
+  "t1": 94.2,
+  "sfx": [
+   {
+    "t": 87,
+    "dur": 4.4,
+    "prompt": "quiet kampung ambience, soft wind"
+   },
+   {
+    "t": 91.9,
+    "dur": 0.8,
+    "prompt": "magical reveal chime ascending"
+   },
+   {
+    "t": 92,
+    "dur": 0.5,
+    "prompt": "tiny sparkle twinkle"
+   },
+   {
+    "t": 92.9,
+    "dur": 0.5,
+    "prompt": "comedic ding"
+   }
+  ]
+ },
+ {
+  "id": "s13",
+  "t0": 94.2,
+  "t1": 103,
+  "sfx": [
+   {
+    "t": 94.2,
+    "dur": 8.8,
+    "prompt": "suspense drone building slowly, low tension riser"
+   },
+   {
+    "t": 96,
+    "dur": 7,
+    "prompt": "subtle heartbeat thump slow getting faster"
+   },
+   {
+    "t": 102.3,
+    "dur": 0.7,
+    "prompt": "sharp tension sting violin"
+   }
+  ]
+ },
+ {
+  "id": "s14",
+  "t0": 103,
+  "t1": 105.4,
+  "sfx": [
+   {
+    "t": 103,
+    "dur": 0.6,
+    "prompt": "record scratch"
+   },
+   {
+    "t": 103.1,
+    "dur": 0.7,
+    "prompt": "dramatic impact boom hit"
+   },
+   {
+    "t": 104.6,
+    "dur": 0.8,
+    "prompt": "comedic shock sting, cartoon gasp"
+   }
+  ]
+ },
+ {
+  "id": "s15",
+  "t0": 105.4,
+  "t1": 109.4,
+  "sfx": [
+   {
+    "t": 105.5,
+    "dur": 1.2,
+    "prompt": "fast footsteps rushing on grass"
+   },
+   {
+    "t": 106.2,
+    "dur": 0.5,
+    "prompt": "fast whoosh"
+   },
+   {
+    "t": 108.3,
+    "dur": 0.9,
+    "prompt": "cartoon alarm squeak, glass wobble clink ice"
+   },
+   {
+    "t": 108.9,
+    "dur": 0.4,
+    "prompt": "glass caught thud"
+   }
+  ]
+ },
+ {
+  "id": "s16",
+  "t0": 109.4,
+  "t1": 114.1,
+  "sfx": [
+   {
+    "t": 109.4,
+    "dur": 1,
+    "prompt": "comedic incredulous gasp"
+   },
+   {
+    "t": 111.6,
+    "dur": 0.5,
+    "prompt": "casual comedic pop"
+   },
+   {
+    "t": 112,
+    "dur": 0.6,
+    "prompt": "light sparkle shimmer"
+   }
+  ]
+ },
+ {
+  "id": "s17",
+  "t0": 114.1,
+  "t1": 117.3,
+  "sfx": [
+   {
+    "t": 114.2,
+    "dur": 1.5,
+    "prompt": "comedic outraged shout sting"
+   },
+   {
+    "t": 115.9,
+    "dur": 0.9,
+    "prompt": "loud comedic impact boom"
+   },
+   {
+    "t": 116,
+    "dur": 0.8,
+    "prompt": "record scratch"
+   },
+   {
+    "t": 116.35,
+    "dur": 0.5,
+    "prompt": "tiny cute blink pop"
+   },
+   {
+    "t": 116.85,
+    "dur": 0.7,
+    "prompt": "final freeze frame impact sting, cymbal crash"
+   }
+  ]
+ }
+]

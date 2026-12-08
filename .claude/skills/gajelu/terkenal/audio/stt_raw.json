@@ -1,0 +1,2198 @@
+[
+ {
+  "start": 0.0,
+  "end": 3.34,
+  "text": " Gue pengen terkenal, gue rebahan, buka taktok",
+  "words": [
+   {
+    "text": "Gue",
+    "start": 0.0,
+    "end": 0.24,
+    "p": 0.38
+   },
+   {
+    "text": "pengen",
+    "start": 0.24,
+    "end": 0.5,
+    "p": 0.981
+   },
+   {
+    "text": "terkenal,",
+    "start": 0.5,
+    "end": 1.1,
+    "p": 0.992
+   },
+   {
+    "text": "gue",
+    "start": 1.3,
+    "end": 1.78,
+    "p": 0.791
+   },
+   {
+    "text": "rebahan,",
+    "start": 1.78,
+    "end": 2.34,
+    "p": 0.786
+   },
+   {
+    "text": "buka",
+    "start": 2.66,
+    "end": 2.84,
+    "p": 0.979
+   },
+   {
+    "text": "taktok",
+    "start": 2.84,
+    "end": 3.34,
+    "p": 0.759
+   }
+  ]
+ },
+ {
+  "start": 3.34,
+  "end": 7.08,
+  "text": " Video pertama, animasi kotak-kotak, sejuta penonton",
+  "words": [
+   {
+    "text": "Video",
+    "start": 3.34,
+    "end": 3.92,
+    "p": 0.336
+   },
+   {
+    "text": "pertama,",
+    "start": 3.92,
+    "end": 4.36,
+    "p": 0.989
+   },
+   {
+    "text": "animasi",
+    "start": 4.74,
+    "end": 5.18,
+    "p": 0.988
+   },
+   {
+    "text": "kotak",
+    "start": 5.18,
+    "end": 5.46,
+    "p": 0.696
+   },
+   {
+    "text": "-kotak,",
+    "start": 5.46,
+    "end": 5.94,
+    "p": 0.962
+   },
+   {
+    "text": "sejuta",
+    "start": 6.06,
+    "end": 6.64,
+    "p": 0.911
+   },
+   {
+    "text": "penonton",
+    "start": 6.64,
+    "end": 7.08,
+    "p": 0.992
+   }
+  ]
+ },
+ {
+  "start": 7.08,
+  "end": 12.22,
+  "text": " Gue geser, orang joget, masuk FVP, 2 juta penonton",
+  "words": [
+   {
+    "text": "Gue",
+    "start": 7.08,
+    "end": 8.04,
+    "p": 0.745
+   },
+   {
+    "text": "geser,",
+    "start": 8.04,
+    "end": 8.56,
+    "p": 0.881
+   },
+   {
+    "text": "orang",
+    "start": 8.86,
+    "end": 9.12,
+    "p": 0.993
+   },
+   {
+    "text": "joget,",
+    "start": 9.12,
+    "end": 9.7,
+    "p": 0.971
+   },
+   {
+    "text": "masuk",
+    "start": 9.84,
+    "end": 10.18,
+    "p": 0.997
+   },
+   {
+    "text": "FVP,",
+    "start": 10.18,
+    "end": 10.76,
+    "p": 0.734
+   },
+   {
+    "text": "2",
+    "start": 11.04,
+    "end": 11.32,
+    "p": 0.776
+   },
+   {
+    "text": "juta",
+    "start": 11.32,
+    "end": 11.74,
+    "p": 0.958
+   },
+   {
+    "text": "penonton",
+    "start": 11.74,
+    "end": 12.22,
+    "p": 0.997
+   }
+  ]
+ },
+ {
+  "start": 12.22,
+  "end": 16.48,
+  "text": " Gue geser lagi, kucing naik motor mini, 3 juta",
+  "words": [
+   {
+    "text": "Gue",
+    "start": 12.22,
+    "end": 13.18,
+    "p": 0.937
+   },
+   {
+    "text": "geser",
+    "start": 13.18,
+    "end": 13.52,
+    "p": 0.992
+   },
+   {
+    "text": "lagi,",
+    "start": 13.52,
+    "end": 13.88,
+    "p": 0.999
+   },
+   {
+    "text": "kucing",
+    "start": 14.22,
+    "end": 14.58,
+    "p": 0.975
+   },
+   {
+    "text": "naik",
+    "start": 14.58,
+    "end": 14.76,
+    "p": 0.996
+   },
+   {
+    "text": "motor",
+    "start": 14.76,
+    "end": 15.0,
+    "p": 0.963
+   },
+   {
+    "text": "mini,",
+    "start": 15.0,
+    "end": 15.34,
+    "p": 0.876
+   },
+   {
+    "text": "3",
+    "start": 15.62,
+    "end": 15.88,
+    "p": 0.944
+   },
+   {
+    "text": "juta",
+    "start": 15.88,
+    "end": 16.48,
+    "p": 0.995
+   }
+  ]
+ },
+ {
+  "start": 16.48,
+  "end": 19.44,
+  "text": " Gue heran, kenapa video kayak gini bisa viral",
+  "words": [
+   {
+    "text": "Gue",
+    "start": 16.48,
+    "end": 17.04,
+    "p": 0.236
+   },
+   {
+    "text": "heran,",
+    "start": 17.04,
+    "end": 17.56,
+    "p": 0.985
+   },
+   {
+    "text": "kenapa",
+    "start": 17.86,
+    "end": 18.18,
+    "p": 0.983
+   },
+   {
+    "text": "video",
+    "start": 18.18,
+    "end": 18.46,
+    "p": 0.985
+   },
+   {
+    "text": "kayak",
+    "start": 18.46,
+    "end": 18.64,
+    "p": 0.814
+   },
+   {
+    "text": "gini",
+    "start": 18.64,
+    "end": 18.86,
+    "p": 0.984
+   },
+   {
+    "text": "bisa",
+    "start": 18.86,
+    "end": 19.06,
+    "p": 0.995
+   },
+   {
+    "text": "viral",
+    "start": 19.06,
+    "end": 19.44,
+    "p": 0.96
+   }
+  ]
+ },
+ {
+  "start": 19.44,
+  "end": 23.0,
+  "text": " Gue nonton semuanya sampe abis, tetep gak ngerti",
+  "words": [
+   {
+    "text": "Gue",
+    "start": 19.44,
+    "end": 20.04,
+    "p": 0.459
+   },
+   {
+    "text": "nonton",
+    "start": 20.04,
+    "end": 20.34,
+    "p": 0.971
+   },
+   {
+    "text": "semuanya",
+    "start": 20.34,
+    "end": 20.78,
+    "p": 0.991
+   },
+   {
+    "text": "sampe",
+    "start": 20.78,
+    "end": 21.06,
+    "p": 0.745
+   },
+   {
+    "text": "abis,",
+    "start": 21.06,
+    "end": 21.54,
+    "p": 0.834
+   },
+   {
+    "text": "tetep",
+    "start": 21.84,
+    "end": 22.06,
+    "p": 0.787
+   },
+   {
+    "text": "gak",
+    "start": 22.06,
+    "end": 22.22,
+    "p": 0.478
+   },
+   {
+    "text": "ngerti",
+    "start": 22.22,
+    "end": 23.0,
+    "p": 0.99
+   }
+  ]
+ },
+ {
+  "start": 23.0,
+  "end": 26.42,
+  "text": " Terus gue mikir, kalo mereka bisa, kenapa gue engga",
+  "words": [
+   {
+    "text": "Terus",
+    "start": 23.0,
+    "end": 23.28,
+    "p": 0.94
+   },
+   {
+    "text": "gue",
+    "start": 23.28,
+    "end": 23.46,
+    "p": 0.963
+   },
+   {
+    "text": "mikir,",
+    "start": 23.46,
+    "end": 23.9,
+    "p": 0.993
+   },
+   {
+    "text": "kalo",
+    "start": 24.14,
+    "end": 24.34,
+    "p": 0.636
+   },
+   {
+    "text": "mereka",
+    "start": 24.34,
+    "end": 24.56,
+    "p": 0.983
+   },
+   {
+    "text": "bisa,",
+    "start": 24.56,
+    "end": 25.12,
+    "p": 0.989
+   },
+   {
+    "text": "kenapa",
+    "start": 25.62,
+    "end": 25.84,
+    "p": 0.995
+   },
+   {
+    "text": "gue",
+    "start": 25.84,
+    "end": 26.02,
+    "p": 0.966
+   },
+   {
+    "text": "engga",
+    "start": 26.02,
+    "end": 26.42,
+    "p": 0.5
+   }
+  ]
+ },
+ {
+  "start": 26.42,
+  "end": 32.38,
+  "text": " Jawabannya ada di kamar gue, gue gak bisa bikin animasi, gak punya kucing, bisanya cuma rebaahan.",
+  "words": [
+   {
+    "text": "Jawabannya",
+    "start": 26.42,
+    "end": 27.24,
+    "p": 0.734
+   },
+   {
+    "text": "ada",
+    "start": 27.24,
+    "end": 27.42,
+    "p": 0.982
+   },
+   {
+    "text": "di",
+    "start": 27.42,
+    "end": 27.54,
+    "p": 0.993
+   },
+   {
+    "text": "kamar",
+    "start": 27.54,
+    "end": 27.78,
+    "p": 0.994
+   },
+   {
+    "text": "gue,",
+    "start": 27.78,
+    "end": 28.06,
+    "p": 0.995
+   },
+   {
+    "text": "gue",
+    "start": 28.46,
+    "end": 28.68,
+    "p": 0.727
+   },
+   {
+    "text": "gak",
+    "start": 28.68,
+    "end": 28.8,
+    "p": 0.487
+   },
+   {
+    "text": "bisa",
+    "start": 28.8,
+    "end": 29.06,
+    "p": 0.993
+   },
+   {
+    "text": "bikin",
+    "start": 29.06,
+    "end": 29.32,
+    "p": 0.998
+   },
+   {
+    "text": "animasi,",
+    "start": 29.32,
+    "end": 29.84,
+    "p": 0.997
+   },
+   {
+    "text": "gak",
+    "start": 30.14,
+    "end": 30.28,
+    "p": 0.91
+   },
+   {
+    "text": "punya",
+    "start": 30.28,
+    "end": 30.46,
+    "p": 0.998
+   },
+   {
+    "text": "kucing,",
+    "start": 30.46,
+    "end": 31.0,
+    "p": 0.962
+   },
+   {
+    "text": "bisanya",
+    "start": 31.26,
+    "end": 31.52,
+    "p": 0.764
+   },
+   {
+    "text": "cuma",
+    "start": 31.52,
+    "end": 31.74,
+    "p": 0.914
+   },
+   {
+    "text": "rebaahan.",
+    "start": 31.74,
+    "end": 32.38,
+    "p": 0.584
+   }
+  ]
+ },
+ {
+  "start": 32.6,
+  "end": 35.68,
+  "text": " Tapi gue punya satu hal yang orang-orang itu gak punya.",
+  "words": [
+   {
+    "text": "Tapi",
+    "start": 32.6,
+    "end": 33.04,
+    "p": 0.947
+   },
+   {
+    "text": "gue",
+    "start": 33.04,
+    "end": 33.46,
+    "p": 0.817
+   },
+   {
+    "text": "punya",
+    "start": 33.46,
+    "end": 33.72,
+    "p": 0.998
+   },
+   {
+    "text": "satu",
+    "start": 33.72,
+    "end": 33.98,
+    "p": 0.91
+   },
+   {
+    "text": "hal",
+    "start": 33.98,
+    "end": 34.28,
+    "p": 0.992
+   },
+   {
+    "text": "yang",
+    "start": 34.28,
+    "end": 34.42,
+    "p": 0.974
+   },
+   {
+    "text": "orang",
+    "start": 34.42,
+    "end": 34.62,
+    "p": 0.986
+   },
+   {
+    "text": "-orang",
+    "start": 34.62,
+    "end": 34.82,
+    "p": 0.907
+   },
+   {
+    "text": "itu",
+    "start": 34.82,
+    "end": 35.1,
+    "p": 0.98
+   },
+   {
+    "text": "gak",
+    "start": 35.1,
+    "end": 35.26,
+    "p": 0.895
+   },
+   {
+    "text": "punya.",
+    "start": 35.26,
+    "end": 35.68,
+    "p": 0.999
+   }
+  ]
+ },
+ {
+  "start": 35.98,
+  "end": 39.22,
+  "text": " Temen, makanya besoknya gue kumpulin mereka di teras.",
+  "words": [
+   {
+    "text": "Temen,",
+    "start": 35.98,
+    "end": 36.36,
+    "p": 0.922
+   },
+   {
+    "text": "makanya",
+    "start": 36.7,
+    "end": 37.0,
+    "p": 0.972
+   },
+   {
+    "text": "besoknya",
+    "start": 37.0,
+    "end": 37.52,
+    "p": 0.995
+   },
+   {
+    "text": "gue",
+    "start": 37.52,
+    "end": 37.94,
+    "p": 0.785
+   },
+   {
+    "text": "kumpulin",
+    "start": 37.94,
+    "end": 38.28,
+    "p": 0.969
+   },
+   {
+    "text": "mereka",
+    "start": 38.28,
+    "end": 38.54,
+    "p": 0.985
+   },
+   {
+    "text": "di",
+    "start": 38.54,
+    "end": 38.8,
+    "p": 0.996
+   },
+   {
+    "text": "teras.",
+    "start": 38.8,
+    "end": 39.22,
+    "p": 0.867
+   }
+  ]
+ },
+ {
+  "start": 39.4,
+  "end": 40.78,
+  "text": " Ucup langsung semangat.",
+  "words": [
+   {
+    "text": "Ucup",
+    "start": 39.4,
+    "end": 39.86,
+    "p": 0.678
+   },
+   {
+    "text": "langsung",
+    "start": 39.86,
+    "end": 40.2,
+    "p": 0.988
+   },
+   {
+    "text": "semangat.",
+    "start": 40.2,
+    "end": 40.78,
+    "p": 0.99
+   }
+  ]
+ },
+ {
+  "start": 40.96,
+  "end": 44.04,
+  "text": " Aku jadi penonton pertama kak, aku udah siap.",
+  "words": [
+   {
+    "text": "Aku",
+    "start": 40.96,
+    "end": 41.2,
+    "p": 0.444
+   },
+   {
+    "text": "jadi",
+    "start": 41.2,
+    "end": 41.44,
+    "p": 0.995
+   },
+   {
+    "text": "penonton",
+    "start": 41.44,
+    "end": 41.76,
+    "p": 0.996
+   },
+   {
+    "text": "pertama",
+    "start": 41.76,
+    "end": 42.28,
+    "p": 0.993
+   },
+   {
+    "text": "kak,",
+    "start": 42.28,
+    "end": 42.7,
+    "p": 0.752
+   },
+   {
+    "text": "aku",
+    "start": 43.04,
+    "end": 43.3,
+    "p": 0.976
+   },
+   {
+    "text": "udah",
+    "start": 43.3,
+    "end": 43.48,
+    "p": 0.975
+   },
+   {
+    "text": "siap.",
+    "start": 43.48,
+    "end": 44.04,
+    "p": 0.987
+   }
+  ]
+ },
+ {
+  "start": 44.28,
+  "end": 46.0,
+  "text": " Rehan minta jadi pemeran utama.",
+  "words": [
+   {
+    "text": "Rehan",
+    "start": 44.28,
+    "end": 44.78,
+    "p": 0.867
+   },
+   {
+    "text": "minta",
+    "start": 44.78,
+    "end": 44.98,
+    "p": 0.996
+   },
+   {
+    "text": "jadi",
+    "start": 44.98,
+    "end": 45.24,
+    "p": 0.979
+   },
+   {
+    "text": "pemeran",
+    "start": 45.24,
+    "end": 45.56,
+    "p": 0.92
+   },
+   {
+    "text": "utama.",
+    "start": 45.56,
+    "end": 46.0,
+    "p": 0.998
+   }
+  ]
+ },
+ {
+  "start": 46.36,
+  "end": 49.66,
+  "text": " Wajah gue ini aset nasional sap, aset nasional.",
+  "words": [
+   {
+    "text": "Wajah",
+    "start": 46.36,
+    "end": 46.7,
+    "p": 0.966
+   },
+   {
+    "text": "gue",
+    "start": 46.7,
+    "end": 46.92,
+    "p": 0.99
+   },
+   {
+    "text": "ini",
+    "start": 46.92,
+    "end": 47.12,
+    "p": 0.973
+   },
+   {
+    "text": "aset",
+    "start": 47.12,
+    "end": 47.5,
+    "p": 0.909
+   },
+   {
+    "text": "nasional",
+    "start": 47.5,
+    "end": 48.1,
+    "p": 0.964
+   },
+   {
+    "text": "sap,",
+    "start": 48.1,
+    "end": 48.36,
+    "p": 0.231
+   },
+   {
+    "text": "aset",
+    "start": 48.68,
+    "end": 49.16,
+    "p": 0.989
+   },
+   {
+    "text": "nasional.",
+    "start": 49.16,
+    "end": 49.66,
+    "p": 0.99
+   }
+  ]
+ },
+ {
+  "start": 49.96,
+  "end": 51.6,
+  "text": " Adit udah nyapin strategi.",
+  "words": [
+   {
+    "text": "Adit",
+    "start": 49.96,
+    "end": 50.36,
+    "p": 0.873
+   },
+   {
+    "text": "udah",
+    "start": 50.36,
+    "end": 50.54,
+    "p": 0.971
+   },
+   {
+    "text": "nyapin",
+    "start": 50.54,
+    "end": 50.9,
+    "p": 0.703
+   },
+   {
+    "text": "strategi.",
+    "start": 50.9,
+    "end": 51.6,
+    "p": 0.978
+   }
+  ]
+ },
+ {
+  "start": 51.76,
+  "end": 55.3,
+  "text": " Menurut catatan gue, video viral itu wajib ada kucing.",
+  "words": [
+   {
+    "text": "Menurut",
+    "start": 51.76,
+    "end": 52.16,
+    "p": 0.996
+   },
+   {
+    "text": "catatan",
+    "start": 52.16,
+    "end": 52.44,
+    "p": 0.954
+   },
+   {
+    "text": "gue,",
+    "start": 52.44,
+    "end": 52.78,
+    "p": 0.998
+   },
+   {
+    "text": "video",
+    "start": 53.18,
+    "end": 53.4,
+    "p": 0.879
+   },
+   {
+    "text": "viral",
+    "start": 53.4,
+    "end": 53.7,
+    "p": 0.937
+   },
+   {
+    "text": "itu",
+    "start": 53.7,
+    "end": 54.08,
+    "p": 0.982
+   },
+   {
+    "text": "wajib",
+    "start": 54.08,
+    "end": 54.72,
+    "p": 0.966
+   },
+   {
+    "text": "ada",
+    "start": 54.72,
+    "end": 54.9,
+    "p": 0.996
+   },
+   {
+    "text": "kucing.",
+    "start": 54.9,
+    "end": 55.3,
+    "p": 0.997
+   }
+  ]
+ },
+ {
+  "start": 55.3,
+  "end": 58.98,
+  "text": " Dia nyatet sambil ngelirik HP, kayak lagi nyembunyiin sesuatu.",
+  "words": [
+   {
+    "text": "Dia",
+    "start": 55.3,
+    "end": 55.78,
+    "p": 0.689
+   },
+   {
+    "text": "nyatet",
+    "start": 55.78,
+    "end": 56.3,
+    "p": 0.648
+   },
+   {
+    "text": "sambil",
+    "start": 56.3,
+    "end": 56.56,
+    "p": 0.96
+   },
+   {
+    "text": "ngelirik",
+    "start": 56.56,
+    "end": 56.96,
+    "p": 0.962
+   },
+   {
+    "text": "HP,",
+    "start": 56.96,
+    "end": 57.3,
+    "p": 0.661
+   },
+   {
+    "text": "kayak",
+    "start": 57.5,
+    "end": 57.8,
+    "p": 0.89
+   },
+   {
+    "text": "lagi",
+    "start": 57.8,
+    "end": 58.06,
+    "p": 0.986
+   },
+   {
+    "text": "nyembunyiin",
+    "start": 58.06,
+    "end": 58.48,
+    "p": 0.626
+   },
+   {
+    "text": "sesuatu.",
+    "start": 58.48,
+    "end": 58.98,
+    "p": 0.998
+   }
+  ]
+ },
+ {
+  "start": 59.36,
+  "end": 60.82,
+  "text": " Budi cuma nanya satu hal.",
+  "words": [
+   {
+    "text": "Budi",
+    "start": 59.36,
+    "end": 59.82,
+    "p": 0.83
+   },
+   {
+    "text": "cuma",
+    "start": 59.82,
+    "end": 60.0,
+    "p": 0.558
+   },
+   {
+    "text": "nanya",
+    "start": 60.0,
+    "end": 60.26,
+    "p": 0.96
+   },
+   {
+    "text": "satu",
+    "start": 60.26,
+    "end": 60.52,
+    "p": 0.79
+   },
+   {
+    "text": "hal.",
+    "start": 60.52,
+    "end": 60.82,
+    "p": 0.994
+   }
+  ]
+ },
+ {
+  "start": 61.14,
+  "end": 62.1,
+  "text": " Duitnya kapan cair?",
+  "words": [
+   {
+    "text": "Duitnya",
+    "start": 61.14,
+    "end": 61.42,
+    "p": 0.749
+   },
+   {
+    "text": "kapan",
+    "start": 61.42,
+    "end": 61.62,
+    "p": 0.902
+   },
+   {
+    "text": "cair?",
+    "start": 61.62,
+    "end": 62.1,
+    "p": 0.71
+   }
+  ]
+ },
+ {
+  "start": 62.44,
+  "end": 63.04,
+  "text": " Belum ada.",
+  "words": [
+   {
+    "text": "Belum",
+    "start": 62.44,
+    "end": 62.68,
+    "p": 0.96
+   },
+   {
+    "text": "ada.",
+    "start": 62.68,
+    "end": 63.04,
+    "p": 0.989
+   }
+  ]
+ },
+ {
+  "start": 63.42,
+  "end": 66.36,
+  "text": " Kalau gitu, gue jadi penasihat aja. Gratis.",
+  "words": [
+   {
+    "text": "Kalau",
+    "start": 63.42,
+    "end": 63.62,
+    "p": 0.736
+   },
+   {
+    "text": "gitu,",
+    "start": 63.62,
+    "end": 64.02,
+    "p": 0.918
+   },
+   {
+    "text": "gue",
+    "start": 64.26,
+    "end": 64.36,
+    "p": 0.769
+   },
+   {
+    "text": "jadi",
+    "start": 64.36,
+    "end": 64.54,
+    "p": 0.992
+   },
+   {
+    "text": "penasihat",
+    "start": 64.54,
+    "end": 64.94,
+    "p": 0.909
+   },
+   {
+    "text": "aja.",
+    "start": 64.94,
+    "end": 65.34,
+    "p": 0.98
+   },
+   {
+    "text": "Gratis.",
+    "start": 65.76,
+    "end": 66.36,
+    "p": 0.967
+   }
+  ]
+ },
+ {
+  "start": 66.6,
+  "end": 68.0,
+  "text": " Mauar datang paling akhir.",
+  "words": [
+   {
+    "text": "Mauar",
+    "start": 66.6,
+    "end": 67.16,
+    "p": 0.317
+   },
+   {
+    "text": "datang",
+    "start": 67.16,
+    "end": 67.44,
+    "p": 0.886
+   },
+   {
+    "text": "paling",
+    "start": 67.44,
+    "end": 67.64,
+    "p": 0.993
+   },
+   {
+    "text": "akhir.",
+    "start": 67.64,
+    "end": 68.0,
+    "p": 0.991
+   }
+  ]
+ },
+ {
+  "start": 68.36,
+  "end": 70.44,
+  "text": " Maaf telat ya. Dan-dan dulu.",
+  "words": [
+   {
+    "text": "Maaf",
+    "start": 68.36,
+    "end": 68.68,
+    "p": 0.984
+   },
+   {
+    "text": "telat",
+    "start": 68.68,
+    "end": 69.1,
+    "p": 0.884
+   },
+   {
+    "text": "ya.",
+    "start": 69.1,
+    "end": 69.38,
+    "p": 0.878
+   },
+   {
+    "text": "Dan",
+    "start": 69.86,
+    "end": 70.0,
+    "p": 0.937
+   },
+   {
+    "text": "-dan",
+    "start": 70.0,
+    "end": 70.1,
+    "p": 0.749
+   },
+   {
+    "text": "dulu.",
+    "start": 70.1,
+    "end": 70.44,
+    "p": 0.985
+   }
+  ]
+ },
+ {
+  "start": 70.84,
+  "end": 71.92,
+  "text": " Dan gue baru sadar.",
+  "words": [
+   {
+    "text": "Dan",
+    "start": 70.84,
+    "end": 71.04,
+    "p": 0.984
+   },
+   {
+    "text": "gue",
+    "start": 71.04,
+    "end": 71.24,
+    "p": 0.917
+   },
+   {
+    "text": "baru",
+    "start": 71.24,
+    "end": 71.42,
+    "p": 0.998
+   },
+   {
+    "text": "sadar.",
+    "start": 71.42,
+    "end": 71.92,
+    "p": 0.989
+   }
+  ]
+ },
+ {
+  "start": 72.24,
+  "end": 74.38,
+  "text": " Tunggu, yang joget di video tadi, lu.",
+  "words": [
+   {
+    "text": "Tunggu,",
+    "start": 72.24,
+    "end": 72.46,
+    "p": 0.979
+   },
+   {
+    "text": "yang",
+    "start": 72.72,
+    "end": 72.86,
+    "p": 0.991
+   },
+   {
+    "text": "joget",
+    "start": 72.86,
+    "end": 73.16,
+    "p": 0.949
+   },
+   {
+    "text": "di",
+    "start": 73.16,
+    "end": 73.26,
+    "p": 0.99
+   },
+   {
+    "text": "video",
+    "start": 73.26,
+    "end": 73.48,
+    "p": 0.987
+   },
+   {
+    "text": "tadi,",
+    "start": 73.48,
+    "end": 73.78,
+    "p": 0.997
+   },
+   {
+    "text": "lu.",
+    "start": 74.14,
+    "end": 74.38,
+    "p": 0.692
+   }
+  ]
+ },
+ {
+  "start": 74.64,
+  "end": 75.78,
+  "text": " Itu konsep.",
+  "words": [
+   {
+    "text": "Itu",
+    "start": 74.64,
+    "end": 74.98,
+    "p": 0.975
+   },
+   {
+    "text": "konsep.",
+    "start": 74.98,
+    "end": 75.78,
+    "p": 0.993
+   }
+  ]
+ },
+ {
+  "start": 76.18,
+  "end": 79.54,
+  "text": " Yaudah. Pim lengkap. Pim paling gak meyakinkan sekampung.",
+  "words": [
+   {
+    "text": "Yaudah.",
+    "start": 76.18,
+    "end": 76.78,
+    "p": 0.76
+   },
+   {
+    "text": "Pim",
+    "start": 77.04,
+    "end": 77.08,
+    "p": 0.772
+   },
+   {
+    "text": "lengkap.",
+    "start": 77.08,
+    "end": 77.52,
+    "p": 0.98
+   },
+   {
+    "text": "Pim",
+    "start": 77.78,
+    "end": 77.94,
+    "p": 0.992
+   },
+   {
+    "text": "paling",
+    "start": 77.94,
+    "end": 78.14,
+    "p": 0.992
+   },
+   {
+    "text": "gak",
+    "start": 78.14,
+    "end": 78.34,
+    "p": 0.395
+   },
+   {
+    "text": "meyakinkan",
+    "start": 78.34,
+    "end": 79.02,
+    "p": 0.963
+   },
+   {
+    "text": "sekampung.",
+    "start": 79.02,
+    "end": 79.54,
+    "p": 0.858
+   }
+  ]
+ },
+ {
+  "start": 79.86,
+  "end": 83.04,
+  "text": " Video pertama. Rehan baca puisi di depan pohon pisang.",
+  "words": [
+   {
+    "text": "Video",
+    "start": 79.86,
+    "end": 80.14,
+    "p": 0.944
+   },
+   {
+    "text": "pertama.",
+    "start": 80.14,
+    "end": 80.5,
+    "p": 0.993
+   },
+   {
+    "text": "Rehan",
+    "start": 80.94,
+    "end": 81.3,
+    "p": 0.831
+   },
+   {
+    "text": "baca",
+    "start": 81.3,
+    "end": 81.54,
+    "p": 0.979
+   },
+   {
+    "text": "puisi",
+    "start": 81.54,
+    "end": 81.92,
+    "p": 0.938
+   },
+   {
+    "text": "di",
+    "start": 81.92,
+    "end": 82.12,
+    "p": 0.984
+   },
+   {
+    "text": "depan",
+    "start": 82.12,
+    "end": 82.42,
+    "p": 0.999
+   },
+   {
+    "text": "pohon",
+    "start": 82.42,
+    "end": 82.68,
+    "p": 0.959
+   },
+   {
+    "text": "pisang.",
+    "start": 82.68,
+    "end": 83.04,
+    "p": 0.989
+   }
+  ]
+ },
+ {
+  "start": 83.04,
+  "end": 86.86,
+  "text": " Tiga menit, penontonnya dua, ucup sama ibunya Rehan.",
+  "words": [
+   {
+    "text": "Tiga",
+    "start": 83.04,
+    "end": 83.66,
+    "p": 0.565
+   },
+   {
+    "text": "menit,",
+    "start": 83.66,
+    "end": 84.08,
+    "p": 0.992
+   },
+   {
+    "text": "penontonnya",
+    "start": 84.3,
+    "end": 84.78,
+    "p": 0.969
+   },
+   {
+    "text": "dua,",
+    "start": 84.78,
+    "end": 85.12,
+    "p": 0.939
+   },
+   {
+    "text": "ucup",
+    "start": 85.44,
+    "end": 85.84,
+    "p": 0.652
+   },
+   {
+    "text": "sama",
+    "start": 85.84,
+    "end": 86.0,
+    "p": 0.994
+   },
+   {
+    "text": "ibunya",
+    "start": 86.0,
+    "end": 86.32,
+    "p": 0.769
+   },
+   {
+    "text": "Rehan.",
+    "start": 86.32,
+    "end": 86.86,
+    "p": 0.846
+   }
+  ]
+ },
+ {
+  "start": 87.0,
+  "end": 89.74,
+  "text": " Kata Adit, puisi gak cocok, orang butuh tutorial.",
+  "words": [
+   {
+    "text": "Kata",
+    "start": 87.0,
+    "end": 87.32,
+    "p": 0.912
+   },
+   {
+    "text": "Adit,",
+    "start": 87.32,
+    "end": 87.66,
+    "p": 0.745
+   },
+   {
+    "text": "puisi",
+    "start": 87.86,
+    "end": 88.1,
+    "p": 0.717
+   },
+   {
+    "text": "gak",
+    "start": 88.1,
+    "end": 88.28,
+    "p": 0.414
+   },
+   {
+    "text": "cocok,",
+    "start": 88.28,
+    "end": 88.7,
+    "p": 0.996
+   },
+   {
+    "text": "orang",
+    "start": 88.94,
+    "end": 89.14,
+    "p": 0.994
+   },
+   {
+    "text": "butuh",
+    "start": 89.14,
+    "end": 89.42,
+    "p": 0.971
+   },
+   {
+    "text": "tutorial.",
+    "start": 89.42,
+    "end": 89.74,
+    "p": 0.98
+   }
+  ]
+ },
+ {
+  "start": 90.3,
+  "end": 92.16,
+  "text": " Jadi kami bikin tutorial masak Mi.",
+  "words": [
+   {
+    "text": "Jadi",
+    "start": 90.3,
+    "end": 90.6,
+    "p": 0.937
+   },
+   {
+    "text": "kami",
+    "start": 90.6,
+    "end": 90.98,
+    "p": 0.638
+   },
+   {
+    "text": "bikin",
+    "start": 90.98,
+    "end": 91.24,
+    "p": 0.997
+   },
+   {
+    "text": "tutorial",
+    "start": 91.24,
+    "end": 91.52,
+    "p": 0.987
+   },
+   {
+    "text": "masak",
+    "start": 91.52,
+    "end": 92.0,
+    "p": 0.971
+   },
+   {
+    "text": "Mi.",
+    "start": 92.0,
+    "end": 92.16,
+    "p": 0.358
+   }
+  ]
+ },
+ {
+  "start": 92.4,
+  "end": 96.32,
+  "text": " Minya gosong, kompornya hampir ikut, penontonnya cuma ucup.",
+  "words": [
+   {
+    "text": "Minya",
+    "start": 92.4,
+    "end": 92.84,
+    "p": 0.834
+   },
+   {
+    "text": "gosong,",
+    "start": 92.84,
+    "end": 93.42,
+    "p": 0.795
+   },
+   {
+    "text": "kompornya",
+    "start": 93.64,
+    "end": 94.18,
+    "p": 0.963
+   },
+   {
+    "text": "hampir",
+    "start": 94.18,
+    "end": 94.42,
+    "p": 0.993
+   },
+   {
+    "text": "ikut,",
+    "start": 94.42,
+    "end": 94.86,
+    "p": 0.995
+   },
+   {
+    "text": "penontonnya",
+    "start": 95.04,
+    "end": 95.62,
+    "p": 0.995
+   },
+   {
+    "text": "cuma",
+    "start": 95.62,
+    "end": 95.8,
+    "p": 0.959
+   },
+   {
+    "text": "ucup.",
+    "start": 95.8,
+    "end": 96.32,
+    "p": 0.852
+   }
+  ]
+ },
+ {
+  "start": 96.44,
+  "end": 98.72,
+  "text": " Keren kak, itu efek spesial kan?",
+  "words": [
+   {
+    "text": "Keren",
+    "start": 96.44,
+    "end": 96.9,
+    "p": 0.75
+   },
+   {
+    "text": "kak,",
+    "start": 96.9,
+    "end": 97.18,
+    "p": 0.662
+   },
+   {
+    "text": "itu",
+    "start": 97.56,
+    "end": 97.72,
+    "p": 0.97
+   },
+   {
+    "text": "efek",
+    "start": 97.72,
+    "end": 98.0,
+    "p": 0.913
+   },
+   {
+    "text": "spesial",
+    "start": 98.0,
+    "end": 98.46,
+    "p": 0.98
+   },
+   {
+    "text": "kan?",
+    "start": 98.46,
+    "end": 98.72,
+    "p": 0.966
+   }
+  ]
+ },
+ {
+  "start": 99.04,
+  "end": 102.7,
+  "text": " Terakhir, Adit nyoba cara ilmiah, peori konspirasi krupuk.",
+  "words": [
+   {
+    "text": "Terakhir,",
+    "start": 99.04,
+    "end": 99.52,
+    "p": 0.987
+   },
+   {
+    "text": "Adit",
+    "start": 99.78,
+    "end": 100.02,
+    "p": 0.969
+   },
+   {
+    "text": "nyoba",
+    "start": 100.02,
+    "end": 100.22,
+    "p": 0.854
+   },
+   {
+    "text": "cara",
+    "start": 100.22,
+    "end": 100.5,
+    "p": 0.99
+   },
+   {
+    "text": "ilmiah,",
+    "start": 100.5,
+    "end": 101.04,
+    "p": 0.967
+   },
+   {
+    "text": "peori",
+    "start": 101.2,
+    "end": 101.56,
+    "p": 0.931
+   },
+   {
+    "text": "konspirasi",
+    "start": 101.56,
+    "end": 102.26,
+    "p": 0.99
+   },
+   {
+    "text": "krupuk.",
+    "start": 102.26,
+    "end": 102.7,
+    "p": 0.724
+   }
+  ]
+ },
+ {
+  "start": 102.84,
+  "end": 105.82,
+  "text": " Krupuk itu bukan sekedar makanan, itu pesan.",
+  "words": [
+   {
+    "text": "Krupuk",
+    "start": 102.84,
+    "end": 103.26,
+    "p": 0.965
+   },
+   {
+    "text": "itu",
+    "start": 103.26,
+    "end": 103.56,
+    "p": 0.99
+   },
+   {
+    "text": "bukan",
+    "start": 103.56,
+    "end": 103.92,
+    "p": 0.994
+   },
+   {
+    "text": "sekedar",
+    "start": 103.92,
+    "end": 104.3,
+    "p": 0.961
+   },
+   {
+    "text": "makanan,",
+    "start": 104.3,
+    "end": 104.74,
+    "p": 0.968
+   },
+   {
+    "text": "itu",
+    "start": 105.08,
+    "end": 105.3,
+    "p": 0.991
+   },
+   {
+    "text": "pesan.",
+    "start": 105.3,
+    "end": 105.82,
+    "p": 0.998
+   }
+  ]
+ },
+ {
+  "start": 106.26,
+  "end": 111.08,
+  "text": " 52 menit, penontonnya nol, bahkan ucup ke tiduran.",
+  "words": [
+   {
+    "text": "52",
+    "start": 106.26,
+    "end": 106.72,
+    "p": 0.386
+   },
+   {
+    "text": "menit,",
+    "start": 106.72,
+    "end": 107.56,
+    "p": 0.993
+   },
+   {
+    "text": "penontonnya",
+    "start": 108.2,
+    "end": 108.76,
+    "p": 0.982
+   },
+   {
+    "text": "nol,",
+    "start": 108.76,
+    "end": 109.28,
+    "p": 0.614
+   },
+   {
+    "text": "bahkan",
+    "start": 109.8,
+    "end": 110.2,
+    "p": 0.99
+   },
+   {
+    "text": "ucup",
+    "start": 110.2,
+    "end": 110.48,
+    "p": 0.953
+   },
+   {
+    "text": "ke",
+    "start": 110.48,
+    "end": 110.6,
+    "p": 0.642
+   },
+   {
+    "text": "tiduran.",
+    "start": 110.6,
+    "end": 111.08,
+    "p": 0.982
+   }
+  ]
+ },
+ {
+  "start": 111.74,
+  "end": 119.14,
+  "text": " Seminggu berlalu, gue makin rebahan. Mereka makin semangat dan makin capek. Malam itu gue duduk sendirian.",
+  "words": [
+   {
+    "text": "Seminggu",
+    "start": 111.74,
+    "end": 112.38,
+    "p": 0.591
+   },
+   {
+    "text": "berlalu,",
+    "start": 112.38,
+    "end": 112.88,
+    "p": 0.927
+   },
+   {
+    "text": "gue",
+    "start": 113.1,
+    "end": 113.5,
+    "p": 0.905
+   },
+   {
+    "text": "makin",
+    "start": 113.5,
+    "end": 113.74,
+    "p": 0.957
+   },
+   {
+    "text": "rebahan.",
+    "start": 113.74,
+    "end": 114.28,
+    "p": 0.949
+   },
+   {
+    "text": "Mereka",
+    "start": 114.6,
+    "end": 115.06,
+    "p": 0.991
+   },
+   {
+    "text": "makin",
+    "start": 115.06,
+    "end": 115.3,
+    "p": 0.975
+   },
+   {
+    "text": "semangat",
+    "start": 115.3,
+    "end": 115.8,
+    "p": 0.994
+   },
+   {
+    "text": "dan",
+    "start": 115.8,
+    "end": 116.18,
+    "p": 0.788
+   },
+   {
+    "text": "makin",
+    "start": 116.18,
+    "end": 116.48,
+    "p": 0.993
+   },
+   {
+    "text": "capek.",
+    "start": 116.48,
+    "end": 117.32,
+    "p": 0.984
+   },
+   {
+    "text": "Malam",
+    "start": 117.42,
+    "end": 117.74,
+    "p": 0.975
+   },
+   {
+    "text": "itu",
+    "start": 117.74,
+    "end": 118.02,
+    "p": 0.99
+   },
+   {
+    "text": "gue",
+    "start": 118.02,
+    "end": 118.36,
+    "p": 0.766
+   },
+   {
+    "text": "duduk",
+    "start": 118.36,
+    "end": 118.62,
+    "p": 0.998
+   },
+   {
+    "text": "sendirian.",
+    "start": 118.62,
+    "end": 119.14,
+    "p": 0.707
+   }
+  ]
+ },
+ {
+  "start": 119.66,
+  "end": 126.34,
+  "text": " Jempol gue udah di atas tombol hapus akun. Tinggal pencet, gue udah nyerah. Terus dari luar kedengeran suara.",
+  "words": [
+   {
+    "text": "Jempol",
+    "start": 119.66,
+    "end": 120.0,
+    "p": 0.931
+   },
+   {
+    "text": "gue",
+    "start": 120.0,
+    "end": 120.3,
+    "p": 0.998
+   },
+   {
+    "text": "udah",
+    "start": 120.3,
+    "end": 120.6,
+    "p": 0.913
+   },
+   {
+    "text": "di",
+    "start": 120.6,
+    "end": 120.76,
+    "p": 0.998
+   },
+   {
+    "text": "atas",
+    "start": 120.76,
+    "end": 121.0,
+    "p": 0.819
+   },
+   {
+    "text": "tombol",
+    "start": 121.0,
+    "end": 121.3,
+    "p": 0.952
+   },
+   {
+    "text": "hapus",
+    "start": 121.3,
+    "end": 121.56,
+    "p": 0.954
+   },
+   {
+    "text": "akun.",
+    "start": 121.56,
+    "end": 122.0,
+    "p": 0.969
+   },
+   {
+    "text": "Tinggal",
+    "start": 122.4,
+    "end": 122.74,
+    "p": 0.986
+   },
+   {
+    "text": "pencet,",
+    "start": 122.74,
+    "end": 123.3,
+    "p": 0.955
+   },
+   {
+    "text": "gue",
+    "start": 123.72,
+    "end": 123.9,
+    "p": 0.979
+   },
+   {
+    "text": "udah",
+    "start": 123.9,
+    "end": 124.06,
+    "p": 0.937
+   },
+   {
+    "text": "nyerah.",
+    "start": 124.06,
+    "end": 124.5,
+    "p": 0.927
+   },
+   {
+    "text": "Terus",
+    "start": 124.92,
+    "end": 125.18,
+    "p": 0.99
+   },
+   {
+    "text": "dari",
+    "start": 125.18,
+    "end": 125.4,
+    "p": 0.881
+   },
+   {
+    "text": "luar",
+    "start": 125.4,
+    "end": 125.66,
+    "p": 0.997
+   },
+   {
+    "text": "kedengeran",
+    "start": 125.66,
+    "end": 126.02,
+    "p": 0.808
+   },
+   {
+    "text": "suara.",
+    "start": 126.02,
+    "end": 126.34,
+    "p": 0.989
+   }
+  ]
+ },
+ {
+  "start": 126.62,
+  "end": 127.98,
+  "text": " Wah biar!",
+  "words": [
+   {
+    "text": "Wah",
+    "start": 126.62,
+    "end": 126.94,
+    "p": 0.11
+   },
+   {
+    "text": "biar!",
+    "start": 126.94,
+    "end": 127.98,
+    "p": 0.304
+   }
+  ]
+ },
+ {
+  "start": 129.04000000000002,
+  "end": 133.78,
+  "text": " Ucup kesandung kabel, jatuh ke ember cucian. Dan kameranya masih nyala.",
+  "words": [
+   {
+    "text": "Ucup",
+    "start": 129.04,
+    "end": 129.68,
+    "p": 0.732
+   },
+   {
+    "text": "kesandung",
+    "start": 129.68,
+    "end": 130.08,
+    "p": 0.95
+   },
+   {
+    "text": "kabel,",
+    "start": 130.08,
+    "end": 130.48,
+    "p": 0.974
+   },
+   {
+    "text": "jatuh",
+    "start": 130.88,
+    "end": 131.26,
+    "p": 0.983
+   },
+   {
+    "text": "ke",
+    "start": 131.26,
+    "end": 131.4,
+    "p": 0.99
+   },
+   {
+    "text": "ember",
+    "start": 131.4,
+    "end": 131.56,
+    "p": 0.746
+   },
+   {
+    "text": "cucian.",
+    "start": 131.56,
+    "end": 132.06,
+    "p": 0.903
+   },
+   {
+    "text": "Dan",
+    "start": 132.36,
+    "end": 132.56,
+    "p": 0.955
+   },
+   {
+    "text": "kameranya",
+    "start": 132.56,
+    "end": 133.1,
+    "p": 0.973
+   },
+   {
+    "text": "masih",
+    "start": 133.1,
+    "end": 133.34,
+    "p": 0.993
+   },
+   {
+    "text": "nyala.",
+    "start": 133.34,
+    "end": 133.78,
+    "p": 0.876
+   }
+  ]
+ },
+ {
+  "start": 134.26,
+  "end": 137.24,
+  "text": " Gue gak tau, itu rekaman paling penting di hidup gue.",
+  "words": [
+   {
+    "text": "Gue",
+    "start": 134.26,
+    "end": 134.44,
+    "p": 0.967
+   },
+   {
+    "text": "gak",
+    "start": 134.44,
+    "end": 134.6,
+    "p": 0.512
+   },
+   {
+    "text": "tau,",
+    "start": 134.6,
+    "end": 134.92,
+    "p": 0.639
+   },
+   {
+    "text": "itu",
+    "start": 135.36,
+    "end": 135.5,
+    "p": 0.968
+   },
+   {
+    "text": "rekaman",
+    "start": 135.5,
+    "end": 135.86,
+    "p": 0.976
+   },
+   {
+    "text": "paling",
+    "start": 135.86,
+    "end": 136.1,
+    "p": 0.993
+   },
+   {
+    "text": "penting",
+    "start": 136.1,
+    "end": 136.66,
+    "p": 1.0
+   },
+   {
+    "text": "di",
+    "start": 136.66,
+    "end": 136.8,
+    "p": 0.989
+   },
+   {
+    "text": "hidup",
+    "start": 136.8,
+    "end": 137.02,
+    "p": 0.952
+   },
+   {
+    "text": "gue.",
+    "start": 137.02,
+    "end": 137.24,
+    "p": 0.999
+   }
+  ]
+ },
+ {
+  "start": 138.34,
+  "end": 141.36,
+  "text": " paginya hape gue bunyi gak berhenti",
+  "words": [
+   {
+    "text": "paginya",
+    "start": 138.34,
+    "end": 139.32,
+    "p": 0.814
+   },
+   {
+    "text": "hape",
+    "start": 139.32,
+    "end": 140.04,
+    "p": 0.66
+   },
+   {
+    "text": "gue",
+    "start": 140.04,
+    "end": 140.24,
+    "p": 0.988
+   },
+   {
+    "text": "bunyi",
+    "start": 140.24,
+    "end": 140.78,
+    "p": 0.981
+   },
+   {
+    "text": "gak",
+    "start": 140.78,
+    "end": 140.92,
+    "p": 0.584
+   },
+   {
+    "text": "berhenti",
+    "start": 140.92,
+    "end": 141.36,
+    "p": 0.971
+   }
+  ]
+ }
+]

@@ -1,0 +1,377 @@
+
+BAKSO TERGANTUNG
+PROFESSIONAL 3D ANIMATION STORYBOARD
+Format: YouTube Shorts
+Aspect Ratio: 9:16 Vertical
+Genre: Comedy / Mystery / Dark Comedy
+Visual Style: Stylized 3D — Roblox × Rubber Hose × Dreamy 3D
+Target Duration: 60–90 detik, menyesuaikan tempo dialog.
+
+A. PRODUCTION RULES
+Narasi dan dialog
+Dialog langsung menggunakan format NAMA KARAKTER [Voice Direction].
+Narasi tidak diberi nama, label, atau arahan ekspresi. Tulis kalimat narasinya langsung.
+Narasi merupakan voice-over. Mulut Satria tidak bergerak saat narasi berlangsung.
+Dialog langsung harus memiliki lip-sync.
+Kamera harus fokus kepada karakter yang sedang berbicara.
+Caption
+Semua caption berwarna putih.
+Tidak menggunakan warna berbeda untuk membedakan karakter.
+Caption harus mudah dibaca dan tidak menutupi wajah karakter.
+Animasi
+Gunakan animasi yang sudah tersedia jika sesuai.
+Jika tidak tersedia, buat custom keyframe.
+Tambahkan idle animation, eye movement, head movement, anticipation, dan follow-through.
+Hindari gerakan karakter yang kaku atau berulang secara identik.
+Kamera
+Seluruh video menggunakan rasio 9:16.
+Gunakan wide shot, medium shot, close-up, tracking, dan camera pan sesuai kebutuhan.
+Pergerakan kamera harus halus dan memiliki tujuan.
+Jangan menahan satu angle terlalu lama tanpa alasan.
+Lighting
+Awal cerita menggunakan warm daylight.
+Secara bertahap kurangi nuansa hangat ketika suasana mulai mencurigakan.
+Rumah Pak Amba memiliki pencahayaan lebih redup dan dingin, tetapi tetap natural.
+Hindari overlay biru berlebihan.
+B. STORYBOARD
+SCENE 01 — ENVIRONMENT RUMAH ADIT
+Lokasi: Rumah Adit
+Suasana: Siang hari, santai
+Fungsi: Memperkenalkan lingkungan dan posisi properti sebelum aksi karakter dimulai.
+SHOT 01 — ENVIRONMENT ESTABLISHING
+Visual
+Tampilkan lingkungan rumah Adit.
+Kursi merah terlihat di area tempat Adit biasa bersantai.
+Meja kecil berada di samping kursi.
+Secangkir kopi berada di atas meja.
+Perlihatkan lingkungan sekitar agar penonton memahami lokasi adegan.
+Shot ini hanya memperkenalkan environment. Jangan memulai aksi atau dialog karakter di sini.
+Kamera
+Wide establishing shot.
+Perlihatkan tata letak kursi, meja, kopi, dan lingkungan rumah.
+Kamera dapat melakukan gerakan halus untuk memperlihatkan ruang.
+Durasi singkat, jangan terlalu lama.
+Audio: Ambience lingkungan rumah. Tidak ada dialog.
+SHOT 02 — SATRIA MEMANGGIL ADIT
+Visual
+Aksi karakter dimulai di sini.
+Satria sudah duduk di dekat rumah.
+Adit berjalan melewati Satria.
+Satria melihat Adit, kemudian memanggilnya.
+Adit menghentikan langkah dan menoleh ke arah Satria.
+Kamera
+Medium shot Satria ketika berbicara.
+Cut ke Adit ketika merespons.
+Pastikan karakter yang berbicara menjadi fokus kamera.
+SATRIA [Friendly, casual tone. Relaxed pitch, slightly emphasize "Adit" as if calling a friend.]
+"Dit, Adit, sini mampir."
+ADIT [Spontaneous and laid-back. Respond immediately with a playful, matter-of-fact tone.]
+"Loh, ya boleh lah, wong ditawari."
+Animasi
+Adit menoleh secara natural.
+Setelah menjawab, Adit berjalan menghampiri Satria.
+Gunakan gerakan tubuh yang percaya diri dan santai.
+SHOT 03 — KOMEDI REBUTAN KOPI
+Visual
+Adit sudah menghampiri Satria dan berada di dekat kursi merah.
+Satria mengambil cangkir kopi dari meja kecil di sampingnya.
+Satria menyodorkan cangkir tersebut ke arah Adit dengan santai, seolah ingin memberikannya.
+Adit langsung terlihat antusias dan spontan mengulurkan tangan untuk mengambil kopi.
+Tepat ketika Adit hampir berhasil mengambil cangkir, Satria tiba-tiba menariknya kembali.
+Adit masih mengulurkan tangan selama sesaat, lalu menatap Satria dengan ekspresi bingung dan sedikit kecewa.
+Satria memegang kembali kopinya dengan santai, seolah tidak terjadi apa-apa.
+Buat gerakan tarik-ulur cangkir terasa seperti rebutan singkat yang lucu, bukan gerakan lambat atau berlebihan.
+Kamera
+Awali dengan medium two-shot untuk memperlihatkan interaksi keduanya.
+Close-up pada cangkir ketika Satria menyodorkannya.
+Gunakan quick camera movement mengikuti cangkir saat ditarik kembali.
+Cut ke close-up ekspresi Adit setelah kopinya ditarik.
+Pastikan ekspresi kedua karakter terlihat jelas.
+Animasi
+Satria menyodorkan kopi dengan gerakan santai dan meyakinkan.
+Adit langsung mengulurkan tangan dengan antusias, seolah sudah tidak sabar menerima kopi.
+Satria menarik cangkir secara mendadak tepat sebelum Adit berhasil mengambilnya.
+Berikan anticipation pada tangan Adit sebelum meraih cangkir.
+Tambahkan follow-through ketika tangan Adit gagal mendapatkan kopi.
+Tahan ekspresi bingung Adit sesaat untuk timing komedi.
+Audio: Suara ringan ketika cangkir diangkat dan digerakkan. Tambahkan subtle comedic sound effect saat kopi ditarik kembali. Berikan jeda komedi singkat setelah Adit gagal mengambil kopi. Tidak perlu dialog tambahan.
+Catatan: Adegan ini merupakan komedi visual tersendiri. Jangan masukkan gesture mengajak bakso pada shot ini. Pastikan posisi cangkir dan meja tetap konsisten.
+SHOT 04 — AJAKAN MAKAN BAKSO
+Visual
+Setelah adegan rebutan kopi selesai, lanjutkan ke konteks ajakan makan bakso.
+Satria mulai mengajak Adit makan bakso bersama teman-temannya.
+Ketika membicarakan bakso, tampilkan thought bubble di atas kepala Satria berisi ilustrasi semangkuk bakso.
+Satria menggerakkan tangannya ke arah luar, seolah mengajak Adit pergi bersama.
+Ekspresi Satria terlihat ramah dan antusias.
+Adit memperhatikan Satria dan menunjukkan ketertarikan terhadap ajakan tersebut.
+Adit kemudian menyetujui ajakan Satria.
+Setelah itu, Adit duduk santai di kursi merah dan sesekali mengambil kopi dari meja kecil.
+Kamera
+Medium two-shot Satria dan Adit.
+Gunakan medium shot ketika Satria melakukan gesture mengajak.
+Close-up singkat pada thought bubble berisi semangkuk bakso.
+Cut ke ekspresi Adit ketika menyetujui ajakan.
+Pastikan gesture tangan Satria terlihat jelas dan tidak tertutup komposisi kamera.
+Narasi: Awalnya gue cuma pengen makan bakso. Kebetulan ketemu Adit, jadi sekalian aja gue ajak dia.
+SATRIA [Friendly and inviting, with a slight upward intonation.]
+"Dit, udah makan belum? Ngebakso yuk. Ajak temen-temen yang lain juga."
+ADIT [Quick, relaxed, and straightforward.]
+"Ya udah, ayo."
+Animasi
+Satria melakukan gesture mengajak secara natural.
+Thought bubble muncul tepat ketika konteks pembicaraan menyebut bakso.
+Adit memperhatikan gesture Satria dan mengangguk kecil.
+Setelah menyetujui ajakan, Adit duduk santai.
+Adit sesekali mengambil dan menyeruput kopi dari meja.
+Catatan: Shot ini berfokus pada ajakan makan bakso, bukan komedi kopi. Jangan mengulang adegan menawarkan dan menarik cangkir. Pastikan urutan visualnya jelas: rebutan kopi terlebih dahulu, kemudian ajakan bakso.
+SCENE 02 — GRUP WHATSAPP
+Lokasi: Rumah Adit
+Suasana: Santai dan komedi
+SHOT 05 — MEMBUKA WHATSAPP
+Visual
+Satria mengeluarkan ponselnya.
+Ia membuka WhatsApp dan masuk ke grup teman-temannya.
+Kamera mendekat ke layar ponsel.
+Transisi menuju tampilan WhatsApp full-screen.
+Narasi: Akhirnya gue langsung ngajak Reyhan sama Budi lewat grup WhatsApp.
+SHOT 06 — CHAT GRUP
+Visual: Tampilkan antarmuka WhatsApp secara full-screen.
+Anggota grup: Satria — foto profil wajah Satria; Budi Tubles — foto profil Budi; Reyhan WhatsApp — foto profil Reyhan dengan nuansa hijau; Adit Kalkulus — foto profil Adit.
+Urutan pesan
+SATRIA — CHAT [Energetic and casual, like inviting close friends.]
+"Woi, pada kosong nggak? Ngebakso yuk!"
+REYHAN — CHAT [Enthusiastic, quick response.]
+"Gas!"
+BUDI — CHAT [Neutral and practical, short delivery.]
+"Di mana?"
+SATRIA — CHAT [Casual, slightly uncertain but unconcerned.]
+"Belum tahu, cari aja nanti."
+ADIT — CHAT [Genuinely confused, emphasize "belum tahu".]
+"Lah, ngajak ngebakso tapi tempatnya belum tahu?"
+SATRIA — CHAT [Cheerful and carefree, as if it's a simple solution.]
+"Yang penting kumpul dulu."
+Animasi UI
+Pesan muncul satu per satu.
+Jangan menampilkan seluruh percakapan sekaligus.
+Gunakan typing indicator sebelum balasan.
+Pesan Satria berada di sebelah kanan.
+Pesan lainnya berada di sebelah kiri.
+Tambahkan animasi sentuhan layar dan notifikasi.
+Nama dan isi pesan harus terbaca jelas.
+SCENE 03 — BERTEMU PAK RT
+Lokasi: Jalan kampung
+Suasana: Siang hari, komedi
+SHOT 07 — BERKUMPUL DI PINGGIR JALAN
+Visual
+Satria, Adit, Reyhan, dan Budi berjalan bersama.
+Mereka akhirnya berkumpul di pinggir jalan.
+Pak RT terlihat tidak jauh dari posisi mereka.
+Kamera
+Wide shot memperlihatkan lingkungan kampung.
+Tracking shot mengikuti keempat karakter.
+Kamera bergerak mengikuti arah pandang mereka ketika melihat Pak RT.
+Narasi: Nggak lama kemudian, kami semua akhirnya kumpul di pinggir jalan. Masalahnya, nggak ada satu pun dari kami yang tahu tempat bakso terdekat.
+SHOT 08 — BERTANYA KEPADA PAK RT
+Visual
+Adit maju sedikit mendekati Pak RT.
+Teman-temannya berdiri di belakang.
+Adit bertanya dengan sopan.
+Kamera
+Medium shot Adit ketika berbicara.
+Cut ke Pak RT ketika menjawab.
+Tampilkan reaksi teman-temannya.
+SATRIA [Polite and friendly, curious upward intonation.]
+"Pak, mau tanya. Tukang bakso terdekat di mana ya?"
+BAPAK [Calm and matter-of-fact, delivering the answer without hesitation.]
+"Tergantung tukang baksonya."
+REYHAN [Confused, slightly hesitant, with a questioning tone.]
+"Maksudnya gimana, Pak?"
+ADIT [Innocently puzzled, genuinely asking without sarcasm.]
+"Emang nggak tentu ya tukang bakso kalau mangkal?"
+SHOT 09 — MENCARI SENDIRI
+Visual
+Keempat karakter saling pandang.
+Mereka terlihat bingung dengan jawaban Pak RT.
+Akhirnya mereka memutuskan mencari sendiri.
+Satria memberikan isyarat agar semuanya melanjutkan perjalanan.
+Kamera
+Medium-wide shot.
+Kamera mengikuti mereka berjalan menjauh.
+Narasi: Karena jawabannya nggak membantu sama sekali, kami memutuskan buat cari sendiri.
+SCENE 04 — MENEMUKAN GEROBAK BAKSO
+Lokasi: Pinggir jalan kampung
+Suasana: Komedi dengan sedikit kejanggalan
+SHOT 10 — MELIHAT GEROBAK
+Visual
+Keempat karakter sedang berjalan.
+Dari kejauhan terlihat gerobak bakso.
+Satria menyadarinya terlebih dahulu dan menunjuk ke arah gerobak.
+Teman-temannya ikut menoleh.
+Kamera
+Tracking shot mengikuti kelompok.
+Camera pan secara halus mengikuti arah tangan Satria.
+Perlihatkan gerobak dengan jelas.
+Narasi: Eh, itu ada gerobak bakso!
+Animasi: Satria menunjuk dengan antusias. Teman-temannya mempercepat langkah menuju gerobak.
+SHOT 11 — BERTANYA KEPADA PENJAGA GEROBAK
+Visual
+Mereka tiba di depan gerobak.
+Seorang remaja sedang menjaga gerobak.
+Satria bertanya kepadanya.
+Kamera
+Medium shot Satria ketika berbicara.
+Cut ke penjaga gerobak ketika menjawab.
+SATRIA [Polite and curious, expecting a simple answer.]
+"Mas, yang jualan baksonya mana?"
+PENJAGA GEROBAK [Casual and indifferent, completely ordinary delivery.]
+"Tergantung orangnya."
+SHOT 12 — REAKSI TEMAN-TEMAN
+Visual
+Budi terlihat bingung.
+Adit ikut bertanya.
+Penjaga gerobak tetap bersikap biasa saja.
+Kamera
+Close-up Budi.
+Cut ke Adit.
+Cut kembali ke penjaga gerobak.
+BUDI [Confused and suspicious, slightly emphasize "sama lagi".]
+"Kok jawabannya sama lagi?"
+ADIT [Genuinely curious, straightforward tone.]
+"Lah, maksudnya apa?"
+PENJAGA GEROBAK [Matter-of-fact, simply explaining the situation.]
+"Orangnya lagi di rumah. Ini alamatnya."
+SHOT 13 — ALAMAT PAK AMBA
+Visual
+Penjaga gerobak menyerahkan secarik kertas.
+Satria menerima dan membacanya.
+Kamera mendekat ke tulisan di kertas.
+Transisi menuju insert full-screen.
+JL. GAJELU NOMOR 67RUMAH PAK AMBA
+Audio: Suara kertas diserahkan. Musik transisi menuju adegan berikutnya.
+SCENE 05 — RUMAH PAK AMBA
+Lokasi: Rumah Pak Amba
+Suasana: Misterius dan mulai menegangkan
+Lighting: Lebih redup, dengan bayangan dingin yang natural.
+SHOT 14 — TIBA DI RUMAH PAK AMBA
+Visual
+Keempat teman sampai di alamat yang diberikan.
+Mereka melihat banyak orang berkumpul di depan rumah.
+Kerumunan menggunakan siluet hitam tanpa detail wajah.
+Pak Wowo terlihat di bagian luar kerumunan.
+Kamera
+Wide shot memperlihatkan rumah dan kerumunan.
+Dolly-in perlahan menuju kelompok.
+Perlihatkan Pak Wowo.
+Narasi: Akhirnya kami dikasih alamat rumah si penjual. Tapi pas sampai sana, kok malah banyak orang berkumpul?
+SHOT 15 — BERTANYA KEPADA PAK WOWO
+Visual
+Satria mendekati Pak Wowo.
+Satria bertanya dengan sopan dan sedikit berhati-hati.
+Pak Wowo menjawab dengan santai.
+Kamera
+Medium close-up Satria ketika berbicara.
+Cut ke Pak Wowo ketika menjawab.
+SATRIA [Polite but cautious, slightly lowering his voice.]
+"Permisi, Pak. Ini ada apa ya?"
+PAK WOWO [Quiet, flat, and strangely casual. Slight pause before the last word.]
+"Tergantung orangnya."
+SHOT 16 — REAKSI REYHAN
+Visual
+Reyhan langsung bereaksi.
+Ia terlihat kesal sekaligus tidak percaya.
+Teman-temannya ikut menoleh.
+Kamera
+Close-up Reyhan.
+Sedikit push-in untuk memperkuat ekspresi.
+REYHAN [Frustrated and incredulous. Raise the volume on "LAH" and speak the rest quickly.]
+"LAH! JAWABANNYA LAGI!"
+SHOT 17 — MEMASUKI RUMAH
+Visual
+Satria mulai merasa ada sesuatu yang tidak beres.
+Adit mengajak teman-temannya masuk.
+Mereka berjalan melewati kerumunan.
+Kamera mengikuti dari belakang.
+Kamera dan animasi
+Over-the-shoulder tracking shot.
+Siluet kerumunan terlihat di sisi kiri dan kanan.
+Gerakan karakter sedikit lebih berhati-hati.
+Musik perlahan membangun ketegangan.
+Narasi: Jujur, gue mulai curiga. Dari tadi semua orang jawabnya sama. Akhirnya Adit ngajak kami buat lihat ke dalam.
+ADIT [Direct and impatiently curious, still completely casual.]
+"Udah, masuk aja. Ada apa sih?"
+SHOT 18 — MEMASUKI KAMAR
+Visual
+Mereka sampai di area kamar.
+Kamera mengikuti dari belakang Satria dan teman-temannya.
+Suasana kamar lebih gelap dibandingkan bagian luar.
+Cahaya alami dari luar masih sedikit menerangi ruangan.
+Jangan langsung memperlihatkan sosok di dalam kamar.
+Kamera
+Slow tracking shot dari belakang.
+Gunakan pintu atau dinding sebagai foreground untuk membangun suspense.
+SHOT 19 — FINAL REVEAL
+Visual
+Kamera perlahan memperlihatkan sosok seseorang yang tergantung di area pintu kamar.
+Posisi orang tersebut membelakangi kamera.
+Kaki terlihat tidak menyentuh lantai.
+Sosok ditampilkan dari jarak cukup jauh dan sebagian tertutup komposisi pintu.
+Tidak memperlihatkan wajah, luka, darah, atau detail grafis.
+Kamera
+Slow reveal dari belakang karakter.
+Tahan gambar sesaat setelah sosok terlihat.
+Jangan menggunakan zoom atau gerakan kamera berlebihan.
+Narasi: Tapi begitu kami melihat ke dalam rumah, semuanya langsung terdiam. Di kejauhan, terlihat sosok seseorang yang sudah tidak bernyawa.
+SATRIA [Barely audible, shocked, with a slight breath before speaking.]
+"Ya Allah..."
+BUDI [Quiet and subdued, as if suddenly understanding.]
+"Pantesan..."
+REYHAN [Softly confused, with a slight upward inflection.]
+"Pantesan apa?"
+BUDI [Quietly ironic, pause briefly after "tadi".]
+"Dari tadi jawabannya tergantung semua..."
+ADIT [Completely innocent and casual. Pause after "Lah", emphasize "makan bakso" as the punchline.]
+"Lah... terus kita jadi makan bakso nggak?"
+END SCENE.Hard cut to black.
+C. AUDIO & SOUND DESIGN
+Background Music
+Awal cerita: musik ringan dan santai.
+Adegan rebutan kopi: musik komedi ringan dengan aksen pendek ketika cangkir ditarik kembali.
+Grup WhatsApp: musik ringan dengan tempo lebih aktif.
+Bertemu Pak RT: musik komedi tetap berjalan.
+Gerobak bakso: musik masih santai, tetapi mulai terasa janggal.
+Rumah Pak Amba: musik perlahan menjadi misterius.
+Final reveal: turunkan musik secara mendadak untuk memberi ruang pada momen penemuan.
+Sound Effects
+Ambience lingkungan kampung.
+Suara langkah kaki.
+Suara cangkir dan kopi.
+Efek komedi ringan saat kopi ditarik kembali.
+Suara sentuhan layar ponsel.
+Notifikasi WhatsApp.
+Suara kertas ketika alamat diserahkan.
+Ambience kerumunan.
+Suara langkah kaki dan pintu di dalam rumah.
+Voice Acting
+Setiap karakter harus memiliki intonasi yang berbeda.
+Dialog komedi harus terdengar natural, bukan seperti membaca naskah.
+Jawaban "Tergantung..." disampaikan dengan santai dan datar.
+Ketika memasuki rumah Pak Amba, intonasi perlahan berubah lebih serius.
+D. FINAL QUALITY CONTROL
+Shot 1 hanya memperlihatkan environment rumah Adit.
+Aksi karakter baru dimulai pada Shot 2.
+Shot 3 menampilkan adegan rebutan kopi.
+Shot 4 menampilkan gesture ajakan makan bakso.
+Adegan kopi dan ajakan bakso tidak tercampur.
+Kursi merah, meja kecil, dan kopi berada pada posisi konsisten.
+Semua model karakter konsisten.
+Mulut Satria tidak bergerak ketika narasi berlangsung.
+Semua dialog memiliki lip-sync.
+Kamera fokus kepada karakter yang berbicara.
+Caption seluruhnya berwarna putih.
+Teks WhatsApp dan alamat terbaca jelas.
+Animasi karakter natural dan tidak kaku.
+Timing komedi pada adegan kopi terasa jelas.
+Kamera bergerak dengan halus.
+Lighting berubah secara bertahap.
+Final reveal tidak menampilkan detail grafis.
+Tidak ada dialog atau adegan yang terpotong secara tidak sengaja.

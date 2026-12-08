@@ -1,0 +1,16 @@
+{
+ "frames": 98,
+ "fps": 24,
+ "size": [
+  540,
+  960
+ ],
+ "audio": "terkenal/clips/kotak.wav",
+ "source": "ref_video/v2/1b9c82b1-AhaTik_kacaurus_fa6b0fbc-996a-4c8b-81f9-4aaa0238bee2_.mp4",
+ "segment_s": [
+  68.55,
+  72.6
+ ],
+ "content": "karakter kotak-kotak berkacamata (kaus kuning) berlari mendekat; satu shot tanpa potongan (potongan terdeteksi 68.5 dan 72.67)",
+ "note": "HAK CIPTA: gambar = potongan video Kacaurus (keputusan Irav 6 Des). AUDIO: hanya musik/efek (keputusan Irav): kotak.wav = sintesis (hujan, langkah basah, musik) karena audio asli memuat suara narator; asli disimpan sebagai kotak_asli_narasi_JANGAN_DIPAKAI.wav. Ganti klip: ffmpeg -ss <mulai> -t <4-5> -i <video> -vf fps=24,scale=540:960 -q:v 3 f_%04d.jpg lalu perbarui frames, atau setClipSource(\"kotak\",{dir,n,fps,audio})."
+}

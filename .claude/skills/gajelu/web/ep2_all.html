@@ -1,0 +1,1121 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:M;src:url(Montserrat-900.ttf)}@font-face{font-family:O;src:url(Oswald.ttf)}html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { loadChar, loadMotor, resetPose, aim, ik, wpos, makeSource, clipPose } from './jrig.js';
+import { buildGajeLu } from './gajelu.js';
+import { upgradeTripo } from './gjtripo.js';
+import { makeCuller } from './cull.js';
+import { buildHeroHouse, buildBudiHouse } from './gjhouse.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+
+const Q = new URLSearchParams(location.search);
+const W = +(Q.get('w') || 720), H = +(Q.get('h') || 1280);
+await document.fonts.load('900 40px M').catch(() => {}); await document.fonts.load('700 40px O').catch(() => {});
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.92;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(new THREE.Color('#f0c79f'), 22, 95);       // warm afternoon haze
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.03, 150);
+const WORLD = buildGajeLu(scene, renderer); window.WORLD = WORLD; window.SWAPPED = await upgradeTripo(WORLD);
+window.__R = { renderer, scene, get composer() { return composer; } };
+const HERO = {};
+if (globalThis.HERO_SLOTS && globalThis.HERO_SLOTS.satria) { const g = globalThis.HERO_SLOTS.satria; for (const c of g.children) c.visible = false; g.visible = true;
+  const H = buildHeroHouse({ w: 9.8, d: 8, h: 2.9, wall: '#f2c766', roof: '#b64a28', trim: '#c8582a', pillar: '#f0b93a' }); g.add(H.group); g.updateMatrixWorld(true); HERO.satria = H; }
+if (globalThis.HERO_SLOTS && globalThis.HERO_SLOTS.budi) { const g = globalThis.HERO_SLOTS.budi; for (const c of g.children) c.visible = false; g.visible = true;
+  const H = buildBudiHouse(); H.group.scale.setScalar(1.1); H.group.position.set(-0.3, 0, 0.4); g.add(H.group); g.updateMatrixWorld(true); HERO.budi = H; }   // same plot as the Tripo version, door at a human scale
+window.HERO = HERO;
+const STATIC_ROOTS = scene.children.slice();   // the kampung itself; anything added later (cast, bikes, props) is dynamic
+// ================= POST: bloom + whip blur + grade/vignette/grain =================
+const composer = new EffectComposer(renderer);
+composer.setSize(W, H);
+composer.addPass(new RenderPass(scene, cam));
+const ao = new GTAOPass(scene, cam, W, H); ao.blendIntensity = 0.9; ao.updateGtaoMaterial({ radius: 0.3, distanceExponent: 1.5, thickness: 1.0, scale: 1.0, samples: 16 }); ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 8, rings: 2, samples: 16 }); if (Q.get('ao') !== '0') composer.addPass(ao);
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), 0.2, 0.5, 0.88));
+const whip = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, amt: { value: 0 }, dir: { value: new THREE.Vector2(1, 0) } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float amt; uniform vec2 dir; varying vec2 vUv;
+    void main(){ if (amt < 0.001) { gl_FragColor = texture2D(tDiffuse, vUv); return; }
+      vec4 c = vec4(0.); for (int i = 0; i < 16; i++) { float f = float(i) / 15. - .5; c += texture2D(tDiffuse, vUv + dir * f * amt); } gl_FragColor = c / 16.; }`,
+});
+const dof = new BokehPass(scene, cam, { focus: 3.0, aperture: 0.0, maxblur: 0.008 }); composer.addPass(dof);
+composer.addPass(whip);
+const grade = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, time: { value: 0 }, flash: { value: 0 }, bw: { value: 0 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float time, flash, bw; varying vec2 vUv;
+    float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
+    void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb;
+      float l = dot(c, vec3(.299,.587,.114));
+      c = mix(c, c * vec3(.9,.9,1.12), smoothstep(.5, 0., l) * .5);        // lavender shadows
+      c = mix(c, c * vec3(1.05,1.0,.92), smoothstep(.35, 1., l) * .4);     // creamy highlights
+      c *= vec3(1.06, 1.0, .9);                                            // warm golden-hour overall
+      c = mix(vec3(l), c, 1.25);                                           // livelier colour (reference saturation)
+      c = vec3(.065, .055, .07) + c * (vec3(.95) - vec3(.065, .055, .07));  // lifted blacks, soft whites (still matte, a bit more punch)
+      vec2 q = vUv - .5; q.x *= .75; c *= 1. - smoothstep(.38, .85, length(q)) * .42;   // vignette
+      { float g = dot(c, vec3(.3,.59,.11)); vec3 m = vec3(g) * vec3(1.02, 1.0, .96); m = (m - .5) * 1.12 + .5;   // flashback: warm-neutral black & white, a touch more contrast
+        vec2 q2 = vUv - .5; q2.x *= .75; m *= 1. - smoothstep(.3, .8, length(q2)) * .35; c = mix(c, m, bw); }
+      c += flash;
+      gl_FragColor = vec4(c, 1.); }`,
+});
+composer.addPass(grade);
+composer.addPass(new OutputPass());
+
+
+
+
+// ================= EPISODE 2 "IKAN PELIHARAAN GUE HILANG!" - stage (cast, rooms, motion library) =================
+// Build: scripts/build_ep2.sh <NN|all>  =  _head5.js + _ep2_a.js + (acting helpers cut from _main20_a.js) + _ep2_b.js + ep2/sNN.js + _ep2_z.js
+const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+// Irav (30 Nov): "frame kresek-kresek" -> GTAO speckle on thin decals (posters a few mm off the wall) + crunchy low-res bokeh. Softer AO, tighter radius, stronger denoise; gentler DOF.
+ao.blendIntensity = 0.6; ao.updateGtaoMaterial({ radius: 0.18, distanceExponent: 1.5, thickness: 0.6, scale: 1.0, samples: 24 }); ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 12, rings: 3, samples: 24 });
+dof.uniforms.maxblur.value = 0.0045;
+const B = (C, n) => C.bones[n];
+const donor = { donor: 'satria', srcRotY: -Math.PI / 2 };
+const EP2 = true;
+const { applyCamera, cameraAt } = await import('./camtrack.js');
+const { loadMotions } = await import('./jrig.js');
+const { loadCat, poseCat } = await import('./gjcat.js');
+const { buildLiving, buildKitchen, buildBedroom } = await import('./gjrooms.js');
+const { makeFish } = await import('./gjfish.js');
+const { reachPalm, reachWeighted, resetStretch, buildCollider } = await import('./gjinteract.js');   // rubber-hose arms: the palm really reaches (chibi arms are only ~0.4 m)
+const NEED = globalThis.EP2_NEED || { cat: true, vario: true, budi: true, budi2: true, wowo: true };
+const sat = await loadChar('satria');
+const wowo = NEED.wowo ? await loadChar('wowo', { scale: 1.95 }) : null;
+const budi = NEED.budi ? await loadChar('budi', donor) : null;           // WITH the goldfish bowl on his head (the reveal)
+const budi2 = NEED.budi2 ? await loadChar('budi2', donor) : null;        // WITHOUT the fish (flashback in the thought bubble)
+const CAST = [sat, wowo, budi, budi2].filter(Boolean);
+{ const { installHands } = await import('./gjhand.js'); for (const C of CAST) installHands(C); }      // tangan voxel berjari (3 Des, gjhand.js); ?nohands=1 mematikan
+
+for (const C of CAST) { scene.add(C.root); scene.add(C.blob); C.root.visible = C.blob.visible = false; }
+const SRC = makeSource(sat);
+// Irav (30 Nov): stronger, more readable lighting on the bodies -> glossier cloth (env reflections show), warm fresnel rim that wraps the silhouette
+for (const C of CAST) C.root.traverse((o) => { if (!o.isMesh || !o.material) return; for (const m of (Array.isArray(o.material) ? o.material : [o.material])) { if (!m.isMeshStandardMaterial) continue;
+  const shiny = C !== budi; m.roughness = shiny ? 0.42 : 0.6; m.envMap = scene.environment; m.envMapIntensity = shiny ? 1.3 : 0.75;   /* Budi's fish bag blew out to white when glossy */
+  m.onBeforeCompile = (sh) => { sh.uniforms.rimColor = { value: new THREE.Color('#ffe2c2') }; sh.uniforms.rimK = { value: shiny ? 0.95 : 0.3 }; sh.uniforms.rimP = { value: 2.3 };
+    sh.fragmentShader = 'uniform vec3 rimColor; uniform float rimK; uniform float rimP;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>',
+      '#include <emissivemap_fragment>\n float rimF = pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), rimP);\n totalEmissiveRadiance += rimColor * rimF * rimK;'); };
+  m.customProgramCacheKey = () => 'gajelu-rim2'; m.needsUpdate = true; } });
+const MOTIONS = await loadMotions();                                     // 92 clips, same skeleton as every GajeLu character
+const CAT = NEED.cat ? await loadCat(0.42) : null; if (CAT) { scene.add(CAT.root); CAT.root.visible = false; }   // 0.42: Irav, the cat read too big
+const FISH = makeFish(0.34); scene.add(FISH.root); FISH.root.visible = false;
+let VARIO = null; if (NEED.vario) { const m = await loadMotor('vario', 1.5); const VB = new THREE.Group(); VB.add(m.root); scene.add(VB); VB.visible = false; VARIO = { root: VB, inner: m.root }; }   // VB = pivot on the ground, front = +x (fixed in measureVario)
+
+// ---- interiors (open cross-section dioramas, far from the kampung): bedroom | TV room share a doorway; kitchen on its own ----
+const LV = buildLiving(), BD = buildBedroom(), KT = buildKitchen();
+LV.group.position.set(300, 0, 0); BD.group.position.set(300 - 3.5 - 3.2, 0, 0); KT.group.position.set(330, 0, 0);
+scene.add(LV.group, BD.group, KT.group);
+const wp = (R, v) => R.group.localToWorld(v.clone());                    // room-local -> world
+{ const g = new THREE.Mesh(new THREE.PlaneGeometry(160, 90), new THREE.MeshStandardMaterial({ color: '#d9bd92', roughness: 1 })); g.rotation.x = -Math.PI / 2; g.position.set(315, -0.215, 0); g.receiveShadow = true; scene.add(g); }
+{ // warm studio backdrop behind the interiors (the kampung sky dome is far away from x = 300)
+  const c = document.createElement('canvas'); c.width = 4; c.height = 256; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#f6d9a8'); gr.addColorStop(0.5, '#f7e3bd'); gr.addColorStop(1, '#e8c89a'); g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; const dome = new THREE.Mesh(new THREE.SphereGeometry(70, 24, 16), new THREE.MeshBasicMaterial({ map: tx, side: THREE.BackSide, fog: false, depthWrite: false })); dome.position.set(315, 0, 0); dome.renderOrder = -10; scene.add(dome); }
+const FOGC = scene.fog.color.clone();
+const INDOOR_ROOMS = [LV.group, BD.group, KT.group];
+
+// ---- audio-driven data ----
+const VO = await (await fetch('audio2/ep2_env.json')).json();
+const env = (t) => { const i = Math.max(0, Math.min(VO.env.length - 1, t * VO.fps)), a = Math.floor(i), f = i - a; return VO.env[a] * (1 - f) + (VO.env[Math.min(a + 1, VO.env.length - 1)] || 0) * f; };
+function restInfo(C) { const p = C.root.parent; scene.attach(C.root); C.root.position.set(0, 0, 0); C.root.rotation.set(0, 0, 0); resetPose(C); C.root.updateMatrixWorld(true);
+  const hip = wpos(C, 'Hip'), sh = wpos(C, 'L_Upperarm'), el = wpos(C, 'L_Forearm'), ha = wpos(C, 'L_Hand'), th = wpos(C, 'L_Thigh'), kn = wpos(C, 'L_Calf'), ft = wpos(C, 'L_Foot');
+  C.hipY = hip.y; C.armL = sh.distanceTo(el) + el.distanceTo(ha); C.legL = th.distanceTo(kn) + kn.distanceTo(ft); C.footY = ft.y; if (p !== scene) p.attach(C.root); }
+CAST.forEach(restInfo);
+for (const C of CAST) { resetPose(C); C.root.position.set(0, 0, 0); C.root.rotation.set(0, 0, 0); C.root.updateMatrixWorld(true); buildCollider(C); }   // bind-pose collider (gives C.col.armL for the rubber-hose reach)
+// ---- acting helpers (from the Bang Jagang Bang test) ----
+const cl = (x) => Math.min(1, Math.max(0, x));
+const ss = (a, b, t) => { const x = cl((t - a) / (b - a)); return x * x * (3 - 2 * x); };
+const outBack = (a, b, t) => { const x = cl((t - a) / (b - a)) - 1; return 1 + 2.4 * x * x * x + 1.4 * x * x; };
+function armsDown(C, swing = 0, out = 0.12) {
+  const f = C.root.getWorldDirection(V3()), side = V3().crossVectors(V3(0, 1, 0), f).normalize();
+  for (const [s, P] of [[1, 'L_'], [-1, 'R_']]) { const sh = wpos(C, P + 'Upperarm');
+    const tgt = sh.clone().add(V3(0, -C.armL * 0.93, 0)).addScaledVector(side, s * out * C.armL).addScaledVector(f, 0.05 + swing * s);
+    ik(B(C, P + 'Upperarm'), B(C, P + 'Forearm'), B(C, P + 'Hand'), tgt, sh.clone().addScaledVector(f, -0.3).addScaledVector(side, s * 0.2).add(V3(0, -0.3, 0))); }
+}
+function legsPlant(C, feet) { const f = C.root.getWorldDirection(V3());
+  for (const [P, tgt] of [['L_', feet[0]], ['R_', feet[1]]]) { const th = wpos(C, P + 'Thigh'); ik(B(C, P + 'Thigh'), B(C, P + 'Calf'), B(C, P + 'Foot'), tgt, th.clone().addScaledVector(f, 0.6).add(V3(0, -0.2, 0))); } }
+function lean(C, fwd = 0, side = 0) { const f = C.root.getWorldDirection(V3()), s = V3().crossVectors(V3(0, 1, 0), f);
+  const sp = wpos(C, 'Spine01'); aim(B(C, 'Spine01'), B(C, 'Spine02'), sp.clone().add(V3(0, 1, 0)).addScaledVector(f, fwd).addScaledVector(s, side)); }
+function look(C, dir, w = 1) { const n = wpos(C, 'NeckTwist01'); aim(B(C, 'NeckTwist01'), B(C, 'Head'), n.clone().add(V3(0, 1, 0).add(dir.clone().multiplyScalar(w)))); }
+function cheer(C, t0, t, k = 1) {
+  const u = t - t0; if (u < -0.25) return 0;
+  const crouch = u < 0 ? ss(-0.25, 0, u) : 1 - ss(0, 0.08, u), air = u > 0 && u < 0.42 ? Math.sin(Math.PI * u / 0.42) : 0, up = air * 0.22 * k - 0.07 * crouch;
+  const f = C.root.getWorldDirection(V3()), side = V3().crossVectors(V3(0, 1, 0), f).normalize(), arms = ss(-0.15, 0.08, u) * (1 - ss(1.2, 1.6, u));
+  for (const [s, P] of [[1, 'L_'], [-1, 'R_']]) { const sh = wpos(C, P + 'Upperarm');
+    const tgt = sh.clone().add(V3(0, C.armL * 0.85 * arms - C.armL * 0.93 * (1 - arms), 0)).addScaledVector(side, s * C.armL * (0.12 + 0.3 * arms)).addScaledVector(f, 0.08 + 0.05 * Math.sin(u * 18) * arms);
+    ik(B(C, P + 'Upperarm'), B(C, P + 'Forearm'), B(C, P + 'Hand'), tgt, sh.clone().addScaledVector(f, -0.3).addScaledVector(side, s * 0.3).add(V3(0, -0.2, 0))); }
+  return up;
+}
+// stand a character at P facing yaw, optional cheer at tc; returns the hop height
+function stand(C, P, yaw, t, { tc = null, k = 1, idle = 0, sway = 0 } = {}) {
+  resetPose(C); C.root.position.copy(P); C.root.rotation.set(0, yaw, 0); C.root.updateMatrixWorld(true);
+  const f = C.root.getWorldDirection(V3()), s = V3().crossVectors(V3(0, 1, 0), f).normalize();
+  let u = 0; if (tc !== null && t > tc - 0.3) u = cheer(C, tc, t, k); else armsDown(C, 0.02 * Math.sin(t * 1.7 + idle), 0.12);
+  C.root.position.y += u; C.root.updateMatrixWorld(true);
+  if (tc !== null && t > tc - 0.3) cheer(C, tc, t, k);
+  lean(C, 0.06 + sway, 0);
+  legsPlant(C, [P.clone().addScaledVector(s, 0.12).add(V3(0, C.footY + Math.max(0, u - 0.02), 0)), P.clone().addScaledVector(s, -0.12).add(V3(0, C.footY + Math.max(0, u - 0.02), 0))]);
+  return u;
+}
+// ---- hand interaction helpers: basis (forward f, character-left l), point relative to a bone, arm IK with an elbow pole offset ----
+function basis(C) { const f = C.root.getWorldDirection(V3()); f.y = 0; f.normalize(); return { f, l: V3().crossVectors(V3(0, 1, 0), f).normalize() }; }
+function at(C, bone, df, dl, du) { const { f, l } = basis(C); return wpos(C, bone).addScaledVector(f, df).addScaledVector(l, dl).add(V3(0, du, 0)); }
+function arm(C, P, target, pf, pl, pu) { const { f, l } = basis(C), sh = wpos(C, P + 'Upperarm'); ik(B(C, P + 'Upperarm'), B(C, P + 'Forearm'), B(C, P + 'Hand'), target, sh.clone().addScaledVector(f, pf).addScaledVector(l, pl).add(V3(0, pu, 0))); }
+// palm IK (30 Nov): the PALM reaches the target, not the wrist joint (big cartoon hands: Pak RT's palm is 9 cm past his wrist)
+function armPalm(C, P, target, pf, pl, pu) { const palm = C.bones[P + 'Palm']; if (!palm) return arm(C, P, target, pf, pl, pu);
+  for (let k = 0; k < 3; k++) { C.root.updateMatrixWorld(true); const off = wpos(C, P + 'Palm').sub(wpos(C, P + 'Hand')); arm(C, P, target.clone().sub(off), pf, pl, pu); } }
+const S_ = (P) => (P === 'L_' ? 1 : -1);
+function handsOnHips(C) { const hw = wpos(C, 'L_Thigh').distanceTo(wpos(C, 'R_Thigh')) / 2 + 0.08; for (const P of ['L_', 'R_']) arm(C, P, at(C, 'Hip', 0.0, S_(P) * hw, 0.06), -0.15, S_(P) * 0.6, 0); }
+function pointAt(C, P, tgt) { const sh = wpos(C, P + 'Upperarm'); arm(C, P, sh.clone().add(tgt.clone().sub(sh).setLength(C.armL * 0.97)), 0, S_(P) * 0.2, -0.5); }
+function armsCrossed(C) { arm(C, 'L_', at(C, 'Spine02', 0.17, -0.09, -0.1), 0.3, 0.5, -0.2); arm(C, 'R_', at(C, 'Spine02', 0.2, 0.09, -0.07), 0.3, -0.5, -0.2); }
+function clap(C, t, rate = 13) { const g = 0.015 + 0.07 * Math.abs(Math.sin(t * rate)); for (const P of ['L_', 'R_']) arm(C, P, at(C, 'Spine02', 0.24, S_(P) * g, 0.02), 0.1, S_(P) * 0.5, -0.3); }
+function rubHands(C, t) { const c = Math.sin(t * 9) * 0.03; for (const P of ['L_', 'R_']) arm(C, P, at(C, 'Spine01', 0.2, S_(P) * 0.025 + c * S_(P) * 0.4, 0.04 + c * S_(P)), 0.1, S_(P) * 0.5, -0.3); }
+// ---- talking head: small nods / tilts / turns driven by the voice (Irav: "kalau ngomong kepalanya gerak dikit, jangan diam") ----
+function rotWorld(bone, axis, ang) { if (Math.abs(ang) < 1e-5) return; bone.updateWorldMatrix(true, false);
+  const qb = bone.getWorldQuaternion(new THREE.Quaternion()), qp = bone.parent.getWorldQuaternion(new THREE.Quaternion());
+  bone.quaternion.copy(qp.invert().multiply(new THREE.Quaternion().setFromAxisAngle(axis, ang).multiply(qb))); bone.updateWorldMatrix(false, true); }
+// word onsets: transcript words (audio/vo_words.json) + loudness rises the transcript missed (shouts like HIHUU)
+const VW = await (await fetch(EP2 ? 'audio2/ep2_words.json' : 'audio/vo_words.json')).json();
+const ONSETS = (() => { const o = VW.map((w) => w[0]); const e = VO.env, F = VO.fps;
+  for (let k = 2; k < e.length; k++) if (e[k] > 0.25 && e[k] - e[k - 2] > 0.18 && !o.some((x) => Math.abs(x - k / F) < 0.16)) o.push(k / F);
+  return o.sort((a, b) => a - b); })();
+// syllables inside each word: count vowel groups (Indonesian ~ 1 syllable per vowel group), spread over the word's duration
+const SYL = VW.flatMap(([a, b, txt]) => { const n = Math.max(1, (txt.toLowerCase().match(/[aiueo]+/g) || []).length), d = Math.max(0.08, b - a); return Array.from({ length: n }, (_, i) => a + d * i / n); });
+const hsh = (x) => { const v = Math.sin(x * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+function speakHead(C, t, amt = 1, seed = 0) {     // 1 word = 1 micro head move (nod / tilt / turn, different every word)
+  const { f, l } = basis(C); let nod = 0, tilt = 0, turn = 0;
+  for (let k = 0; k < ONSETS.length; k++) { const u = t - ONSETS[k]; if (u < 0) break; if (u > 0.6) continue;
+    const p = Math.sin(Math.min(1, u / 0.12) * Math.PI / 2) * Math.exp(-u / 0.25), r1 = hsh(k + seed * 7.3), r2 = hsh(k * 3.1 + seed), r3 = hsh(k * 5.7 + seed * 2.1);
+    nod += p * (0.03 + 0.06 * r1); tilt += p * (r2 - 0.5) * 0.12; turn += p * (r3 - 0.5) * 0.1; }
+  for (let k = 0; k < SYL.length; k++) { const u = t - SYL[k]; if (u < 0) break; if (u > 0.45) continue;       // syllable sub-pulses (~1/3 of a word move)
+    const p = Math.sin(Math.min(1, u / 0.1) * Math.PI / 2) * Math.exp(-u / 0.14); nod += p * 0.022; tilt += p * (hsh(k * 2.3 + seed) - 0.5) * 0.03; }
+  const e = Math.min(1, env(t) * 1.3);
+  if (!VW.some(([a, b]) => t >= a && t <= b + 0.05)) nod += 0.02 * e * Math.abs(Math.sin(Math.PI * 3.1 * t));   // shouts without transcript: chatter on the loudness
+  tilt += amt * 0.015 * Math.sin(t * 0.9 + seed); turn += 0.01 * e * Math.sin(t * 1.3 + seed);   // slow living drift
+  rotWorld(B(C, 'Head'), l, amt * nod); rotWorld(B(C, 'Head'), f, amt * tilt); rotWorld(B(C, 'Head'), V3(0, 1, 0), amt * turn);
+  rotWorld(B(C, 'Spine02'), l, amt * nod * 0.25);
+}
+const talk = (t, k = 1.25) => Math.min(1, env(t) * k) * (0.35 + 0.65 * Math.abs(Math.sin(Math.PI * 6.2 * t)));   // loudness x syllable chatter (~6 syllables/s) so the mouth visibly opens and closes
+function blobUnder(C, base = 0.006, k = 0.55) { C.root.updateMatrixWorld(true); const a = wpos(C, 'L_Foot'), b = wpos(C, 'R_Foot'), h = Math.max(0, (a.y + b.y) / 2 - base - 0.08);
+  C.blob.position.set((a.x + b.x) / 2, base, (a.z + b.z) / 2 + 0.02); const s = k * (1 - Math.min(0.6, h * 2.5)); C.blob.scale.set(s * 1.1, s * 0.75, 1); C.blob.material.opacity = 1 - Math.min(0.7, h * 3); }
+
+// ================= EP2 shared: scene registry, captions, speakers, camera, overlay FX, actor helpers =================
+const SCENES = [];
+const scn = (o) => { SCENES.push(o); return o; };
+const sceneAt = (t) => { let s = SCENES[0]; for (const x of SCENES) if (x.t0 <= t + 1e-6) s = x; return s; };     // no gaps: last scene that has started
+const segAt = (S, t) => { let s = S.segs[0]; for (const x of S.segs) if (x.t0 <= t + 1e-6) s = x; return s; };
+const OFF = { L: V3(300, 0, 0), B: V3(300 - 3.5 - 3.2, 0, 0), K: V3(330, 0, 0) };    // room origins
+
+// ---- who speaks when (caption pill + which mouth moves) ----
+const COL = { SATRIA: '#5fe0c8', BAPAK: '#ffb347', BUDI: '#c79bff' };
+const SPK = [[0, 8.3, 'SATRIA'], [6.2, 7.4, 'BAPAK'], [7.4, 72.4, 'SATRIA'], [72.4, 75.6, 'BUDI'], [75.6, 79.6, 'SATRIA'], [79.6, 82.0, 'BUDI'], [82.0, 91.6, 'SATRIA'], [91.6, 94.2, 'BUDI'],
+  [94.2, 108.0, 'SATRIA'], [108.0, 109.2, 'BUDI'], [109.2, 111.3, 'SATRIA'], [111.3, 114.1, 'BUDI'], [114.1, 120, 'SATRIA']];
+const spkAt = (t) => { let s = SPK[0]; for (const x of SPK) if (t >= x[0]) s = x; return s[2]; };    // later entries win (BAPAK overrides the first block)
+// ---- captions from the transcript (3 words per line, break on punctuation or a pause); Oswald caps, coloured speaker pill ----
+const CAPS = (() => { const caps = []; let cur = null;
+  for (let i = 0; i < VW.length; i++) { const [a, b, tx] = VW[i]; const prevEnd = i ? VW[i - 1][1] : 0;
+    if (!cur || cur.n >= 3 || a - prevEnd > 0.6 || /[.?!,]$/.test(cur.words[cur.words.length - 1])) { cur = { t0: a, words: [], n: 0, end: b }; caps.push(cur); }
+    cur.words.push(tx); cur.n++; cur.end = b; }
+  for (let i = 0; i < caps.length; i++) { const nx = caps[i + 1]; caps[i].text = caps[i].words.join(' ').toUpperCase().replace(/,$/, ''); caps[i].t1 = nx && nx.t0 - caps[i].end < 0.5 ? nx.t0 : caps[i].end + 0.35; }
+  for (const c of caps) { if (c.t0 > 6.2 && c.t0 < 7.2) { c.text = 'CARI SENDIRIIIII!!'; c.big = true; } if (c.text.startsWith('PAK!')) c.big = true; if (c.text.startsWith('LAH, BUDI') ) c.big = true; }
+  return caps; })();
+globalThis.CAPS = CAPS;
+
+// ---- camera: segment keys through camtrack.js, plus gentle shake (< 6 Hz only: 24 fps Nyquist) ----
+const shk = (t, a, f = 1) => V3(Math.sin(t * 17 * f) * a + Math.sin(t * 29 * f + 1) * a * 0.5, Math.sin(t * 13 * f + 2) * a + Math.sin(t * 31 * f) * a * 0.4, 0);   // sums of slow sines
+function camera(t, S) {
+  const sg = segAt(S, t); const keys = typeof sg.keys === 'function' ? (sg._k = sg._k || sg.keys()) : sg.keys;     // keys may be a function (evaluated once, after setup, so it can read actor positions)
+  const c = applyCamera(cam, keys, t);
+  if (Q.get('cam')) { const v = Q.get('cam').split(',').map(Number); cam.position.set(v[0], v[1], v[2]); cam.lookAt(v[3], v[4], v[5]); cam.fov = v[6] || 45; cam.updateProjectionMatrix(); }
+  const sa = sg.shake ? sg.shake(t) : 0; if (sa) { const o = shk(t, sa); cam.position.add(o); cam.rotateZ(o.y * 0.6); }
+  const d = cam.position.distanceTo(c.tgt);
+  WORLD.focus(c.tgt.x, c.tgt.z, 9);
+  dof.uniforms.focus.value = d; const dv = typeof sg.dof === 'function' ? sg.dof(t) : sg.dof; dof.uniforms.aperture.value = Q.get('cam') ? 0 : Math.min(0.003, dv ?? (d < 3.2 ? 0.003 : 0.0012)); if (sg.focus) dof.uniforms.focus.value = sg.focus(t, d);
+  return c;
+}
+// ---- lighting mode: kampung afternoon vs warm interiors ----
+const HEMI = []; scene.traverse((o) => { if (o.isHemisphereLight) HEMI.push([o, o.intensity]); });
+const SUN0 = WORLD.sun.intensity;
+function lighting(indoor) { WORLD.sun.intensity = SUN0 * (indoor ? 0.4 : 1.15); for (const [h, i] of HEMI) h.intensity = i * (indoor ? 0.55 : 0.85); }   // more key/fill contrast: shapes and body highlights read better
+
+// ---- small utils ----
+const lerp = (a, b, u) => a + (b - a) * u, mix3 = (a, b, u) => a.clone().lerp(b, u);
+const eio = (a, b, t) => { const x = ss(a, b, t); return x; };
+const pulse = (a, b, t) => ss(a, a + 0.12, t) * (1 - ss(b - 0.12, b, t));
+const blinkAt = (t, seed = 0) => (((t + seed * 1.7) % 3.1) < 0.14 ? 1 : 0);
+const yawFrom = (from, to) => Math.atan2(to.x - from.x, to.z - from.z);
+const PROPS = []; const prop = (m, parent = scene) => { parent.add(m); m.visible = false; PROPS.push(m); return m; };
+const hideAll = () => { for (const m of PROPS) m.visible = false; for (const C of CAST) { resetStretch(C); C.root.visible = C.blob.visible = false; } if (CAT) CAT.root.visible = false; if (VARIO) VARIO.root.visible = false; FISH.root.visible = false; hideFx(); };
+function place(C, P, yaw = 0) { resetPose(C); C.root.visible = C.blob.visible = true; C.root.position.copy(P); if (P.y === 0 && P.x < 100 && typeof gYs === 'function') C.root.position.y = gYs(P.x, P.z); /* kampung: stand ON raised porches/terraces, not inside them */ C.root.rotation.set(0, yaw, 0); C.root.updateMatrixWorld(true); return C; }
+const play = (C, name, t, o = {}) => clipPose(C, MOTIONS, name, t, o);        // Mawar motion library clip on any character
+// speaking: mouth opens with the VO of THIS speaker, head makes a micro move per word (speakHead); `face` = any setFace() fields
+const talking = (t, who) => spkAt(t) === who && (VW.some(([a, b]) => t >= a - 0.02 && t <= b + 0.08) || env(t) > 0.15);
+function say(C, t, who, face = {}) { const on = talking(t, who); C.setFace({ ...face, open: on ? Math.min(0.95, talk(t, 1.2)) : (face.open || 0), blink: face.blink ?? blinkAt(t, face.seed || 0) });
+  if (on) speakHead(C, t, face.headAmt ?? 1, face.seed || 0); return on; }
+
+// ================= OVERLAY FX (2D, drawn over the 3D frame in screen space) =================
+const out = document.createElement('canvas'); out.width = W; out.height = H; const og = out.getContext('2d');
+const toScreen = (v) => { const p = v.clone().project(cam); return [(p.x * 0.5 + 0.5) * W, (-p.y * 0.5 + 0.5) * H, p.z]; };
+const OVER = [];                                           // per-frame overlay draw calls registered by scenes
+const overlay = (fn) => OVER.push(fn);
+const outBounce = (x) => { const u = cl(x); return u < 1 ? Math.max(0, 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2)) : 1; };   // never negative (canvas arc() throws on a negative radius)
+function popSign(txt, x, y, size, t, t0, { col = '#fff', bg = '#ff4d6d', life = 9 } = {}) {      // "?" / "!" bubble that pops up with overshoot
+  const u = t - t0; if (u < 0 || u > life) return; const s = outBounce(u / 0.28) * (1 - ss(life - 0.4, life, u)), k = size * s;
+  og.save(); og.translate(x, y - 0.1 * size * Math.sin(u * 3)); og.rotate(Math.sin(u * 4) * 0.06); og.shadowColor = 'rgba(0,0,0,.4)'; og.shadowBlur = k * 0.15; og.shadowOffsetY = k * 0.05;
+  og.fillStyle = bg; og.beginPath(); og.arc(0, 0, k * 0.5, 0, 7); og.fill(); og.shadowColor = 'transparent'; og.fillStyle = col; og.font = `900 ${k * 0.78}px M`; og.textAlign = 'center'; og.textBaseline = 'middle'; og.fillText(txt, 0, k * 0.04); og.restore(); }
+function waveText(txt, t, t0, t1, from, to, size, col = '#ffe14d') {         // sound-wave text flying from `from` to `to` (px), letters undulate
+  const u = (t - t0) / (t1 - t0); if (u < 0 || u > 1.15) return; const k = ss(0, 1, u), a = 1 - ss(0.9, 1.15, u);
+  og.save(); og.globalAlpha = a; og.font = `900 ${size}px O`; og.textBaseline = 'middle'; const ws = [...txt].map((c) => og.measureText(c).width), tw = ws.reduce((a, b) => a + b, 0);
+  let x = lerp(from[0], to[0], k) - tw / 2; const y0 = lerp(from[1], to[1], k);
+  [...txt].forEach((c, i) => { og.save(); og.translate(x + ws[i] / 2, y0 + Math.sin(t * 9 - i * 0.9) * size * 0.16); og.rotate(Math.sin(t * 7 + i) * 0.08);
+    og.lineWidth = size * 0.14; og.strokeStyle = '#2a1a3a'; og.lineJoin = 'round'; og.strokeText(c, 0, 0); og.fillStyle = col; og.textAlign = 'center'; og.fillText(c, 0, 0); og.restore(); x += ws[i]; }); og.restore(); }
+function fadeBlack(a) { if (a <= 0) return; og.save(); og.fillStyle = `rgba(0,0,0,${cl(a)})`; og.fillRect(0, 0, W, H); og.restore(); }
+
+// ---- world-space FX sprites (time-determined, render-order safe): wind trail spiral, dust ----
+const fxTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 4, 64, 64, 62);
+  gr.addColorStop(0, 'rgba(255,255,255,0.95)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; return tx; })();
+const FXS = Array.from({ length: 80 }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: fxTex, color: '#ffffff', transparent: true, depthWrite: false, opacity: 0, fog: false })); s.visible = false; scene.add(s); return s; });
+let fxN = 0; const hideFx = () => { for (const s of FXS) s.visible = false; fxN = 0; };
+const fxSprite = (pos, size, op, col = '#ffffff') => { const s = FXS[fxN++ % FXS.length]; s.position.copy(pos); s.scale.setScalar(size); s.material.opacity = op; s.material.color.set(col); s.visible = op > 0.01; return s; };
+// white wind spiral from `a` to `b` between t0..t1 (Satria teleports): ribbons winding around the path
+function windTrail(t, t0, t1, a, b, { r = 0.32, turns = 2.4, n = 22, size = 0.2 } = {}) { const u = (t - t0) / (t1 - t0); if (u < -0.05 || u > 1.5) return;
+  const dir = b.clone().sub(a), len = dir.length(); dir.normalize(); const side = V3().crossVectors(dir, V3(0, 1, 0)).normalize(), up = V3().crossVectors(side, dir).normalize();
+  for (let i = 0; i < n; i++) { const p = i / (n - 1), head = cl(u * 1.25), vis = ss(0, 0.12, head - p * 0.85) * (1 - ss(0.5, 1.0, u - p * 0.5)); if (vis <= 0.01) continue;
+    const ang = p * Math.PI * 2 * turns + u * 9; const rr = r * (0.35 + 0.65 * Math.sin(Math.PI * p));
+    fxSprite(a.clone().addScaledVector(dir, len * p).addScaledVector(side, Math.cos(ang) * rr).addScaledVector(up, Math.sin(ang) * rr), size * (0.7 + 0.6 * Math.sin(Math.PI * p)), 0.75 * vis, '#f4f8ff'); } }
+function dustPuff(t, t0, pos, { n = 8, spread = 0.5, size = 0.35, col = '#d8c3a0' } = {}) { const u = t - t0; if (u < 0 || u > 1.4) return;
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + hsh(i), k = 1 - Math.exp(-u * 3); fxSprite(pos.clone().add(V3(Math.cos(a) * spread * k, 0.05 + 0.3 * k + 0.1 * hsh(i * 3), Math.sin(a) * spread * k)), size * (0.4 + k), 0.55 * (1 - ss(0.2, 1.4, u)), col); } }
+
+// ================= second view: the thought bubble / flashback is a real second camera render clipped into the frame =================
+// draws a render of `renderFn()` (sets camera + poses, renders raw) into a circle at (cx, cy) radius r (px), with a bubble rim + tail dots
+function bubbleView(renderFn, cx, cy, r, { tail = null, rim = '#fff', full = 0 } = {}) {
+  r = Math.max(r, 2); if (r < 3) return;                                   // pop-in starts at radius 0
+  const save = { pos: cam.position.clone(), q: cam.quaternion.clone(), fov: cam.fov, aspect: cam.aspect, bg: scene.background };
+  renderFn(); renderer.render(scene, cam);
+  og.save(); og.shadowColor = 'rgba(0,0,0,.35)'; og.shadowBlur = r * 0.1; og.beginPath(); og.arc(cx, cy, r, 0, 7); og.fillStyle = '#fff'; og.fill(); og.restore();
+  og.save(); og.beginPath(); og.arc(cx, cy, r * 0.96, 0, 7); og.clip();
+  const ar = W / H, ph = r * 2 / ar > r * 2 ? r * 2 : r * 2;                      // crop the centre square of the 9:16 render
+  og.drawImage(renderer.domElement, 0, lerp((H - W) / 2, 0, full), W, lerp(W, H, full), lerp(cx - r, 0, full), lerp(cy - r, 0, full), lerp(r * 2, W, full), lerp(r * 2, H, full)); og.restore();
+  og.save(); og.lineWidth = r * 0.05; og.strokeStyle = rim; og.beginPath(); og.arc(cx, cy, r * 0.97, 0, 7); og.stroke(); og.restore();
+  if (tail) for (let i = 0; i < 3; i++) { const k = 0.28 + i * 0.3, rr = r * (0.13 - i * 0.035); og.save(); og.fillStyle = '#fff'; og.shadowColor = 'rgba(0,0,0,.3)'; og.shadowBlur = rr * 0.5; og.beginPath(); og.arc(lerp(cx, tail[0], k + i * 0.1), lerp(cy + r, tail[1], k + i * 0.1), rr, 0, 7); og.fill(); og.restore(); }
+  cam.position.copy(save.pos); cam.quaternion.copy(save.q); cam.fov = save.fov; cam.updateProjectionMatrix(); }
+
+// ================= captions + watermark =================
+function watermark() { const fs = 30 * W / 720, x = 24 * W / 720, y = 50 * W / 720;
+  og.save(); og.font = `900 ${fs}px M`; og.textAlign = 'left'; og.textBaseline = 'alphabetic'; og.shadowColor = 'rgba(0,0,0,.45)'; og.shadowBlur = fs * 0.25; og.shadowOffsetY = fs * 0.05;
+  og.fillStyle = 'rgba(255,255,255,.92)'; og.fillText('Gaje', x, y); const wG = og.measureText('Gaje').width; og.fillStyle = '#ffa630'; og.fillText('Lu', x + wG, y); og.restore(); }
+function pill(cx, cy, text, fs, col) { og.font = `700 ${fs}px O`; const tw = og.measureText(text).width, padX = fs * 0.55, h = fs * 1.45, w = tw + padX * 2, r = h / 2;
+  og.save(); og.shadowColor = 'rgba(0,0,0,.35)'; og.shadowBlur = fs * 0.3; og.shadowOffsetY = fs * 0.08; og.fillStyle = col; og.beginPath(); og.roundRect(cx - w / 2, cy - h / 2, w, h, r); og.fill(); og.restore();
+  og.save(); og.font = `700 ${fs}px O`; og.fillStyle = '#141414'; og.textAlign = 'center'; og.textBaseline = 'middle'; og.fillText(text, cx, cy + fs * 0.04); og.restore(); }
+function caption(t) { watermark(); if (Q.get('captions') === '0') return;
+  const c = [...CAPS].reverse().find((x) => t >= x.t0 && t < x.t1); if (!c || !c.text) return;
+  const who = spkAt(c.t0 + 0.05), big = c.big, u = t - c.t0;                                    // speaker locked to the caption line (anti-glitch rule 6)
+  const size = (big ? 74 : (c.text.length > 16 ? 44 : 52)) * (W / 720) * (1 + 0.1 * Math.max(0, 1 - u / 0.1)), cy = H * (big ? 0.27 : 0.76);
+  og.save(); og.translate(W / 2, cy); og.font = `700 ${size}px O`; og.textAlign = 'center'; og.textBaseline = 'middle'; og.shadowColor = 'rgba(0,0,0,.55)'; og.shadowBlur = size * 0.25; og.shadowOffsetY = size * 0.06;
+  og.fillStyle = big ? '#ffe14d' : COL[who]; og.fillText(c.text, 0, 0); og.restore();
+  { const fs = 24 * W / 720; pill(W / 2, cy - size * 0.62 - fs * 1.25, who, fs, COL[who]); } }
+
+// ---- shared acting bits ----
+const upV = V3(0, 1, 0);
+function scratchHead(C, P, t, k = 1) {                // hand on top of the head, rubbing back and forth (k = 0..1 blend in)
+  if (k <= 0.001) return; const tgt = at(C, 'Head', 0.0, S_(P) * 0.07 + Math.sin(t * 13) * 0.03, 0.13); const cur = wpos(C, P + 'Hand');
+  armPalm(C, P, cur.lerp(tgt, k), -0.1, S_(P) * 0.7, -0.1); }
+function tiltHead(C, roll = 0, nod = 0, turn = 0) { const { f, l } = basis(C); rotWorld(B(C, 'Head'), f, roll); rotWorld(B(C, 'Head'), l, nod); rotWorld(B(C, 'Head'), upV, turn); }
+function shrug(C, k) { if (k <= 0.001) return; for (const P of ['L_', 'R_']) { const sh = wpos(C, P + 'Upperarm'); armPalm(C, P, at(C, P + 'Upperarm', 0.1, S_(P) * C.armL * 0.55, -C.armL * (0.75 - 0.25 * k) + 0.18 * k), 0.0, S_(P) * 0.5, -0.4); }
+  rotWorld(B(C, 'Spine02'), basis(C).l, -0.05 * k); }
+const FIST = (C, P, k) => {};                      // (reserved) finger curl is a no-op on donor-rigged hands
+
+const RESETS = [];                                                // per-frame resets for props whose pose is a function of t inside one scene
+const lerpYaw = (a, b, u) => { const d = ((b - a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; return a + d * u; };
+// walk from `from` to `to` between t0..t1 (clip 'walk'), turning smoothly from yaw0 into the travel direction and into yaw1 at the end; idles outside the window
+function walkTo(C, from, to, t0, t1, t, { yaw0 = null, yaw1 = null, rate = 1.15 } = {}) {
+  const lin = cl((t - t0) / (t1 - t0)), u = lin * lin * (3 - 2 * lin) * 0.3 + lin * 0.7, P = from.clone().lerp(to, u), travel = yawFrom(from, to);
+  let yaw = yaw0 === null ? travel : lerpYaw(yaw0, travel, ss(t0, t0 + 0.3, t)); if (yaw1 !== null) yaw = lerpYaw(yaw, yaw1, ss(t1 - 0.35, t1, t));
+  place(C, P, yaw); const moving = t > t0 && t < t1;
+  if (moving) play(C, 'walk', (t - t0) * rate + 0.3); else play(C, 'standing_relax', t * 0.8);
+  return { u, moving, P, yaw }; }
+const C_UP = (C, k) => C.armL * (0.15 + 0.7 * k);
+
+// ---- kampung anchors (probed): Satria's house faces -z, doorway at (-7.8, -13.6), gate z = -15.5, Gang Mawar z = -16.8; Budi's house faces +x, door at (-9.4, -28.7) ----
+const SH = { door: V3(-7.84, 0, -13.58), gate: V3(-7.84, 0, -15.53), terraceCat: V3(-6.7, 0, -14.7), street: V3(-7.8, 0, -16.9) };
+const BH = { door: V3(-9.42, 0, -28.7), porch: V3(-7.7, 0, -28.7), stop: V3(-4.6, 0, -28.7), fish: V3(-9.0, 1.8, -28.7) };
+
+const KFR = () => wp(KT, V3(KT.anchors.fridge.x - 0.05, 0, KT.anchors.fridge.z + 0.95));   // where Satria stands at the fridge (scenes 05/06)
+
+// ================= Budi's house dialogue set (scenes 10-17) =================
+const DLG = { sat: V3(-3.75, 0, -26.5), bud: V3(-5.65, 0, -26.5) };   // on the GRASS just outside the gap in Budi's picket fence (gap z -27.7..-24.7 at x = -6.45)   // both on the GRASS east of the picket fence (x = -6.5): no fence between cameras and actors
+const SATH = () => DLG.sat.clone().add(V3(0, 1.0, 0)), BUDH = () => DLG.bud.clone().add(V3(0, 1.0, 0));
+const sideV = (from, to) => V3().crossVectors(upV, to.clone().sub(from).setY(0).normalize()).normalize();
+// camera helper: key at time t looking at `tgt` from `dist` away on the line (from -> tgt) rotated by `ang` (rad) and `dy` higher
+const CAMK = 1.3;                                    // Irav: the cameras at Budi's house were too close -> every dialogue camera stands 30% further back
+const camKey = (t, tgt, from, dist, { ang = 0, dy = 0.38, fov = 34, ease = 'flow', ty = 0 } = {}) => { dist *= CAMK; const d = from.clone().sub(tgt).setY(0).normalize().applyAxisAngle(upV, ang), p = tgt.clone().addScaledVector(d, dist); return { t, pos: [p.x, tgt.y + dy, p.z], tgt: [tgt.x, tgt.y + ty, tgt.z], fov, ease }; };
+// Budi's iced tea glass (R palm)
+const TEA = (() => { const g = new THREE.Group(), glass = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.042, 0.16, 16, 1, true), new THREE.MeshStandardMaterial({ color: '#dff3fa', transparent: true, opacity: 0.35, roughness: 0.1, side: THREE.DoubleSide }));
+  const tea = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.04, 0.12, 16), new THREE.MeshStandardMaterial({ color: '#b2561e', roughness: 0.35 })); tea.position.y = -0.015;
+  const straw = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.2, 6), new THREE.MeshStandardMaterial({ color: '#ff4d6d' })); straw.position.set(0.012, 0.07, 0); straw.rotation.z = -0.12; g.add(glass, tea, straw);
+  for (const [x, y, z] of [[0.012, 0.03, 0.01], [-0.015, 0.0, -0.01], [0.0, 0.05, -0.015]]) { const ice = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.026, 0.026), new THREE.MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: 0.7 })); ice.position.set(x, y, z); ice.rotation.set(x * 40, y * 20, 0); g.add(ice); }
+  g.traverse((o) => { o.castShadow = false; }); return prop(g, scene); })();   // world-space prop: NOT parented to the hand bone, so it never tilts with the wrist or sinks into the hand (see placeTea)
+const TEAJ = V3();                                   // tiny positional jiggle a scene may add (no rotation: the tea always stays upright)
+const TEA_ON_PALM = 0.085;                           // glass centre above the palm centre: the glass sits ON the palm, bottom touching
+function placeTea() { if (!TEA.visible) return; budi.root.updateMatrixWorld(true); const p = budi.bones.R_Palm.getWorldPosition(V3()); TEA.position.copy(p).add(V3(0, TEA_ON_PALM, 0)).add(TEAJ); TEA.rotation.set(0, 0, 0); }
+function budiBase(P, yaw, t, { lean: ln = -0.12 } = {}) { place(budi, P, yaw); play(budi, 'standing_relax', t * 0.8); budi.root.updateMatrixWorld(true); lean(budi, ln, 0); budi.root.updateMatrixWorld(true); }
+function holdGlass(k = 1, sip = 0) {            // right hand carries the glass at the belly; sip lifts it to the mouth
+  TEA.visible = true; const palm = at(budi, 'Hip', 0.28, -0.12, 0.2 + 0.28 * sip); armPalm(budi, 'R_', palm, 0.1, -0.4, -0.2); }
+function budiFace(t, o = {}) { const sp = talking(t, 'BUDI'); budi.setFace({ open: sp ? Math.min(0.9, talk(t, 1.2)) : 0, blink: blinkAt(t, 11), ...o }); if (sp) speakHead(budi, t, 0.9, 11); }
+function satTalk(t, o = {}) { const sp = talking(t, 'SATRIA'); const oo = { ...o }; if (oo.open === undefined) delete oo.open; sat.setFace({ open: sp ? Math.min(0.95, talk(t, 1.25)) : 0, blink: blinkAt(t, 12), ...oo, ...(sp ? { open: Math.min(0.95, talk(t, 1.25)) } : {}) }); if (sp) speakHead(sat, t, 1.0, 12); return sp; }
+const camPlace = (obj, right, up, fwd) => { cam.updateMatrixWorld(true); obj.position.copy(cam.localToWorld(V3(right, up, -fwd))); };
+
+// after the rescue attempt (scenes 15-17) Satria stands right at Budi (0.75 m), Budi stepped back 0.35 m
+const SAT2 = () => DLG.bud.clone().add(V3(0.75, 1.0, 0)), BUD2 = () => DLG.bud.clone().add(V3(-0.35, 1.0, 0));
+// side camera (looks along +z / -z): both characters in profile, faces to the sides of the frame
+const camSide = (t, tgt, dist, { side = -1, dy = 0.1, fov = 30, ease = 'flow', dx = 0 } = {}) => (dist *= CAMK, { t, pos: [tgt.x + dx, tgt.y + dy, tgt.z + side * dist], tgt: [tgt.x + dx, tgt.y, tgt.z], fov, ease });   // dx > 0 aims ahead of a character facing +x (Budi), dx < 0 ahead of Satria (faces -x)
+
+// ================= Satria's Honda Vario (shared: parked in scenes 07-09, ridden in 09, parked at Budi's in 10-17) =================
+const S9 = { sx: V3(), seatL: V3(), gripL: V3(), gripR: V3(), boardY: 0.12, L: 1, H: 1, measured: false };
+const VP0 = V3(-7.4, 0, -16.4);
+const PATH = new THREE.CatmullRomCurve3([V3(-7.4, 0, -16.4), V3(-5.0, 0, -16.85), V3(-2.6, 0, -17.2), V3(-1.5, 0, -19.0), V3(-1.45, 0, -24.0), V3(-1.4, 0, -27.0), V3(-1.8, 0, -28.6), V3(-2.6, 0, -29.3)], false, 'centripetal');
+const PL = PATH.getLength(), RIDE0 = 63.25, RIDE1 = 66.65;
+const prof = (x, a = 0.1, b = 0.1) => { x = cl(x); const N = 1 - (a + b) / 2; if (x < a) return x * x / (2 * a) / N; if (x <= 1 - b) return (x - a / 2) / N; const y = 1 - x; return 1 - y * y / (2 * b) / N; };
+const rideP = (t) => PATH.getPointAt(prof((t - RIDE0) / (RIDE1 - RIDE0))), rideTan = (t) => PATH.getTangentAt(Math.min(0.999, Math.max(0.001, prof((t - RIDE0) / (RIDE1 - RIDE0)))));
+function measureVario() { if (S9.measured) return; S9.measured = true; const inn = VARIO.inner; VARIO.root.position.set(0, 0, 0); VARIO.root.rotation.set(0, 0, 0); inn.rotation.set(0, 0, 0); inn.position.set(0, 0, 0); VARIO.root.updateMatrixWorld(true);
+  const collect = () => { VARIO.root.updateMatrixWorld(true); const pts = []; VARIO.root.traverse((o) => { if (o.isMesh) { const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i += 2) pts.push(V3(p.getX(i), p.getY(i), p.getZ(i)).applyMatrix4(o.matrixWorld)); } }); return pts; };
+  let pts = collect(), bb = new THREE.Box3().setFromPoints(pts);
+  const top = pts.filter((p) => p.y > bb.max.y - 0.12 * (bb.max.y - bb.min.y)), cx = (bb.min.x + bb.max.x) / 2, mx = top.reduce((a, p) => a + p.x, 0) / top.length;   // mirrors / handlebar are the highest points: they are the FRONT
+  S9.flip = mx < cx; if (S9.flip) inn.rotation.y = Math.PI; pts = collect(); bb = new THREE.Box3().setFromPoints(pts); inn.position.y = -bb.min.y; inn.position.x = -(bb.min.x + bb.max.x) / 2; pts = collect(); bb = new THREE.Box3().setFromPoints(pts);
+  S9.bb = bb; S9.L = bb.max.x - bb.min.x; S9.H = bb.max.y; const front = pts.filter((p) => p.x > bb.max.x - 0.28 * S9.L && p.y > 0.62 * S9.H && p.y < 0.95 * S9.H);
+  let zl = 0.2, zr = -0.2, gx = bb.max.x - 0.12 * S9.L; for (const p of front) { zl = Math.max(zl, Math.min(0.34, p.z)); zr = Math.min(zr, Math.max(-0.34, p.z)); }
+  S9.gripL = V3(gx, 0.8 * S9.H, zl * 0.85); S9.gripR = V3(gx, 0.8 * S9.H, zr * 0.85);
+  const rc = new THREE.Raycaster(); const seatX = bb.min.x + 0.34 * S9.L; rc.set(V3(seatX, 3, 0), V3(0, -1, 0)); const h = rc.intersectObject(VARIO.root, true)[0]; S9.seatL = V3(seatX, h ? h.point.y : 0.62 * S9.H, 0);
+  S9.boardY = 0.22 * S9.H; S9.boardX = bb.min.x + 0.66 * S9.L; }
+function bikeAt(P, tan, roll = 0, pitch = 0) { measureVario(); VARIO.root.visible = true; VARIO.root.position.copy(P); VARIO.root.rotation.set(0, Math.atan2(-tan.z, tan.x), 0); VARIO.root.rotateX(roll); VARIO.root.rotateZ(pitch); VARIO.root.updateMatrixWorld(true); }
+function riderOn(C, ta = 0) {                                                       // seated on the Vario, both hands on the grips, feet on the board
+  const w = (v) => VARIO.root.localToWorld(v.clone()), seat = w(S9.seatL); const fwd = VARIO.root.localToWorld(V3(1, 0, 0)).sub(VARIO.root.position).normalize(); const yaw = Math.atan2(fwd.x, fwd.z);
+  place(C, V3(seat.x, seat.y - C.hipY + 0.02, seat.z), yaw); C.root.updateMatrixWorld(true);
+  const side = V3().crossVectors(upV, fwd).normalize();
+  lean(C, 0.12 + ta, 0);
+  for (const [P, g] of [['L_', S9.gripL], ['R_', S9.gripR]]) armPalm(C, P, w(g), -0.2, S_(P) * 0.5, -0.4);
+  for (const [P, z] of [['L_', 0.2], ['R_', -0.2]]) { const f = w(V3(S9.boardX, S9.boardY + 0.02, z)); const th = wpos(C, P + 'Thigh'); ik(B(C, P + 'Thigh'), B(C, P + 'Calf'), B(C, P + 'Foot'), f.add(V3(0, C.footY, 0)), th.clone().addScaledVector(fwd, 0.6).add(V3(0, 0.1, 0))); }
+  C.root.updateMatrixWorld(true); }
+function speedLines(t, k) { if (k <= 0.01) return; overlay(() => { og.save(); og.strokeStyle = 'rgba(255,255,255,.55)'; og.lineCap = 'round';
+  for (let i = 0; i < 26; i++) { const r = hsh(i * 3.7 + Math.floor(t * 12)), y = (hsh(i * 1.3 + 9) * H), x0 = (r < 0.5 ? 0 : 0.7) * W + hsh(i + Math.floor(t * 12) * 0.31) * 0.3 * W, len = (0.12 + 0.2 * hsh(i * 5.1)) * W * k; og.lineWidth = (2 + 3 * hsh(i * 2.2)) * W / 720; og.globalAlpha = 0.7 * k; og.beginPath(); og.moveTo(x0, y); og.lineTo(x0 + len, y); og.stroke(); } og.restore(); }); }
+const parkVario = () => { const P = PATH.getPointAt(1), tn = PATH.getTangentAt(0.999); bikeAt(P, tn); };
+const parkHome = () => bikeAt(VP0, V3(1, 0, 0));                       // parked outside Satria's gate
+
+// ---- ground height under a point (hero-house porches are raised ~0.3 m); cached, smoothed so a step down is a short ramp, not a pop ----
+const GY = new Map(), _gr = new THREE.Raycaster();
+function gY(x, z) { const k = Math.round(x * 20) + ',' + Math.round(z * 20); if (GY.has(k)) return GY.get(k);
+  _gr.set(V3(x, 0.9, z), V3(0, -1, 0)); _gr.far = 1.2; const hs = _gr.intersectObjects([HERO.budi.group, HERO.satria.group], true); const y = hs.length && hs[0].point.y < 0.6 ? hs[0].point.y : 0; GY.set(k, y); return y; }
+const gYs = (x, z) => (gY(x, z) * 2 + gY(x + 0.15, z) + gY(x - 0.15, z) + gY(x, z + 0.15) + gY(x, z - 0.15)) / 6;
+// walk a polyline (constant speed, eased start/stop), facing along the path, feet on the ground (gYs)
+function pathWalk(C, pts, t0, t1, t, { yaw1 = null, rate = 1.15, ground = true } = {}) {
+  const L = []; let tot = 0; for (let i = 1; i < pts.length; i++) { const d = pts[i].distanceTo(pts[i - 1]); L.push(d); tot += d; }
+  const lin = cl((t - t0) / (t1 - t0)), u = (lin * lin * (3 - 2 * lin) * 0.3 + lin * 0.7) * tot; let s = u, i = 0; while (i < L.length - 1 && s > L[i]) { s -= L[i]; i++; }
+  const P = pts[i].clone().lerp(pts[i + 1], Math.min(1, s / L[i])), dir = pts[i + 1].clone().sub(pts[i]); let yaw = Math.atan2(dir.x, dir.z);
+  const nx = pts[Math.min(pts.length - 1, i + 2)].clone().sub(pts[i + 1]); if (nx.lengthSq() > 1e-6) yaw = lerpYaw(yaw, Math.atan2(nx.x, nx.z), ss(L[i] - 0.35, L[i], s));
+  if (yaw1 !== null) yaw = lerpYaw(yaw, yaw1, ss(t1 - 0.35, t1, t));
+  place(C, P, yaw); if (ground) { C.root.position.y = gYs(P.x, P.z); C.root.updateMatrixWorld(true); }
+  const moving = t > t0 && t < t1; if (moving) play(C, 'walk', (t - t0) * rate + 0.3); else play(C, 'standing_relax', t * 0.8); return { P, moving, yaw }; }
+RESETS.push(() => { LV.setFrontDoor(0); });
+
+// over-the-shoulder: camera behind the LISTENER's shoulder (+z side, away from the pointing / glass arms), looking at the SPEAKER -> both stay in frame
+const camOTS = (t, spk, lis, { back = 0.7, side = 0.38, dy = 0.2, fov = 34, ease = 'flow', ty = -0.04 } = {}) => { back = back * 1.8 + 0.4; side = side * 2.2; dy += 0.15; const d = lis.clone().sub(spk).setY(0).normalize(),
+  p = lis.clone().addScaledVector(d, back).add(V3(0, dy, side)); return { t, pos: p.toArray(), tgt: [spk.x, spk.y + ty, spk.z], fov, ease }; };
+
+// ================= SCENE 01 - THE MISSING FISH (0.00 - 2.70) =================
+// Satria in the bedroom, over-the-shoulder at the aquarium; a black fish silhouette blinks twice and vanishes, a big "?" pops, he scratches his head.
+// Camera: slow dolly-in, OTS.  SFX: aquarium bubbles, mysterious pop, subtle comedic confusion.
+scn({ id: 's01', t0: 0, t1: 2.7, indoor: true,
+  sfx: [[0.0, 2.7, 'aquarium bubbles ambience, soft water filter hum'], [0.95, 0.4, 'mysterious soft pop'], [1.55, 0.4, 'mysterious soft pop'], [1.9, 0.5, 'comedic confusion wobble sound']],
+  segs: [{ t0: 0, t1: 2.7, shake: (t) => 0.006 * pulse(1.0, 1.5, t), keys: [          // hook: 1 s settle, then a decisive push-in (closer, not in his face), then a slow arc
+    { t: 0.0, pos: [OFF.B.x + 2.75, 1.62, 1.95], tgt: [OFF.B.x + 1.5, 1.25, -1.8], fov: 50, ease: 'inout' },
+    { t: 1.0, pos: [OFF.B.x + 2.62, 1.6, 1.75], tgt: [OFF.B.x + 1.48, 1.24, -1.8], fov: 49, ease: 'inout' },
+    { t: 1.55, pos: [OFF.B.x + 2.15, 1.46, 0.62], tgt: [OFF.B.x + 1.38, 1.15, -1.6], fov: 44, ease: 'flow' },
+    { t: 2.7, pos: [OFF.B.x + 1.92, 1.42, 0.42], tgt: [OFF.B.x + 1.45, 1.12, -1.7], fov: 42, ease: 'hold' }] }],
+  perform(t) {
+    const tank = BD.anchors.tankFront, P = wp(BD, V3(tank.x - 0.28, 0, -0.78));
+    place(sat, P, Math.PI);                                                       // faces -z, the aquarium
+    play(sat, 'standing_relax', t * 0.8);
+    const scratch = ss(1.95, 2.25, t); if (scratch > 0) play(sat, 'scratch', (t - 1.95) * 1.0 + 0.1, { weight: scratch });
+    sat.root.updateMatrixWorld(true);
+    lean(sat, 0.28 * ss(0.1, 0.8, t) * (1 - 0.6 * scratch), 0);
+    const aq = BD.group.localToWorld(V3(BD.anchors.tank.x, 1.2, BD.anchors.tank.z));
+    look(sat, aq.clone().sub(wpos(sat, 'Head')).setY(0.0).normalize().multiplyScalar(0.8).add(V3(0, -0.25 * (1 - scratch), 0)).add(V3(0, 0, 0)), 1);
+    say(sat, t, 'SATRIA', { expr: t < 1.9 ? 'confused' : 'bored', look: [0.2, -0.1], seed: 1 });
+    blobUnder(sat);
+    // the fish silhouette: blinks twice (0.95-1.2, 1.5-1.75) then is gone
+    BD.fish.visible = (t > 0.55 && t < 1.2) || (t > 1.5 && t < 1.78); BD.fish.material.opacity = 0.9 * (BD.fish.visible ? 1 : 0);
+    BD.fish.position.x = Math.sin(t * 2.2) * 0.25; BD.fish.position.y = BD.tankInfo.ty + 0.38 + Math.sin(t * 3.1) * 0.05;
+    // big "?" pops above the tank at 0.7 s
+    overlay(() => { const [x, y] = toScreen(BD.group.localToWorld(V3(BD.anchors.tank.x, 2.0, BD.anchors.tank.z + 0.1))); popSign('?', x, Math.max(y, 0.2 * H), 150 * W / 720, t, 0.7, { life: 2.0 }); });
+  },
+});
+
+// ================= SCENE 02 - CALLING FATHER (2.70 - 8.30) =================
+// TV room, wide: Bapak on the sofa with the remote. Giant wavy "PAAAAK!" flies in from the doorway; Bapak only moves his eyes. Hard cut -> extreme close-up, quick zoom:
+// "Golek ono dewe!", frowns, tilts, points outside, then goes back to the TV.  SFX: TV ambience, exaggerated shout, comedic impact at the zoom.
+let REMOTE = null;
+const S2 = { seat: null, head: V3(), door: null };
+const bapakAt = (t) => {
+  place(wowo, S2.seat, Math.PI); play(wowo, 'sit', 99, { loop: false });
+  wowo.root.updateMatrixWorld(true);
+  const f = basis(wowo);
+  const turnBack = ss(7.35, 7.9, t);                                             // after his line he faces the TV again
+  const point = pulse(6.5, 7.45, t) * (1 - turnBack);
+  if (point > 0.01) { const door = S2.door.clone(); const sh = wpos(wowo, 'L_Upperarm'); armPalm(wowo, 'L_', sh.clone().add(door.clone().sub(sh).setLength(wowo.armL * 0.95)).lerp(at(wowo, 'Hip', 0.3, 0.2, 0.0), 1 - point), 0, 0.4, -0.3); }
+  else armPalm(wowo, 'L_', at(wowo, 'Hip', 0.28, 0.22, -0.02), 0.2, 0.5, -0.2);
+  armPalm(wowo, 'R_', at(wowo, 'Hip', 0.38, -0.15, 0.12 + 0.01 * Math.sin(t * 2)), 0.2, -0.5, -0.2);   // remote hand resting on the belly
+  const glance = ss(4.85, 5.1, t) * (1 - ss(5.7, 6.0, t));                         // eyes only: toward the doorway
+  const yaw = 0.35 * ss(6.15, 6.45, t) * (1 - turnBack) - 0.06 * glance;
+  look(wowo, V3(1, 0, 0).multiplyScalar(0).add(f.l.clone().multiplyScalar(0.4 * ss(6.15, 6.45, t) * (1 - turnBack) + 0.1 * glance)).add(f.f.clone().multiplyScalar(0.8)), 1);
+  tiltHead(wowo, -0.07 * ss(6.3, 6.6, t) * (1 - turnBack), 0.06 * pulse(6.3, 7.3, t), 0);
+  const sp = talking(t, 'BAPAK');
+  wowo.setFace({ mouth: sp ? 'shout' : 'frown', open: sp ? Math.min(0.6, talk(t, 1.1)) : 0, brows: t > 6.1 && t < 7.7 ? 'angry' : 'up', look: [-0.9 * glance - 0.3 * ss(6.1, 6.3, t), 0], happyEyes: false });
+  if (sp) speakHead(wowo, t, 1.2, 0.7);
+  blobUnder(wowo);
+  REMOTE.visible = true;
+};
+scn({ id: 's02', t0: 2.7, t1: 8.3, indoor: true,
+  sfx: [[2.7, 5.6, 'TV sitcom ambience in the background, quiet room'], [2.9, 2.6, 'comedic exaggerated boy shout from another room echoing "PAAAK"'], [6.1, 0.6, 'comedic impact thump on quick zoom'], [7.3, 1.0, 'TV ambience comes back, laugh track']],
+  setup() { S2.seat = wp(LV, V3(1.4, 0.0, 0.52)); S2.door = wp(LV, V3(-3.5, 1.2, 0.8));
+    if (!REMOTE) { REMOTE = prop(new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.022, 0.17), new THREE.MeshStandardMaterial({ color: '#1b1b20', roughness: 0.5 })), wowo.bones.R_Palm); REMOTE.position.set(0, 0.02, 0.03); const b = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.005, 0.03), new THREE.MeshBasicMaterial({ color: '#ff3b3b' })); b.position.set(0, 0.014, -0.04); REMOTE.add(b); }
+    bapakAt(2.7); S2.head = wpos(wowo, 'Head'); },
+  segs: [
+    { t0: 2.7, t1: 6.1, keys: [
+      { t: 2.7, pos: [OFF.L.x - 1.3, 1.55, 5.2], tgt: [OFF.L.x + 0.6, 1.1, -0.5], fov: 54, ease: 'flow' },
+      { t: 6.1, pos: [OFF.L.x - 0.8, 1.52, 4.7], tgt: [OFF.L.x + 0.9, 1.12, -0.5], fov: 50, ease: 'hold' }] },
+    { t0: 6.1, t1: 8.3, shake: (t) => 0.012 * Math.exp(-Math.max(0, t - 6.25) * 4) * (t > 6.25 ? 1 : 0), dof: 0.006, keys: () => [
+      { t: 6.1, pos: [S2.head.x + 0.5, S2.head.y + 0.05, S2.head.z - 2.4], tgt: [S2.head.x, S2.head.y, S2.head.z], fov: 38, ease: 'inout' },
+      { t: 6.5, pos: [S2.head.x + 0.35, S2.head.y + 0.03, S2.head.z - 1.7], tgt: [S2.head.x, S2.head.y, S2.head.z], fov: 24, ease: 'inout' },     // quick zoom
+      { t: 7.4, pos: [S2.head.x + 0.35, S2.head.y + 0.03, S2.head.z - 1.72], tgt: [S2.head.x, S2.head.y, S2.head.z], fov: 24, ease: 'inout' },
+      { t: 8.3, pos: [S2.head.x + 0.7, S2.head.y + 0.1, S2.head.z - 2.1], tgt: [S2.head.x - 0.1, S2.head.y - 0.1, S2.head.z], fov: 38, ease: 'hold' }] }],
+  perform(t) {
+    bapakAt(t);
+    // 3D-ish wavy text from the doorway toward Bapak (screen space): "PAAAAK!" then the bigger line
+    overlay(() => { const a = toScreen(S2.door), b = toScreen(S2.head.clone().add(V3(0, 0.1, 0)));
+      waveText('PAAAAK!', t, 2.9, 4.1, [-0.05 * W, 0.34 * H], [0.5 * W, 0.3 * H], 130 * W / 720, '#ffe14d');
+      waveText('BAPAAAAK! IKAN AKU', t, 3.75, 5.0, [-0.1 * W, 0.4 * H], [W * 0.5, 0.42 * H], 80 * W / 720, '#ffd2a8');
+      waveText('KE MANAAA?!', t, 4.4, 5.7, [-0.1 * W, 0.5 * H], [W * 0.5, 0.52 * H], 104 * W / 720, '#ff9ab3'); });
+  } });
+
+// ================= SCENE 03 - FRUSTRATED SATRIA (8.30 - 12.20) =================
+// Medium close-up, Satria looks at the camera, brows down, lips pursed; scratches head, raises both hands, drops them; then starts moving to search (camera eases out).
+const S3 = { P: null };
+scn({ id: 's03', t0: 8.3, t1: 12.2, indoor: true,
+  sfx: [[8.3, 3.9, 'aquarium bubbles ambience, bedroom'], [10.9, 0.6, 'comedic sigh, subtle pop'], [11.6, 0.8, 'cartoon hands drop thud']],
+  setup() { S3.P = wp(BD, V3(0.75, 0, 0.35)); },
+  segs: [{ t0: 8.3, t1: 12.2, keys: [
+    { t: 8.3, pos: [OFF.B.x + 1.15, 1.42, 2.15], tgt: [OFF.B.x + 0.75, 1.22, 0.3], fov: 36, ease: 'flow' },
+    { t: 10.8, pos: [OFF.B.x + 1.0, 1.4, 2.0], tgt: [OFF.B.x + 0.75, 1.2, 0.3], fov: 33, ease: 'flow' },
+    { t: 11.4, pos: [OFF.B.x + 1.0, 1.4, 2.0], tgt: [OFF.B.x + 0.75, 1.2, 0.3], fov: 33, ease: 'inout' },
+    { t: 12.2, pos: [OFF.B.x + 1.9, 1.7, 3.8], tgt: [OFF.B.x + 1.0, 1.1, 0.2], fov: 44, ease: 'hold' }] }],   // slight zoom-out as he starts moving
+  perform(t) {
+    const P = S3.P; if (t > 11.7) { walkTo(sat, P, wp(BD, V3(BD.anchors.tankFront.x + 0.1, 0, -0.8)), 11.7, 13.4, t, { yaw0: Math.PI * 0.04, yaw1: Math.PI }); }
+    else { place(sat, P, Math.PI * 0.04); play(sat, 'standing_relax', t * 0.9); }       // faces the camera (+z) a hair off-axis
+    const up = pulse(11.1, 11.8, t);                                               // both hands up, then dropped
+    if (t > 9.6 && t < 10.9) { const k = ss(9.6, 9.9, t) * (1 - ss(10.6, 10.9, t)); scratchHead(sat, 'R_', t, k); }
+    if (up > 0.01) for (const Pn of ['L_', 'R_']) armPalm(sat, Pn, wpos(sat, Pn + 'Upperarm').add(V3(S_(Pn) * 0.1, C_UP(sat, up), 0.1)), 0, S_(Pn) * 0.5, -0.2);
+    tiltHead(sat, 0.1 * ss(8.4, 9.0, t), -0.04, 0);
+    say(sat, t, 'SATRIA', { expr: 'annoyed', look: [0, 0.1], seed: 2 });
+    blobUnder(sat);
+  } });
+
+// ================= SCENE 04 - SEARCHING THE AQUARIUM (12.20 - 21.00) =================
+// Satria walks back to the tank (serious), POV shot: his hand slides the decorative rock - nothing behind it. Head dips toward the glass, close-up from INSIDE the tank (fish POV):
+// "kosong." - shrug, disappointed.  SFX: water bubbles, stone sliding, small comedic failure.
+const S4 = { stand: null, rocks: [], base: 0, head: V3() };
+const tankStand = () => wp(BD, V3(BD.anchors.tankFront.x + 0.1, 0, -0.8));
+RESETS.push(() => { if (S4.rocks[2]) { S4.rocks[2].position.x = S4.base; S4.rocks[2].rotation.y = 0.0; } });
+const SC04 = scn({ id: 's04', t0: 12.2, t1: 21.0, indoor: true,
+  sfx: [[12.2, 8.8, 'aquarium bubbles ambience, soft'], [16.7, 0.9, 'stone sliding on gravel underwater'], [19.9, 0.7, 'small comedic failure trombone sound, short'], [20.4, 0.6, 'comedic shrug sigh']],
+  setup() { const aq = BD.tankInfo.aq; S4.rocks = aq.children.filter((c) => c.geometry && c.geometry.type === 'IcosahedronGeometry'); S4.base = S4.rocks[2].position.x; S4.stand = tankStand(); },
+  segs: [
+    { t0: 12.2, t1: 15.9, keys: [
+      { t: 12.2, pos: [OFF.B.x + 2.6, 1.4, 2.6], tgt: [OFF.B.x + 1.1, 1.1, -0.5], fov: 46, ease: 'flow' },
+      { t: 15.9, pos: [OFF.B.x + 2.9, 1.4, 0.5], tgt: [OFF.B.x + 1.55, 1.2, -1.0], fov: 40, ease: 'hold' }] },
+    { t0: 15.9, t1: 19.7, dof: 0.003, keys: () => { SC04.perform(16.0); const r = S4.rocks[2].getWorldPosition(V3());          // beside the tank front: his hand sliding the rock, his face behind it
+      return [{ t: 15.9, pos: [r.x + 0.15, r.y + 1.05, r.z + 0.25], tgt: [r.x - 0.12, r.y, r.z + 0.05], fov: 52, ease: 'flow' }, { t: 19.7, pos: [r.x + 0.12, r.y + 0.95, r.z + 0.22], tgt: [r.x - 0.05, r.y, r.z + 0.05], fov: 50, ease: 'hold' }];   /* from above the open tank top: no glass in the way */ } },
+    { t0: 19.7, t1: 21.0, dof: 0.002, keys: () => { SC04.perform(20.2); const h = S4.head.clone(); return [
+      { t: 19.7, pos: [h.x + 0.08, h.y + 0.04, h.z - 0.86], tgt: [h.x, h.y - 0.04, h.z], fov: 40, ease: 'inout' },
+      { t: 21.0, pos: [h.x + 0.08, h.y + 0.04, h.z - 0.82], tgt: [h.x, h.y - 0.05, h.z], fov: 37, ease: 'hold' }]; } }],
+  perform(t) {
+    const P0 = wp(BD, V3(0.75, 0, 0.35)), P1 = S4.stand;
+    walkTo(sat, P0, P1, 12.2, 13.5, t, { yaw0: null, yaw1: Math.PI }); const walking = t < 13.5;
+    if (!walking) { place(sat, P1, Math.PI); play(sat, 'standing_relax', t * 0.8); }
+    const lookIn = ss(13.6, 14.3, t), dip = ss(18.6, 19.5, t) * (1 - ss(20.0, 20.4, t));
+    sat.root.updateMatrixWorld(true);
+    // right hand: reaches into the tank, pushes the rock aside (16.5-17.6), draws back
+    const rock = S4.rocks[2]; rock.position.x = S4.base + 0.24 * ss(16.7, 17.7, t); rock.rotation.y = 0.5 * ss(16.7, 17.7, t); BD.group.updateMatrixWorld(true);
+    const rp = rock.getWorldPosition(V3()), reach = pulse(16.1, 18.3, t);
+    lean(sat, 0.2 * lookIn + 0.25 * ss(15.8, 16.4, t) + 0.55 * dip - 0.5 * ss(20.4, 20.9, t) * 0, 0);
+    const toTank = BD.group.localToWorld(V3(BD.anchors.tank.x, 1.15, BD.anchors.tank.z)).sub(wpos(sat, 'Head')).normalize();
+    if (!walking) look(sat, toTank.clone().multiplyScalar(0.9).add(V3(0, -0.2 * ss(15.8, 16.4, t), 0)), 1);
+    sat.root.updateMatrixWorld(true); if (reach > 0.01) reachWeighted(sat, 'R_', rp.clone().add(V3(-0.15 + 0.2 * ss(16.7, 17.7, t), 0.03, 0.04)), { stretch: true }, reach);   // rubber-hose arm dips into the tank and slides the rock (after lean/look)
+    shrug(sat, pulse(20.3, 20.95, t));
+    const spk = talking(t, 'SATRIA'); sat.setFace({ expr: t > 19.9 ? 'sad' : t > 18.4 ? 'confused' : 'determined', open: spk ? Math.min(0.9, talk(t, 1.2)) : 0, look: [0, -0.1], blink: blinkAt(t, 3) }); if (spk) speakHead(sat, t, 0.8, 3);
+    blobUnder(sat);
+    sat.root.updateMatrixWorld(true); S4.head = wpos(sat, 'Head');
+  } });
+
+// ================= SCENE 05 - BATHROOM, KITCHEN & FRIDGE (21.00 - 25.65) =================
+// Camera INSIDE the kitchen, standing beside the fridge (Irav, 30 Nov). Satria runs into the bathroom (door on the side wall, it swings in), searches, comes out
+// disappointed, TELEPORTS (blur + white spiral wind) to the cupboard under the stove (the camera whip-pans with him), peeks in, teleports to the fridge, yanks it open:
+// POV from INSIDE the fridge (bottles, vegetables, leftovers), his head pops in.
+const S5 = { p: {} };
+const kw = (x, y, z) => wp(KT, V3(x, y, z));
+scn({ id: 's05', t0: 21.0, t1: 25.65, indoor: true,
+  sfx: [[21.0, 4.6, 'kitchen room tone, faint tap drip'], [21.05, 0.6, 'fast footsteps running on tile'], [21.3, 0.5, 'bathroom door creak open'], [21.9, 0.5, 'searching rustle, bucket knock in bathroom'], [22.7, 0.5, 'whoosh wind sweep short'], [23.2, 0.5, 'wooden cabinet door opening'], [24.3, 0.5, 'whoosh wind sweep short'], [24.8, 0.7, 'refrigerator door opening suction and hum']],
+  setup() { const A = KT.anchors; S5.p = { run0: kw(1.0, 0, 0.95), door: kw(A.bathDoor.x, 0, A.bathDoor.z), inside: kw(A.bathIn.x, 0, A.bathIn.z), out: kw(A.bathDoor.x + 0.15, 0, A.bathDoor.z + 0.1), stove: kw(A.stove.x + 0.15, 0, A.stove.z + 0.45), fridge: KFR() }; },
+  segs: [
+    { t0: 21.0, t1: 24.3, keys: () => { const c = kw(2.3, 1.45, -0.55); return [
+      { t: 21.0, pos: [c.x, c.y, c.z], tgt: kw(-1.2, 1.0, 0.5).toArray(), fov: 46, ease: 'flow' },
+      { t: 22.6, pos: [c.x - 0.05, c.y, c.z + 0.05], tgt: kw(-1.3, 1.0, 0.45).toArray(), fov: 44, ease: 'inout' },
+      { t: 22.95, pos: [c.x - 0.1, c.y - 0.05, c.z + 0.1], tgt: kw(-0.2, 0.75, -0.05).toArray(), fov: 44, ease: 'flow' },          // whip-pan with the teleport to the stove
+      { t: 24.3, pos: [c.x - 0.3, c.y - 0.1, c.z + 0.25], tgt: kw(-0.2, 0.7, -0.05).toArray(), fov: 40, ease: 'hold' }]; } },
+    { t0: 24.3, t1: 25.2, keys: () => [
+      { t: 24.3, pos: kw(1.25, 1.45, 1.25).toArray(), tgt: kw(2.85, 1.0, 0.25).toArray(), fov: 48, ease: 'flow' },
+      { t: 25.2, pos: kw(1.55, 1.4, 1.2).toArray(), tgt: kw(2.9, 1.0, 0.1).toArray(), fov: 46, ease: 'hold' }] },
+    { t0: 25.2, t1: 25.65, dof: 0.002, keys: () => { const i = kw(KT.anchors.fridge.x, 1.05, -1.15); return [                    // over his shoulder INTO the open fridge
+      { t: 25.2, pos: kw(3.58, 1.55, 1.38).toArray(), tgt: i.toArray(), fov: 44, ease: 'flow' }, { t: 25.65, pos: kw(3.56, 1.52, 1.34).toArray(), tgt: i.toArray(), fov: 43, ease: 'hold' }]; } }],
+  perform(t) {
+    const p = S5.p; KT.setBathDoor(0); KT.setCabinet(0); KT.setFridge(0);
+    KT.setBathDoor(ss(21.25, 21.55, t) * (1 - ss(22.55, 22.85, t)));
+    let vis = true;
+    if (t < 22.7) {
+      if (t < 21.55) { walkTo(sat, p.run0, p.door, 21.0, 21.55, t, { rate: 2.2 }); play(sat, 'run', (t - 21.0) * 1.0); }
+      else if (t < 21.85) { walkTo(sat, p.door, p.inside, 21.55, 21.85, t, { rate: 2.0 }); }
+      else if (t < 22.3) { const w = Math.sin((t - 21.85) * 6); place(sat, p.inside.clone().add(V3(0, 0, 0.25 * w)), -Math.PI / 2 + 1.2 * w); play(sat, 'look_around', (t - 21.85) * 1.6); lean(sat, 0.3, 0); }
+      else { walkTo(sat, p.inside, p.out, 22.3, 22.68, t, { yaw1: 0.6 }); }
+    } else if (t < 22.95) vis = false;                                                               // teleport: the body vanishes into the blur
+    else if (t < 24.3) { place(sat, p.stove, Math.PI); play(sat, 'standing_relax', t); KT.setCabinet(ss(23.2, 23.55, t)); const crouch = ss(23.4, 23.85, t);
+      sat.root.position.y -= 0.12 * crouch; sat.root.updateMatrixWorld(true); lean(sat, 0.2 + 0.6 * crouch, 0); look(sat, V3(0, -0.8, -0.5), 1);
+      if (t > 23.15) armPalm(sat, 'L_', kw(KT.anchors.cabinet.x - 0.05, 0.55, -0.85).lerp(wpos(sat, 'L_Hand'), 1 - pulse(23.1, 23.7, t)), 0.2, 0.4, -0.3); }
+    else if (t < 24.55) vis = false;                                                                 // second teleport
+    else { place(sat, p.fridge, Math.PI); play(sat, 'standing_relax', t); KT.setFridge(ss(24.8, 25.05, t)); const peek = ss(25.1, 25.55, t); lean(sat, 0.2 + 0.3 * peek, 0); look(sat, V3(0, -0.2, -1), 1);
+      if (t < 25.1) armPalm(sat, 'R_', kw(KT.anchors.fridge.x - 0.42, 1.1, -0.68).lerp(wpos(sat, 'R_Hand'), 1 - pulse(24.6, 25.1, t)), 0.2, -0.4, -0.3); }
+    sat.root.visible = sat.blob.visible = vis;
+    if (vis) { const sp = talking(t, 'SATRIA'); sat.setFace({ expr: t > 22.9 ? 'determined' : t > 22.3 ? 'sad' : 'excited', open: sp ? Math.min(0.9, talk(t, 1.2)) : 0, look: [0, -0.2], blink: blinkAt(t, 4) }); if (sp) speakHead(sat, t, 0.7, 4); blobUnder(sat); }
+    windTrail(t, 22.7, 23.0, p.out.clone().add(V3(0, 0.9, 0)), p.stove.clone().add(V3(0, 0.9, 0)), { r: 0.28, size: 0.22 });
+    windTrail(t, 24.3, 24.6, p.stove.clone().add(V3(0, 0.9, 0)), p.fridge.clone().add(V3(0, 0.9, 0)), { r: 0.28, size: 0.22 });
+    STATE.whip = 0.03 * (pulse(22.68, 22.98, t) + pulse(24.28, 24.58, t));
+  } });
+
+// ================= SCENE 06 - THE HULK BED (25.65 - 38.50) =================
+// 25.65-29.7  close-up Satria at the open fridge: awkward beat, he shuts the door, frowns.
+// 29.7-35.0   bedroom: low-angle, he grips the mattress with both hands and heaves it over his head (Hulk, comic), shows the empty frame, drops it with a thud;
+//             picks up the bucket, POV from above: empty, zoom to the bottom, puts it down.   35.0-38.5  looks left/right, sighs, shoulders drop.
+const S6 = { bf: V3(0.34, 0, 0.94), head: V3(), sh0: 1, bk: null, bkBase: V3(), bucketRim: V3() };
+RESETS.push(() => { if (S6.bk) { S6.bk.position.copy(S6.bkBase); S6.bk.visible = true; } BD.mattress.position.set(-1.3, 0.4, -BD.size.D / 2 + 1.2); BD.mattress.rotation.set(0, 0, 0); });
+const SC06 = scn({ id: 's06', t0: 25.65, t1: 38.5, indoor: true,
+  sfx: [[25.65, 3.8, 'refrigerator hum, room tone'], [28.9, 0.7, 'refrigerator door closing thud'], [29.9, 0.6, 'footsteps running on wooden floor'], [30.7, 1.2, 'heavy lifting strain grunt cartoon, exaggerated'], [32.4, 0.8, 'huge mattress dropping impact thud, exaggerated'],
+    [34.1, 1.2, 'empty plastic bucket echo, hollow'], [35.1, 0.8, 'comedic failure sound, sad trombone short'], [37.6, 0.9, 'long tired sigh cartoon']],
+  setup() { place(sat, V3(0, 0, 0), 0); S6.sh0 = wpos(sat, 'L_Upperarm').y; S6.bk = BD.group.children.find((c) => c.isGroup && Math.abs(c.position.x - 0.2) < 0.02 && Math.abs(c.position.z + 0.55) < 0.02); S6.bkBase = S6.bk.position.clone(); },
+  segs: [
+    { t0: 25.65, t1: 27.35, dof: 0.003, keys: () => { const h = KFR().add(V3(0, 0.95, 0)), c = wp(KT, V3(1.55, 1.12, -0.5)); return [
+      { t: 25.65, pos: c.toArray(), tgt: h.toArray(), fov: 40, ease: 'flow' }, { t: 27.35, pos: [c.x + 0.05, c.y, c.z + 0.05], tgt: h.toArray(), fov: 36, ease: 'hold' }]; } },
+    { t0: 27.35, t1: 29.0, dof: 0.002, keys: () => { const i = wp(KT, V3(KT.anchors.fridge.x, 1.05, -1.15)); return [                          // "jangan-jangan ikan gue masuk ke kulkas": INSIDE the fridge, over his shoulder
+      { t: 27.35, pos: wp(KT, V3(3.58, 1.5, 1.38)).toArray(), tgt: i.toArray(), fov: 42, ease: 'flow' }, { t: 29.0, pos: wp(KT, V3(3.48, 1.42, 1.2)).toArray(), tgt: i.toArray(), fov: 36, ease: 'hold' }]; } },
+    { t0: 29.0, t1: 29.7, dof: 0.003, keys: () => { const h = KFR().add(V3(0, 0.95, 0)), c = wp(KT, V3(1.55, 1.12, -0.5)); return [
+      { t: 29.0, pos: c.toArray(), tgt: h.toArray(), fov: 36, ease: 'flow' }, { t: 29.7, pos: [c.x + 0.05, c.y, c.z + 0.05], tgt: h.toArray(), fov: 34, ease: 'hold' }]; } },
+    { t0: 29.7, t1: 32.5, shake: (t) => 0.014 * (pulse(30.9, 31.9, t) + 2 * pulse(32.35, 32.9, t)), keys: [
+      { t: 29.7, pos: [OFF.B.x + 2.2, 0.6, 1.5], tgt: [OFF.B.x + 0.2, 0.9, -1.1], fov: 56, ease: 'flow' },
+      { t: 31.4, pos: [OFF.B.x + 2.0, 0.45, 1.3], tgt: [OFF.B.x - 0.1, 1.3, -1.1], fov: 58, ease: 'flow' },
+      { t: 32.5, pos: [OFF.B.x + 2.0, 0.5, 1.4], tgt: [OFF.B.x - 0.2, 1.1, -1.1], fov: 56, ease: 'hold' }] },
+    { t0: 32.5, t1: 33.5, dof: 0.003, keys: [
+      { t: 32.5, pos: [OFF.B.x + 1.0, 0.75, 0.9], tgt: [OFF.B.x - 0.6, 0.35, -1.1], fov: 52, ease: 'inout' },
+      { t: 33.5, pos: [OFF.B.x + 0.9, 0.7, 0.8], tgt: [OFF.B.x - 0.7, 0.3, -1.1], fov: 50, ease: 'hold' }] },
+    { t0: 33.5, t1: 34.2, keys: [
+      { t: 33.5, pos: [OFF.B.x + 1.6, 1.0, 0.6], tgt: [OFF.B.x + 0.2, 0.75, -0.8], fov: 44, ease: 'flow' },
+      { t: 34.2, pos: [OFF.B.x + 1.5, 1.0, 0.5], tgt: [OFF.B.x + 0.2, 0.8, -0.8], fov: 42, ease: 'hold' }] },
+    { t0: 34.2, t1: 35.0, dof: 0.001, keys: () => (SC06.perform(34.5), [
+      { t: 34.2, pos: [S6.bucketRim.x + S6.bf.x * 0.7, S6.bucketRim.y + 0.7, S6.bucketRim.z + S6.bf.z * 0.7], tgt: [S6.bucketRim.x, S6.bucketRim.y - 0.4, S6.bucketRim.z], fov: 55, ease: 'inout' },
+      { t: 35.0, pos: [S6.bucketRim.x + S6.bf.x * 0.35, S6.bucketRim.y + 0.5, S6.bucketRim.z + S6.bf.z * 0.35], tgt: [S6.bucketRim.x, S6.bucketRim.y - 0.4, S6.bucketRim.z], fov: 50, ease: 'hold' }]) },
+    { t0: 35.0, t1: 38.5, keys: [
+      { t: 35.0, pos: [OFF.B.x + 1.9, 1.25, 2.4], tgt: [OFF.B.x + 0.3, 0.95, -0.9], fov: 40, ease: 'flow' },
+      { t: 38.5, pos: [OFF.B.x + 1.5, 1.2, 1.9], tgt: [OFF.B.x + 0.2, 0.95, -0.9], fov: 34, ease: 'hold' }] }],
+  perform(t) {
+    if (t < 29.7) {                                                                         // ---------- fridge ----------
+      const P = KFR(); place(sat, P, Math.PI); play(sat, 'standing_relax', t * 0.8); sat.root.updateMatrixWorld(true);
+      KT.setFridge(1 - ss(29.05, 29.55, t)); const peekOut = 1 - ss(26.0, 26.5, t), peekIn = pulse(27.35, 29.0, t); lean(sat, 0.2 * peekOut + 0.32 * peekIn, 0);
+      look(sat, V3(0.0, -0.05, -1), 1); tiltHead(sat, 0.05 * ss(29.3, 29.7, t), 0, 0);
+      const sp = talking(t, 'SATRIA'); sat.setFace({ expr: t > 29.0 ? 'embarrassed' : t > 26.5 ? 'confused' : 'surprised', open: sp ? Math.min(0.9, talk(t, 1.2)) : 0, look: [0, 0], blink: blinkAt(t, 5) }); if (sp) speakHead(sat, t, 0.8, 5);
+      blobUnder(sat); sat.root.updateMatrixWorld(true); return; }
+    KT.setFridge(0);
+    const bedStand = wp(BD, V3(0.0, 0, -1.1)), from = wp(BD, V3(1.7, 0, 0.5));
+    const lift = ss(30.55, 31.3, t) * (1 - ss(31.8, 32.4, t));
+    if (t < 30.5) walkTo(sat, from, bedStand, 29.7, 30.5, t, { yaw1: -Math.PI / 2 });
+    else if (t < 33.0) { place(sat, bedStand, -Math.PI / 2); play(sat, 'standing_relax', t); sat.root.updateMatrixWorld(true); }
+    else { const toB = Math.atan2(0.2, 0.55); place(sat, bedStand, lerpYaw(-Math.PI / 2, toB, ss(32.9, 33.4, t))); play(sat, 'standing_relax', t * 0.8); sat.root.updateMatrixWorld(true); }
+    // ---- mattress ----
+    const yUp = S6.sh0 + sat.armL * 0.88, matBase = 0.4, mat = BD.mattress;
+    mat.position.x = -1.3 + 1.25 * lift; mat.position.y = matBase + (yUp - matBase) * lift + 0.015 * Math.sin(t * 17) * lift; mat.rotation.z = 0.12 * lift * Math.sin(t * 3.1); mat.rotation.y = 0.08 * lift * Math.sin(t * 2.3);
+    BD.group.updateMatrixWorld(true);
+    if (t >= 30.3 && t < 32.7) {
+      const grab = ss(30.3, 30.7, t); sat.root.updateMatrixWorld(true);
+      const l = V3(0, 0, 1);                                                                   // facing -x: character-left = +z
+      for (const [P, sz] of [['L_', 0.32], ['R_', -0.32]]) { const under = mat.localToWorld(V3(1.05 - 1.25 * 0 - 0.0 + 0.0, 0.0, sz)).setX(mat.getWorldPosition(V3()).x + 0.55); under.y = mat.getWorldPosition(V3()).y + 0.02; armPalm(sat, P, wpos(sat, P + 'Hand').lerp(under, grab), 0, S_(P) * 0.3, -0.3); }
+      lean(sat, -0.15 * lift + 0.2 * (1 - lift) * grab * (t < 31.3 ? 1 : 0), 0);
+      look(sat, V3(-0.3, 0.4 * lift, 0), 1);
+      if (lift > 0.5 || t < 30.6) sat.root.position.y += 0.0;
+    }
+    // look under the bed (32.5-33.2): crouch + head down toward the empty space
+    const under = ss(32.5, 32.8, t) * (1 - ss(33.1, 33.4, t)); if (under > 0.01) { lean(sat, 0.8 * under, 0); sat.root.position.y -= 0.18 * under; sat.root.updateMatrixWorld(true); look(sat, V3(-0.6, -0.9, 0), under); }
+    // ---- bucket ----
+    const bk = S6.bk; bk.visible = t >= 33.2; const pick = ss(33.4, 34.0, t) * (1 - ss(34.9, 35.5, t)), bx = BD.group.localToWorld(S6.bkBase.clone());
+    if (pick > 0.001) { sat.root.updateMatrixWorld(true); const hd = wpos(sat, 'Head'), fw = basis(sat).f, lf = basis(sat).l;
+      S6.bf.copy(fw); const rim = hd.clone().addScaledVector(fw, 0.55).add(V3(0, -0.3 * ss(34.0, 34.4, t) - 0.12, 0)); const bkPos = rim.clone().sub(V3(0, 0.46, 0)).lerp(bx, 1 - pick);
+      bk.visible = true; bk.position.copy(BD.group.worldToLocal(bkPos.clone())); S6.bucketRim = bkPos.clone().add(V3(0, 0.46, 0));
+      for (const [P, sd] of [['L_', 1], ['R_', -1]]) armPalm(sat, P, bkPos.clone().add(V3(0, 0.43, 0)).addScaledVector(lf, sd * 0.3 * 0.95).lerp(wpos(sat, P + 'Hand'), 1 - pick), 0, S_(P) * 0.3, -0.3);
+      look(sat, V3(0, -0.8, 0).addScaledVector(fw, 0.5 * ss(34.0, 34.3, t)), 1); }
+    else S6.bucketRim = BD.group.localToWorld(S6.bkBase.clone().add(V3(0, 0.46, 0)));
+    // end: look left / right, sigh
+    if (t > 35.5) { const k = ss(35.6, 36.0, t); sat.root.updateMatrixWorld(true); look(sat, basis(sat).l.clone().multiplyScalar(0.7 * Math.sin((t - 35.6) * 2.6) * k).add(basis(sat).f.clone().multiplyScalar(0.8)), 1);
+      play(sat, 'depressed', 1.0, { weight: 0.85 * ss(36.8, 37.6, t), loop: false }); }
+    const hulk = t >= 30.5 && t < 32.4, tired = t > 35.5;
+    const sp = talking(t, 'SATRIA'); sat.setFace({ expr: hulk ? 'angry' : t > 33.3 && t < 35 ? 'determined' : tired ? (t > 36.8 ? 'tired' : 'sad') : 'serious', open: sp ? Math.min(0.9, talk(t, 1.2)) : 0, look: [0, -0.1], blink: blinkAt(t, 6) }); if (sp) speakHead(sat, t, 0.8, 6);
+    blobUnder(sat);
+  } });
+
+// ================= SCENE 07 - THE SUSPICIOUS CAT (38.50 - 56.30) =================
+// 38.5-43.96  Satria walks toward the front door, one hand on his chin, side tracking shot; suspicion; hand stops on the handle (door creak).
+// 43.96       door opens -> cut to the neighbour cat sitting on the terrace (close-up).   45.0 "MING!"  46.35 "MIAAAW!" (Satria in the doorway, hands cupped round the mouth)
+// 47.64       cat turns its head, gives a weird look, walks (hops) away; short tracking.   49.4-52.7 Satria watches it go.   52.7-56.3 "dicuekin": shoulders drop, slow push-in.
+const S7 = { catP: null, catHead: V3() };
+const catPose = (t, o = {}) => { const P = SH.terraceCat; CAT.root.visible = true; CAT.root.position.copy(P); CAT.root.position.y = gYs(P.x, P.z); CAT.root.rotation.set(0, o.yaw ?? yawFrom(P, SH.door), 0); poseCat(CAT, { t, ...o }); CAT.root.updateMatrixWorld(true); };
+scn({ id: 's07', t0: 38.5, t1: 56.3, indoor: false,
+  sfx: [[38.5, 5.4, 'soft footsteps on wooden floor walking slowly'], [43.96, 1.2, 'wooden door creak opening slowly'], [45.0, 1.0, 'boy calling cat "ming ming" playful'], [46.35, 1.2, 'authentic cat meow, high pitched, one meow'],
+    [47.7, 0.6, 'cat looks away, tiny paws step'], [51.2, 1.4, 'cat paws hopping away on concrete'], [54.3, 1.0, 'comedic disappointment sigh wobble']],
+  setup() { S7.catP = SH.terraceCat.clone(); },
+  segs: [
+    { t0: 38.5, t1: 43.96, keys: () => { const ks = [], a = wp(LV, V3(-1.8, 0, 1.75)), b = wp(LV, LV.anchors.frontDoor);
+      for (let k = 0; k <= 7; k++) { const t = 38.5 + (43.96 - 38.5) * k / 7, lin = cl((t - 38.5) / 4.7), u = lin * lin * (3 - 2 * lin) * 0.3 + lin * 0.7, P = a.clone().lerp(b, u);
+        ks.push({ t, pos: [P.x - 0.3, 1.05, P.z + 2.7], tgt: [P.x + 0.45, 0.9, P.z], fov: 44, ease: k === 7 ? 'hold' : 'flow' }); } return ks; } },
+    { t0: 43.96, t1: 46.3, dof: 0.003, keys: [
+      { t: 43.96, pos: [-7.3, 0.42, -14.15], tgt: [SH.terraceCat.x, 0.3, SH.terraceCat.z], fov: 46, ease: 'flow' },
+      { t: 46.3, pos: [-7.25, 0.4, -14.2], tgt: [SH.terraceCat.x, 0.3, SH.terraceCat.z], fov: 42, ease: 'hold' }] },
+    { t0: 46.3, t1: 47.55, dof: 0.003, keys: [
+      { t: 46.3, pos: [SH.door.x + 1.1, 1.0, SH.door.z - 1.6], tgt: [SH.door.x - 0.1, 0.75, SH.door.z + 0.1], fov: 40, ease: 'flow' },
+      { t: 47.55, pos: [SH.door.x + 1.05, 1.0, SH.door.z - 1.55], tgt: [SH.door.x - 0.1, 0.75, SH.door.z + 0.1], fov: 38, ease: 'hold' }] },
+    { t0: 47.55, t1: 51.2, dof: 0.003, keys: [
+      { t: 47.55, pos: [-7.25, 0.42, -14.2], tgt: [SH.terraceCat.x, 0.3, SH.terraceCat.z], fov: 42, ease: 'flow' },
+      { t: 51.2, pos: [-7.3, 0.44, -14.15], tgt: [SH.terraceCat.x, 0.3, SH.terraceCat.z], fov: 44, ease: 'hold' }] },
+    { t0: 51.2, t1: 52.7, keys: [
+      { t: 51.2, pos: [-5.2, 0.8, -15.2], tgt: [-6.7, 0.3, -14.7], fov: 40, ease: 'flow' },
+      { t: 52.7, pos: [-4.0, 0.8, -15.6], tgt: [-4.6, 0.3, -15.0], fov: 40, ease: 'hold' }] },
+    { t0: 52.7, t1: 56.3, dof: 0.003, keys: () => { const h = SH.door.clone().add(V3(0, 1.0, -0.0)); return [
+      { t: 52.7, pos: [h.x + 0.5, h.y + 0.05, h.z - 1.5], tgt: [h.x, h.y - 0.05, h.z], fov: 38, ease: 'flow' },
+      { t: 56.3, pos: [h.x + 0.3, h.y + 0.02, h.z - 1.0], tgt: [h.x, h.y - 0.05, h.z], fov: 32, ease: 'hold' }]; } }],
+  perform(t) {
+    const catT = t * 1.0;
+    LV.setFrontDoor(0);
+    if (t < 43.96) {                                                                          // -------- walking to the FRONT DOOR (TV room, right wall), hand on chin --------
+      const a = wp(LV, V3(-1.8, 0, 1.75)), b = wp(LV, LV.anchors.frontDoor); walkTo(sat, a, b, 38.5, 43.2, t, { yaw0: Math.PI / 2, yaw1: Math.PI / 2 });
+      sat.root.updateMatrixWorld(true); const chin = 1 - ss(42.9, 43.2, t);
+      if (chin > 0.01) armPalm(sat, 'R_', at(sat, 'Head', 0.09, -0.04, -0.1).lerp(wpos(sat, 'R_Hand'), 1 - chin), 0.2, -0.5, -0.1);
+      const knob = pulse(43.1, 44.2, t); LV.setFrontDoor(ss(43.55, 44.3, t)); LV.group.updateMatrixWorld(true);
+      if (knob > 0.01) armPalm(sat, 'L_', LV.anchors.frontKnob().lerp(wpos(sat, 'L_Hand'), 1 - knob), 0.2, 0.5, -0.2);
+      tiltHead(sat, 0.1 * Math.sin((t - 38.5) * 1.1) * chin + 0.12 * ss(40.0, 41.0, t) * chin, 0, 0);
+      sat.setFace({ expr: t < 40 ? 'annoyed' : 'thinking', open: talking(t, 'SATRIA') ? Math.min(0.9, talk(t, 1.2)) : 0, look: [0.3, 0.2], blink: blinkAt(t, 7) }); if (talking(t, 'SATRIA')) speakHead(sat, t, 0.7, 7); blobUnder(sat); return; }
+    parkHome(); HERO.satria.setGate(0);
+    // -------- outside the front door --------
+    const door = HERO.satria; door.setDoor(ss(43.9, 44.6, t) * (1 - ss(54.0, 54.6, t)) * 0 + ss(43.9, 44.6, t)); door.group.updateMatrixWorld(true);
+    const inDoor = SH.door.clone().add(V3(0, 0, -0.2));
+    const cat = { yaw: yawFrom(SH.terraceCat, SH.door) };
+    // cat states
+    const seated = t < 47.64, turn = ss(47.64, 48.4, t), away = ss(51.2, 51.5, t);
+    if (t < 51.2) { const meow = pulse(46.35, 47.4, t); catPose(catT, { crouch: 0.2, tail: 0.5 + 0.5 * meow, headYaw: 0.0 + 0.9 * turn * 0 + -0.5 * turn, headPitch: 0.35 * meow, meow, ears: pulse(47.0, 47.6, t) + pulse(48.4, 48.8, t), yaw: yawFrom(SH.terraceCat, SH.door) + 0.4 * (1 - turn) * 0 }); }
+    else if (t < 52.75) { const k = (t - 51.2) * 1.7, hopi = (t - 51.2) * 2.6, hop = hopi % 1, P = SH.terraceCat.clone().add(V3(0.55 * (t - 51.2), 0, -0.08 * (t - 51.2)));
+      CAT.root.visible = true; CAT.root.position.copy(P); CAT.root.position.y = gYs(P.x, P.z); CAT.root.rotation.set(0, Math.atan2(0.65, -0.1) , 0); poseCat(CAT, { t, hop, tail: 1, headYaw: -0.2 * (1 - ss(51.2, 51.9, t)) }); CAT.root.updateMatrixWorld(true); }
+    // Satria in the doorway
+    const sP = inDoor; place(sat, sP, Math.PI); sat.root.updateMatrixWorld(true);
+    play(sat, 'standing_relax', t * 0.8, { weight: 1 });
+    const call1 = pulse(45.0, 46.1, t), call2 = pulse(46.35, 47.4, t), cups = Math.max(call1, call2);
+    sat.root.updateMatrixWorld(true);
+    if (cups > 0.01) { lean(sat, 0.35 * cups, 0); const mouth = wpos(sat, 'Head').add(basis(sat).f.clone().multiplyScalar(0.1)).add(V3(0, -0.08, 0)); for (const [P, sd] of [['L_', 1], ['R_', -1]]) armPalm(sat, P, mouth.clone().addScaledVector(basis(sat).l, sd * 0.07).lerp(wpos(sat, P + 'Hand'), 1 - cups), 0.1, S_(P) * 0.4, -0.2); }
+    const shrugK = pulse(54.2, 55.8, t), headTurn = ss(47.5, 48.1, t) * (1 - ss(51.3, 52.2, t));
+    look(sat, SH.terraceCat.clone().sub(wpos(sat, 'Head')).setY(-0.1).normalize().multiplyScalar(0.8 * ss(44.2, 44.8, t) * (1 - ss(52.0, 52.6, t))).add(V3(0, 0, -0.2)), 1);
+    if (t > 52.6) { lean(sat, -0.08 * ss(52.7, 53.3, t), 0); tiltHead(sat, 0.0, 0, 0.35 * Math.sin((t - 52.8) * 2.2) * ss(53.5, 54.0, t)); }
+    sat.root.updateMatrixWorld(true);
+    const sp = talking(t, 'SATRIA'); sat.setFace({ expr: t > 52.4 ? 'annoyed' : t > 48 ? 'confused' : t > 45 ? 'sly' : 'suspicious', open: sp ? Math.min(0.95, talk(t, 1.3)) : 0, look: [0, -0.2], blink: blinkAt(t, 8) });
+    if (sp) speakHead(sat, t, 0.8, 8); blobUnder(sat); S7.catHead = CAT.root.position.clone();
+  } });
+
+// ================= SCENE 08 - REMEMBERING BUDI (56.30 - 61.35) =================
+// MCU from the front: Satria stops shaking his head, eyes drift up, imagination BUBBLE pops over his head. Inside: flashback - Budi (no fish on his head) at the aquarium, the orange fish
+// swimming happily. Slow zoom INTO the bubble until it fills the frame (second camera render clipped in a circle).  SFX: memory sparkle, soft magical pop, transition whoosh.
+const FLB = { tank: V3(), bud: V3() };
+function flashbackView(t) {                                                      // the world inside the bubble: bedroom, Budi at the tank, fish alive
+  hideAll(); const Pt = wp(BD, V3(BD.anchors.tankFront.x - 0.4, 0, -0.9)); place(budi2, Pt, Math.PI * 0.95); play(budi2, 'standing_relax', t * 0.9); budi2.root.updateMatrixWorld(true);
+  lean(budi2, 0.3, 0); look(budi2, V3(0.4, -0.1, -1), 1); tiltHead(budi2, 0.12 * Math.sin(t * 1.3), 0, 0); blobUnder(budi2);
+  const tk = wp(BD, V3(BD.anchors.tank.x, BD.tankInfo.ty + 0.34, BD.anchors.tank.z)); FISH.root.visible = true; FISH.root.scale.setScalar(0.2); FISH.swim(t, { circle: 0.0, wiggle: 1 });
+  FISH.root.position.copy(tk).add(V3(Math.sin(t * 1.5) * 0.45, Math.sin(t * 2.3) * 0.05, Math.cos(t * 1.5) * 0.05)); FISH.root.rotation.y = Math.cos(t * 1.5) > 0 ? 0 : Math.PI; FISH.root.rotation.y += 0.0;
+  BD.fish.visible = false; BD.group.updateMatrixWorld(true);
+  cam.position.set(OFF.B.x + 1.75, 1.2, 0.75); cam.lookAt(OFF.B.x + 1.5, 1.0, -1.6); cam.fov = 70; cam.aspect = W / H; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); }
+globalThis.flashbackView = flashbackView;
+scn({ id: 's08', t0: 56.3, t1: 61.35, indoor: false,
+  sfx: [[57.3, 0.8, 'memory sparkle chime, magical'], [57.5, 0.5, 'soft magical bubble pop'], [59.5, 1.0, 'smooth zoom whoosh, magical transition'], [60.3, 0.8, 'dreamy shimmer']],
+  segs: [{ t0: 56.3, t1: 61.35, dof: 0.003, keys: () => { const h = SH.door.clone().add(V3(0, 1.0, -0.2)); return [
+    { t: 56.3, pos: [h.x + 0.35, h.y + 0.05, h.z - 1.15], tgt: [h.x, h.y - 0.02, h.z], fov: 38, ease: 'flow' },
+    { t: 61.35, pos: [h.x + 0.3, h.y + 0.05, h.z - 1.0], tgt: [h.x, h.y - 0.02, h.z], fov: 36, ease: 'hold' }]; } }],
+  perform(t) {
+    HERO.satria.setDoor(1); HERO.satria.setGate(0); parkHome(); HERO.satria.group.updateMatrixWorld(true);
+    place(sat, SH.door.clone().add(V3(0, 0, -0.2)), Math.PI); play(sat, 'standing_relax', t * 0.8); sat.root.updateMatrixWorld(true);
+    const stopShake = ss(56.9, 57.1, t);                                         // the head-shake stops
+    tiltHead(sat, 0.0, 0.0, 0.3 * Math.sin((t - 56.3) * 4.4) * (1 - stopShake) * ss(56.3, 56.45, t));
+    const up = ss(57.1, 57.6, t), dir = V3(0.35, 0.8, -0.6).multiplyScalar(up).add(V3(0, 0, -1).multiplyScalar(1 - up));
+    look(sat, dir.normalize(), 1); tiltHead(sat, 0.08 * up, -0.1 * up, 0);
+    const sp = talking(t, 'SATRIA'); sat.setFace({ expr: t < 57.0 ? 'annoyed' : 'surprised', open: sp ? Math.min(0.9, talk(t, 1.2)) : 0, look: [0.3 * up, -0.7 * up], blink: blinkAt(t, 9) }); if (sp) speakHead(sat, t, 0.8, 9);
+    blobUnder(sat);
+    // bubble: pops at 57.6 over his head, grows a little, then zooms to cover the frame (59.6-60.5), then it IS the picture
+    overlay(() => {
+      if (t < 57.5) return; const u = t - 57.5, pop = outBounce(u / 0.35), zoom = ss(59.6, 60.5, t);
+      const r0 = 0.3 * W * pop * (1 + 0.02 * Math.sin(t * 3)), r = lerp(r0, 1.35 * H, zoom * zoom), cx = lerp(0.66 * W, W / 2, zoom), cy = lerp(0.33 * H, H / 2, zoom);
+      bubbleView(() => flashbackView(t), cx, cy, r, { tail: zoom < 0.5 ? [0.45 * W, 0.5 * H] : null, full: ss(0.55, 1.0, zoom) });
+      if (zoom > 0.9) STATE.flash = 0; });
+    STATE.flash = 0.25 * pulse(59.55, 60.0, t);
+  } });
+
+// ================= SCENE 09 - THE DECISION (61.35 - 68.00) =================
+// The bubble bursts into white particles ("Jangan-jangan..."), Satria turns serious/hopeful, runs to his ride (Honda Vario, see docs), hops on, rides with speed lines + dust,
+// time-skip through the kampung (hard cut with a short blur), brakes hard in front of Budi's house with a dust puff at the rear wheel.
+scn({ id: 's09', t0: 61.35, t1: 68.0, indoor: false,
+  sfx: [[61.4, 0.7, 'bubble burst shimmer sparkle'], [62.1, 1.0, 'fast footsteps running on concrete'], [63.2, 3.9, 'scooter engine revving comedic, riding by, wind whoosh'], [65.4, 0.4, 'whoosh time skip'], [66.9, 0.9, 'scooter hard brake tire squeak'], [67.4, 0.6, 'feet landing, small dust']],
+  setup() { measureVario(); },
+  segs: [
+    { t0: 61.35, t1: 63.25, dof: 0.003, keys: [
+      { t: 61.35, pos: [SH.door.x + 0.3, 1.2, SH.door.z - 1.0], tgt: [SH.door.x, 1.0, SH.door.z - 0.2], fov: 36, ease: 'flow' },
+      { t: 62.3, pos: [SH.door.x + 0.95, 1.55, SH.door.z - 1.25], tgt: [SH.door.x - 0.1, 0.7, SH.door.z - 2.4], fov: 46, ease: 'flow' },
+      { t: 63.25, pos: [-5.8, 0.9, -19.4], tgt: [-7.2, 0.7, -16.4], fov: 44, ease: 'hold' }] },
+    { t0: 63.25, t1: 65.4, keys: () => { const ks = []; for (let k = 0; k <= 8; k++) { const t = 63.25 + 2.15 * k / 8, P = rideP(t), tn = rideTan(t), side = V3().crossVectors(upV, tn).normalize();
+      ks.push({ t, pos: [P.x - side.x * 2.5 - tn.x * 0.6, 1.25, P.z - side.z * 2.5 - tn.z * 0.6], tgt: [P.x + tn.x * 0.8, 0.6, P.z + tn.z * 0.8], fov: 46, ease: k === 8 ? 'hold' : 'flow' }); } return ks; } },
+    { t0: 65.4, t1: 66.65, keys: [
+      { t: 65.4, pos: [-4.6, 1.0, -30.6], tgt: [-1.5, 0.7, -25.0], fov: 48, ease: 'flow' },
+      { t: 66.65, pos: [-4.7, 1.0, -30.8], tgt: [-2.2, 0.6, -28.8], fov: 44, ease: 'hold' }] },
+    { t0: 66.65, t1: 68.0, keys: [
+      { t: 66.65, pos: [-0.4, 1.45, -30.4], tgt: [-3.0, 0.9, -27.6], fov: 46, ease: 'flow' },
+      { t: 68.0, pos: [-0.6, 1.45, -30.6], tgt: [-3.6, 1.0, -27.0], fov: 46, ease: 'hold' }] }],
+  perform(t) {
+    HERO.satria.setDoor(1);
+    // bubble bursts into white particles at 61.4
+    overlay(() => { const u = t - 61.4; if (u < 0 || u > 0.9) return; og.save(); for (let i = 0; i < 46; i++) { const a = hsh(i * 2.1) * 6.28, sp = (0.1 + 0.5 * hsh(i * 3.3)) * W, r = (5 + 14 * hsh(i * 1.7)) * W / 720, x = 0.66 * W + Math.cos(a) * sp * (1 - Math.exp(-u * 4)), y = 0.33 * H + Math.sin(a) * sp * (1 - Math.exp(-u * 4)) + 60 * u * u;
+      og.globalAlpha = (1 - u / 0.9); og.fillStyle = '#fff'; og.beginPath(); og.arc(x, y, r, 0, 7); og.fill(); } og.restore(); });
+    const door = SH.door.clone().add(V3(0, 0, -0.2)), gate = V3(-7.84, 0, -15.55), mount = V3(-7.45, 0, -16.0);
+    HERO.satria.setGate(ss(61.9, 62.3, t)); HERO.satria.group.updateMatrixWorld(true);
+    if (t < 62.0) { parkHome(); place(sat, door, Math.PI); play(sat, 'standing_relax', t); sat.root.updateMatrixWorld(true); look(sat, V3(0, 0, -1), 1);
+      sat.setFace({ expr: 'determined', open: 0, look: [0, 0], blink: blinkAt(t, 10) }); }
+    else if (t < 62.55) { parkHome(); const w = walkTo(sat, door, gate, 62.0, 62.55, t, { yaw0: Math.PI, rate: 2.0 }); if (w.moving) play(sat, 'run', (t - 62.0) * 1.1); sat.setFace({ expr: 'determined', open: 0, look: [0, 0] }); }
+    else if (t < 63.0) { parkHome(); const w = walkTo(sat, gate, mount, 62.55, 63.0, t, { rate: 1.6, yaw1: Math.PI / 2 }); if (w.moving) play(sat, 'run', (t - 62.55) * 1.1); sat.setFace({ expr: 'determined', open: 0, look: [0, 0] }); }
+    else if (t < RIDE0) { bikeAt(VP0, V3(1, 0, 0)); riderOn(sat, 0); }
+    else if (t < RIDE1) { const P = rideP(t), tn = rideTan(t), brake = pulse(RIDE1 - 0.35, RIDE1 + 0.05, t); bikeAt(P, tn, 0, 0.08 * brake); riderOn(sat, 0.3 * brake); }
+    else if (t < 66.9) { const P = PATH.getPointAt(1), tn = PATH.getTangentAt(0.999); bikeAt(P, tn, 0, 0); riderOn(sat, 0); }
+    else { const P = PATH.getPointAt(1), tn = PATH.getTangentAt(0.999); bikeAt(P, tn); const a = P.clone().add(V3(0.0, 0, 0.55));
+      const w = walkTo(sat, a, DLG.sat, 66.9, 67.95, t, { yaw0: yawFrom(P, P.clone().add(tn)), yaw1: -Math.PI / 2, rate: 2.0 }); if (w.moving) play(sat, 'run', (t - 66.9) * 1.1); }
+    if (t >= 63.0 && t < 66.9) sat.setFace({ expr: t > 66.8 ? 'surprised' : 'excited', open: 0.0, look: [0.2, 0], brows: 'angry', blink: blinkAt(t, 10) });
+    blobUnder(sat);
+    speedLines(t, pulse(63.3, 65.35, t)); STATE.whip = 0.04 * pulse(65.25, 65.6, t);
+    dustPuff(t, RIDE1 - 0.1, PATH.getPointAt(1).clone().sub(PATH.getTangentAt(0.999).multiplyScalar(0.55)), { n: 10, spread: 0.7, size: 0.5 });
+    if (t >= 63.25 && t < RIDE1) dustPuff(t, 63.3, PATH.getPointAt(0.0).clone(), { n: 8, spread: 0.6, size: 0.4 });
+  } });
+
+globalThis.S9 = S9; globalThis.measureVario = measureVario; globalThis.rideP = rideP;
+
+// ================= SCENE 10 - ARRIVING AT BUDI'S HOUSE (68.00 - 75.60) =================
+// 68.0 wide shot of Budi's house, Satria (just behind the camera's near edge) cups his hands: "BUUUD! BUDIIII!" (sound-wave text). 69.9 cut: the door slowly opens,
+// Budi strolls out leaning back with a glass of iced tea (the fish bowl stays above the frame). Medium shot, he sips. 72.5 close-up: eyebrow up, tilts his head,
+// points at Satria with the glass: "Kenapa, Sat? Pagi-pagi teriak kayak dikejar utang." then sips again.  SFX: door, glass, sipping.
+scn({ id: 's10', t0: 68.0, t1: 75.6, indoor: false,
+  sfx: [[68.0, 7.6, 'kampung afternoon ambience, distant birds, light breeze'], [68.2, 1.2, 'boy shouting calling a friend outdoors "bud budi"'], [69.9, 1.0, 'wooden door creaking open slowly'], [70.7, 1.2, 'relaxed flip flop sandal footsteps'], [71.9, 0.8, 'glass tinkle ice cubes in iced tea'], [72.3, 0.8, 'sipping through a straw'], [74.9, 0.8, 'sipping through a straw']],
+  setup() {},
+  segs: [
+    { t0: 68.0, t1: 69.7, keys: [
+      { t: 68.0, pos: [-1.6, 1.6, -27.6], tgt: [-6.0, 1.15, -26.3], fov: 56, ease: 'flow' },
+      { t: 69.7, pos: [-1.8, 1.6, -27.7], tgt: [-6.4, 1.15, -26.6], fov: 54, ease: 'hold' }] },
+    { t0: 69.7, t1: 71.0, keys: [
+      { t: 69.7, pos: [-6.2, 1.45, -27.9], tgt: [-9.45, 1.1, -28.35], fov: 40, ease: 'flow' },
+      { t: 71.0, pos: [-6.1, 1.45, -27.8], tgt: [-8.9, 1.05, -28.1], fov: 40, ease: 'hold' }] },
+    { t0: 71.0, t1: 72.55, keys: [
+      { t: 71.0, pos: [-4.3, 1.3, -28.6], tgt: [-8.0, 1.05, -27.8], fov: 38, ease: 'flow' },
+      { t: 72.55, pos: [-4.0, 1.3, -28.5], tgt: [-5.9, 0.95, -26.6], fov: 36, ease: 'hold' }] },
+    { t0: 72.55, t1: 75.6, dof: 0.003, keys: () => [camKey(72.55, BUDH().add(V3(0, -0.2, 0)), DLG.sat, 1.9, { ang: -0.6, fov: 28, ease: 'flow' }), camKey(75.6, BUDH().add(V3(0, -0.2, 0)), DLG.sat, 1.7, { ang: -0.55, fov: 26, ease: 'hold' })] }],
+  perform(t) {
+    HERO.budi.setDoor(ss(69.9, 70.8, t)); HERO.budi.group.updateMatrixWorld(true); parkVario();
+    // Satria at the gate calls out
+    place(sat, DLG.sat, -Math.PI / 2); play(sat, 'standing_relax', t * 0.8); sat.root.updateMatrixWorld(true);
+    const call = pulse(68.15, 69.5, t); if (call > 0.01) { lean(sat, 0.3 * call, 0); const mouth = wpos(sat, 'Head').add(basis(sat).f.clone().multiplyScalar(0.1)).add(V3(0, -0.08, 0)); for (const [P, sd] of [['L_', 1], ['R_', -1]]) armPalm(sat, P, mouth.clone().addScaledVector(basis(sat).l, sd * 0.07).lerp(wpos(sat, P + 'Hand'), 1 - call), 0.1, S_(P) * 0.4, -0.2); }
+    look(sat, V3(-1, 0.1, 0).normalize(), 1);
+    satTalk(t, { expr: t > 69.6 ? 'neutral' : 'excited', look: [0, 0] }); blobUnder(sat);
+    // Budi: door -> porch spot, glass in hand; sips at 72.0 and 74.8; points at Satria with the glass at 73.3
+    // Budi: from INSIDE the house, through the opened door, across the porch, out through the gap in the picket fence, onto the grass (no walking through walls)
+    HERO.budi.setDoor(ss(69.75, 70.45, t)); HERO.budi.group.updateMatrixWorld(true);
+    const route = [V3(-10.3, 0, -28.35), V3(-9.45, 0, -28.35), V3(-8.4, 0, -28.0), V3(-7.05, 0, -26.75), V3(-6.45, 0, -26.45), DLG.bud.clone()];
+    if (t >= 69.9) { pathWalk(budi, route, 70.1, 73.0, t, { yaw1: Math.PI / 2, rate: 1.25 }); budi.root.updateMatrixWorld(true); lean(budi, -0.1, 0);
+      const sip = pulse(74.7, 75.5, t), pnt = pulse(73.6, 74.6, t), palm = at(budi, 'Hip', 0.28, -0.12, 0.2 + 0.32 * sip), sh = wpos(budi, 'R_Upperarm'), tgt = DLG.sat.clone().add(V3(0, 0.8, 0)), pa = sh.clone().add(tgt.sub(sh).setLength(budi.armL * 0.7));
+      armPalm(budi, 'R_', palm.lerp(pa, pnt), 0.1, -0.4, -0.2); TEA.visible = true;
+      budiFace(t, { brows: (t > 72.7 && t < 74.0) ? 'up' : undefined, look: [0.3, 0] }); tiltHead(budi, 0.14 * pulse(72.8, 74.4, t), 0, 0); blobUnder(budi, budi.root.position.y + 0.006); }
+  } });
+
+// ================= SCENE 11 - DESCRIBING THE FISH (75.60 - 87.00) =================
+// Satria walks closer, talking with his hands, MCU. Budi lowers the glass, one brow up, push-in. Then the "imagination fish" (orange, BIG eyes, round, swims in circles) pops up beside
+// Satria following each clue: orange -> big eyes (camera zooms into the eye) -> round body (turns to show it) -> swims in circles -> pops away.
+const S11 = { fishP: V3() };
+function fishIllustration(t) {
+  const u = t - 82.2; if (u < 0 || u > 5.0) return; const pop = outBounce(u / 0.4) * (1 - ss(4.6, 5.0, t - 82.2));
+  FISH.root.visible = true; FISH.root.scale.setScalar(0.22 * pop);
+  const eyeZoom = pulse(83.3, 84.15, t), spin = ss(84.2, 85.1, t) * Math.PI * 2 * 0.9 * (1 - ss(85.2, 85.5, t)), circ = ss(85.5, 85.8, t);
+  FISH.swim(t, { circle: 0, wiggle: 1, spin: spin });
+  camPlace(FISH.root, 0.1 + 0.1 * Math.sin((t - 85.6) * 3) * circ, 0.1 + 0.02 * Math.sin(t * 2.3) + 0.05 * Math.cos((t - 85.6) * 3) * circ, 1.25 - 0.3 * eyeZoom);
+  FISH.root.rotation.y = Math.PI + 0.35 + 1.5 * circ * Math.sin((t - 85.6) * 3 + 1.2) + 0.0;      // face the camera-ish, turning with the circle
+  FISH.root.rotation.x = 0.1; S11.fishP.copy(FISH.root.position);
+  const glow = fxSprite(FISH.root.position.clone(), 0.55 * pop, 0.55 * pop, '#ffe2b0'); FXS[(fxN - 1 + FXS.length) % FXS.length].renderOrder = -1; }
+scn({ id: 's11', t0: 75.6, t1: 87.0, indoor: false,
+  sfx: [[75.6, 3.0, 'quick footsteps stepping closer on grass'], [78.5, 1.0, 'soft thinking hum'], [82.2, 0.5, 'cartoon pop'], [82.4, 4.2, 'underwater bubbles gentle'], [84.2, 1.0, 'light spinning swoosh'], [85.6, 1.1, 'water swirl bubbles light'], [86.9, 0.5, 'cartoon pop disappear']],
+  segs: [
+    { t0: 75.6, t1: 78.45, dof: 0.003, keys: () => [camKey(75.6, SATH().add(V3(0, -0.1, 0)), DLG.bud, 2.2, { ang: -0.55, fov: 34, ease: 'flow' }), camKey(78.45, SATH().add(V3(0, -0.1, 0)), DLG.bud, 1.7, { ang: -0.5, fov: 30, ease: 'hold' })] },
+    { t0: 78.45, t1: 82.2, dof: 0.003, keys: () => [camKey(78.45, BUDH().add(V3(0, -0.2, 0)), DLG.sat, 1.9, { ang: -0.6, fov: 26, ease: 'flow' }), camKey(82.2, BUDH().add(V3(0, -0.2, 0)), DLG.sat, 1.6, { ang: -0.55, fov: 24, ease: 'hold' })] },
+    { t0: 82.2, t1: 87.0, dof: 0.002, keys: () => [camKey(82.2, SATH().add(V3(0, -0.1, 0)), DLG.bud, 2.0, { ang: -0.5, fov: 36, ease: 'flow' }),
+      camKey(83.3, SATH().add(V3(0, -0.1, 0)), DLG.bud, 2.0, { ang: -0.5, fov: 36, ease: 'inout' }), camKey(83.95, SATH().add(V3(0.0, 0.0, 0)), DLG.bud, 1.6, { ang: -0.5, fov: 26, ease: 'inout' }),
+      camKey(84.3, SATH().add(V3(0, -0.1, 0)), DLG.bud, 2.0, { ang: -0.5, fov: 36, ease: 'flow' }), camKey(87.0, SATH().add(V3(0, -0.1, 0)), DLG.bud, 1.9, { ang: -0.5, fov: 34, ease: 'hold' })] }],
+  perform(t) {
+    HERO.budi.setDoor(1); HERO.budi.group.updateMatrixWorld(true); parkVario();
+    // Satria: steps toward Budi 75.6-77.3, busy hands
+    const a = DLG.sat.clone().add(V3(0.5, 0, 0.1)), b = DLG.sat.clone(); const w = walkTo(sat, a, b, 75.6, 77.2, t, { yaw1: -Math.PI / 2, rate: 1.0 });
+    sat.root.updateMatrixWorld(true);
+    const g1 = pulse(75.9, 78.0, t), g2 = t > 82 ? 1 : 0; const wob = Math.sin(t * 5.1), wob2 = Math.sin(t * 4.3 + 1);
+    if (g1 > 0.01) for (const [P, ph] of [['L_', wob], ['R_', wob2]]) armPalm(sat, P, at(sat, 'Spine02', 0.2 + 0.05 * ph, S_(P) * 0.3, 0.0 + 0.1 * ph * g1), 0.1, S_(P) * 0.5, -0.3);
+    else if (t > 82.0 && t < 87.0) { const eg = pulse(82.4, 86.8, t); for (const [P, ph] of [['L_', wob], ['R_', wob2]]) armPalm(sat, P, at(sat, 'Spine02', 0.3 + 0.07 * ph * eg, S_(P) * (0.2 + 0.12 * eg), 0.05 + 0.12 * Math.max(0, ph) * eg), 0.1, S_(P) * 0.5, -0.3); }
+    look(sat, V3(-1, 0.05, 0).normalize(), 1);
+    satTalk(t, { expr: (t > 75.6 && t < 78.4) ? 'surprised' : (t > 82 && t < 87) ? 'excited' : 'confused', look: [0, 0.1] }); blobUnder(sat);
+    // Budi (glass held low, then lowered), eyebrow up
+    budiBase(DLG.bud, Math.PI / 2, t); holdGlass(1, 0.7 * pulse(75.9, 76.6, t));
+    const lower = ss(79.4, 79.9, t); TEA.visible = true; budiFace(t, { brows: t > 80.0 ? 'up' : undefined, look: [0.3, 0.1] }); tiltHead(budi, 0.1 * ss(79.9, 80.6, t), 0, 0); blobUnder(budi);
+    fishIllustration(t);
+  } });
+
+// ================= SCENE 12 - THE REVELATION (87.00 - 94.20) =================
+// Budi goes quiet, eyes drift up; he raises one finger and points UP. Camera tilts up with the finger but keeps the bowl hidden at the frame edge.
+// 91.8 "Ohh... kayak yang gue pakai ini?": small smile, the tilt-up completes: the orange fish in its bowl, blinking, a tiny sparkle. Budi points at it proudly. Short comedic beat.
+const S12 = {};
+const bowlTop = () => BUDH().add(V3(0, 0.62, 0));
+scn({ id: 's12', t0: 87.0, t1: 94.2, indoor: false,
+  sfx: [[87.0, 4.4, 'quiet kampung ambience, soft wind'], [91.9, 0.8, 'magical reveal chime ascending'], [92.0, 0.5, 'tiny sparkle twinkle'], [92.9, 0.5, 'comedic ding']],
+  segs: [{ t0: 87.0, t1: 94.2, dof: 0.003, keys: () => { const f = BUDH(); return [
+    camKey(87.0, f.clone().add(V3(0, -0.2, 0)), DLG.sat, 1.9, { ang: -0.5, fov: 26, ease: 'flow' }),
+    camKey(89.4, f.clone().add(V3(0, -0.2, 0)), DLG.sat, 1.9, { ang: -0.5, fov: 26, ease: 'inout' }),
+    camKey(91.6, f.clone().add(V3(0, 0.05, 0)), DLG.sat, 1.9, { ang: -0.5, fov: 26, ease: 'inout' }),         // tilt-up with the finger, stops short of the bowl
+    camKey(92.7, f.clone().add(V3(0, 0.45, 0)), DLG.sat, 1.7, { ang: -0.4, fov: 28, ease: 'inout' }),          // reveal: the bowl + fish
+    camKey(94.2, f.clone().add(V3(0, 0.3, 0)), DLG.sat, 2.0, { ang: -0.4, fov: 32, ease: 'hold' })]; } }],
+  perform(t) {
+    HERO.budi.setDoor(1); HERO.budi.group.updateMatrixWorld(true); parkVario();
+    budiBase(DLG.bud, Math.PI / 2, t); sat_stand(t);
+    const up = ss(89.3, 89.8, t) * (1 - ss(93.6, 94.1, t)), eyes = ss(88.0, 88.6, t);
+    holdGlass(1, 0); const sh = wpos(budi, 'L_Upperarm');
+    if (up > 0.01) { armPalm(budi, 'L_', sh.clone().add(V3(0.05, budi.armL * 0.95, 0.03)).lerp(wpos(budi, 'L_Hand'), 1 - up), 0, 0.4, -0.2); }
+    TEA.visible = true; const smile = ss(91.8, 92.3, t);
+    budiFace(t, { brows: t > 87.4 ? 'up' : undefined, look: [0.0, 0.9 * eyes], mouth: smile > 0.5 ? 'grin' : undefined });
+    tiltHead(budi, 0.08 * smile, -0.05 * eyes, 0); blobUnder(budi);
+    // little sparkle at the reveal
+    const o = bowlTop().add(V3(0, -0.05, 0)); for (let i = 0; i < 5; i++) { const u = t - (91.95 + 0.06 * i); if (u > 0 && u < 0.6) fxSprite(o.clone().add(V3(Math.cos(i * 2.4) * 0.28, Math.sin(i * 1.7) * 0.2, Math.sin(i * 2.4) * 0.12)), 0.18 * Math.sin(Math.PI * u / 0.6), 0.9, '#fff6c8'); }
+  } });
+function sat_stand(t) { place(sat, DLG.sat, -Math.PI / 2); play(sat, 'standing_relax', t * 0.8); sat.root.updateMatrixWorld(true); look(sat, V3(-1, 0.1, 0).normalize(), 1); armsDown(sat, 0.02 * Math.sin(t * 1.3), 0.12);
+  const rise = ss(93.6, 94.2, t), thinking = t > 94.0; satTalk(t, { expr: rise > 0 ? 'confused' : 'neutral', look: [0, 0.3 * rise] }); blobUnder(sat); }
+
+// ================= SCENE 13 - SATRIA REALIZES THE TRUTH (94.20 - 103.00) =================
+// Cut to Satria's face, then his POV: the fish bowl on Budi's head, shallow depth of field so it is a blur at first. Slow zoom, focus racks onto the fish's face and eyes; Satria squints,
+// tilts his head left then right, eyes grow wide; extreme close-up as curiosity turns into shock.   SFX: suspense build-up, subtle heartbeat, rising tension.
+scn({ id: 's13', t0: 94.2, t1: 103.0, indoor: false,
+  sfx: [[94.2, 8.8, 'suspense drone building slowly, low tension riser'], [96.0, 7.0, 'subtle heartbeat thump slow getting faster'], [102.3, 0.7, 'sharp tension sting violin']],
+  segs: [
+    { t0: 94.2, t1: 96.2, dof: 0.003, keys: () => [camKey(94.2, SATH().add(V3(0, -0.05, 0)), DLG.bud, 1.9, { ang: -0.5, fov: 34, ease: 'flow' }), camKey(96.2, SATH().add(V3(0, -0.05, 0)), DLG.bud, 1.7, { ang: -0.5, fov: 32, ease: 'hold' })] },
+    { t0: 96.2, t1: 100.9, dof: (t) => 0.02 * (1 - ss(99.0, 100.6, t)) + 0.0006, focus: (t, d) => lerp(d * 0.45, d, ss(98.6, 100.4, t)), keys: () => { const f = BUDH().add(V3(0, 0.5, 0)); return [
+      camKey(96.2, f, DLG.sat, 1.9, { ang: 0.45, fov: 30, ease: 'flow', dy: 0.1 }), camKey(99.0, f, DLG.sat, 1.6, { ang: 0.4, fov: 26, ease: 'flow', dy: 0.1 }), camKey(100.9, f, DLG.sat, 1.25, { ang: 0.35, fov: 22, ease: 'hold', dy: 0.05 })]; } },
+    { t0: 100.9, t1: 103.0, dof: 0.002, keys: () => [camKey(100.9, SATH().add(V3(0, -0.04, -0.05)), DLG.bud, 2.24, { ang: 0.25, fov: 26, dy: -0.02 }), camKey(103.0, SATH().add(V3(0, -0.04, -0.05)), DLG.bud, 1.75, { ang: 0.25, fov: 24, ease: 'hold', dy: -0.02 })] }],
+  perform(t) {
+    HERO.budi.setDoor(1); HERO.budi.group.updateMatrixWorld(true); parkVario();
+    budiBase(DLG.bud, Math.PI / 2, t); holdGlass(1, 0); TEA.visible = true; budiFace(t, { look: [0.0, 0.2], mouth: 'grin' }); tiltHead(budi, 0.05 * Math.sin(t * 1.4), 0, 0); blobUnder(budi);
+    place(sat, DLG.sat, -Math.PI / 2); play(sat, 'standing_relax', t * 0.8); sat.root.updateMatrixWorld(true); armsDown(sat, 0.02, 0.12);
+    const squint = ss(97.5, 98.4, t), tilt = Math.sin((t - 99.8) * 3.2) * pulse(99.7, 101.6, t), wide = ss(101.6, 102.5, t);
+    look(sat, V3(-1, 0.45, 0).normalize(), 1); tiltHead(sat, 0.28 * tilt, 0, 0); sat.root.updateMatrixWorld(true); lean(sat, 0.1 * ss(100.5, 102.4, t), 0);
+    satTalk(t, { expr: t < 97.5 ? 'thinking' : wide > 0.3 ? 'shocked' : 'confused', look: [0, 0.35], blink: wide > 0 ? 0 : blinkAt(t, 12) }); blobUnder(sat);
+  } });
+
+// ================= SCENE 14 - THE SHOCK (103.00 - 105.40) =================
+// Snap zoom to Satria's face: "LAH! BUDI! ITU KAN IKAN GUE!" He points at the bowl, mouth wide, brows up, leans forward; camera shake on "IKAN GUE!". Budi stays chill.
+scn({ id: 's14', t0: 103.0, t1: 105.4, indoor: false,
+  sfx: [[103.0, 0.6, 'record scratch'], [103.1, 0.7, 'dramatic impact boom hit'], [104.6, 0.8, 'comedic shock sting, cartoon gasp']],
+  segs: [{ t0: 103.0, t1: 105.4, dof: 0.002, shake: (t) => 0.02 * pulse(104.45, 105.4, t) + 0.025 * Math.exp(-Math.max(0, t - 103.0) * 6) * (t > 103.0 ? 1 : 0), keys: () => [
+    camOTS(103.0, SATH(), BUDH(), { back: 1.4, fov: 40, ease: 'inout' }),
+    camOTS(103.3, SATH(), BUDH(), { back: 0.6, fov: 28, ease: 'inout' }),
+    camOTS(105.4, SATH(), BUDH(), { back: 0.55, fov: 28, ease: 'hold' })] }],
+  perform(t) {
+    HERO.budi.setDoor(1); HERO.budi.group.updateMatrixWorld(true); parkVario();
+    budiBase(DLG.bud, Math.PI / 2, t); holdGlass(1, 0); TEA.visible = true; budiFace(t, { look: [0, 0], mouth: 'grin' }); blobUnder(budi);
+    place(sat, DLG.sat, -Math.PI / 2); play(sat, 'standing_relax', t * 0.8); sat.root.updateMatrixWorld(true);
+    const pnt = ss(103.35, 103.65, t); lean(sat, 0.3 * pnt, 0); sat.root.updateMatrixWorld(true);
+    const sh = wpos(sat, 'R_Upperarm'), tgt = BUDH().add(V3(0, 0.55, 0)); armPalm(sat, 'R_', wpos(sat, 'R_Hand').lerp(sh.clone().add(tgt.sub(sh).setLength(sat.armL * 0.97)), pnt), 0, -0.2, -0.3);
+    armPalm(sat, 'L_', at(sat, 'Hip', 0.25, 0.3, 0.05), 0, 0.4, -0.3);
+    look(sat, V3(-1, 0.25, 0).normalize(), 1);
+    satTalk(t, { expr: 'shocked', look: [0, 0.2], blink: 0 }); blobUnder(sat);
+  } });
+
+// ================= SCENE 15 - THE ATTEMPTED RESCUE (105.40 - 109.40) =================
+// Irav (30 Nov): "lebih real dan intens sekali, jangan tiba-tiba Satria hilang". A real tussle: Satria lunges, both hands land ON the fish bag and pull; Budi twists and leans away,
+// shoves Satria's chest with his free hand, holds the iced tea out of reach (it sloshes). "EH! JANGANLAH!": Budi wrenches free, both hands over the bag; Satria's grip slips,
+// he stumbles back a step, hands still up. Cameras keep BOTH in frame (two-shots / over-the-shoulder) with handheld shake.
+const S15 = { off: null };
+const BAGY = 0.55;
+function bagW() { const h = budi.bones.Head; h.updateWorldMatrix(true, false); return S15.off.clone().applyMatrix4(h.matrixWorld); }   // the bag rides on Budi's head bone
+scn({ id: 's15', t0: 105.4, t1: 109.4, indoor: false,
+  sfx: [[105.5, 0.8, 'fast footsteps rushing on grass'], [105.9, 2.3, 'scuffle, two kids struggling, clothes rustling, grunts, plastic bag crinkling'], [106.4, 0.5, 'plastic bag squeak and water slosh'], [107.2, 0.5, 'shove thump on chest'],
+    [108.2, 0.6, 'whoosh, body twisting away'], [108.3, 0.9, 'glass wobble clink ice, tea slosh'], [108.85, 0.4, 'glass caught thud'], [108.5, 0.5, 'sneakers skid on grass stumble']],
+  setup() { place(budi, DLG.bud, Math.PI / 2); play(budi, 'standing_relax', 0); budi.root.updateMatrixWorld(true); const h = budi.bones.Head; h.updateWorldMatrix(true, false);
+    S15.off = h.worldToLocal(wpos(budi, 'Head').add(V3(0, BAGY, 0))); },
+  segs: [   // Irav: "buat kameranya jauh aja, biar keliatan gelutnya" -> wide two-shots, full bodies, handheld shake, never crossing the line (+z side)
+    { t0: 105.4, t1: 106.55, shake: (t) => 0.008, keys: () => { const m = DLG.bud.clone().add(V3(0.9, 0.75, 0)); return [camSide(105.4, m, 2.7, { side: 1, fov: 44, dy: 0.65, dx: -0.2 }), camSide(106.55, m, 2.6, { side: 1, fov: 42, dy: 0.6, dx: -0.3, ease: 'hold' })]; } },
+    { t0: 106.55, t1: 107.4, shake: (t) => 0.016, keys: () => { const m = DLG.bud.clone().add(V3(0.15, 0.75, 0)); return [camSide(106.55, m, 2.7, { side: 1, fov: 42, dy: 0.5, dx: 0.5 }), camSide(107.4, m, 2.55, { side: 1, fov: 42, dy: 0.5, dx: 0.3, ease: 'hold' })]; } },
+    { t0: 107.4, t1: 108.15, shake: (t) => 0.018, keys: () => { const m = DLG.bud.clone().add(V3(0.1, 0.7, 0)); return [camSide(107.4, m, 2.6, { side: 1, fov: 42, dy: 0.0, dx: -0.4 }), camSide(108.15, m, 2.5, { side: 1, fov: 42, dy: 0.0, dx: -0.2, ease: 'hold' })]; } },     // low angle
+    { t0: 108.15, t1: 109.4, shake: (t) => 0.022 * Math.exp(-Math.max(0, t - 108.2) * 3) + 0.007, keys: () => { const m = DLG.bud.clone().add(V3(0.3, 0.8, 0)); return [
+      camSide(108.15, m, 2.8, { side: 1, fov: 42, ease: 'inout', dy: 0.55 }), camSide(108.45, m, 2.4, { side: 1, fov: 38, ease: 'inout', dy: 0.45 }), camSide(109.4, m, 2.45, { side: 1, fov: 38, ease: 'hold', dy: 0.45 })]; } }],
+  perform(t) {
+    HERO.budi.setDoor(1); HERO.budi.group.updateMatrixWorld(true); parkVario();
+    const st = ss(105.85, 106.05, t) * (1 - ss(108.15, 108.35, t)), wr = ss(108.15, 108.45, t), ph = t - 105.9;
+    // ---- Budi: backs off a little, twists and sways away from the grab, then wrenches free ----
+    const sway = Math.sin(ph * 12.5) * 0.22 * st, twist = 0.3 * Math.sin(ph * 8.7) * st + 0.75 * wr;
+    const bP = DLG.bud.clone().add(V3(-0.25 * ss(105.9, 108.1, t) - 0.08 * wr + 0.03 * Math.sin(ph * 9) * st, 0, 0.06 * Math.sin(ph * 7.3) * st));
+    budiBase(bP, Math.PI / 2 - twist, t, { lean: -0.12 - 0.22 * st - 0.25 * wr }); lean(budi, -0.12 - 0.22 * st - 0.25 * wr, sway);
+    budi.root.updateMatrixWorld(true);
+    // ---- Satria: lunges in, stays glued to the bag while it moves, stumbles back when Budi wrenches free ----
+    const near = bP.clone().add(V3(0.62, 0, 0)), far = bP.clone().add(V3(0.95, 0, 0)), from = DLG.sat.clone();
+    let sP; if (t < 105.95) { const w = walkTo(sat, from, near, 105.45, 105.95, t, { yaw1: -Math.PI / 2, rate: 2.2 }); if (w.moving) play(sat, 'run', (t - 105.45) * 1.1); sP = w.P; }
+    else { const back = ss(108.25, 108.6, t); sP = near.clone().lerp(far, back).add(V3(0.03 * Math.sin(ph * 15) * st, 0.06 * Math.sin(Math.PI * cl((t - 108.3) / 0.3)) * (t > 108.3 && t < 108.6 ? 1 : 0), 0));
+      place(sat, sP, -Math.PI / 2 + 0.12 * Math.sin(ph * 6) * st); play(sat, 'standing_relax', t); }
+    sat.root.updateMatrixWorld(true);
+    const tug = Math.sin(ph * 15.5) * st;                                                  // ~2.5 Hz pull rhythm
+    lean(sat, 0.38 * st + 0.05 * tug - 0.15 * wr, 0); sat.root.updateMatrixWorld(true);
+    const bag = bagW(), grab = ss(105.75, 106.0, t);
+    for (const [P, dz] of [['L_', 0.13], ['R_', -0.13]]) {
+      const onBag = bag.clone().add(V3(0.08 + 0.04 * tug, 0.0, dz)), off = bag.clone().add(V3(0.32, 0.05, dz * 1.6));     // hands ON the bag, or just off it after the wrench
+      const tgt = onBag.lerp(off, wr); reachWeighted(sat, P, tgt, { stretch: true }, grab); }
+    look(sat, bag.clone().sub(wpos(sat, 'Head')).normalize(), 1); tiltHead(sat, 0.08 * tug, 0, 0);
+    // Budi's hands: free (left) hand shoves Satria's chest during the tussle, glass held out to the side; on the wrench both hands clamp over the bag
+    if (st > 0.01 && wr < 0.5) { const chest = wpos(sat, 'Spine02').add(V3(-0.12, 0, 0)); reachWeighted(budi, 'L_', chest, { stretch: true }, ss(106.3, 106.6, t) * st);
+      armPalm(budi, 'R_', at(budi, 'Hip', 0.05 - 0.1 * st, -0.32, 0.38 + 0.04 * Math.sin(ph * 11)), 0, -0.6, -0.1); }
+    if (wr > 0.01) for (const [P, dz] of [['L_', -0.14], ['R_', 0.14]]) { const g = bagW().add(V3(0, 0.08, dz)); reachWeighted(budi, P, g, { stretch: true }, wr); }
+    if (st <= 0.01 && wr <= 0.01) holdGlass(1, 0);
+    TEA.visible = true; { const j = Math.sin((t - 108.2) * 22) * Math.exp(-Math.max(0, t - 108.2) * 3.5) * (t > 108.2 ? 1 : 0) + 0.25 * Math.sin(ph * 14) * st;
+      TEAJ.set(0.03 * j, 0.015 * Math.abs(j), 0.02 * j); }                                // the glass sloshes (position only), always upright
+    tiltHead(budi, -0.18 * sway, -0.12 * st, 0.35 * Math.sin(ph * 8.7) * st + 0.4 * wr);
+    const bud = talking(t, 'BUDI');
+    budi.setFace({ brows: 'up', look: [-0.5, 0.4], mouth: (st > 0.3 || wr > 0.3) ? 'shout' : undefined, open: bud ? Math.max(0.45, talk(t, 1.3)) : (st > 0.3 ? 0.35 + 0.1 * Math.abs(tug) : 0), blink: 0 }); if (bud) speakHead(budi, t, 1.2, 11);
+    satTalk(t, { expr: wr > 0.5 ? 'surprised' : st > 0.2 ? 'angry' : 'determined', look: [0, 0.4], blink: 0, open: st > 0.3 && !talking(t, 'SATRIA') ? 0.4 + 0.15 * Math.abs(tug) : undefined });
+    blobUnder(sat); blobUnder(budi);
+  } });
+
+globalThis.bagW = bagW;
+
+// ================= SCENE 16 - THE ABSURD EXPLANATION (109.40 - 114.10) =================
+// "LAH, KENAPA?!": Satria freezes with his hands still raised, disbelief, quick push-in. Cut to Budi: lowers his hands, relaxes, proudly points at the fish with the glass, chin up:
+// "Kan di Kampung Gajelu harus pakai topi absurd!"  A short pause after the line makes the absurdity land.
+scn({ id: 's16', t0: 109.4, t1: 114.1, indoor: false,
+  sfx: [[109.4, 1.0, 'comedic incredulous gasp'], [111.6, 0.5, 'casual comedic pop'], [112.0, 0.6, 'light sparkle shimmer']],
+  segs: [
+    { t0: 109.4, t1: 111.4, dof: 0.003, keys: () => [camOTS(109.4, SAT2(), BUD2(), { back: 0.75, fov: 36 }), camOTS(111.4, SAT2(), BUD2(), { back: 0.55, fov: 30, ease: 'hold' })] },
+    { t0: 111.4, t1: 114.1, dof: 0.003, keys: () => [camOTS(111.4, BUD2().add(V3(0, 0.12, 0)), SAT2(), { back: 0.75, fov: 38 }), camOTS(114.1, BUD2().add(V3(0, 0.15, 0)), SAT2(), { back: 0.6, fov: 34, ease: 'hold' })] }],
+  perform(t) {
+    HERO.budi.setDoor(1); HERO.budi.group.updateMatrixWorld(true); parkVario();
+    const stop = DLG.bud.clone().add(V3(0.75, 0, 0.0)), bP = DLG.bud.clone().add(V3(-0.35, 0, 0)), bowlAt = (dz) => BUD2().add(V3(0, 0.55, dz));
+    place(sat, stop, -Math.PI / 2); play(sat, 'standing_relax', t * 0.8); sat.root.updateMatrixWorld(true);
+    const down = ss(111.4, 111.9, t);                                             // after the cut, Satria's hands finally sink (he is off-screen then)
+    for (const [P, dz] of [['L_', 0.17], ['R_', -0.17]]) { const sh = wpos(sat, P + 'Upperarm'); const tgt = bowlAt(dz); armPalm(sat, P, sh.clone().add(tgt.sub(sh).setLength(sat.armL * 0.97)).lerp(at(sat, 'Hip', 0.1, S_(P) * 0.35, 0), down), 0, S_(P) * 0.3, -0.2); }
+    look(sat, V3(-1, 0.1, 0).normalize(), 1); lean(sat, 0.15 * (1 - down), 0);
+    satTalk(t, { expr: 'shocked', look: [0, 0.2], blink: blinkAt(t, 12) * 0 }); blobUnder(sat);
+    // Budi: hands come down, relaxed, chin up, points at the fish with the glass hand
+    budiBase(bP, Math.PI / 2, t, { lean: -0.2 }); const rel = ss(110.9, 111.5, t), prd = pulse(112.0, 113.9, t);
+    TEA.visible = true; const palm = at(budi, 'Hip', 0.28, -0.12, 0.2), sh = wpos(budi, 'R_Upperarm'), fish = BUD2().add(V3(0, 0.6, 0)), pa = sh.clone().add(fish.sub(sh).setLength(budi.armL * 0.96));
+    armPalm(budi, 'R_', palm.clone().lerp(pa, prd), 0.1, -0.4, -0.2);
+    if (rel < 0.99) for (const P of ['L_']) { const sh2 = wpos(budi, P + 'Upperarm'), tgt = BUDH().add(V3(0, 0.55, 0.13)); armPalm(budi, P, sh2.clone().add(tgt.sub(sh2).setLength(budi.armL * 0.97)).lerp(at(budi, 'Hip', 0.05, 0.3, 0), rel), 0, 0.3, -0.2); }
+    else armPalm(budi, 'L_', at(budi, 'Hip', 0.05, 0.3, 0), 0, 0.3, -0.2);
+    tiltHead(budi, 0.06 * Math.sin(t * 1.4), -0.14 * prd, 0); budiFace(t, { brows: prd > 0.3 ? 'up' : undefined, look: [0, 0.1], mouth: prd > 0.2 ? 'grin' : undefined }); blobUnder(budi);
+  } });
+
+// ================= SCENE 17 - FINAL PUNCHLINE (114.10 - 117.30) =================
+// Extreme close-up of Satria: "IYA, TAPI MASA TOPI LU IKAN PELIHARAAN GUE?!" - points at Budi, brows slam down, mouth wide, body trembling with rage. Rapid zoom-in on "IKAN PELIHARAAN GUE?!"
+// with a strong short camera shake. Cut to Budi: just blinks and nudges the fish bowl. Freeze frame on Satria's furious face, comedic impact, hard cut to black.
+const fz = (t) => Math.min(t, 115.95);
+scn({ id: 's17', t0: 114.1, t1: 117.3, indoor: false,
+  sfx: [[114.2, 1.5, 'comedic outraged shout sting'], [115.9, 0.9, 'loud comedic impact boom'], [116.0, 0.8, 'record scratch'], [116.35, 0.5, 'tiny cute blink pop'], [116.85, 0.7, 'final freeze frame impact sting, cymbal crash']],
+  segs: [
+    { t0: 114.1, t1: 116.25, dof: 0.002, shake: (t) => 0.006 + 0.03 * pulse(115.8, 116.25, t), keys: () => [camOTS(114.1, SAT2(), BUD2(), { back: 0.7, fov: 34 }), camOTS(115.7, SAT2(), BUD2(), { back: 0.6, fov: 30, ease: 'inout' }), camOTS(116.2, SAT2(), BUD2(), { back: 0.8, fov: 24, ease: 'hold' })] },
+    { t0: 116.25, t1: 116.8, dof: 0.003, keys: () => [camOTS(116.25, BUD2().add(V3(0, 0.2, 0)), SAT2(), { back: 0.7, fov: 36 }), camOTS(116.8, BUD2().add(V3(0, 0.22, 0)), SAT2(), { back: 0.68, fov: 35, ease: 'hold' })] },
+    { t0: 116.8, t1: 117.3, dof: 0.002, keys: () => [camOTS(116.8, SAT2(), BUD2(), { back: 0.8, fov: 24, ease: 'hold' })] }],
+  perform(t) {
+    HERO.budi.setDoor(1); HERO.budi.group.updateMatrixWorld(true); parkVario();
+    const stop = DLG.bud.clone().add(V3(0.75, 0, 0.0)), bP = DLG.bud.clone().add(V3(-0.35, 0, 0)), tf = t >= 116.8 ? fz(115.95) : t;   // freeze frame: the last shot re-uses the angriest moment
+    place(sat, stop, -Math.PI / 2); play(sat, 'standing_relax', tf * 0.8); sat.root.updateMatrixWorld(true);
+    const sh = wpos(sat, 'R_Upperarm'), tgt = BUD2().add(V3(0.0, 0.1, 0.0)), pnt = ss(114.3, 114.7, tf); armPalm(sat, 'R_', wpos(sat, 'R_Hand').lerp(sh.clone().add(tgt.sub(sh).setLength(sat.armL * 0.97)), pnt), 0, -0.2, -0.3);
+    armPalm(sat, 'L_', at(sat, 'Hip', 0.1, 0.35, 0.02), 0, 0.4, -0.3);
+    const rage = ss(114.2, 114.6, tf), shake = 0.012 * Math.sin(tf * 21) * rage;                // trembling (< 6 Hz would be nicer; 21 rad/s = 3.3 Hz)
+    lean(sat, 0.18 * rage + 0.2 * ss(115.5, 115.9, tf), 0); look(sat, V3(-1, 0.1, 0).normalize(), 1); tiltHead(sat, 0.1 * Math.sin(tf * 21) * rage, 0, shake * 3);
+    const sp = talking(tf, 'SATRIA') && t < 116.8; sat.setFace({ expr: 'angry', open: sp ? Math.min(0.95, talk(tf, 1.4)) : (t >= 116.8 ? 0.8 : 0), look: [-0.2, 0.2], blink: 0 }); if (sp) speakHead(sat, tf, 1.2, 12); blobUnder(sat);
+    // Budi: blinks, nudges the fish bowl
+    budiBase(bP, Math.PI / 2, t, { lean: -0.12 }); holdGlass(1, 0); TEA.visible = true;
+    const fix = pulse(116.4, 116.8, t); armPalm(budi, 'L_', wpos(budi, 'L_Hand').lerp(BUD2().add(V3(0, 0.5, 0.15)), 0), 0, 0.3, -0.2);
+    if (fix > 0.01) { const sh2 = wpos(budi, 'L_Upperarm'), tg = BUD2().add(V3(0, 0.52, 0.17)); armPalm(budi, 'L_', sh2.clone().add(tg.sub(sh2).setLength(budi.armL * 0.97)).lerp(at(budi, 'Hip', 0.05, 0.3, 0), 1 - fix), 0, 0.3, -0.2); }
+    budiFace(t, { look: [0, 0.2], mouth: 'grin', blink: pulse(116.32, 116.55, t) > 0.5 ? 1 : 0 }); blobUnder(budi);
+    // impact flash + hard cut to black
+    STATE.flash = 0.12 * Math.exp(-Math.max(0, t - 116.8) * 9) * (t >= 116.8 ? 1 : 0) + 0.06 * Math.exp(-Math.max(0, t - 115.95) * 12) * (t >= 115.95 && t < 116.25 ? 1 : 0);
+  } });
+
+// ================= EP2 frame loop =================
+let CUR = null; const STATE = { bw: 0, flash: 0, black: 0, whip: 0 };
+window.EP2_SCENES = SCENES; Object.assign(globalThis, { sat, wowo, budi, budi2, VARIO, CAT, BD, LV, KT, SH, BH, cam, wpos, THREE_: THREE });
+// ---- Pak Wowo's TV plays audio2/tv_clip.mp4 from "Gila kamu!" (clip 3.6 s) on: frames web/tv/f_*.jpg (scripts/tv_frames.sh), clip time = 3.6 + (t - 2.7) ----
+const TVI = new Map();
+function tvImage(i) { if (TVI.has(i)) return TVI.get(i); const p = new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = `tv/f_${String(i).padStart(5, '0')}.jpg`; });
+  TVI.set(i, p); if (TVI.size > 300) TVI.delete(TVI.keys().next().value); return p; }
+async function drawTV(t) { const i = Math.floor((t - 2.7) * 24) + 1; if (i < 1) return; const im = await tvImage(i); if (!im) return; LV.tv.ctx.fillStyle = '#000'; LV.tv.ctx.fillRect(0, 0, 256, 150); LV.tv.ctx.drawImage(im, 0, 2, 256, 146); LV.tv.tex.needsUpdate = true; }
+const tvOn = (t) => (t >= 2.7 && t < 8.3) || (t >= 38.5 && t < 44.0);
+window.frame = async (t) => {
+  hideAll(); OVER.length = 0; for (const f of RESETS) f(); STATE.bw = STATE.flash = STATE.black = STATE.whip = 0;
+  const S = sceneAt(t); if (S !== CUR) { CUR = S; if (S.setup) S.setup(); } lighting(S.indoor);
+  TEAJ.set(0, 0, 0); const c = camera(t, S); S.perform(t, c); placeTea();
+  for (const R of [LV, BD]) R.update(t); if (tvOn(t)) await drawTV(t); KT.fridgeLight.intensity = KT.fridgeLight.visible ? 0.8 : 0;
+  grade.uniforms.bw.value = STATE.bw; grade.uniforms.flash.value = STATE.flash; whip.uniforms.amt.value = STATE.whip;
+  if (Q.get('raw') === '1') renderer.render(scene, cam); else composer.render();
+  og.clearRect(0, 0, W, H); og.drawImage(renderer.domElement, 0, 0);
+  for (const fn of OVER) fn(t); caption(t); fadeBlack(STATE.black);
+  return out.toDataURL('image/jpeg', 0.92);
+};
+
+// ---- QA (no rendering): pose a time, and scan a range for camera-inside-geometry, camera-in-a-head and actors walking through walls ----
+window.pose = (t) => { hideAll(); OVER.length = 0; for (const f of RESETS) f(); TEAJ.set(0, 0, 0); const S = sceneAt(t); if (S !== CUR) { CUR = S; if (S.setup) S.setup(); }
+  lighting(S.indoor); camera(t, S); S.perform(t); placeTea(); for (const R of [LV, BD]) R.update(t); scene.updateMatrixWorld(true); cam.updateMatrixWorld(true); return S.id; };
+window.qaScan = (t0, t1, step = 1 / 6) => {
+  const skip = new Set(), mark = (o) => o && o.traverse((c) => skip.add(c));
+  for (const C of CAST) { mark(C.root); skip.add(C.blob); } mark(CAT && CAT.root); mark(VARIO && VARIO.root); mark(FISH.root); PROPS.forEach(mark); FXS.forEach((s) => skip.add(s));
+  const obs = []; scene.traverse((o) => { if (o.isMesh && !o.isSkinnedMesh && !skip.has(o) && !(o.material && o.material.side === THREE.BackSide) && !(o.geometry && o.geometry.type === 'PlaneGeometry' && o.geometry.parameters.width > 40)) obs.push(o); });
+  const rc = new THREE.Raycaster(), dirs = [V3(1, 0, 0), V3(-1, 0, 0), V3(0, 1, 0), V3(0, -1, 0), V3(0, 0, 1), V3(0, 0, -1)], out = [], prev = {};
+  const vis = (o) => { for (let p = o; p; p = p.parent) if (p.visible === false) return false; return true; };
+  const hit = (o, d, far) => { rc.set(o, d); rc.far = far; for (const h of rc.intersectObjects(obs, false)) if (vis(h.object)) return h; return null; };
+  for (let t = t0; t <= t1 + 1e-6; t += step) { const id = window.pose(t), p = cam.position.clone(); let inside = 0, near = 9;
+    for (const d of dirs) { const h = hit(p, d, 8); if (h) { near = Math.min(near, h.distance); if (h.face && h.face.normal.clone().transformDirection(h.object.matrixWorld).dot(d) > 0.05) inside++; } }
+    if (inside >= 4) out.push({ t: +t.toFixed(2), id, kind: 'cam-inside', n: inside });
+    else if (near < 0.1) out.push({ t: +t.toFixed(2), id, kind: 'cam-touching', d: +near.toFixed(2) });
+    for (const C of CAST) if (C.root.visible) { const hd = wpos(C, 'Head'), dd = hd.distanceTo(p); if (dd < 0.38) out.push({ t: +t.toFixed(2), id, kind: 'cam-in-head', who: C.name, d: +dd.toFixed(2) }); }
+    const movers = CAST.filter((C) => C.root.visible).map((C) => [C.name, wpos(C, 'Hip')]); if (VARIO && VARIO.root.visible) movers.push(['vario', VARIO.root.position.clone().add(V3(0, 0.55, 0))]); if (CAT && CAT.root.visible) movers.push(['cat', CAT.root.position.clone().add(V3(0, 0.2, 0))]);
+    const seen = new Set(); for (const [k, q] of movers) { seen.add(k); const a = prev[k]; if (a && a.distanceTo(q) > 0.004 && a.distanceTo(q) < 1.2) { const d = q.clone().sub(a), L = d.length(); const h = hit(a, d.normalize(), L + 0.15); if (h) out.push({ t: +t.toFixed(2), id, kind: 'walk-through', who: k, obj: (h.object.name || h.object.parent && h.object.parent.name || h.object.geometry.type).slice(0, 24), at: h.point.toArray().map((n) => +n.toFixed(2)) }); } prev[k] = q; }
+    for (const k of Object.keys(prev)) if (!seen.has(k)) prev[k] = null; }
+  return out; };
+window.frame(+(Q.get('t') || 0)); document.body.appendChild(out); renderer.domElement.style.display = 'none';
+window.DONE = true;
+</script></body></html>

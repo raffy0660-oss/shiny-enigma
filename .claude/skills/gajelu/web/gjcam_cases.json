@@ -1,0 +1,477 @@
+[
+ {
+  "name": "push-in-pelan",
+  "dur": 3.4,
+  "fps": 30,
+  "base": {
+   "pos": [
+    0,
+    1.2,
+    3.2
+   ],
+   "tgt": [
+    0,
+    1.0,
+    0
+   ],
+   "fov": 35
+  },
+  "layers": [
+   [
+    "push",
+    {
+     "t0": 0.13,
+     "t1": 3.16,
+     "to": 1.078,
+     "ease": "sineInOut"
+    }
+   ]
+  ],
+  "target": {
+   "zoom_total_pct": 7.8,
+   "zoom_puncak_pct_s": 4.5,
+   "sumber": "K median 825 kejadian"
+  }
+ },
+ {
+  "name": "snap-zoom-in",
+  "dur": 3.6,
+  "fps": 30,
+  "base": {
+   "pos": [
+    0,
+    1.2,
+    3.2
+   ],
+   "tgt": [
+    0,
+    1.0,
+    0
+   ],
+   "fov": 35
+  },
+  "layers": [
+   [
+    "snapZoom",
+    {
+     "t0": 2.58,
+     "dur": 0.44,
+     "to": 1.246,
+     "ease": "sineInOut"
+    }
+   ]
+  ],
+  "target": {
+   "zoom_total_pct": 24.6,
+   "zoom_puncak_pct_s": 75.5,
+   "sumber": "K median 11 kejadian"
+  }
+ },
+ {
+  "name": "pull-out-cepat",
+  "dur": 4.2,
+  "fps": 30,
+  "base": {
+   "pos": [
+    0,
+    1.2,
+    2.2
+   ],
+   "tgt": [
+    0,
+    1.0,
+    0
+   ],
+   "fov": 35,
+   "mode": "dolly"
+  },
+  "layers": [
+   [
+    "push",
+    {
+     "t0": 1.6,
+     "t1": 2.96,
+     "from": 1,
+     "to": 0.5,
+     "ease": "sineInOut",
+     "mode": "dolly"
+    }
+   ]
+  ],
+  "target": {
+   "zoom_total_pct": -40.4,
+   "zoom_puncak_pct_s": 76,
+   "sumber": "K median 16 kejadian (dolly, parallax 12/16)"
+  }
+ },
+ {
+  "name": "pan",
+  "dur": 2.0,
+  "fps": 30,
+  "base": {
+   "pos": [
+    0,
+    1.2,
+    3.2
+   ],
+   "tgt": [
+    0,
+    1.0,
+    0
+   ],
+   "fov": 35
+  },
+  "layers": [
+   [
+    "pan",
+    {
+     "t0": 0.5,
+     "t1": 1.39,
+     "pct": 8.2,
+     "ease": "sineInOut"
+    }
+   ]
+  ],
+  "target": {
+   "pan_total_pct": 8.2,
+   "pan_puncak_pct_s": 17.5,
+   "sumber": "K median 57"
+  }
+ },
+ {
+  "name": "tilt",
+  "dur": 2.4,
+  "fps": 30,
+  "base": {
+   "pos": [
+    0,
+    1.2,
+    3.2
+   ],
+   "tgt": [
+    0,
+    1.0,
+    0
+   ],
+   "fov": 35
+  },
+  "layers": [
+   [
+    "tilt",
+    {
+     "t0": 0.5,
+     "t1": 1.9,
+     "pct": 6.85,
+     "ease": "sineInOut"
+    }
+   ]
+  ],
+  "target": {
+   "tilt_total_pct": 6.85,
+   "tilt_puncak_pct_s": 12.8,
+   "sumber": "K median 46"
+  }
+ },
+ {
+  "name": "truck",
+  "dur": 3.0,
+  "fps": 30,
+  "base": {
+   "pos": [
+    0,
+    1.2,
+    3.2
+   ],
+   "tgt": [
+    0,
+    1.0,
+    0
+   ],
+   "fov": 35
+  },
+  "layers": [
+   [
+    "truck",
+    {
+     "t0": 0.4,
+     "t1": 2.53,
+     "dist": 0.2,
+     "ease": "sineInOut"
+    }
+   ]
+  ],
+  "target": {
+   "pan_total_pct": 12.1,
+   "pan_puncak_pct_s": 17.9,
+   "sumber": "K median 103 (parallax)"
+  }
+ },
+ {
+  "name": "crane",
+  "dur": 3.0,
+  "fps": 30,
+  "base": {
+   "pos": [
+    0,
+    1.2,
+    3.2
+   ],
+   "tgt": [
+    0,
+    1.0,
+    0
+   ],
+   "fov": 35
+  },
+  "layers": [
+   [
+    "crane",
+    {
+     "t0": 0.4,
+     "t1": 2.65,
+     "dist": 0.28,
+     "ease": "sineInOut",
+     "aimFixed": false
+    }
+   ]
+  ],
+  "target": {
+   "tilt_total_pct": 9.6,
+   "tilt_puncak_pct_s": 13.1,
+   "sumber": "K median 72 (parallax)"
+  }
+ },
+ {
+  "name": "roll",
+  "dur": 3.0,
+  "fps": 30,
+  "base": {
+   "pos": [
+    0,
+    1.2,
+    3.2
+   ],
+   "tgt": [
+    0,
+    1.0,
+    0
+   ],
+   "fov": 35
+  },
+  "layers": [
+   [
+    "roll",
+    {
+     "t0": 0.3,
+     "t1": 2.7,
+     "deg": 3.2,
+     "ease": "sineInOut"
+    }
+   ]
+  ],
+  "target": {
+   "roll_total_deg": 3.2,
+   "sumber": "K median 128"
+  }
+ },
+ {
+  "name": "handheld",
+  "dur": 4.0,
+  "fps": 30,
+  "base": {
+   "pos": [
+    0,
+    1.2,
+    3.2
+   ],
+   "tgt": [
+    0,
+    1.0,
+    0
+   ],
+   "fov": 35
+  },
+  "layers": [
+   [
+    "handheld",
+    {
+     "amp": 0.1,
+     "freq": 1,
+     "seed": 1
+    }
+   ]
+  ],
+  "target": {
+   "sway_rms_pct": 0.047,
+   "sumber": "K shot wide (51 sampel berlabel) median 0,047 %; close-up 0,11 %"
+  }
+ },
+ {
+  "name": "jolt",
+  "dur": 2.0,
+  "fps": 30,
+  "base": {
+   "pos": [
+    0,
+    1.2,
+    3.2
+   ],
+   "tgt": [
+    0,
+    1.0,
+    0
+   ],
+   "fov": 35
+  },
+  "layers": [
+   [
+    "jolt",
+    {
+     "t0": 0.6,
+     "panPct": 12,
+     "zoom": 1.07,
+     "f": 2.5,
+     "k": 8
+    }
+   ]
+  ],
+  "target": {
+   "pan_total_pct": 12.3,
+   "zoom_total_pct": 7,
+   "sumber": "c3ca6f3f 90,8 s (fit f 2,5 Hz, k 8/s)"
+  }
+ },
+ {
+  "name": "settle",
+  "dur": 1.6,
+  "fps": 30,
+  "base": {
+   "pos": [
+    0,
+    1.2,
+    3.2
+   ],
+   "tgt": [
+    0,
+    1.0,
+    0
+   ],
+   "fov": 35
+  },
+  "layers": [
+   [
+    "settle",
+    {
+     "t0": 0,
+     "dur": 0.6,
+     "panPct": 8.1
+    }
+   ]
+  ],
+  "target": {
+   "pan_total_pct": 8.15,
+   "pan_puncak_pct_s": 15,
+   "sumber": "K median 25 (laju awal 15 %/s rata 0-0,6 s)"
+  }
+ },
+ {
+  "name": "kick",
+  "dur": 5.5,
+  "fps": 30,
+  "base": {
+   "pos": [
+    0,
+    1.2,
+    3.2
+   ],
+   "tgt": [
+    0,
+    1.0,
+    0
+   ],
+   "fov": 35
+  },
+  "layers": [
+   [
+    "push",
+    {
+     "t0": 3.96,
+     "t1": 4.9,
+     "to": 1.32,
+     "ease": "sineInOut"
+    }
+   ]
+  ],
+  "target": {
+   "zoom_total_pct": 32,
+   "zoom_puncak_pct_s": 55.3,
+   "sumber": "K median 15 (diam 3,96 s dulu)"
+  }
+ },
+ {
+  "name": "arc",
+  "dur": 3.0,
+  "fps": 30,
+  "base": {
+   "pos": [
+    0,
+    1.2,
+    3.2
+   ],
+   "tgt": [
+    0,
+    1.0,
+    0
+   ],
+   "fov": 35
+  },
+  "layers": [
+   [
+    "arc",
+    {
+     "t0": 0.3,
+     "t1": 2.7,
+     "a0": 0,
+     "a1": 12,
+     "ease": "sineInOut"
+    }
+   ]
+  ],
+  "target": {
+   "catatan": "orbit tidak bisa diukur langsung (kandidat parallax+pan, residu 4,6x)"
+  }
+ },
+ {
+  "name": "whip-ref",
+  "dur": 1.2,
+  "fps": 30,
+  "base": {
+   "pos": [
+    0,
+    1.2,
+    3.2
+   ],
+   "tgt": [
+    0,
+    1.0,
+    0
+   ],
+   "fov": 35
+  },
+  "layers": [
+   [
+    "whip",
+    {
+     "t0": 0.4,
+     "dur": 0.33,
+     "pct": 47.75
+    }
+   ]
+  ],
+  "target": {
+   "pan_total_pct": 47.75,
+   "pan_puncak_pct_s": 155,
+   "sumber": "K median 10 (JANGAN dipakai)"
+  }
+ }
+]

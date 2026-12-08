@@ -1,0 +1,265 @@
+# Storyboard 'Ikan Peliharaan Gue Hilang!' (master, dari Irav, 30 Nov 2026) - teks diekstrak dari docx
+
+STORYBOARDIKAN PELIHARAAN GUE HILANG!
+Kampung Gajelu • Cinematic 3D Comedy Animation • YouTube Shorts 9:16
+Panduan Visual
+Visual style: Roblox × Rubber Hose × Dreamy 3D.
+Animation style: cinematic comedy dengan gerakan karakter yang ekspresif dan transisi kamera yang smooth.
+Audio: gunakan narasi asli tanpa mengubah dialog. Timing visual mengikuti voice-over.
+Prioritas: ekspresi, permainan kamera, timing komedi, dan kesinambungan lokasi serta properti.
+SCENE 01 — THE MISSING FISH
+Narasi: [Confused, slightly worried, soft conversational tone] “Gue kehilangan ikan peliharaan gue...”
+Visual & Animation: 
+Opening langsung memperlihatkan Satria berdiri di depan akuarium.
+Kamera menggunakan medium shot dari belakang bahu Satria (over-the-shoulder), memperlihatkan akuarium di depannya.
+Satria sedikit membungkuk, memperhatikan bagian dalam akuarium dengan ekspresi bingung.
+Di dalam akuarium muncul siluet ikan hitam yang berkedip-kedip. Siluet ini hanya gambaran misterius, bukan ikan sungguhan.
+Munculkan tanda tanya besar (?) di atas akuarium dengan animasi pop-up.
+Kamera perlahan dolly-in menuju akuarium. Siluet ikan berkedip dua kali, kemudian menghilang.
+Satria menggaruk kepala sambil sedikit memiringkan kepala.
+Kamera: Slow dolly-in, over-the-shoulder shot.
+SFX: Bubble aquarium, mysterious pop sound, subtle comedic confusion sound.
+SCENE 02 — CALLING FATHER
+Lokasi: Ruang TV; bapak sedang duduk santai di sofa menonton televisi.
+Narasi Satria: [Suddenly raising his voice, loudly calling his father from another room] “PAAAAK! BAPAAAAK! IKAN AKU KE MANAAA?!”
+Visual & Animation: 
+Cut ke ruangan lain yang memperlihatkan bapak sedang duduk santai di sofa sambil menonton televisi dan memegang remote.
+Gunakan wide shot yang memperlihatkan bapak, sofa, dan televisi.
+Ketika Satria mulai memanggil, jangan langsung memperlihatkan Satria.
+Munculkan teks 3D “PAAAAK!” dari arah pintu masuk ruangan. Teks melayang menuju bapak, sedikit bergelombang seperti gelombang suara.
+Disusul teks “BAPAAAAK! IKAN AKU KE MANAAA?!” dengan ukuran lebih besar.
+Bapak awalnya tidak bereaksi, hanya sedikit menggerakkan mata ke arah pintu.
+Narasi Bapak: [Deep male voice, calm, mildly annoyed, completely indifferent] “Golekono dewe!”
+Visual & Animation Bapak: 
+Hard cut ke extreme close-up wajah bapak, lalu quick zoom.
+Bapak sedikit mengernyitkan alis, memiringkan kepala, lalu menunjuk ke arah luar ruangan.
+Mulut bergerak mengikuti dialog. Setelah selesai, bapak kembali menghadap televisi seolah tidak terjadi apa-apa.
+Caption: “CARI SENDIRIIIIII!!”
+SFX: TV ambience, exaggerated shouting sound, comedic impact saat zoom, lalu suara TV kembali.
+SCENE 03 — FRUSTRATED SATRIA
+Narasi: [Frustrated, muttering under his breath] “Lah, bukannya membantu, bapak malah nyuruh gue nyari sendiri.”
+Visual & Animation: 
+Cut kembali ke Satria dalam medium close-up.
+Satria menatap ke arah kamera dengan ekspresi kesal: alis turun dan bibir sedikit mengerucut.
+Dia menggaruk kepala, mengangkat kedua tangan sebentar, lalu menjatuhkannya.
+Kamera sedikit zoom-out ketika dia mulai bergerak mencari ikan.
+SFX: Comedic sigh, subtle pop.
+SCENE 04 — SEARCHING THE AQUARIUM
+Narasi: [Determined, energetic storytelling] “Akhirnya gue mulai mencari ikan itu ke seluruh rumah. Pertama, gue periksa akuariumnya, siapa tahu ikannya cuma bersembunyi di balik batu hias. Tapi kosong.”
+Visual & Animation: 
+Satria kembali mendekati akuarium dengan ekspresi serius.
+Kamera berpindah ke POV Satria yang memperlihatkan bagian dalam akuarium.
+Satria menggeser batu hias menggunakan tangannya. Kamera mengikuti pergerakan batu.
+Ternyata tidak ada ikan di belakangnya.
+Satria memasukkan kepalanya sedikit lebih dekat ke akuarium.
+Kamera close-up pada wajahnya yang semakin bingung. Dia mengangkat bahu dengan ekspresi kecewa.
+Kamera: POV shot, close-up, quick reaction shot.
+SFX: Water bubbles, stone movement, small comedic failure sound.
+SCENE 05 — BATHROOM, KITCHEN & REFRIGERATOR
+Lokasi: Kamar mandi dan dapur berdekatan; keduanya terlihat dalam satu frame lebar.
+Narasi: “Gue lanjut ke kamar mandi, dapur, bahkan sampai mengintip ke dalam kulkas.”
+Visual & Animation — Kamar mandi: 
+Gunakan wide shot yang memperlihatkan pintu kamar mandi dan sebagian dapur dalam satu frame.
+Satria berlari masuk ke kamar mandi dan memeriksa wastafel, toilet, serta bak mandi.
+Kamera tetap di luar kamar mandi sehingga Satria tidak terlihat sepenuhnya.
+Setelah beberapa saat, Satria keluar dengan ekspresi kecewa.
+Visual & Animation — Teleport ke dapur: 
+Ketika Satria keluar dari kamar mandi, gunakan animasi teleport cepat.
+Tubuhnya berubah menjadi motion blur sesaat. Munculkan jejak angin putih berbentuk spiral kecil.
+Satria muncul di depan rak bawah kompor, membuka rak, lalu mengintip ke dalam.
+Tidak menemukan apa pun. Dia kembali teleport dengan white wind trail dan muncul tepat di depan kulkas.
+Visual & Animation — Kulkas: 
+Satria membuka pintu kulkas dengan gerakan cepat.
+Kamera berpindah ke POV dari dalam kulkas. Perlihatkan isi kulkas secara jelas: botol minuman, makanan, sayuran, dan beberapa wadah.
+Satria memasukkan kepalanya ke dalam kulkas sambil memeriksa setiap sudut.
+Kamera sedikit zoom ke wajahnya yang terlihat semakin bingung.
+Kamera: Wide shot, tracking shot, POV dari dalam kulkas.
+SFX: Whoosh, wind sweep, cabinet opening, refrigerator opening.
+SCENE 06 — THE HULK BED
+Narasi: [Confused, slightly disgusted] “Entah kenapa gue sempat mikir jangan-jangan ikan gue masuk ke kulkas.”
+Visual & Animation: 
+Close-up Satria yang masih menatap kulkas, lalu perlahan menutup pintunya.
+Dia mengernyit seolah sadar pemikirannya tidak masuk akal. Beri jeda awkward singkat.
+Narasi: [Growing frustration, faster delivery] “Gue juga sampai mengangkat kasur, memeriksa bawah tempat tidur, dan melihat ke dalam ember. Tapi hasilnya nihil. Ikan gue benar-benar menghilang tanpa jejak.”
+Visual & Animation — Mengangkat kasur: 
+Cut langsung ke kamar Satria. Gunakan low-angle shot dari sisi tempat tidur.
+Satria berdiri di samping kasur dengan ekspresi serius, menggenggam ujung kasur menggunakan kedua tangan.
+Dia mengangkat seluruh kasur tinggi-tinggi melewati kepalanya. Gerakan hiperbola seperti Hulk, tetapi tetap lucu.
+Perlihatkan bagian bawah tempat tidur yang kosong. Kamera sedikit shake ketika kasur terangkat.
+Satria menurunkan kembali kasur dengan gerakan berat.
+Visual & Animation — Ember: 
+Satria melihat ember di samping tempat tidur, mengambilnya, lalu mengintip ke dalam.
+Cut ke POV dari atas ember. Tunjukkan bagian dalam ember benar-benar kosong.
+Kamera zoom-in ke dasar ember sesaat. Satria menurunkan ember dengan wajah pasrah.
+Visual & Animation — Kesimpulan: 
+Satria berdiri diam, melihat ke kiri dan kanan, lalu menghela napas.
+Bahunya turun untuk memperlihatkan rasa frustrasi.
+SFX: Heavy lifting sound, exaggerated impact, empty bucket echo, comedic failure sound.
+SCENE 07 — THE SUSPICIOUS CAT
+Narasi: [Suspicious, thinking aloud] “Sampai akhirnya gue kepikiran satu kemungkinan... jangan-jangan ikan gue dimakan kucing tetangga.”
+Visual & Animation: 
+Satria berjalan menuju pintu rumah sambil meletakkan satu tangan di dagu.
+Kamera side tracking mengikuti langkahnya. Ekspresinya berubah dari frustrasi menjadi curiga.
+Dia sedikit memiringkan kepala seperti sedang memikirkan sesuatu.
+Ketika sampai di pintu, tangannya berhenti di gagang pintu.
+Gunakan sound effect pintu terbuka. Saat pintu terbuka, langsung cut ke close-up seekor kucing di luar rumah.
+Desain kucing: Kucing memiliki desain 3D yang sedikit mengingatkan pada Budi melalui bentuk wajah, mata, dan ekspresinya, tetapi tetap jelas berbentuk kucing. Kucing sedang duduk santai di depan rumah.
+Narasi: [Calling out loudly, playful and confident] “MINGGGG!”
+Visual & Animation: 
+Cut ke Satria di ambang pintu. Dia sedikit membungkuk dan meletakkan kedua tangan di sekitar mulut seperti orang memanggil kucing.
+Kamera medium close-up. Mulut Satria bergerak mengikuti panggilan.
+Narasi: [Authentic cat-like vocalization, high-pitched, imitate a real cat meowing to call another cat] “MIAAAWWW!”
+Visual & Animation — Reaksi kucing: 
+Cut ke close-up kucing. Kucing membuka mulut dan mengeong dengan gerakan kepala sedikit terangkat.
+Setelah mengeong, telinganya bergerak sedikit. Kucing menoleh ke arah Satria.
+Tatapannya dibuat sedikit aneh dan tidak tertarik, lalu kucing berbalik dan berjalan pergi.
+Kamera mengikuti kucing dengan short tracking shot.
+Narasi: [Brief pause, confused and disappointed] “Kucing itu cuma menoleh sebentar, menatap gue dengan tatapan aneh, lalu pergi begitu saja.”
+Visual & Animation: 
+Cut kembali ke Satria. Dia diam melihat kucing pergi; matanya mengikuti pergerakan kucing dan kepalanya sedikit miring.
+Narasi: [Annoyed, exhausted] “Yaelah, bukannya membantu, malah dicuekin sama kucing.”
+Visual & Animation: 
+Satria menurunkan bahunya, menggelengkan kepala dengan ekspresi kesal.
+Kamera melakukan slow push-in ke wajahnya.
+SFX: Door creak, authentic cat meow, footsteps, comedic disappointment sound.
+SCENE 08 — REMEMBERING BUDI
+Narasi: [Remembering something, thoughtful tone] “Tapi tiba-tiba gue ingat kalau kemarin Budi sempat main ke rumah dan melihat ikan gue.”
+Visual & Animation: 
+Satria tiba-tiba menghentikan gerakan menggelengnya.
+Ekspresinya berubah seperti baru mengingat sesuatu. Matanya bergerak sedikit ke atas.
+Kamera medium close-up dari arah depan. Satria sedikit mendongakkan kepala.
+Munculkan bubble imajinasi di atas kepalanya dengan animasi pop.
+Di dalam bubble, tampilkan flashback Budi sedang bermain di rumah Satria.
+Budi berdiri di dekat akuarium dan memperhatikan ikan. PENTING: dalam flashback ini Budi TIDAK memakai ikan di kepalanya. Ikan terlihat normal di dalam akuarium.
+Kamera perlahan zoom-in ke dalam bubble hingga memenuhi layar, lalu transisi masuk ke flashback menggunakan smooth zoom.
+Kamera: Medium close-up, slow zoom-in, bubble transition.
+SFX: Memory sparkle, soft magical pop, transition whoosh.
+SCENE 09 — THE DECISION
+Narasi: [Hopeful, determined] “Jangan-jangan dia tahu sesuatu. Akhirnya gue langsung berangkat ke rumahnya.”
+Visual & Animation: 
+Ketika narasi mulai mengatakan “Jangan-jangan...”, bubble flashback perlahan pecah menjadi partikel putih.
+Kamera kembali memperlihatkan Satria di depan rumah. Ekspresinya berubah menjadi serius dan penuh harapan.
+Dia langsung berbalik menuju sepedanya dan menaikinya dengan gerakan cepat.
+Animasi kaki mengayuh mengikuti tempo suara motor/mesin pada audio.
+Tambahkan efek gerakan roda, debu, dan garis kecepatan.
+Kamera tracking dari samping. Lakukan time skip menggunakan lingkungan Kampung Gajelu yang bergerak melewati frame.
+Satria sampai di depan rumah Budi, mengerem sepeda dengan gerakan sedikit berlebihan. Debu kecil muncul dari roda belakang.
+SFX: Bicycle movement, engine-like comedic sound sesuai audio, wind whoosh, brake squeak.
+SCENE 10 — ARRIVING AT BUDI'S HOUSE
+Narasi: [Calling loudly from outside] “BUUUD! BUDIIII!”
+Visual & Animation: 
+Wide shot rumah Budi. Satria berdiri di depan pagar sambil memanggil.
+Kamera sedikit di belakang Satria untuk memperlihatkan rumah Budi.
+Teks panggilan dapat muncul dari arah Satria dengan efek gelombang suara.
+Cut ke pintu rumah Budi yang perlahan terbuka.
+Narasi: [Casual, relaxed male voice] Budi keluar rumah sambil membawa segelas es teh.
+Visual & Animation: 
+Budi keluar dengan langkah santai sambil membawa segelas es teh.
+Posisi tubuh sedikit bersandar, menunjukkan karakter yang santai.
+Kamera medium shot. Budi menyesap es teh sebentar.
+Narasi: [Curious, slightly teasing] “Kenapa, Sat? Pagi-pagi teriak kayak dikejar utang.”
+Visual & Animation: 
+Cut ke close-up Budi. Dia sedikit mengangkat alis sambil memiringkan kepala.
+Dia menunjuk Satria menggunakan gelas es teh. Ekspresinya santai dan sedikit mengejek.
+Setelah berbicara, dia kembali meminum es tehnya.
+SFX: Door opening, glass movement, sipping sound.
+SCENE 11 — DESCRIBING THE FISH
+Narasi: [Worried, speaking quickly] “Bud, ikan peliharaan gue hilang! Lu ada lihat nggak?”
+Visual & Animation: 
+Cut ke Satria. Dia berjalan sedikit mendekat dan berbicara dengan gerakan tangan aktif.
+Ekspresinya panik dan berharap Budi mengetahui sesuatu. Kamera medium close-up.
+Narasi: [Curious, slightly puzzled] Budi langsung bertanya, “Emang ikan lu kayak gimana ciri-cirinya?”
+Visual & Animation: 
+Cut ke Budi. Dia berhenti meminum es teh dan sedikit menurunkan gelas.
+Satu alis terangkat. Kamera melakukan sedikit push-in ke wajahnya.
+Narasi: [Explaining, animated and descriptive] “Warnanya oranye, matanya gede, badannya agak bulat, terus kalau berenang suka muter-muter.”
+Visual & Animation: 
+Kamera kembali ke Satria.
+Saat menyebut warna oranye, munculkan ilustrasi ikan oranye di samping Satria.
+Ketika menyebut mata besar, kamera zoom sebentar ke mata ikan.
+Saat menyebut badan bulat, ikan berputar sedikit memperlihatkan bentuk tubuhnya.
+Saat menyebut berenang muter-muter, ikan melakukan gerakan berenang melingkar.
+Ilustrasi ikan dibuat seperti visualisasi imajinasi Satria, lalu menghilang dengan efek pop.
+SFX: Cartoon pop, underwater bubble, light spinning sound.
+SCENE 12 — THE REVELATION
+Narasi: [Thoughtful, slowly connecting the clues] “Budi terdiam sebentar, lalu menunjuk sesuatu yang ada di atas kepalanya.”
+Visual & Animation: 
+Cut ke Budi. Budi berhenti bergerak dan melihat ke atas sebentar seperti sedang berpikir.
+Matanya perlahan bergerak ke arah atas kepalanya.
+Dia mengangkat satu jari dan menunjuk ke atas.
+Kamera mengikuti gerakan jarinya dengan tilt-up. Jangan langsung memperlihatkan ikan secara penuh; gunakan framing yang sedikit menyembunyikan objek.
+Narasi: [Casual, innocent, slightly proud] “Ohh... kayak yang gue pakai ini?”
+Visual & Animation: 
+Budi tersenyum kecil. Kamera tilt-up dan memperlihatkan ikan oranye di atas kepalanya.
+Ikan terlihat jelas sedang menjadi topi absurd. Ikan sedikit bergerak atau berkedip.
+Budi menunjuk ikan tersebut dengan ekspresi bangga. Beri jeda singkat untuk komedi.
+Kamera: Tilt-up, close-up fish reveal.
+SFX: Magical reveal, tiny sparkle, comedic ding.
+SCENE 13 — SATRIA REALIZES THE TRUTH
+Narasi: [Confused, curious, gradually realizing something is wrong] “Gue melihat ke arah kepalanya. Awalnya gue kira itu cuma topi aneh seperti yang biasa dipakai warga Kampung Gajelu. Tapi setelah gue perhatikan lebih dekat...”
+Visual & Animation: 
+Cut ke wajah Satria, lalu gunakan POV dari arah pandangnya.
+Perlihatkan ikan di kepala Budi dari sudut pandang Satria.
+Awalnya gunakan sedikit depth of field sehingga ikan tidak terlalu jelas.
+Kamera perlahan zoom-in dan fokus berpindah ke wajah serta mata ikan.
+Satria sedikit menyipitkan mata, memiringkan kepala ke kiri lalu ke kanan.
+Matanya membesar secara bertahap. Kamera kembali ke wajah Satria dengan extreme close-up.
+Ekspresinya berubah dari penasaran menjadi terkejut.
+SFX: Suspense build-up, subtle heartbeat, rising tension.
+SCENE 14 — THE SHOCK
+Narasi: [Shocked, suddenly raising his voice] “LAH! BUDI! ITU KAN IKAN GUE!”
+Visual & Animation: 
+Kamera snap zoom ke wajah Satria.
+Satria menunjuk ikan di kepala Budi. Mulut terbuka lebar, alis naik tinggi, tubuh sedikit condong ke depan.
+Tambahkan camera shake saat kata “IKAN GUE!”.
+Budi masih berdiri santai, seolah tidak merasa bersalah.
+SFX: Record scratch, dramatic impact, comedic shock.
+SCENE 15 — THE ATTEMPTED RESCUE
+Narasi: [Urgent, angry, reaching out] “Gue langsung mencoba mengambil ikan itu dari kepalanya.”
+Visual & Animation: 
+Satria melangkah cepat ke arah Budi. Kamera side tracking shot.
+Dia mengulurkan kedua tangan ke arah ikan.
+Budi melihat tangan Satria yang mendekat. Sebelum Satria berhasil mengambil ikan, Budi sedikit memundurkan kepala.
+Narasi: [Alarmed, protesting loudly] “EH! JANGANLAH!”
+Visual & Animation: 
+Budi langsung mengangkat kedua tangan untuk melindungi ikan.
+Tubuhnya sedikit mundur. Gelas es teh hampir terjatuh tetapi berhasil dia tahan.
+Kamera quick zoom ke wajah Budi.
+SFX: Fast whoosh, cup wobble, comedic alarm.
+SCENE 16 — THE ABSURD EXPLANATION
+Narasi: [Confused, irritated, raising his voice] “LAH, KENAPA?!”
+Visual & Animation: 
+Cut ke Satria. Dia menghentikan gerakannya, kedua tangan masih terangkat.
+Wajahnya terlihat benar-benar tidak percaya. Kamera quick push-in ke wajahnya.
+Narasi: [Confident, casual, completely unbothered] Budi menjawab, “Kan di Kampung Gajelu harus pakai topi absurd!”
+Visual & Animation: 
+Cut ke Budi. Dia menurunkan tangannya dan kembali berdiri santai.
+Dia menunjuk ikan di atas kepalanya dengan ekspresi sangat percaya diri.
+Budi sedikit mengangkat dagu. Kamera medium close-up.
+Beri jeda singkat setelah dialog untuk memperkuat absurditasnya.
+SFX: Casual comedic pop, light sparkle.
+SCENE 17 — FINAL PUNCHLINE
+Narasi: [Extremely frustrated, loud comedic shouting] “IYA, TAPI MASA TOPI LU IKAN PELIHARAAN GUE?!”
+Visual & Animation: 
+Cut ke extreme close-up wajah Satria.
+Satria menunjuk Budi dengan ekspresi frustrasi maksimal: kedua alis turun tajam, mulut terbuka lebar, tubuh sedikit bergetar karena kesal.
+Kamera rapid zoom-in saat kata “IKAN PELIHARAAN GUE?!”.
+Tambahkan camera shake yang kuat tetapi singkat.
+Cut ke Budi yang hanya berkedip santai.
+Budi sedikit membetulkan posisi ikan di kepalanya.
+Freeze frame sesaat pada ekspresi Satria yang frustrasi.
+Akhiri dengan comedic impact dan cut to black.
+SFX: Loud comedic impact, camera shake, record scratch, final freeze-frame sound.
+Ending: Hard cut to black.
+GLOBAL ANIMATION & CAMERA RULES
+Semua pergerakan karakter harus memiliki anticipation, movement, dan follow-through. Hindari gerakan yang langsung berpindah tanpa persiapan.
+Gunakan kamera dinamis: tracking, dolly-in, dolly-out, tilt, pan, POV, close-up, dan quick zoom.
+Jangan menggunakan kamera statis terlalu lama kecuali untuk membangun timing komedi.
+Ekspresi karakter harus berubah secara bertahap mengikuti emosi narasi.
+Gunakan exaggerated animation pada adegan komedi, tetapi jangan sampai gerakan terlihat kaku atau terlalu random.
+Transisi antarlokasi harus terasa menyambung. Gunakan whip pan, motion blur, wind trails, dan match cut jika sesuai.
+Lighting dibuat hangat dan cerah dengan warna khas Kampung Gajelu.
+Pertahankan konsistensi model karakter, properti, dan tata letak rumah di seluruh scene.
+Jangan menambahkan dialog baru atau mengubah narasi asli.
+Prioritaskan sinkronisasi gerakan mulut, ekspresi, dan gerakan tubuh dengan voice-over.
+CATATAN PRODUKSI: Jadikan dokumen ini sebagai master storyboard. Untuk workflow Blender + Claude Code, kerjakan animasi per scene menggunakan file terpisah. Dengan begitu, perbaikan satu adegan tidak mengharuskan seluruh proyek dibuat ulang. Prioritaskan transisi kamar mandi–dapur–kulkas, adegan mengangkat kasur seperti Hulk, dan reveal ikan di kepala Budi.

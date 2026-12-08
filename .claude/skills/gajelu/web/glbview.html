@@ -1,0 +1,28 @@
+<!doctype html><html><body style="margin:0;background:#222">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Orthographic + perspective views of a GLB (or of a procedural builder) with a 1 m grid: glbview.html?f=tripo_env/rumah_budi.glb  |  ?proc=budi
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const Q = new URLSearchParams(location.search), S = +(Q.get('s') || 520);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#cfd6dc');
+scene.add(new THREE.HemisphereLight('#ffffff', '#8a8070', 1.6)); const d = new THREE.DirectionalLight('#fff', 1.6); d.position.set(4, 8, 6); scene.add(d); const d2 = new THREE.DirectionalLight('#fff', 0.6); d2.position.set(-6, 4, -5); scene.add(d2);
+let obj;
+if (Q.get('f')) { obj = (await new GLTFLoader().loadAsync(Q.get('f'))).scene; }
+else { const m = await import('./gjhouse.js'); obj = new THREE.Group(); const h = m.buildBudiHouse(JSON.parse(Q.get('opt') || '{}')).group; h.rotation.y = Math.PI / 2; obj.add(h); }   // same orientation as the Tripo model (front = +x)
+scene.add(obj); obj.updateMatrixWorld(true);
+let bb = new THREE.Box3().setFromObject(obj); const k = +(Q.get('h') || 0) ? +Q.get('h') / (bb.max.y - bb.min.y) : 1; obj.scale.multiplyScalar(k); obj.updateMatrixWorld(true);
+bb = new THREE.Box3().setFromObject(obj); obj.position.sub(new THREE.Vector3((bb.min.x + bb.max.x) / 2, bb.min.y, (bb.min.z + bb.max.z) / 2)); obj.updateMatrixWorld(true); bb = new THREE.Box3().setFromObject(obj);
+const size = bb.getSize(new THREE.Vector3()), R = Math.max(size.x, size.y, size.z) * 0.62;
+const grid = new THREE.GridHelper(40, 40, '#555', '#888'); scene.add(grid);
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(S, S);
+const views = [['depan (+z)', [0, size.y / 2, 30]], ['belakang (-z)', [0, size.y / 2, -30]], ['kanan (+x)', [30, size.y / 2, 0]], ['kiri (-x)', [-30, size.y / 2, 0]], ['atas', [0, 30, 0.001]], ['serong depan-kanan', [1, 0.55, 1], true], ['serong depan-kiri', [-1, 0.5, 1], true], ['serong belakang', [0.8, 0.6, -1], true]];
+const VI = (Q.get('v') || '0,1,2,3,4,5,6,7').split(',').map(Number), cols = Math.min(4, VI.length), out = document.createElement('canvas'); out.width = S * cols; out.height = S * Math.ceil(VI.length / cols); const g = out.getContext('2d');
+VI.map((vi) => views[vi]).forEach(([name, p, persp], i) => { let cam;
+  if (persp) { cam = new THREE.PerspectiveCamera(32, 1, 0.1, 200); const v = new THREE.Vector3(...p).normalize().multiplyScalar(R * 3.4); cam.position.copy(v).add(new THREE.Vector3(0, size.y * 0.35, 0)); cam.lookAt(0, size.y * 0.4, 0); }
+  else { cam = new THREE.OrthographicCamera(-R, R, R, -R, 0.1, 200); cam.position.set(...p); cam.lookAt(0, name === 'atas' ? 0 : size.y / 2, 0); if (name === 'atas') cam.up.set(0, 0, -1), cam.lookAt(0, 0, 0); }
+  r.render(scene, cam); g.drawImage(r.domElement, (i % cols) * S, Math.floor(i / cols) * S); g.fillStyle = '#111'; g.font = 'bold 18px sans-serif'; g.fillText(name, (i % cols) * S + 8, Math.floor(i / cols) * S + 22);
+  if (Q.get('ruler')) { g.font = '13px sans-serif'; for (let m = -Math.floor(R); m <= R; m += 0.5) { const px = (i % cols) * S + (m + R) / (2 * R) * S; g.fillStyle = Number.isInteger(m) ? '#c00' : '#666'; g.fillRect(px, Math.floor(i / cols) * S + S - (Number.isInteger(m) ? 18 : 9), 1, 18); if (Number.isInteger(m)) g.fillText(String(m), px + 2, Math.floor(i / cols) * S + S - 20); }
+    for (let m = 0; m <= 2 * R; m += 0.5) { const py = Math.floor(i / cols) * S + S / 2 - (m - (name === 'atas' ? 0 : size.y / 2)) / (2 * R) * S; g.fillStyle = Number.isInteger(m) ? '#c00' : '#666'; g.fillRect((i % cols) * S, py, Number.isInteger(m) ? 18 : 9, 1); if (Number.isInteger(m) && name !== 'atas') g.fillText(String(m), (i % cols) * S + 20, py + 4); } } });
+g.fillStyle = '#111'; g.font = '15px sans-serif'; g.fillText(`ukuran ${size.x.toFixed(2)} x ${size.y.toFixed(2)} x ${size.z.toFixed(2)} m (grid 1 m)`, 8, S - 10);
+window.OUT = out.toDataURL('image/jpeg', 0.92); window.SIZE = size.toArray(); window.DONE = true;
+</script></body></html>

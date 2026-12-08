@@ -1,0 +1,31 @@
+{
+  "query": "paper parchment unroll",
+  "license_filter": "cc0,by,pdm",
+  "source_filter": "freesound,jamendo",
+  "results": [
+    {
+      "id": "43574484-cb5e-490b-b078-8bcef3a5c59a",
+      "title": "Unrolling And Rolling Map.wav",
+      "creator": "Benboncan",
+      "license": "by",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source": "freesound",
+      "duration_s": 27.89,
+      "audio_url": "https://cdn.freesound.org/previews/77/77319_634166-hq.mp3",
+      "landing_url": "https://freesound.org/people/Benboncan/sounds/77319",
+      "attribution": "\"Unrolling And Rolling Map.wav\" by Benboncan is licensed under CC BY 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by/4.0/."
+    },
+    {
+      "id": "3a7fa5ad-b89c-41db-b13c-a1a1b314787d",
+      "title": "Unrolling parchment paper in a garage",
+      "creator": "RavenWolfProds",
+      "license": "cc0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "freesound",
+      "duration_s": 16.2,
+      "audio_url": "https://cdn.freesound.org/previews/503/503663_9619518-hq.mp3",
+      "landing_url": "https://freesound.org/people/RavenWolfProds/sounds/503663",
+      "attribution": "\"Unrolling parchment paper in a garage\" by RavenWolfProds is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/."
+    }
+  ]
+}

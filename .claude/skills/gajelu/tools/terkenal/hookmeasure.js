@@ -1,0 +1,7 @@
+// node tools/terkenal/hookmeasure.js <hook=a|b> out_prefix  -> still t=0.5/1.5 + ukuran: % frame yang ditutup wajah (poligon wajah terproyeksi), % piksel kulit di poligon, luminans pipi vs leher
+const { launch } = require('../../scripts/launch.js'); const fs = require('fs');
+(async () => { const [hv = 'a', pre = '/tmp/tk/hm'] = process.argv.slice(2); const b = await launch(); const p = await b.newPage(); p.on('pageerror', (e) => console.log('PAGEERROR', e.message));
+  await p.goto(`http://127.0.0.1:${process.env.PORT || 8771}/terkenal_ep1.html?w=540&h=960&t=0&hook=${hv}`); await p.waitForFunction(() => window.DONE === true, null, { timeout: 900000 }); const out = {};
+  for (const t of [0.5, 1.0, 1.5, 2.5]) { const r = await p.evaluate(async (t) => { const url = await window.frame(t); const T = globalThis, V = (x, y, z) => new T.THREE_.Vector3(x, y, z), ff = T.faceFrame(T.sat), proj = (v) => { const q = v.clone().project(T.cam); return [(q.x * 0.5 + 0.5) * 540, (-q.y * 0.5 + 0.5) * 960]; }; const quad = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, c]) => proj(ff.c.clone().addScaledVector(ff.r, 0.2 * a).addScaledVector(ff.u, 0.2 * c))); const face = ff.c, cam2 = T.cam.position.clone().sub(ff.c).normalize(); return { url, quad, facing: ff.n.dot(cam2), cheek: proj(ff.c.clone().addScaledVector(ff.u, -0.03)), neck: proj(ff.c.clone().addScaledVector(ff.u, -0.33)) }; }, t);
+    fs.writeFileSync(`${pre}_${t}.jpg`, Buffer.from(r.url.split(',')[1], 'base64')); out[t] = r; }
+  await b.close(); fs.writeFileSync(`${pre}.json`, JSON.stringify(out)); })();

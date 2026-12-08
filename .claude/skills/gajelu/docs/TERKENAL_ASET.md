@@ -1,0 +1,18 @@
+# Aset "Kampung GajeLu - Misi Jadi Terkenal" ep1 (art director 3D, 6 Des 2026)
+Semua deterministik dari t. Halaman uji: `web/terkenal_props.html?sheet=kamar_malam|kamar_lampu|kamar_wide|kamar_detail|laptop|portal|phone|ember|kompor|pisang|papan&w=540&h=960` (satu browser; `node tools/terkenal/shot.cjs <html> <out.jpg> "<query>"`, PORT 8771). Cahaya: default (hemisphere + key + rim); pakai grade pipeline yang ada.
+
+## API (`web/gjterkenal.js`)
+- `buildKamar({night,lampOn,closed,blanket})`: kamar 4,4x3,8x2,7 m, 98 objek bertanda (96 jenis), ~0,3 jt segitiga. `setState({lamp,phone,nightLamp,deskLamp,monitor,morning})` (0..1): malam biru + cahaya HP (lamp=0, phone=1), lampu menyala hangat (lamp=1), pagi (morning=1). `setSwitch/setWardrobe/setDoor/setCutaway(on)`; `anchors` (bedLie, bedSideCam, chairSeat, laptop, switch, door, window, nightstand...). Dinding depan/langit-langit disembunyikan oleh `setCutaway`.
+- `buildLaptop({open,scale})`: badan, engsel, 76 keycap + legenda, trackpad, 5 port, stiker punggung, LED (daya/charge/webcam/caps), `setScreen({mode:'editor'|'teras'|'off',mix})`, `setTerasTexture(rt.texture)`, `screenWorld()`.
+- `laptopPortal(u,cfg)` + `makePortalRig(renderer,{W,H})`: seamless zoom layar -> teras. Layar = RENDER NYATA teras (RT 16:10, kamera teras sambungan), tinggi layar = tinggi frame pada jarak dE; zoom-log kontinu melewati sambungan; crossfade sempit hanya menutup selisih grading. Kembalian: `cam, roomPose, terasPose, alpha, showRoom, showTeras, screenMix, glare, uE`. Pakai: tiap frame render RT layar dari `screenCam`, render kamar dengan `roomPose` (jika showRoom) dan teras dengan `terasPose` (jika showTeras), campur `alpha`. `screenMix` = editor -> teras di layar (mulai sebelum "Makanya besoknya").
+- `buildPhone({clips,cfg})`: layar 540x960 dari urutan gambar `terkenal/clips/<nama>/f_0001.jpg`, UI TakTok tiruan (tanpa angka view/notifikasi/overlay), layar utama -> splash -> feed, swipe, ibu jari 3D (`fingerAt(t)`). `cfg`: openAt, swipes [4.05, 8.3], clips. Slot klip: `setClipSource(nama,{dir,n,fps,audio})`. `buildTikTokFeed(t,cfg)` = kanvas saja. `await P.ready()` sebelum render.
+- Props: `buildEmberKabel` (ember biru berair+busa, kabel melintang, `setTilt/setSplash/setSpill`, anchor `trip`), `buildKompor` (kompor gas portabel, panci mi, mi, `setBurn/setFlame/setBoil/setSmoke`), `buildBananaTree` (daun, tandan, jantung, angin), `buildTheoryBoard` + `buildKerupuk` (papan teori: ikon, benang merah; tanpa teks baru).
+
+## Klip HP (`terkenal/clips`, 540x960, 24 fps; manifest `clip.json` per klip)
+- kotak: 98 frame dari video Kacaurus (v2/1b9c82b1, 68,55-72,60 s, satu shot). Audio: SINTESIS hujan+langkah+musik (keputusan Irav: bukan narator); audio asli disimpan sebagai `kotak_asli_narasi_JANGAN_DIPAKAI.wav`. Hak cipta: slot swappable.
+- joget: 96 frame, Mawar dari belakang (dance_03 mulai 6,5 s) + musik sintesis ceria. `node tools/terkenal/clipgen.cjs joget terkenal/clips/joget 96 24 "dance=dance_03&off=6.5"`.
+- kucing: 96 frame, kucing.glb + helm di motor mainan, satu lap/4 dtk (loop mulus), mesin mainan + marimba + 2 meong sintesis. `node tools/terkenal/clipgen.cjs kucing terkenal/clips/kucing 96 24`. Audio: `python3 tools/terkenal/synth_clips.py terkenal/clips`.
+`web/terkenal` = symlink ke `../terkenal` (server statis web/).
+
+## Batas yang diketahui
+Satria berbaring/duduk di still hanya penanda skala (tangan belum IK ke HP); HP tidak diberi tangan. qaScan tidak dijalankan (tidak ada scene; tidak ada scene dituliskan). Cahaya HP di kamar = PointLight perkiraan (tune di scene). Kain/baju memakai bidang tipis tertutup (tanpa jahitan). Segitiga kamar ~0,9 jt di still (termasuk Satria+laptop) - perlu cek waktu render. Audio hanya diukur, belum didengar.

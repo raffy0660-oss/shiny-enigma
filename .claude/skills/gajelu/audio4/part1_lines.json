@@ -1,0 +1,591 @@
+{
+ "lines": [
+  {
+   "idx": 0,
+   "ts_naskah": "00:00",
+   "spk": "Satria",
+   "narasi": true,
+   "sec": "PEMBUKAAN — GUDANG TUA PAK AMBAH",
+   "text": "Gue nemu peta harta karun di gudang tua punya Pak Ambah.",
+   "start": 0.0,
+   "end": 3.02
+  },
+  {
+   "idx": 1,
+   "ts_naskah": "00:03",
+   "spk": "Satria",
+   "narasi": true,
+   "sec": "PEMBUKAAN — GUDANG TUA PAK AMBAH",
+   "text": "Awalnya gue kira cuma kertas nggak penting.",
+   "start": 3.42,
+   "end": 5.74
+  },
+  {
+   "idx": 2,
+   "ts_naskah": "00:06",
+   "spk": "Satria",
+   "narasi": true,
+   "sec": "PEMBUKAAN — GUDANG TUA PAK AMBAH",
+   "text": "Tapi setelah gue buka, ternyata ada gambar lokasi, simbol aneh, sama petunjuk yang kayaknya sengaja disembunyiin.",
+   "start": 6.04,
+   "end": 13.84
+  },
+  {
+   "idx": 3,
+   "ts_naskah": "00:14",
+   "spk": "Ucup",
+   "narasi": false,
+   "sec": "UCUP MENEMUKAN SATRIA",
+   "text": "Kak, itu apa, Kak?",
+   "start": 14.1,
+   "end": 15.54
+  },
+  {
+   "idx": 4,
+   "ts_naskah": "00:15",
+   "spk": "Satria",
+   "narasi": false,
+   "sec": "UCUP MENEMUKAN SATRIA",
+   "text": "Eh, Ucup! Ngagetin aja, lu!",
+   "start": 15.88,
+   "end": 17.68
+  },
+  {
+   "idx": 5,
+   "ts_naskah": "00:17",
+   "spk": "Ucup",
+   "narasi": false,
+   "sec": "UCUP MENEMUKAN SATRIA",
+   "text": "Kakak lagi gambar harta karun?",
+   "start": 17.96,
+   "end": 19.68
+  },
+  {
+   "idx": 6,
+   "ts_naskah": "00:19",
+   "spk": "Satria",
+   "narasi": false,
+   "sec": "UCUP MENEMUKAN SATRIA",
+   "text": "Bukan gambar biasa. Ini peta harta karun.",
+   "start": 19.96,
+   "end": 23.2
+  },
+  {
+   "idx": 7,
+   "ts_naskah": "00:23",
+   "spk": "Ucup",
+   "narasi": false,
+   "sec": "UCUP MENEMUKAN SATRIA",
+   "text": "Harta karun?",
+   "start": 23.48,
+   "end": 24.42
+  },
+  {
+   "idx": 8,
+   "ts_naskah": "00:24",
+   "spk": "Satria",
+   "narasi": false,
+   "sec": "UCUP MENEMUKAN SATRIA",
+   "text": "Iya, dan kayaknya lokasinya ada di sekitar Kampung Gajelu, loh.",
+   "start": 24.62,
+   "end": 29.7
+  },
+  {
+   "idx": 9,
+   "ts_naskah": "00:29",
+   "spk": "Satria",
+   "narasi": false,
+   "sec": "UCUP MENEMUKAN SATRIA",
+   "text": "Lu emang kuat jalan jauh?",
+   "start": 29.7,
+   "end": 32.0
+  },
+  {
+   "idx": 10,
+   "ts_naskah": "00:32",
+   "spk": "Ucup",
+   "narasi": false,
+   "sec": "UCUP MENEMUKAN SATRIA",
+   "text": "Kuat! Aku bahkan bisa jalan lebih jauh dari Kakak.",
+   "start": 32.1,
+   "end": 35.52
+  },
+  {
+   "idx": 11,
+   "ts_naskah": "00:35",
+   "spk": "Satria",
+   "narasi": false,
+   "sec": "UCUP MENEMUKAN SATRIA",
+   "text": "Ya udah, tapi jangan ngerepotin.",
+   "start": 35.52,
+   "end": 37.98
+  },
+  {
+   "idx": 12,
+   "ts_naskah": "00:38",
+   "spk": "Ucup",
+   "narasi": false,
+   "sec": "UCUP MENEMUKAN SATRIA",
+   "text": "Siap!",
+   "start": 38.2,
+   "end": 38.66
+  },
+  {
+   "idx": 13,
+   "ts_naskah": "00:38",
+   "spk": "Satria",
+   "narasi": true,
+   "sec": "UCUP MENEMUKAN SATRIA",
+   "text": "Gue langsung sadar kalau nyari harta karun sendirian bakal ribet. Jadi, gue mutusin buat ngajak temen-temen gue.",
+   "start": 38.96,
+   "end": 44.9
+  },
+  {
+   "idx": 14,
+   "ts_naskah": "00:45",
+   "spk": "Satria",
+   "narasi": false,
+   "sec": "MENGAJAK TEMAN-TEMAN",
+   "text": "Oi, temen-temen! Gue punya sesuatu. Besok ikut gue nyari harta karun. Mau nggak?",
+   "start": 45.26,
+   "end": 49.44
+  },
+  {
+   "idx": 15,
+   "ts_naskah": "00:49",
+   "spk": "Reyhan",
+   "narasi": false,
+   "sec": "MENGAJAK TEMAN-TEMAN",
+   "text": "Harta karun? Gue siap! Akhirnya penderitaan gue selama ini akan berakhir!",
+   "start": 49.66,
+   "end": 54.66
+  },
+  {
+   "idx": 16,
+   "ts_naskah": "00:54",
+   "spk": "Adit",
+   "narasi": false,
+   "sec": "MENGAJAK TEMAN-TEMAN",
+   "text": "Jangan langsung percaya, bisa aja itu cuma peta biasa. Kita harus menganalisis dulu keasliannya.",
+   "start": 54.82,
+   "end": 60.44
+  },
+  {
+   "idx": 17,
+   "ts_naskah": "01:00",
+   "spk": "Budi",
+   "narasi": false,
+   "sec": "MENGAJAK TEMAN-TEMAN",
+   "text": "Kalau ketemu hartanya, boleh langsung dibagi.",
+   "start": 60.76,
+   "end": 63.2
+  },
+  {
+   "idx": 18,
+   "ts_naskah": "01:03",
+   "spk": "Satria",
+   "narasi": true,
+   "sec": "MENGAJAK TEMAN-TEMAN",
+   "text": "Belum juga berangkat, Budi udah mikirin pembagian.",
+   "start": 63.5,
+   "end": 66.32
+  },
+  {
+   "idx": 19,
+   "ts_naskah": "01:06",
+   "spk": "Satria",
+   "narasi": false,
+   "sec": "MENGAJAK TEMAN-TEMAN",
+   "text": "Pokoknya besok kumpul, jangan ada yang telat.",
+   "start": 66.78,
+   "end": 69.16
+  },
+  {
+   "idx": 20,
+   "ts_naskah": "01:09",
+   "spk": "Mawar",
+   "narasi": false,
+   "sec": "MENGAJAK TEMAN-TEMAN",
+   "text": "Aku ikut, tapi ingat ya, jangan sampai perjalanan ini bikin penampilanku berantakan.",
+   "start": 69.34,
+   "end": 74.72
+  },
+  {
+   "idx": 21,
+   "ts_naskah": "01:15",
+   "spk": "Satria",
+   "narasi": true,
+   "sec": "MENGAJAK TEMAN-TEMAN",
+   "text": "Akhirnya, lengkap sudah tim pencari harta karun paling nggak meyakinkan di Kampung Gajelu.",
+   "start": 75.18,
+   "end": 80.02
+  },
+  {
+   "idx": 22,
+   "ts_naskah": "01:20",
+   "spk": "Satria",
+   "narasi": false,
+   "sec": "PERJALANAN DIMULAI",
+   "text": "Oke, semuanya udah siap? Kita mulai dari lokasi pertama yang ada di peta.",
+   "start": 80.4,
+   "end": 84.42
+  },
+  {
+   "idx": 23,
+   "ts_naskah": "01:21",
+   "spk": "Adit",
+   "narasi": false,
+   "sec": "PERJALANAN DIMULAI",
+   "text": "Berdasarkan arah mata angin dan posisi gambar ini, kita harus ke arah timur.",
+   "start": 84.42,
+   "end": 88.78
+  },
+  {
+   "idx": 24,
+   "ts_naskah": "01:28",
+   "spk": "Reyhan",
+   "narasi": false,
+   "sec": "PERJALANAN DIMULAI",
+   "text": "Wih, Adit, lo kayak kompas berjalan!",
+   "start": 88.78,
+   "end": 91.46
+  },
+  {
+   "idx": 25,
+   "ts_naskah": "01:31",
+   "spk": "Adit",
+   "narasi": false,
+   "sec": "PERJALANAN DIMULAI",
+   "text": "Iya memang, kalau soal logika, serahkan pada ahlinya.",
+   "start": 91.8,
+   "end": 95.12
+  },
+  {
+   "idx": 26,
+   "ts_naskah": "01:35",
+   "spk": "Budi",
+   "narasi": false,
+   "sec": "PERJALANAN DIMULAI",
+   "text": "Berarti kalau kita tersesat, tinggal tanya Adit aja?",
+   "start": 95.28,
+   "end": 98.24
+  },
+  {
+   "idx": 27,
+   "ts_naskah": "01:38",
+   "spk": "Adit",
+   "narasi": false,
+   "sec": "PERJALANAN DIMULAI",
+   "text": "Betul sekali!",
+   "start": 98.54,
+   "end": 99.3
+  },
+  {
+   "idx": 28,
+   "ts_naskah": "01:39",
+   "spk": "Satria",
+   "narasi": false,
+   "sec": "PERJALANAN DIMULAI",
+   "text": "Ya udah, kita ikuti petunjuk Adit.",
+   "start": 99.3,
+   "end": 101.96
+  },
+  {
+   "idx": 29,
+   "ts_naskah": "01:42",
+   "spk": "Satria",
+   "narasi": true,
+   "sec": "PERJALANAN DIMULAI",
+   "text": "Dengan penuh keyakinan, kami mengikuti arahan Adit. Sayangnya, keyakinan ternyata nggak selalu sejalan dengan kenyataan.",
+   "start": 102.38,
+   "end": 109.38
+  },
+  {
+   "idx": 30,
+   "ts_naskah": "01:49",
+   "spk": "Reyhan",
+   "narasi": false,
+   "sec": "SALAH JALAN",
+   "text": "Dit, kok kita malah sampai depan rumah orang?",
+   "start": 109.68,
+   "end": 112.0
+  },
+  {
+   "idx": 31,
+   "ts_naskah": "01:52",
+   "spk": "Adit",
+   "narasi": false,
+   "sec": "SALAH JALAN",
+   "text": "Ini mungkin jalur alternatif.",
+   "start": 112.68,
+   "end": 114.88
+  },
+  {
+   "idx": 32,
+   "ts_naskah": "01:55",
+   "spk": "Pemilik Rumah",
+   "narasi": false,
+   "sec": "SALAH JALAN",
+   "text": "Woy! Kalian mau ngapain di depan rumah saya?",
+   "start": 115.2,
+   "end": 117.38
+  },
+  {
+   "idx": 33,
+   "ts_naskah": "01:57",
+   "spk": "Satria",
+   "narasi": false,
+   "sec": "SALAH JALAN",
+   "text": "Maaf, Pak, kami cuma lagi nyari jalan.",
+   "start": 117.76,
+   "end": 119.94
+  },
+  {
+   "idx": 34,
+   "ts_naskah": "02:00",
+   "spk": "Reyhan",
+   "narasi": false,
+   "sec": "SALAH JALAN",
+   "text": "Iya, Pak, kami nyari harta karun.",
+   "start": 120.26,
+   "end": 122.12
+  },
+  {
+   "idx": 35,
+   "ts_naskah": "02:02",
+   "spk": "Satria",
+   "narasi": false,
+   "sec": "SALAH JALAN",
+   "text": "Reyhan! Nggak usah diumbar semuanya!",
+   "start": 122.38,
+   "end": 124.14
+  },
+  {
+   "idx": 36,
+   "ts_naskah": "02:04",
+   "spk": "Budi",
+   "narasi": false,
+   "sec": "SALAH JALAN",
+   "text": "Lah, emang harta karunnya rahasia?",
+   "start": 124.58,
+   "end": 126.24
+  },
+  {
+   "idx": 37,
+   "ts_naskah": "02:06",
+   "spk": "Adit",
+   "narasi": false,
+   "sec": "SALAH JALAN",
+   "text": "Sepertinya kita salah mengambil jalur. Itu hal yang wajar dalam proses eksplorasi.",
+   "start": 126.7,
+   "end": 131.1
+  },
+  {
+   "idx": 38,
+   "ts_naskah": "02:11",
+   "spk": "Reyhan",
+   "narasi": false,
+   "sec": "SALAH JALAN",
+   "text": "Bahasa gampangnya nyasar.",
+   "start": 131.34,
+   "end": 133.1
+  },
+  {
+   "idx": 39,
+   "ts_naskah": "02:13",
+   "spk": "Adit",
+   "narasi": false,
+   "sec": "SALAH JALAN",
+   "text": "Gue tahu!",
+   "start": 133.36,
+   "end": 133.86
+  },
+  {
+   "idx": 40,
+   "ts_naskah": "02:14",
+   "spk": "Satria",
+   "narasi": true,
+   "sec": "POHON BERINGIN TUA",
+   "text": "Setelah beberapa kali salah jalan, akhirnya kami sampai di sebuah pohon beringin tua. Tempatnya sama persis seperti gambar pertama di peta.",
+   "start": 134.24,
+   "end": 142.12
+  },
+  {
+   "idx": 41,
+   "ts_naskah": "02:22",
+   "spk": "Satria",
+   "narasi": false,
+   "sec": "POHON BERINGIN TUA",
+   "text": "Nah, ini dia! Pohon beringinnya sama persis!",
+   "start": 142.3,
+   "end": 144.86
+  },
+  {
+   "idx": 42,
+   "ts_naskah": "02:25",
+   "spk": "Adit",
+   "narasi": false,
+   "sec": "POHON BERINGIN TUA",
+   "text": "Coba lihat petanya. Ada tanda silang di dekat akar pohon.",
+   "start": 145.1,
+   "end": 148.04
+  },
+  {
+   "idx": 43,
+   "ts_naskah": "02:28",
+   "spk": "Reyhan",
+   "narasi": false,
+   "sec": "POHON BERINGIN TUA",
+   "text": "Berarti tinggal gali. Siapa tahu isinya emas batangan.",
+   "start": 148.28,
+   "end": 151.64
+  },
+  {
+   "idx": 44,
+   "ts_naskah": "02:34",
+   "spk": "Mawar",
+   "narasi": false,
+   "sec": "POHON BERINGIN TUA",
+   "text": "Ih, jangan asal gali. Tanahnya kotor banget. Sepatu aku bisa rusak.",
+   "start": 154.36,
+   "end": 159.3
+  },
+  {
+   "idx": 45,
+   "ts_naskah": "02:39",
+   "spk": "Satria",
+   "narasi": false,
+   "sec": "POHON BERINGIN TUA",
+   "text": "Ya terus mau gimana? Masa hartanya kita tunggu keluar sendiri?",
+   "start": 159.52,
+   "end": 162.5
+  },
+  {
+   "idx": 46,
+   "ts_naskah": "02:43",
+   "spk": "Ucup",
+   "narasi": false,
+   "sec": "POHON BERINGIN TUA",
+   "text": "Aku bantu gali, Kak.",
+   "start": 163.0,
+   "end": 164.16
+  },
+  {
+   "idx": 47,
+   "ts_naskah": "02:44",
+   "spk": "Satria",
+   "narasi": false,
+   "sec": "POHON BERINGIN TUA",
+   "text": "Nah, itu baru semangat.",
+   "start": 164.44,
+   "end": 166.3
+  },
+  {
+   "idx": 48,
+   "ts_naskah": "02:46",
+   "spk": "Reyhan",
+   "narasi": false,
+   "sec": "POHON BERINGIN TUA",
+   "text": "Tenang, serahkan urusan menggali pada ahlinya.",
+   "start": 166.3,
+   "end": 169.72
+  },
+  {
+   "idx": 49,
+   "ts_naskah": "02:49",
+   "spk": "Adit",
+   "narasi": false,
+   "sec": "POHON BERINGIN TUA",
+   "text": "Menggali itu butuh teknik, bukan asal mengayunkan tangan.",
+   "start": 169.86,
+   "end": 173.18
+  },
+  {
+   "idx": 50,
+   "ts_naskah": "02:53",
+   "spk": "Reyhan",
+   "narasi": false,
+   "sec": "POHON BERINGIN TUA",
+   "text": "Ya udah, Profesor, coba tunjukin tekniknya.",
+   "start": 173.18,
+   "end": 176.1
+  },
+  {
+   "idx": 51,
+   "ts_naskah": "02:56",
+   "spk": "Satria",
+   "narasi": true,
+   "sec": "POHON BERINGIN TUA",
+   "text": "Setelah beberapa saat menggali, kami menemukan sesuatu yang terkubur di bawah tanah.",
+   "start": 176.4,
+   "end": 181.44
+  },
+  {
+   "idx": 52,
+   "ts_naskah": "03:01",
+   "spk": "Budi",
+   "narasi": false,
+   "sec": "POHON BERINGIN TUA",
+   "text": "Woy, ada besi!",
+   "start": 181.66,
+   "end": 182.78
+  },
+  {
+   "idx": 53,
+   "ts_naskah": "03:03",
+   "spk": "Reyhan",
+   "narasi": false,
+   "sec": "POHON BERINGIN TUA",
+   "text": "Lah, kirain emas, ternyata pipa.",
+   "start": 183.06,
+   "end": 185.96
+  }
+ ],
+ "extras_vo_tanpa_naskah": [
+  {
+   "start": 12.5,
+   "end": 12.68,
+   "text": "nya"
+  },
+  {
+   "start": 25.7,
+   "end": 26.02,
+   "text": "nya"
+  },
+  {
+   "start": 28.28,
+   "end": 29.54,
+   "text": "aku ikut aku ikut"
+  },
+  {
+   "start": 37.22,
+   "end": 37.36,
+   "text": "nge"
+  },
+  {
+   "start": 61.56,
+   "end": 61.94,
+   "text": "nya"
+  },
+  {
+   "start": 73.84,
+   "end": 74.04,
+   "text": "ku"
+  },
+  {
+   "start": 112.0,
+   "end": 112.64,
+   "text": "rehan"
+  },
+  {
+   "start": 126.24,
+   "end": 126.48,
+   "text": "ya"
+  },
+  {
+   "start": 151.96,
+   "end": 154.06,
+   "text": "atau uang banyak uang"
+  }
+ ]
+}

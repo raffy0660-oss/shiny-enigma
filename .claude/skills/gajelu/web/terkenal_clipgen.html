@@ -1,0 +1,16 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:Oswald;src:url(Oswald.ttf);font-weight:100 900}html,body{margin:0;background:#222}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// Pembuat klip HP buatan sendiri (4 dtk, 24 fps, 540x960): ?clip=joget|kucing. window.frame(t) -> dataURL jpeg (deterministik dari t).
+import * as THREE from 'three';
+const Q = new URLSearchParams(location.search), CLIP = Q.get('clip') || 'joget', W = +(Q.get('w') || 540), H = +(Q.get('h') || 960);
+const errs = []; window.addEventListener('error', (e) => errs.push(String(e.message)));
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); r.setPixelRatio(1); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = +(Q.get('ex') || 0.9);
+const mod = await import(CLIP === 'joget' ? './terkenal_clip_joget.js' : './terkenal_clip_kucing.js'); const api = await mod.default({ THREE, r, W, H, Q });
+window.INFO = { clip: CLIP, errors: errs, ...api.info };
+window.frame = (t) => { api.render(t); return r.domElement.toDataURL('image/jpeg', 0.92); };
+window.DONE = true;
+</script></body></html>

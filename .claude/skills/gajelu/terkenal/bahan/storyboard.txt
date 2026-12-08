@@ -1,0 +1,340 @@
+
+KAMPUNG GAJELU
+MISI JADI TERKENAL
+FULL STORYBOARD ANIMASI
+Panduan visual, kamera, pencahayaan, audio, dan overlay Remotion
+
+
+1. ARAHAN VISUAL GLOBAL
+Format utama: vertikal 9:16. Semua komposisi, blocking karakter, dan pergerakan kamera harus aman untuk layar ponsel.
+Gaya visual: soft-blocky voxel 3D khas Kampung Gajelu. Pertahankan model, proporsi, pakaian, warna, dan skala karakter yang sudah ada di proyek.
+Animasi karakter: gerakan terbaca dan punya timing komedi. Hindari gerakan terlalu kaku, tetapi jangan berlebihan sampai terasa seperti slapstick yang tidak sesuai dialog.
+Selective cinematic lighting: setiap shot punya subjek utama yang paling terang. Area latar boleh lebih redup agar perhatian penonton tetap terarah.
+Jangan mengubah, menambah, atau memindahkan dialog/narasi dari naskah. Visual harus menerjemahkan naskah, bukan menciptakan alur baru.
+Narator dominan. Tampilkan tindakan yang sedang dijelaskan narator secara konkret—misalnya tangan menggeser layar, kaki tersandung, kamera tetap merekam.
+Gunakan jeda sesuai naskah untuk reaksi visual, ekspresi, dan timing komedi. Jangan mengisi semua jeda dengan gerakan yang tidak perlu.
+2. ATURAN PENCAHAYAAN
+Hook malam di kamar: cahaya biru dingin dari jendela menjadi ambient utama. Cahaya HP lebih kuat dan terarah, menerangi wajah Satria saat rebahan.
+Setelah Satria bangun dan menyalakan lampu: lampu kamar menjadi sumber cahaya utama yang hangat/netral. Cahaya HP tidak lagi menjadi sumber dominan.
+Teras pagi: cahaya matahari lembut, arah cahaya jelas, karakter utama sedikit lebih terang daripada latar.
+Adegan produksi video: gunakan cahaya yang membuat aksi utama mudah dibaca. Tetap cinematic, tetapi jangan terlalu gelap sehingga ekspresi dan properti sulit terlihat.
+Adegan malam saat Satria hampir menghapus akun: suasana lebih sunyi dan kontras. Satria/HP menjadi fokus sorotan, latar kamar lebih redup.
+Adegan Ucup jatuh: pastikan Ucup, kabel, dan ember cucian terbaca jelas. Momen jatuh harus terlihat, bukan tertutup gelap.
+3. ATURAN KAMERA & REMOTION
+Gerakan kamera harus punya motivasi: mengikuti perhatian Satria, memperlihatkan bukti di layar, atau menekankan reaksi komedi.
+Transisi kamar ke teras wajib menggunakan seamless zoom ke layar laptop. Jangan memakai fade atau cut biasa.
+Overlay Remotion hanya dipakai pada tiga bagian produksi video: puisi, tutorial mi, dan teori konspirasi kerupuk. Tidak perlu overlay judul pada hook atau adegan kumpul teman.
+Jangan menambahkan teks dekoratif, jumlah views, timer, notifikasi, atau label lain kecuali memang disebut dalam naskah atau disetujui secara terpisah.
+Jika perlu efek teks suara 'BYUR!', gunakan sangat singkat dan kecil; opsional, bukan kewajiban. Jangan menutupi Ucup atau ember.
+4. STORYBOARD LENGKAP
+BAGIAN A — HOOK: Satria ingin terkenal
+SCENE 01 — Satria rebahan
+NARASI: SATRIA (N): [deadpan] Gw pengen terkenal.
+VISUAL & AKSI: Satria rebahan di kasur pada malam hari, menatap HP. Tubuhnya santai, hampir tidak bergerak; ekspresi datar dan sedikit bosan.
+KAMERA: Medium close-up dari sisi kasur, lalu perlahan mendekat ke wajah Satria.
+PENCAHAYAAN: Kamar dominan gelap. Ambient biru dingin masuk dari jendela. Cahaya HP lebih terang dan terarah, menjadi sorotan utama pada wajah Satria.
+AUDIO: Ambience malam yang tipis. Musik pembuka minimal, deadpan, jangan terlalu dramatis.
+
+SCENE 02 — Membuka TakTok
+NARASI: SATRIA (N): [flat] Gw rebahan, buka TakTok.
+VISUAL & AKSI: Satria mengangkat HP sedikit dan membuka aplikasi video pendek. Tampilkan gerakan ibu jari yang jelas saat membuka aplikasi.
+KAMERA: Setelah aplikasi terbuka, pertahankan rangkaian pengambilan gambar pada layar HP. Gunakan sudut over-the-shoulder atau close-up layar; jangan berpindah ke wajah Satria di setiap video.
+PENCAHAYAAN: Cahaya layar HP memantul pada jari dan wajah. Biru dari jendela tetap menjadi ambient.
+AUDIO: Bunyi aplikasi/scroll yang halus, tanpa membuat audio UI terlalu dominan.
+
+SCENE 03 — Video animasi kotak-kotak
+NARASI: SATRIA (N): [curious] Video pertama: animasi kotak-kotak. Sejuta penonton.
+VISUAL & AKSI: Di layar HP terlihat video animasi karakter kotak-kotak yang bergerak. Satria memperhatikan layar dengan rasa penasaran.
+KAMERA: Close-up layar HP dan tahan shot pada layar. Jangan rack focus ke mata atau memotong ke wajah Satria.
+PENCAHAYAAN: Cahaya layar memberi pantulan pada mata Satria. Fokus visual utama tetap layar HP.
+AUDIO: Audio video animasi kotak-kotak terdengar selama jeda 3 detik.
+
+SCENE 04 — Video orang berjoget
+NARASI: SATRIA (N): [flat] Gw geser. Orang joget. Masuk FYP. Dua juta penonton.
+VISUAL & AKSI: Ibu jari Satria menggeser layar. Video berganti menjadi seseorang berjoget. Tampilkan seluruh klip melalui layar HP.
+KAMERA: Tetap close-up layar HP. Swipe terlihat di dalam komposisi yang sama, lalu video joget tampil tanpa cut ke wajah Satria.
+PENCAHAYAAN: Cahaya HP tetap dominan pada foreground. Jangan tampilkan angka view sebagai overlay tambahan.
+AUDIO: Audio video joget terdengar selama jeda 3 detik.
+
+SCENE 05 — Kucing naik motor mini
+NARASI: SATRIA (N): [deadpan] Gw geser lagi. Kucing naik motor mini. Tiga juta.
+VISUAL & AKSI: Satria menggeser layar lagi. Video kucing mengendarai motor mini muncul. Beri cukup waktu agar visual absurdnya terbaca; kamera tetap melihat layar HP.
+KAMERA: Pertahankan close-up layar HP dan sedikit push-in pada video kucing. Jangan kembali ke wajah Satria dulu.
+PENCAHAYAAN: Layar HP menjadi titik terang. Wajah Satria mendapat pantulan cahaya.
+AUDIO: Audio video kucing selama jeda 3 detik.
+
+SCENE 06 — Satria heran
+NARASI: SATRIA (N): [confused] Gw heran. Kenapa video kayak gini bisa viral?
+VISUAL & AKSI: Saat narasi masuk ke “Gw heran”, Satria mulai menggulir layar HP naik-turun dengan cepat, beberapa kali berhenti lalu menggulir lagi. Kamera memperlihatkan bahwa ia masih rebahan sambil berusaha memahami kenapa video-video tadi bisa viral. Ekspresinya bingung sekaligus frustrasi, bukan marah berlebihan.
+KAMERA: Baru pada kalimat ini kamera perlahan menjauh dari layar HP ke medium shot yang memperlihatkan Satria sedang rebahan. Biarkan gerakan scroll naik-turun terlihat jelas bersama ekspresi bingung dan frustrasinya. Ini adalah kemunculan wajah Satria yang pertama setelah rangkaian tiga video; jangan bolak-balik lagi antara layar HP dan wajah.
+PENCAHAYAAN: Cahaya HP terarah pada wajah; ambient biru tetap lembut.
+AUDIO: Musik berhenti atau menipis pada beat setelah pertanyaan.
+
+SCENE 07 — Menonton sampai habis
+NARASI: SATRIA (N): [whispers] Gw nonton semuanya sampai habis. Tetep nggak ngerti.
+VISUAL & AKSI: Satria tetap rebahan dan terus menonton video sampai selesai. Ia sesekali menggulir layar, tetapi ekspresinya tetap bingung karena belum menemukan jawabannya.
+KAMERA: Pertahankan medium shot atau over-the-shoulder yang stabil. Hindari montase bolak-balik layar HP dan wajah; cukup biarkan aktivitas menonton terbaca dalam satu komposisi.
+PENCAHAYAAN: Konsisten dengan cahaya HP dan ambient biru malam.
+AUDIO: Audio video-video meredup bertahap, lalu kembali ke ambience kamar.
+
+SCENE 08 — Muncul pertanyaan di kepala
+NARASI: SATRIA (N): [thoughtful] Terus gw mikir. Kalau mereka bisa... kenapa gw nggak?
+VISUAL & AKSI: Satria menurunkan HP sedikit, menatap kosong ke arah atas, lalu memandang layar lagi. Ada beat kecil sebelum pertanyaan terakhir.
+KAMERA: Medium close-up. Push-in sangat pelan pada bagian 'kenapa gw nggak?'.
+PENCAHAYAAN: Sorotan HP masih ada, tetapi wajah boleh sedikit lebih terbaca melalui ambient biru.
+AUDIO: Musik memberi sedikit dorongan rasa ingin mencoba, tetap ringan.
+
+SCENE 09 — Satria menyadari keterbatasannya
+NARASI: SATRIA (N): [sighs] Jawabannya ada di kamar gw. Gw nggak bisa animasi. Nggak punya kucing. Bisanya cuma rebahan.
+VISUAL & AKSI: Satria menghela napas, lalu bangun dari kasur. Ia menyalakan lampu kamar. Setelah kamar terang, ia duduk di depan laptop dan memperlihatkan layar laptop.
+KAMERA: Mulai dari medium shot saat ia bangun. Ikuti gerakannya menuju sakelar. Setelah lampu menyala, kamera bergerak ke laptop dan memperlihatkan software animasi dengan proyek karakter 3D yang belum berhasil dianimasikan. Sisipkan close-up layar, lalu reaksi Satria.
+PENCAHAYAAN: Saat bangun, lampu kamar menyala dan menggantikan cahaya HP sebagai sumber utama. Cahaya kamar hangat/netral. Layar laptop memberi pantulan tambahan pada wajah.
+AUDIO: Klik sakelar lampu. Suara kipas/laptop yang halus. Satria menghela napas sesuai narasi.
+CATATAN: Pastikan dialog 'Gw nggak bisa animasi' terjadi saat Satria sudah bangun, lampu kamar menyala, dan ia sedang menunjukkan laptop. Jangan menggambarkan ia masih rebahan saat kalimat ini.
+
+SCENE 10 — Ide: punya teman
+NARASI: SATRIA (N): [hopeful] Tapi gw punya satu hal yang orang-orang itu nggak punya. Temen.
+VISUAL & AKSI: Satria menatap laptop, kemudian ekspresinya berubah. Ia sedikit menegakkan badan dan tersenyum tipis ketika menyadari bahwa ia punya teman-teman yang bisa diajak membuat video.
+KAMERA: Mulai dengan medium shot Satria dan laptop. Kamera kembali ke wajah Satria saat ekspresinya berubah. Tahan sebentar pada senyum kecil.
+PENCAHAYAAN: Lampu kamar tetap menjadi sumber utama. Beri sorotan lembut pada wajah Satria saat muncul ide.
+AUDIO: Musik mulai terasa lebih optimistis, tetapi tetap komedi dan sederhana.
+
+SCENE 11 — Seamless zoom: laptop menjadi teras
+NARASI: SATRIA (N): [casual] Makanya besoknya, gw kumpulin mereka di teras.
+VISUAL & AKSI: Menjelang narasi 'Makanya besoknya', layar laptop mulai memperlihatkan adegan teman-teman Satria yang sudah berkumpul di depan teras rumah. Gambar di layar harus berupa adegan yang sama dengan scene teras berikutnya. Kamera mendekati layar sampai gambar memenuhi seluruh frame. Tampilan layar lalu menyatu menjadi dunia 3D sebenarnya: penonton seolah masuk menembus layar laptop dan kini berada di teras.
+KAMERA: Gerakan dimulai dengan push-in/zoom perlahan ke layar laptop. Teruskan zoom tanpa berhenti sampai bezel laptop keluar dari frame. Cocokkan perspektif, posisi karakter, dan komposisi gambar di layar dengan adegan teras setelah transisi. Pertahankan arah serta kecepatan gerak kamera setelah 'masuk' ke adegan nyata agar transisi terasa seamless.
+PENCAHAYAAN: Kamar terang dari lampu kamar. Di dalam gambar laptop, adegan teras memiliki pencahayaan pagi. Saat transisi selesai, pencahayaan pagi teras menjadi pencahayaan utama.
+AUDIO: Musik transisi ringan dengan whoosh lembut saat kamera mendekati layar. Jangan gunakan efek glitch atau suara portal yang berlebihan.
+CATATAN: WAJIB seamless zoom transition, bukan fade, dissolve, atau cut biasa. Penempatan timing: mulai mendekat ke laptop saat narasi mendekati 'Makanya besoknya'; saat narasi menyebut 'di teras', transisi sudah selesai dan kamera berada di teras.
+
+BAGIAN B — Tim berkumpul di teras
+SCENE 12 — Wide shot tim di teras
+VISUAL & AKSI: Perlihatkan seluruh teman sudah berada di teras. Satria menjadi pusat komposisi sebagai orang yang mengumpulkan mereka. Ucup, Reyhan, Adit, Budi, dan Mawar memiliki posisi yang mudah dikenali.
+KAMERA: Wide shot vertikal yang cukup lebar untuk menampung seluruh kelompok. Setelah transisi zoom, gerakan kamera melambat dan menetap.
+PENCAHAYAAN: Cahaya pagi lembut. Satria sedikit lebih terang sebagai pusat adegan, tetapi seluruh wajah tetap terbaca.
+AUDIO: Ambience kampung pagi: burung atau suara lingkungan yang halus.
+
+SCENE 13 — Ucup paling semangat
+NARASI: SATRIA (N): [amused] Ucup langsung semangat.
+DIALOG: UCUP: [excited] Aku jadi penonton pertama, Kak! Aku udah siap!
+VISUAL & AKSI: Ucup langsung mengangkat tangan atau maju sedikit dengan wajah antusias. Ia terlihat benar-benar siap menjadi penonton pertama.
+KAMERA: Medium shot Ucup, lalu reaction shot Satria yang menatapnya datar.
+PENCAHAYAAN: Ucup mendapat sorotan lembut sebagai fokus. Latar teras sedikit lebih redup.
+AUDIO: Ucup berbicara penuh semangat. Sisakan beat kecil untuk reaksi Satria.
+
+SCENE 14 — Reyhan minta jadi pemeran utama
+NARASI: SATRIA (N): [deadpan] Reyhan minta jadi pemeran utama.
+DIALOG: REYHAN: [proud] Wajah gue ini aset nasional, Sat. Aset nasional.
+VISUAL & AKSI: Reyhan maju atau mengangkat dagu dengan percaya diri. Ia menunjuk wajahnya sendiri saat menyebut 'aset nasional'.
+KAMERA: Medium shot Reyhan. Gunakan low angle ringan untuk menambah rasa percaya diri yang berlebihan. Cut ke wajah datar Satria.
+PENCAHAYAAN: Reyhan mendapat key light lembut pada wajah. Jangan membuatnya terlihat seperti pahlawan sungguhan; tetap komedi.
+AUDIO: Berikan jeda singkat setelah pengulangan 'Aset nasional' untuk punchline.
+
+SCENE 15 — Adit membawa strategi
+NARASI: SATRIA (N): [flat] Adit udah nyiapin strategi.
+DIALOG: ADIT: [serious] Menurut catatan gue, video viral itu wajib ada kucing.
+VISUAL & AKSI: Adit memegang catatan kecil dan berbicara sangat serius, seolah sedang memaparkan hasil riset penting.
+KAMERA: Medium shot Adit, kemudian insert singkat pada catatan yang ia pegang. Tidak perlu menambahkan tulisan baru yang tidak ada di naskah.
+PENCAHAYAAN: Cahaya lembut terarah pada Adit dan catatannya.
+AUDIO: Nada bicara Adit serius dan meyakinkan, kontras dengan isi strateginya.
+
+SCENE 16 — Adit melirik HP
+NARASI: SATRIA (N): [curious, softly] Dia nyatet sambil ngelirik HP. Kayak lagi nyembunyiin sesuatu.
+VISUAL & AKSI: Saat mencatat, Adit beberapa kali melirik HP. Ia sedikit menggeser atau menutupi HP dengan tangan, memberi kesan ada sesuatu yang disembunyikan.
+KAMERA: Over-the-shoulder ke Adit, lalu close-up singkat arah mata dan HP. Jangan memperlihatkan isi HP secara jelas jika tidak diperlukan.
+PENCAHAYAAN: Sorotan kecil pada wajah, catatan, dan HP. Latar tetap lembut.
+AUDIO: Musik memberi aksen misterius-komedi yang sangat tipis.
+
+SCENE 17 — Budi bertanya soal uang
+NARASI: SATRIA (N): [deadpan] Budi cuma nanya satu hal.
+DIALOG: BUDI: [deadpan] Duitnya kapan cair?
+VISUAL & AKSI: Budi berdiri santai dan bertanya tanpa ekspresi. Yang lain bisa tetap berada di latar.
+KAMERA: Medium close-up Budi. Tahan framing cukup lama agar deadpan-nya terasa.
+PENCAHAYAAN: Budi menjadi fokus dengan cahaya lembut dari depan.
+AUDIO: Biarkan dialog terdengar kering, tanpa musik berlebihan.
+
+SCENE 18 — Budi jadi penasihat gratis
+NARASI: SATRIA: [flat] Belum ada.
+DIALOG: BUDI: [smug] Kalau gitu gue jadi penasihat aja. Gratis.
+VISUAL & AKSI: Satria menjawab singkat. Budi langsung mengubah sikap menjadi lebih santai dan puas, seolah keputusan itu menguntungkan dirinya.
+KAMERA: Shot-reverse-shot singkat antara Satria dan Budi. Beri close-up Budi saat menyebut 'Gratis'.
+PENCAHAYAAN: Konsisten dengan adegan teras pagi.
+AUDIO: Jeda beat setelah 'Belum ada', lalu Budi masuk dengan percaya diri.
+
+SCENE 19 — Mawar datang terakhir
+NARASI: SATRIA (N): [amused] Mawar datang paling akhir.
+DIALOG: MAWAR: [sweet] Maaf telat, ya. Dandan dulu.
+VISUAL & AKSI: Mawar masuk dari sisi frame dengan penampilan rapi. Ia tersenyum manis dan menyapa kelompok.
+KAMERA: Wide shot singkat untuk memperlihatkan Mawar baru bergabung, lalu medium shot saat ia berbicara.
+PENCAHAYAAN: Cahaya pagi lembut menonjolkan Mawar tanpa membuat pencahayaan terlalu glamor.
+AUDIO: Langkah kaki ringan saat Mawar datang.
+
+SCENE 20 — Satria mengenali video joget
+NARASI: SATRIA (N): [surprised] Dan gw baru sadar.
+DIALOG: SATRIA: [surprised] Tunggu. Yang joget di video tadi... lu?
+MAWAR: [proud] Itu konsep.
+VISUAL & AKSI: Satria memandang Mawar, lalu menunjuk atau memberi gestur kecil seolah baru menyadari sesuatu. Mawar menjawab bangga dan santai.
+KAMERA: Close-up reaksi Satria. Cut ke Mawar saat menjawab 'Itu konsep'. Tahan satu beat setelah jawabannya.
+PENCAHAYAAN: Fokus bergantian pada wajah Satria dan Mawar.
+AUDIO: Beri beat komedi setelah kata 'konsep'.
+
+SCENE 21 — Tim paling tidak meyakinkan
+NARASI: SATRIA (N): [sarcastic] Ya udah. Tim lengkap. Tim paling nggak meyakinkan se-kampung.
+VISUAL & AKSI: Kamera memperlihatkan seluruh tim dalam satu komposisi. Setiap karakter punya pose khas: Ucup antusias, Reyhan percaya diri, Adit serius dengan catatan, Budi santai, Mawar bangga, Satria setengah pasrah.
+KAMERA: Wide group shot. Sedikit pull-back untuk memperlihatkan keseluruhan kelompok.
+PENCAHAYAAN: Cahaya pagi rata namun tetap cinematic; Satria dan kelompok menjadi pusat perhatian.
+AUDIO: Musik komedi ringan mengantar ke montase produksi.
+
+BAGIAN C — Tiga percobaan membuat video
+SCENE 22 — Produksi video pertama: puisi
+NARASI: SATRIA (N): [excited] Video pertama: Reyhan baca puisi di depan pohon pisang.
+VISUAL & AKSI: Perlihatkan Reyhan berdiri di depan pohon pisang seperti sedang membuat konten serius. Ia mengambil posisi dramatis untuk membacakan puisi.
+KAMERA: Establishing shot pohon pisang dan Reyhan. Kemudian medium shot Reyhan menghadap kamera.
+PENCAHAYAAN: Cahaya siang terarah pada Reyhan dan pohon pisang. Latar sedikit lebih redup.
+AUDIO: Nuansa musik puitis yang agak berlebihan, tetapi tetap komedi.
+REMOTION / OVERLAY: Tampilkan satu judul singkat: VIDEO 1: PUISI DI DEPAN POHON PISANG. Overlay muncul hanya saat produksi video pertama, lalu hilang.
+
+SCENE 23 — Hasil puisi sepi penonton
+NARASI: SATRIA (N): [flat] Tiga menit. Penontonnya dua. Ucup sama ibunya Reyhan.
+VISUAL & AKSI: Perlihatkan Reyhan selesai membaca puisi dan menunggu reaksi. Di sekitar lokasi hanya Ucup dan ibu Reyhan yang menjadi penonton. Jangan menambahkan kerumunan.
+KAMERA: Wide shot memperjelas jumlah penonton yang sangat sedikit, lalu cut ke ekspresi Reyhan atau Satria.
+PENCAHAYAAN: Reyhan dan dua penonton terlihat jelas. Gunakan komposisi yang sengaja terasa kosong di sekeliling mereka.
+AUDIO: Musik puitis berhenti canggung. Sisakan keheningan pendek untuk punchline.
+
+SCENE 24 — Adit menyarankan tutorial
+NARASI: SATRIA (N): [tired] Kata Adit, puisi nggak cocok. Orang butuh tutorial. Jadi kami bikin tutorial masak mi.
+VISUAL & AKSI: Adit memberi saran dengan sikap yakin. Transisi ke kelompok yang menyiapkan alat masak mi.
+KAMERA: Medium shot Adit saat memberi saran, lalu cut ke setup memasak. Gunakan gerakan kamera sederhana yang menyambungkan dua aksi.
+PENCAHAYAAN: Pencahayaan area memasak jelas dan cukup terang. Pastikan kompor dan alat masak terbaca.
+AUDIO: Musik bergeser menjadi nuansa tutorial memasak yang ringan.
+
+SCENE 25 — Produksi video kedua: tutorial mi
+VISUAL & AKSI: Kelompok mulai merekam tutorial memasak mi. Tampilkan proses memasak secara visual: panci, mi, kompor, dan karakter yang mencoba mengatur prosesnya.
+KAMERA: Gunakan shot tutorial: medium shot karakter, insert panci, close-up mi dan kompor. Jangan membuat proses terlalu panjang.
+PENCAHAYAAN: Area kompor menjadi fokus dengan cahaya yang jelas. Jaga detail mi dan panci terlihat.
+AUDIO: Suara air, alat masak, dan kompor. Musik tutorial ringan boleh digunakan.
+REMOTION / OVERLAY: Tampilkan satu judul singkat: VIDEO 2: TUTORIAL MASAK MI. Overlay hanya selama bagian produksi ini.
+
+SCENE 26 — Mi gosong dan kompor hampir ikut
+NARASI: SATRIA (N): [deadpan] Mi-nya gosong. Kompornya hampir ikut.
+VISUAL & AKSI: Perlihatkan mi yang sudah gosong/asap mengepul. Karakter bereaksi panik secukupnya. Kompor terlihat hampir terkena dampak, tetapi tidak perlu menampilkan bahaya ekstrem.
+KAMERA: Close-up mi gosong, lalu cut cepat ke reaksi karakter dan kompor.
+PENCAHAYAAN: Cahaya fokus pada panci dan asap. Hindari asap menutupi seluruh frame.
+AUDIO: SFX gosong/berdesis, disusul reaksi kecil.
+
+SCENE 27 — Ucup satu-satunya penonton
+NARASI: SATRIA (N): [amused] Penontonnya cuma Ucup.
+DIALOG: UCUP: [excited] Keren, Kak! Itu efek spesial, kan?
+VISUAL & AKSI: Ucup berdiri sebagai satu-satunya penonton, tampak tulus kagum. Ia menunjuk asap atau mi gosong seolah itu efek visual yang disengaja.
+KAMERA: Medium shot Ucup, lalu reaction shot Satria/kelompok.
+PENCAHAYAAN: Ucup mendapat cahaya lembut sebagai pusat punchline.
+AUDIO: Dialog Ucup sangat antusias, kontras dengan kegagalan video.
+
+SCENE 28 — Produksi video ketiga: teori kerupuk
+NARASI: SATRIA (N): [serious] Terakhir, Adit nyoba cara ilmiah. Teori konspirasi kerupuk.
+VISUAL & AKSI: Adit mengambil posisi seperti pembicara dokumenter atau presenter teori. Kerupuk menjadi objek utama yang ia tunjukkan.
+KAMERA: Medium shot Adit, kemudian insert kerupuk sebagai objek pembahasan. Komposisi dibuat sedikit terlalu serius untuk materi yang konyol.
+PENCAHAYAAN: Sorotan terarah pada Adit dan kerupuk. Latar bisa sedikit lebih gelap untuk kesan investigasi.
+AUDIO: Musik misteri/investigasi ringan, jangan terlalu menegangkan.
+REMOTION / OVERLAY: Tampilkan satu judul singkat: VIDEO 3: TEORI KONSPIRASI KERUPUK. Overlay hanya selama bagian produksi ini.
+
+SCENE 29 — Adit menyampaikan teorinya
+DIALOG: ADIT: [serious] Kerupuk itu bukan sekadar makanan. Itu pesan.
+VISUAL & AKSI: Adit mengangkat atau menunjuk kerupuk dengan ekspresi serius. Ia memperlakukannya seolah bukti penting.
+KAMERA: Close-up Adit, kemudian close-up kerupuk. Beri jeda kecil sebelum kata 'pesan'.
+PENCAHAYAAN: Spotlight lembut pada kerupuk dan wajah Adit.
+AUDIO: Musik investigasi berhenti sejenak pada kata 'pesan' untuk efek komedi.
+
+SCENE 30 — Video berlangsung 52 menit
+NARASI: SATRIA (N): [flat] Lima puluh dua menit.
+VISUAL & AKSI: Tunjukkan Adit terus menjelaskan teori dengan gestur yang berulang atau berpindah posisi, sementara suasana terasa semakin lama. Jangan menambahkan teks timer jika tidak diminta.
+KAMERA: Gunakan montase ringkas dari beberapa sudut yang menunjukkan presentasi berlangsung lama. Hindari memperlihatkan timer atau angka tambahan.
+PENCAHAYAAN: Sorotan pada Adit dan kerupuk tetap konsisten; suasana boleh terasa sedikit lebih lelah.
+AUDIO: Musik investigasi berulang/berputar secara komedik, lalu berhenti.
+
+SCENE 31 — Tidak ada penonton
+NARASI: SATRIA (N): [sad] Penontonnya nol. Bahkan Ucup ketiduran.
+VISUAL & AKSI: Perlihatkan Adit masih serius, tetapi Ucup tertidur di kursi atau posisi duduknya. Tidak ada penonton lain.
+KAMERA: Wide shot yang memperlihatkan Adit dan Ucup tertidur. Cut ke close-up Ucup yang tertidur untuk punchline.
+PENCAHAYAAN: Cahaya fokus pada Adit dan Ucup. Jaga ekspresi tidur Ucup terbaca.
+AUDIO: Suara presentasi Adit bisa memudar. Tambahkan dengkuran kecil opsional jika sesuai timing.
+
+BAGIAN D — Satria menyerah
+SCENE 32 — Seminggu berlalu
+NARASI: SATRIA (N): [tired] Seminggu berlalu. Gw makin rebahan. Mereka makin semangat, dan makin capek.
+VISUAL & AKSI: Montase singkat perubahan selama seminggu: Satria semakin sering rebahan; teman-temannya tetap berusaha membuat konten tetapi mulai tampak lelah. Tampilkan perbedaan energi Satria dan kelompok.
+KAMERA: Montase beberapa shot singkat. Satria dominan dalam satu shot rebahan, lalu potong ke teman-temannya yang kelelahan.
+PENCAHAYAAN: Gunakan variasi waktu yang terasa berlalu. Tetap jaga subjek utama jelas.
+AUDIO: Musik montase ringan yang perlahan menjadi lebih lesu.
+
+SCENE 33 — Satria sendirian malam hari
+NARASI: SATRIA (N): [sad] Malam itu gw duduk sendirian. Jempol gw udah di atas tombol hapus akun.
+VISUAL & AKSI: Malam hari. Satria duduk sendirian di kamar, memegang HP. Jempolnya berada tepat di atas tombol hapus akun. Ia terlihat lelah dan kecewa.
+KAMERA: Medium shot Satria sendirian, kemudian close-up HP dan jempol yang menggantung di atas tombol.
+PENCAHAYAAN: Kamar gelap dengan cahaya HP sebagai sumber utama. Ambient malam biru dari jendela. Fokus cahaya pada jempol dan wajah Satria.
+AUDIO: Musik turun menjadi minimal dan emosional. Ambience malam tipis.
+
+SCENE 34 — Hampir menghapus akun
+NARASI: SATRIA (N): [whispers, sad] Tinggal pencet. Gw udah nyerah.
+VISUAL & AKSI: Jempol Satria hampir menyentuh tombol, tetapi berhenti. Ia menunduk sedikit. Tahan ketegangan tanpa gerakan berlebihan.
+KAMERA: Extreme close-up jempol dan layar, lalu close-up wajah Satria.
+PENCAHAYAAN: Cahaya layar HP menjadi sorotan utama. Latar kamar sangat redup.
+AUDIO: Musik hampir hilang. Beri jeda sesuai naskah.
+
+BAGIAN E — Kecelakaan Ucup dan rekaman viral
+SCENE 35 — Teriakan dari luar
+NARASI: SATRIA (N): [startled] Terus dari luar kedengeran suara:
+DIALOG: UCUP: [screaming] Waaa—! Byur!
+VISUAL & AKSI: Satria tersentak dan mengangkat kepala saat mendengar suara dari luar. Pada suara 'Waaa—!' dan 'Byur!', potong ke arah sumber suara di luar kamar/area rumah.
+KAMERA: Mulai dari close-up Satria yang kaget. Lakukan whip-pan atau cut cepat ke arah luar saat suara Ucup terdengar.
+PENCAHAYAAN: Kamar tetap gelap dengan cahaya HP. Area luar cukup terang/terbaca agar kecelakaan bisa divisualisasikan pada scene berikutnya.
+AUDIO: Teriakan Ucup dan suara air/ember jatuh harus jelas. Sinkronkan 'Byur!' dengan momen benturan ke ember.
+
+SCENE 36 — Ucup tersandung kabel dan jatuh ke ember
+NARASI: SATRIA (N): [excited] Ucup kesandung kabel. Jatuh ke ember cucian.
+VISUAL & AKSI: Perlihatkan Ucup berjalan atau bergerak di area rumah, kakinya tersangkut kabel, tubuh kehilangan keseimbangan, lalu jatuh ke ember cucian. Kabel, kaki, dan ember harus terlihat jelas sehingga sebab-akibatnya mudah dipahami.
+KAMERA: Wide/medium shot yang menampung kaki Ucup, kabel, dan ember dalam satu rangkaian. Ikuti gerak jatuh dengan kamera sedikit turun. Hindari memotong tepat sebelum jatuh.
+PENCAHAYAAN: Ucup, kabel, dan ember menjadi fokus paling terang. Pastikan air dan ember terbaca dengan jelas.
+AUDIO: SFX kaki tersangkut, benda bergeser, lalu cipratan air. Efek 'BYUR!' opsional dan sangat singkat.
+REMOTION / OVERLAY: Tidak perlu judul Remotion. Jika dipakai, teks efek 'BYUR!' hanya sesaat saat benturan, tidak wajib dan tidak boleh menutupi aksi.
+
+SCENE 37 — Kamera ternyata masih menyala
+NARASI: SATRIA (N): [whispers] Dan kameranya masih nyala.
+VISUAL & AKSI: Setelah Ucup jatuh, kamera yang merekam masih menyala dan tetap menangkap kejadian. Perlihatkan indikator rekaman atau sudut pandang kamera yang masih aktif, tanpa menambahkan teks penjelasan berlebihan.
+KAMERA: Cut ke kamera yang sedang merekam atau sudut POV dari kamera tersebut. Tahan sejenak untuk menegaskan bahwa rekaman tidak berhenti saat kecelakaan.
+PENCAHAYAAN: Area Ucup dan ember tetap terlihat. Beri sedikit sorotan pada perangkat kamera/indikator rekam.
+AUDIO: Musik berhenti sejenak atau turun drastis. Biarkan suara air dan ambience terdengar.
+
+SCENE 38 — Rekaman paling penting
+NARASI: SATRIA (N): [thoughtful, softly] Gw nggak tau, itu rekaman paling penting di hidup gw.
+VISUAL & AKSI: Tampilkan rekaman Ucup yang masih berada di ember atau baru berusaha bangun. Komposisi terasa seperti footage kamera yang tidak sengaja menangkap momen itu. Jangan menambahkan reaksi berlebihan.
+KAMERA: Gunakan sudut kamera yang terasa berasal dari perangkat yang merekam. Bisa sedikit statis agar kontras dengan gerakan sebelumnya.
+PENCAHAYAAN: Fokus tetap pada Ucup dan ember. Suasana lebih tenang setelah kekacauan.
+AUDIO: Musik mulai naik perlahan, memberi isyarat bahwa kejadian ini akan berdampak besar.
+
+SCENE 39 — Pagi hari: HP berbunyi tanpa henti
+NARASI: SATRIA (N): [serious] Paginya, HP gw bunyi nggak berhenti.
+VISUAL & AKSI: Pagi hari. HP Satria berada di dekatnya dan terus bergetar/berbunyi. Satria terbangun atau menoleh ke arah HP dengan ekspresi terkejut. Akhiri pada rasa penasaran tentang apa yang terjadi setelah rekaman Ucup.
+KAMERA: Mulai dari close-up HP yang bergetar. Kamera kemudian bergerak ke wajah Satria yang bereaksi. Akhiri dengan framing yang menahan rasa penasaran; jangan memperlihatkan hasil akhir atau informasi yang tidak ada dalam naskah.
+PENCAHAYAAN: Cahaya pagi masuk ke kamar. HP dan wajah Satria menjadi fokus.
+AUDIO: Notifikasi/dering HP bertumpuk dan terus berbunyi. Akhiri dengan cut pada beat yang kuat.
+CATATAN: Jangan menambahkan dialog atau angka views yang tidak ada dalam naskah. Ending berhenti pada kalimat 'HP gw bunyi nggak berhenti.'
+
+5. DAFTAR OVERLAY REMOTION
+6. CHECKLIST SEBELUM RENDER
+Semua dialog dan narasi sama persis dengan naskah sumber. Tidak ada dialog tambahan.
+Adegan 'Gw nggak bisa animasi' berlangsung setelah Satria bangun dan menyalakan lampu kamar, sambil menunjukkan laptop.
+Layar laptop menampilkan adegan teman-teman sudah berkumpul di teras sebagai jembatan transisi.
+Transisi ke teras memakai seamless zoom masuk ke layar laptop, bukan fade atau cut biasa.
+Teman-teman baru muncul di teras pada narasi 'Makanya besoknya, gw kumpulin mereka di teras.'
+Tiga judul Remotion hanya muncul pada tiga bagian produksi video. Tidak ada overlay dekoratif tambahan.
+Kejadian Ucup tersandung kabel, jatuh ke ember, dan kamera yang masih menyala terbaca jelas.
+Ending berhenti pada HP Satria yang berbunyi tanpa henti; jangan mengarang kelanjutan.
+
+AKHIR DOKUMEN
+KONSEP UTAMA / Satria ingin terkenal setelah melihat video-video sederhana yang viral. Karena tidak bisa membuat animasi dan tidak punya kucing, ia mengandalkan teman-temannya. Mereka mencoba membuat beberapa video, semuanya gagal—sampai sebuah kecelakaan Ucup terekam kamera yang masih menyala.
+Bagian | Teks overlay | Aturan
+Produksi video 1 | VIDEO 1: PUISI DI DEPAN POHON PISANG | Muncul singkat saat proses produksi dimulai, lalu hilang.
+Produksi video 2 | VIDEO 2: TUTORIAL MASAK MI | Muncul singkat saat proses tutorial dimulai, lalu hilang.
+Produksi video 3 | VIDEO 3: TEORI KONSPIRASI KERUPUK | Muncul singkat saat Adit mulai membuat video teorinya, lalu hilang.
+Efek opsional | BYUR! | Opsional, sangat singkat saat Ucup jatuh ke ember. Bukan judul video.

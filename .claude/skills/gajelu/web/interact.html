@@ -1,0 +1,155 @@
+<!doctype html><html><body style="margin:0;background:#222">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Interaction test scenes (30 Nov). interact.html?scene=a|b&w=960&h=540&t=2.5
+//  A: Wati carries a cup of coffee while walking (palm-up, cup stays upright), stops, sips (cup tilts to the mouth), walks on.
+//  B: Pak RT lifts a rubber duck off Wati's head, Wati fights for it (tug of war), shoves him with both palms, he staggers back,
+//     the duck flies out of his hand, Wati fetches it and puts it back on her head.
+import * as THREE from 'three';
+import { loadChar, loadMotions, clipPose, resetPose, wpos } from './jrig.js';
+import * as I from './gjinteract.js';
+const { V, ss, clamp01 } = I, UP = V(0, 1, 0);
+const Q = new URLSearchParams(location.search), SC = Q.get('scene') || 'a', W = +(Q.get('w') || 960), H = +(Q.get('h') || 540);
+const donor = { donor: 'satria', srcRotY: -Math.PI / 2 }, M = await loadMotions();
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#ead6b6'); scene.fog = new THREE.Fog('#ead6b6', 10, 26);
+scene.add(new THREE.HemisphereLight('#fff3df', '#b79a78', 1.5)); const sun = new THREE.DirectionalLight('#fff0d8', 2.4); sun.position.set(3, 6, 4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 20 }); scene.add(sun);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color: '#c9b48f', roughness: 1 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+const grid = new THREE.GridHelper(40, 40, '#a8946e', '#b9a47f'); grid.position.y = 0.002; scene.add(grid);
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); r.shadowMap.enabled = true; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0;
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.05, 60);
+const out = document.createElement('canvas'); out.width = W; out.height = H; const og = out.getContext('2d');
+const lerpAng = (a, b, u) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return a + d * u; };
+const setRoot = (C, p, yaw) => { C.root.position.copy(p); C.root.rotation.set(0, yaw, 0); C.root.updateMatrixWorld(true); };
+const load = async (name, o) => { const C = await loadChar(name, o); scene.add(C.root); resetPose(C); C.root.position.set(0, 0, 0); C.root.rotation.set(0, 0, 0); C.root.updateMatrixWorld(true); I.buildCollider(C); return C; };
+const LOG = [], DBG = {}; window.DBG = DBG;                                   // QA records of the frame being posed
+const reach = (C, P, tgt, o) => { const e = I.reachPalm(C, P, tgt, o); LOG.push({ k: 'reach', c: C.name, P, e }); return e; };
+let wati, rt, cup, duck, CUES = [], poseFn, camFn;
+
+if (SC === 'a') {
+  wati = await load('wati', { ...donor, scale: 1.68 }); cup = I.makeCup(); scene.add(cup);
+  const dist = (t) => 2.6 * ss(0, 3.6, t) + 2.4 * ss(6.0, 8.6, t);
+  poseFn = (t) => {
+    const d = dist(t), sp = (dist(t + 0.05) - dist(t - 0.05)) / 0.1, wk = clamp01(sp / 0.35);
+    resetPose(wati); I.resetStretch(wati); setRoot(wati, V(-2.2 + d, 0, 0), Math.PI / 2);
+    clipPose(wati, M, 'idle', t * 0.8, { weight: 1 }); clipPose(wati, M, 'walk', d / 1.15, { weight: wk }); wati.root.updateMatrixWorld(true);
+    const u = ss(3.6, 4.5, t) * (1 - ss(5.3, 6.1, t)), b = I.basisOf(wati), right = b.l.clone().negate();
+    I.leanSpine(wati, b.f.clone(), 0.12 * u); wati.root.updateMatrixWorld(true);                       // bends toward the cup
+    I.lookAtPoint(wati, wpos(wati, 'Spine02').addScaledVector(b.f, 0.32).addScaledVector(UP, 0.0), 1.0 * u); wati.root.updateMatrixWorld(true);   // head tips down to the cup
+    const chest = wpos(wati, 'Spine02'), head = wpos(wati, 'Head');
+    const mouth = head.clone().addScaledVector(b.f, wati.col.headR * 0.8).addScaledVector(UP, -0.09);
+    const carry = chest.clone().addScaledVector(b.f, 0.34).addScaledVector(right, 0.12).addScaledVector(UP, -0.10), sip = mouth.clone().addScaledVector(b.f, 0.084).addScaledVector(UP, -0.084);
+    const th = 0.7 * u, n = UP.clone().multiplyScalar(Math.cos(th)).addScaledVector(b.f, -Math.sin(th)), f = b.f.clone().multiplyScalar(Math.cos(th)).addScaledVector(UP, Math.sin(th));
+    { const shp = wpos(wati, 'R_Upperarm'), reachMax = (wati.col.armL + 0.06) * 0.97, d = sip.clone().sub(shp); if (false && d.length() > reachMax) sip.copy(shp).addScaledVector(d.normalize(), reachMax); }
+    const tgtA = carry.lerp(sip, u); reach(wati, 'R_', tgtA, { n, f }); I.gripCurl(wati, 'R_', 0.7); DBG.a = { armL: +wati.col.armL.toFixed(3), shToTgt: +wpos(wati, 'R_Upperarm').distanceTo(tgtA).toFixed(3), palmOff: +wpos(wati, 'R_Palm').distanceTo(wpos(wati, 'R_Hand')).toFixed(3), shToHand: +wpos(wati, 'R_Upperarm').distanceTo(wpos(wati, 'R_Hand')).toFixed(3), mouthY: +mouth.y.toFixed(2), headY: +head.y.toFixed(2), shY: +wpos(wati, 'R_Upperarm').y.toFixed(2) };
+    I.placeInPalm(cup, wati, 'R_', [0, 0.012, 0], [0, Math.PI / 2, 0]);
+    return { u, cupUp: V(0, 1, 0).applyQuaternion(cup.quaternion).angleTo(UP) * 180 / Math.PI };
+  };
+  camFn = (t) => { const x = -2.2 + dist(t), u = ss(3.4, 4.4, t) * (1 - ss(5.6, 6.4, t)); cam.fov = 40 - 8 * u; cam.position.set(x + 0.25 + 0.6 * (1 - u), 1.3 - 0.1 * u, 3.7 - 0.9 * u); cam.lookAt(x + 0.1, 1.1 + 0.05 * u, 0); cam.updateProjectionMatrix(); };
+  CUES = [[0, 'A. Bawa kopi: cangkir tetap tegak saat jalan'], [3.6, 'berhenti, cangkir naik ke mulut (menyesap)'], [5.5, 'turunkan, jalan lagi']];
+} else {
+  wati = await load('wati', { ...donor, scale: 1.68 }); rt = await load('pakrt', { ...donor, scale: 1.8 }); duck = I.makeDuck(1); scene.add(duck);
+  const T = { arrive: 2.0, reach0: 2.2, grab: 2.75, hold0: 3.05, notice: 3.2, turn1: 3.8, tug0: 3.9, push0: 4.55, rel: 4.9, rest0: 5.6, pick0: 6.7, pickEnd: 7.2, headOn: 7.9 };
+  const RTX = 0.42, WX = 0.1;
+  const rtX = (t) => t < T.arrive ? 2.7 - (2.7 - RTX) * ss(0, T.arrive, t) : t < T.rel ? RTX : RTX + 0.85 * (1 - Math.pow(1 - I.clamp01((t - T.rel) / 0.7), 3));
+  const rtDist = (t) => (2.7 - RTX) * ss(0, T.arrive, t);
+  const wXY = (t) => t < 5.6 ? [WX * ss(3.4, 3.9, t), 0] : null;
+  const osc = (t) => 0.08 * Math.sin(2 * Math.PI * 2.2 * (t - T.tug0)) * ss(T.tug0, T.tug0 + 0.2, t) * (1 - ss(T.push0, T.push0 + 0.25, t));
+  const holdC = (t) => V((WX + rtX(t)) / 2 + osc(t), 1.42, 0.50);                                 // duck centre while it is fought over
+  const REL = holdC(T.rel), v0 = V(1.5, 1.7, 0.55), rest = I.ballistic(REL.clone().addScaledVector(UP, -0.07), v0, 2.5, 0).p;     // where the duck ends up
+  const WALKS = [5.7, 6.7], PICK = V(rest.x - 0.55, 0, rest.z - 0.15);
+  const duckUp = (pos, yaw = 0) => { duck.position.copy(pos); duck.quaternion.setFromEuler(new THREE.Euler(0, yaw, 0)); };
+  const duckInPalm = (C, P, n) => { const pl = I.palmFrame(C, P).pos; return pl.clone().addScaledVector(n, 0.055).addScaledVector(UP, -0.07); };
+  poseFn = (t) => {
+    // ---------------- Pak RT (thief) ----------------
+    const rx = rtX(t), grabbing = t < T.rel;
+    resetPose(rt); I.resetStretch(rt); setRoot(rt, V(rx, 0, 0), -Math.PI / 2 + 0.08 * ss(T.rel, T.rel + 0.6, t));
+    const walkW = clamp01(((rtDist(t + 0.05) - rtDist(t - 0.05)) / 0.1) / 0.3);
+    clipPose(rt, M, 'idle', t * 0.7, { weight: 1 }); clipPose(rt, M, 'walk', rtDist(t) / 1.15, { weight: walkW });
+    const react = ss(T.rel - 0.02, T.rel + 0.1, t) * (1 - ss(T.rel + 0.8, T.rel + 1.3, t)); if (react > 0) clipPose(rt, M, 'hit_to_body_01', (t - T.rel) * 0.9, { weight: 0.85 * react, loop: false });
+    rt.root.position.y += 0.16 * ss(T.reach0, T.grab - 0.1, t) * (1 - ss(T.grab + 0.15, T.hold0 + 0.15, t));      // up on tiptoes to reach the head
+    rt.root.updateMatrixWorld(true);
+    // ---------------- Wati (victim) ----------------
+    resetPose(wati); I.resetStretch(wati);
+    let wp = wXY(t), wyaw = lerpAng(0, Math.PI / 2, ss(3.2, 3.8, t));
+    if (!wp) { const k = ss(WALKS[0], WALKS[1], t), a = V(WX, 0, 0), b = PICK; wp = [a.x + (b.x - a.x) * k, a.z + (b.z - a.z) * k]; wyaw = lerpAng(Math.PI / 2, Math.atan2(rest.x - PICK.x, rest.z - PICK.z), ss(WALKS[1] - 0.4, WALKS[1] + 0.2, t)); if (k < 1 && k > 0) wyaw = lerpAng(Math.PI / 2, Math.atan2(b.x - a.x, b.z - a.z), ss(WALKS[0], WALKS[0] + 0.4, t)); }
+    setRoot(wati, V(wp[0], 0, wp[1]), wyaw);
+    const wd = (tt) => { const w = wXY(tt); return w ? 0 : 1; };
+    const wwalk = ss(WALKS[0], WALKS[0] + 0.3, t) * (1 - ss(WALKS[1] - 0.2, WALKS[1] + 0.1, t));
+    clipPose(wati, M, 'standing_relax', t * 0.7, { weight: 1 }); if (wwalk > 0) clipPose(wati, M, 'walk', (t - WALKS[0]) * 1.3, { weight: wwalk });
+    const alarm = ss(T.notice, T.notice + 0.25, t) * (1 - ss(T.push0, T.push0 + 0.15, t)); if (alarm > 0) clipPose(wati, M, 'angry_02', (t - T.notice) * 0.8, { weight: 0.6 * alarm, loop: false });
+    I.separateRoots([wati, rt], -0.12);
+    wati.root.updateMatrixWorld(true); rt.root.updateMatrixWorld(true);
+    const info = {};
+    // ----- phases -----
+    const duckHead = () => I.headTopPose(wati, -0.01);
+    let duckPos, duckYaw = 0;
+    if (t < T.reach0) { Object.assign(duck, {}); const hp = duckHead(); duckPos = hp.p; }
+    // RT: reaches the head, grabs, pulls it away to the contested point
+    const rtL = 'L_'; I.lookAtPoint(rt, wpos(wati, 'Head'), 0.5 * (1 - ss(T.hold0, T.hold0 + 0.3, t)));
+    const lean = ss(T.reach0, T.grab, t) * (1 - ss(T.grab + 0.1, T.hold0, t));
+    const bR = I.basisOf(rt); I.leanSpine(rt, bR.f, 0.30 * lean - 0.18 * ss(T.tug0, T.tug0 + 0.4, t) * (1 - ss(T.push0, T.push0 + 0.2, t)) + 0.0); rt.root.updateMatrixWorld(true);
+    const headDuck = I.headTopPose(wati, -0.01).p.clone().addScaledVector(UP, 0.07), nR = V(-1, 0, 0);
+    const toHead = ss(T.reach0, T.grab, t), toHold = ss(T.grab + 0.05, T.hold0 + 0.25, t);
+    if (grabbing) {
+      const cTarget = headDuck.clone().lerp(holdC(t), toHold);
+      const palmT = cTarget.clone().addScaledVector(nR, -0.055);
+      const restRT = wpos(rt, 'Spine02').addScaledVector(bR.f, 0.25).addScaledVector(bR.l, 0.25).addScaledVector(UP, -0.05);
+      const target = I.keepOutPoint(t < T.grab + 0.05 ? restRT.clone().lerp(palmT, toHead) : palmT, wati, 0.02);
+      info.eRT = reach(rt, rtL, target, { n: nR.clone(), f: UP.clone().addScaledVector(nR, 0.2) });
+      DBG.b = { armLrt: +rt.col.armL.toFixed(2), armLw: +wati.col.armL.toFixed(2), shRT: wpos(rt, 'L_Upperarm').toArray().map((v) => +v.toFixed(2)), target: target.toArray().map((v) => +v.toFixed(2)), shToT: +wpos(rt, 'L_Upperarm').distanceTo(target).toFixed(2), rtX: +rt.root.position.x.toFixed(2), wX: +wati.root.position.x.toFixed(2), torR: [+rt.col.torsoR.toFixed(2), +wati.col.torsoR.toFixed(2)], headTop: I.headTopPose(wati, 0).p.toArray().map((v) => +v.toFixed(2)) };
+      I.gripCurl(rt, rtL, 0.8 * ss(T.grab - 0.15, T.grab, t));
+    } else {
+      const k = ss(T.rel, T.rel + 0.6, t), restRT = wpos(rt, 'Spine02').addScaledVector(bR.f, 0.25).addScaledVector(bR.l, 0.25).addScaledVector(UP, -0.05);
+      reach(rt, rtL, REL.clone().addScaledVector(nR, -0.055).lerp(restRT, k), { n: nR.clone(), f: UP.clone().addScaledVector(nR, 0.2) });
+      I.gripCurl(rt, rtL, 0.8 * (1 - ss(T.rel, T.rel + 0.1, t)));
+    }
+    // right arm of RT: braces on the hip (pulls back while tugging)
+    if (t > T.hold0) reach(rt, 'R_', wpos(rt, 'Hip').addScaledVector(bR.l, -0.30).addScaledVector(UP, 0.30), { pole: wpos(rt, 'R_Upperarm').addScaledVector(bR.l, -0.5), stretch: true });
+    // ---- Wati's hands: on the duck (tug) -> shove -> retract; later fetch the duck ----
+    const bW = I.basisOf(wati), tug = ss(T.turn1 - 0.3, T.tug0, t) * (1 - ss(T.push0 - 0.05, T.push0 + 0.12, t)), push = ss(T.push0, T.rel - 0.02, t) * (1 - ss(T.rel + 0.25, T.rel + 0.8, t));
+    I.leanSpine(wati, bW.f, 0.22 * tug + 0.28 * push); wati.root.updateMatrixWorld(true);
+    if (tug > 0.001) { const c = holdC(t);
+      for (const [P, s] of [['L_', -1], ['R_', 1]]) { const hp = I.keepOutPoint(c.clone().add(V(-0.075, -0.035, s * 0.06)), rt, 0.02); info['eW' + P] = reach(wati, P, hp, { n: V(1, 0, 0), f: UP.clone().addScaledVector(V(1, 0, 0), 0.3), w: tug }); I.gripCurl(wati, P, 0.85 * tug); } }
+    if (push > 0.001) { const contact = I.pushHands(wati, rt, ss(T.push0, T.rel - 0.02, t) * (1 - ss(T.rel + 0.25, T.rel + 0.8, t)), { height: -0.05 }); info.contact = contact.toArray(); }
+    // duck pickup / carry / head
+    const near = t >= T.pick0 - 0.5;
+    if (near) {
+      const bw = I.basisOf(wati), bend = ss(T.pick0 - 0.5, T.pick0 + 0.1, t) * (1 - ss(T.pickEnd, T.pickEnd + 0.35, t));
+      I.leanSpine(wati, bw.f, 0.55 * bend); wati.root.updateMatrixWorld(true);
+      const ground = rest.clone().add(V(0, 0.06, 0)), headP = I.headTopPose(wati, 0).p.clone().addScaledVector(UP, 0.14), chest = wpos(wati, 'Spine02').addScaledVector(bw.f, 0.35).addScaledVector(UP, -0.05);
+      const down = ss(T.pick0 - 0.4, T.pick0 + 0.15, t), up1 = ss(T.pickEnd - 0.05, T.pickEnd + 0.3, t), up2 = ss(T.pickEnd + 0.35, T.headOn - 0.05, t);
+      const pt = ground.clone().lerp(chest, up1).lerp(headP, up2), pre = chest.clone().lerp(ground, down);
+      const target = t < T.pickEnd - 0.05 ? pre : pt, nn = UP.clone().multiplyScalar(-1);
+      info.eWpick = reach(wati, 'R_', target, { n: nn, f: bw.f.clone(), pole: wpos(wati, 'R_Upperarm').addScaledVector(bw.l, -0.5).addScaledVector(UP, -0.2) });
+      I.gripCurl(wati, 'R_', 0.8 * ss(T.pick0 + 0.1, T.pick0 + 0.25, t) * (1 - ss(T.headOn - 0.05, T.headOn + 0.1, t)));
+    }
+    I.avoidHands([wati, rt]);
+    // ----- the duck -----
+    const upQ = new THREE.Quaternion();
+    if (t < T.grab) { duck.position.copy(I.headTopPose(wati, -0.01).p); duck.quaternion.copy(upQ); }
+    else if (t < T.rel) { const pl = duckInPalm(rt, rtL, nR); const c = pl.clone().add(V(0, 0.07, 0)); if (t < T.grab + 0.3) { const a = I.headTopPose(wati, -0.01).p; duck.position.copy(a).lerp(pl, ss(T.grab, T.grab + 0.3, t)); } else duck.position.copy(pl); duck.quaternion.setFromEuler(new THREE.Euler(0, 0.15 * Math.sin(t * 11) * 0.3, 0.12 * Math.sin(2 * Math.PI * 2.2 * (t - T.tug0)) * tug)); }
+    else if (t < T.pick0) { const bl = I.ballistic(REL.clone().addScaledVector(UP, -0.07), v0, t - T.rel, 0); duck.position.copy(bl.p); duck.quaternion.setFromEuler(new THREE.Euler(0, 0, bl.rest ? 0 : -6 * Math.min(0.5, t - T.rel))); }
+    else { const palm = duckInPalm(wati, 'R_', UP.clone().multiplyScalar(-1)); const base = rest.clone();
+      if (t < T.pickEnd + 0.3) duck.position.copy(base).lerp(palm, ss(T.pick0 + 0.15, T.pick0 + 0.4, t));
+      else if (t < T.headOn) duck.position.copy(palm);
+      else duck.position.copy(palm).lerp(I.headTopPose(wati, -0.01).p, ss(T.headOn - 0.05, T.headOn + 0.15, t));
+      duck.quaternion.copy(upQ); }
+    info.duck = duck.position.toArray();
+    return info;
+  };
+  camFn = (t) => { const u = ss(3.6, 4.4, t) * (1 - ss(5.0, 5.8, t)); cam.fov = 40 - 8 * u; const cx = 0.75 + 0.5 * ss(4.8, 5.8, t) - 0.3 * ss(6.5, 7.3, t); cam.position.set(cx - 0.4, 1.5, 4.3 - 0.9 * u); cam.lookAt(cx, 1.1, 0.1); cam.updateProjectionMatrix(); };
+  CUES = [[0, 'B. Pak RT datang, meraih bebek di kepala Wati'], [3.0, 'diambil! Wati sadar dan merebut (tarik-menarik)'], [4.5, 'Wati mendorong dengan dua telapak, Pak RT terdorong mundur'], [5.6, 'bebek terlepas, Wati mengambil dan memakainya lagi']];
+}
+const cueAt = (t) => { let s = ''; for (const [tt, x] of CUES) if (t >= tt) s = x; return s; };
+window.frame = (t) => {
+  LOG.length = 0; poseFn(t); camFn(t); if (Q.get('cam')) { const v = Q.get('cam').split(',').map(Number); cam.position.set(v[0], v[1], v[2]); cam.lookAt(v[3], v[4], v[5]); cam.fov = v[6] || 35; cam.updateProjectionMatrix(); } r.render(scene, cam); og.drawImage(r.domElement, 0, 0);
+  og.fillStyle = 'rgba(0,0,0,.55)'; og.fillRect(0, H - 40, W, 40); og.fillStyle = '#fff'; og.font = 'bold 20px sans-serif'; og.textAlign = 'left'; og.fillText(cueAt(t) + '   [' + t.toFixed(2) + ' s]', 14, H - 14);
+  return out.toDataURL('image/jpeg', 0.9);
+};
+window.metrics = (ts) => ts.map((t) => { LOG.length = 0; const info = poseFn(t) || {}; const cs = [wati, rt].filter(Boolean), pen = [];
+  for (const A of cs) for (const P of ['L_', 'R_']) for (const Bc of cs) { if (A === Bc) continue; const d = I.depthInside(wpos(A, P + 'Palm'), Bc); if (d > 0) pen.push([A.name, P, Bc.name, +d.toFixed(3)]); }
+  const palms = {}; for (const A of cs) for (const P of ['L_', 'R_']) palms[A.name + P] = wpos(A, P + 'Palm').toArray();
+  return { t, dbg: JSON.parse(JSON.stringify(DBG)), info, reach: LOG.map((x) => [x.c, x.P, +x.e.toFixed(3)]), pen, palms, duck: duck ? duck.position.toArray() : null, cup: cup ? cup.position.toArray() : null }; });
+window.END = SC === 'a' ? 8.8 : 8.6; window.DONE = true;
+</script></body></html>

@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script><style>@font-face{font-family:Oswald;src:url(Oswald.ttf);font-weight:100 900}body{margin:0;background:#222}</style></head><body><script type="module">
+import { drawFeed, loadClip, FEED_DEFAULT } from './gjtk_screens.js';
+await document.fonts.load('600 30px Oswald').catch(() => {}); await document.fonts.load('700 30px Oswald').catch(() => {});
+for (const c of ['kotak', 'joget', 'kucing']) await loadClip(c);
+const W = 540, H = 960, out = document.createElement('canvas'); out.width = W * 7; out.height = H; const o = out.getContext('2d'); const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+const A = { ...FEED_DEFAULT, openAt: 0.6, splashLen: 0.7, swipes: [4.05, 8.3], clips: ['kotak', 'joget', 'kucing'] };
+// fast scroll (pola S06): klip dan video lain bergantian cepat
+const B = { ...FEED_DEFAULT, t0: 0, openAt: -1, splashLen: 0.7, swipeLen: 0.3, clips: ['kucing', 's1', 'joget', 's2', 'kotak', 's3', 's4', 's5', 's6'], swipes: [0.5, 1.0, 1.7, 2.2, 2.7, 3.4, 3.9, 4.4] };
+const ts = [[A, 3.0], [A, 7.0], [A, 11.0], [B, 0.45 + 0.3 - 0.0], [B, 0.5 + 0.7 + 0.12 + 0.0], [B, 1.0 + 0.7 + 0.14], [B, 2.7 + 0.7 + 0.12]];
+let i = 0; for (const [cfg, t] of ts) { g.clearRect(0, 0, W, H); drawFeed(g, W, H, t, cfg); o.drawImage(cv, i++ * W, 0); }
+window.OUT = out.toDataURL('image/jpeg', 0.9); window.DONE = true;
+</script></body></html>

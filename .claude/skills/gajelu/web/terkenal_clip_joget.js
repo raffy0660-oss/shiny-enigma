@@ -1,0 +1,27 @@
+// Klip "orang joget" (buatan sendiri): Mawar menari dari belakang (wajah tidak terlihat), klip dance_* dari motions/mawar_motions.glb. Murni fungsi t.
+export default async function ({ THREE, r, W, H, Q }) {
+  const { loadChar, loadMotions, clipPose, resetPose } = await import('./jrig.js');
+  const C = await loadChar('mawar', { scale: 1.65 }), M = await loadMotions(); const dance = Q.get('dance') || 'dance_02', offs = +(Q.get('off') || 0), speed = +(Q.get('sp') || 1);
+  const scene = new THREE.Scene(); const rnd = ((s) => () => ((s = (s * 16807) % 2147483647) / 2147483647))(77);
+  // latar: dinding gradien + bokeh warna-warni + lampu tali, lantai licin pastel
+  const bg = document.createElement('canvas'); bg.width = 1024; bg.height = 1024; { const g = bg.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 1024); gr.addColorStop(0, '#f6b88a'); gr.addColorStop(0.45, '#ec7fa0'); gr.addColorStop(1, '#6a5bb8'); g.fillStyle = gr; g.fillRect(0, 0, 1024, 1024);
+    for (let i = 0; i < 70; i++) { const x = rnd() * 1024, y = rnd() * 760, rr = 24 + rnd() * 70, c = ['255,236,170', '255,170,200', '170,230,255', '255,200,140'][i % 4], gg = g.createRadialGradient(x, y, 0, x, y, rr); gg.addColorStop(0, `rgba(${c},.55)`); gg.addColorStop(0.7, `rgba(${c},.18)`); gg.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gg; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); }
+    g.strokeStyle = 'rgba(255,240,200,.8)'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 90); g.quadraticCurveTo(512, 210, 1024, 90); g.stroke(); for (let i = 0; i <= 14; i++) { const u = i / 14, x = u * 1024, y = 90 + 120 * 4 * u * (1 - u) * 0.5 + 0; g.fillStyle = ['#fff3c0', '#ffd0e0', '#c8f0ff'][i % 3]; g.beginPath(); g.arc(x, y + 6, 11, 0, 7); g.fill(); const gg = g.createRadialGradient(x, y + 6, 0, x, y + 6, 46); gg.addColorStop(0, 'rgba(255,240,190,.5)'); gg.addColorStop(1, 'rgba(255,240,190,0)'); g.fillStyle = gg; g.fillRect(x - 46, y - 40, 92, 92); } }
+  const bgT = new THREE.CanvasTexture(bg); bgT.colorSpace = THREE.SRGBColorSpace; const wall = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.MeshBasicMaterial({ map: bgT, toneMapped: false })); wall.position.set(0, 5, 5.2); wall.rotation.y = Math.PI; scene.add(wall);
+  const fl = document.createElement('canvas'); fl.width = fl.height = 512; { const g = fl.getContext('2d'); for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { g.fillStyle = (x + y) % 2 ? '#d9a8c0' : '#c796b4'; g.fillRect(x * 64, y * 64, 64, 64); } const gr = g.createRadialGradient(256, 256, 40, 256, 256, 360); gr.addColorStop(0, 'rgba(255,230,190,.35)'); gr.addColorStop(1, 'rgba(255,230,190,0)'); g.fillStyle = gr; g.fillRect(0, 0, 512, 512); }
+  const flT = new THREE.CanvasTexture(fl); flT.colorSpace = THREE.SRGBColorSpace; flT.wrapS = flT.wrapT = THREE.RepeatWrapping; flT.repeat.set(5, 5); const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.MeshStandardMaterial({ map: flT, roughness: 0.5 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  scene.add(C.root); C.root.position.set(0, 0, 0);
+  scene.add(new THREE.HemisphereLight('#c9b8ff', '#e8b0a0', 1.15)); const key = new THREE.DirectionalLight('#ffd9b0', 2.6); key.position.set(-2.5, 4.5, -4.5); key.target.position.set(0, 0.9, 0); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 1, far: 16 }); key.shadow.bias = -0.0004; scene.add(key, key.target);
+  const rim = new THREE.DirectionalLight('#ff9ad0', 1.6); rim.position.set(2.5, 3, 5); rim.target.position.set(0, 1, 0); scene.add(rim, rim.target); const rim2 = new THREE.DirectionalLight('#9ad8ff', 1.0); rim2.position.set(-3, 2, 4); scene.add(rim2);
+  // konfeti
+  const N = 70, cg = new THREE.PlaneGeometry(0.07, 0.04), cm = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, toneMapped: false }), conf = new THREE.InstancedMesh(cg, cm, N), seeds = Array.from({ length: N }, () => [rnd(), rnd(), rnd(), rnd()]), col = new THREE.Color(); seeds.forEach((s, i) => conf.setColorAt(i, col.set(['#fff3a8', '#ff9ad0', '#9ad8ff', '#ffc27a', '#b8f0b0'][i % 5]))); conf.frustumCulled = false; scene.add(conf);
+  const cam = new THREE.PerspectiveCamera(30, W / H, 0.1, 50), d = new THREE.Object3D(), dur = M.clips[dance]?.duration || 4;
+  const BPM = 120, beat = (t) => Math.pow(Math.max(0, Math.cos((t * BPM / 60) * Math.PI * 2)), 4);
+  function render(t) {
+    resetPose(C); const tt = ((t * speed + offs) % dur + dur) % dur; clipPose(C, M, dance, tt, { weight: 1, inPlace: true }); C.root.updateMatrixWorld(true);
+    const b = beat(t); rim.intensity = 1.3 + 0.9 * b; rim2.intensity = 0.8 + 0.5 * (1 - b); key.intensity = 2.5 + 0.2 * b;
+    const sway = 0.07 * Math.sin(t * 1.3), push = 1 - 0.035 * (t / 4); cam.position.set(Math.sin(sway) * 4.6, 1.05 + 0.05 * Math.sin(t * 1.9), -4.75 * push); cam.lookAt(0, 0.93, 0); cam.updateMatrixWorld();
+    for (let i = 0; i < N; i++) { const s = seeds[i], u = ((t / (3.2 + s[3] * 2) + s[2]) % 1 + 1) % 1; d.position.set((s[0] - 0.5) * 3.6 + Math.sin(t * 2 + s[1] * 9) * 0.12, 3.2 - u * 3.4, (s[1] - 0.2) * 4.4); d.rotation.set(t * 3 * (s[3] + 0.5) + s[0] * 6, t * 2 + s[1] * 6, 0); d.updateMatrix(); conf.setMatrixAt(i, d.matrix); } conf.instanceMatrix.needsUpdate = true;
+    r.render(scene, cam); }
+  render(0); return { render, info: { dance, dur: +dur.toFixed(2), clips: Object.keys(M.clips).filter((k) => k.startsWith('dance')) } };
+}

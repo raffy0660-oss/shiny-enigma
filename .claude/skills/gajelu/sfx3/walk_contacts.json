@@ -1,0 +1,21 @@
+{
+ "duration": 2.3333,
+ "contacts": [
+  {
+   "foot": "R_Foot",
+   "t": 0.2708
+  },
+  {
+   "foot": "L_Foot",
+   "t": 0.7208
+  },
+  {
+   "foot": "R_Foot",
+   "t": 1.4375
+  },
+  {
+   "foot": "L_Foot",
+   "t": 1.9667
+  }
+ ]
+}

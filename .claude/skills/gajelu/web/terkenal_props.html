@@ -1,0 +1,34 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:M;src:url(Montserrat-900.ttf)}@font-face{font-family:Oswald;src:url(Oswald.ttf);font-weight:100 900}@font-face{font-family:O;src:url(Oswald.ttf)}html,body{margin:0;background:#222}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// Halaman uji aset "Kampung GajeLu - Misi Jadi Terkenal" ep1 (art director 3D). Satu halaman, banyak panel digabung jadi satu foto.
+// URL: terkenal_props.html?sheet=<nama>&w=540&h=960  -> window.OUT (dataURL jpeg), window.DONE, window.INFO
+// sheet: kamar_malam | kamar_lampu | kamar_wide | laptop | portal | phone | ember | kompor | pisang | papan | aset
+import * as THREE from 'three';
+import * as TK from './gjterkenal.js';
+const Q = new URLSearchParams(location.search), W = +(Q.get('w') || 540), H = +(Q.get('h') || 960), SHEET = Q.get('sheet') || 'kamar_malam';
+const errs = []; window.addEventListener('error', (e) => errs.push(String(e.message))); const _ce = console.error; console.error = (...a) => { errs.push(a.join(' ').slice(0, 200)); _ce(...a); };
+await Promise.all(['900 40px M', '700 40px Oswald', '600 30px Oswald', '900 30px Oswald', '700 40px O'].map((f) => document.fonts.load(f).catch(() => 0)));
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); r.setPixelRatio(1);
+r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = +(Q.get('ex') || 0.75);
+const INFO = { sheet: SHEET, w: W, h: H }; window.INFO = INFO; window.__r = r;
+const panels = []; const cam = (p, t, fov = 40, up = [0, 1, 0], extra = {}) => panels.push({ p, t, fov, up, ...extra });
+const ctx = { THREE, TK, r, W, H, INFO, cam, panels, Q };
+// lingkungan ruang (env map redup, netral hangat) supaya logam/kaca tidak hitam
+function roomEnv(scene, k = 0.35, tint = [0.7, 0.75, 0.95]) { const es = new THREE.Scene(); es.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { t: { value: new THREE.Vector3(...tint) } }, vertexShader: 'varying vec3 p; void main(){ p = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }', fragmentShader: 'varying vec3 p; uniform vec3 t; void main(){ vec3 c = mix(vec3(.25,.22,.28), t, smoothstep(-.4,.9,p.y)); c += vec3(1.,.8,.6) * pow(max(dot(p, normalize(vec3(.3,.5,.8))),0.),20.)*1.2; gl_FragColor = vec4(c,1.); }' }))); const pm = new THREE.PMREMGenerator(r); scene.environment = pm.fromScene(es, 0.03).texture; scene.environmentIntensity = k; pm.dispose(); }
+ctx.roomEnv = roomEnv;
+// grade ringan (pendekatan pipeline): angkat hitam sedikit biru, bayangan lavender, saturasi
+function grade(cnv, { lift = [0.045, 0.05, 0.07], sat = 1.0 } = {}) { const g = cnv.getContext('2d'), im = g.getImageData(0, 0, cnv.width, cnv.height), d = im.data; for (let i = 0; i < d.length; i += 4) { let R = d[i] / 255, G = d[i + 1] / 255, B = d[i + 2] / 255; R = R * (1 - lift[0]) + lift[0]; G = G * (1 - lift[1]) + lift[1]; B = B * (1 - lift[2]) + lift[2]; const l = 0.299 * R + 0.587 * G + 0.114 * B; R = l + (R - l) * sat; G = l + (G - l) * sat; B = l + (B - l) * sat; d[i] = Math.min(255, R * 255); d[i + 1] = Math.min(255, G * 255); d[i + 2] = Math.min(255, B * 255); } g.putImageData(im, 0, 0); }
+function stats(cnv) { const g = cnv.getContext('2d'), d = g.getImageData(0, 0, cnv.width, cnv.height).data, n = d.length / 4, hist = new Uint32Array(256); let sat = 0, rb = 0, mean = 0, clip = 0; for (let i = 0; i < d.length; i += 4) { const R = d[i], G = d[i + 1], B = d[i + 2], l = Math.round(0.299 * R + 0.587 * G + 0.114 * B); hist[l]++; mean += l; const mx = Math.max(R, G, B), mn = Math.min(R, G, B); sat += mx ? (mx - mn) / mx : 0; rb += R - B; if (l > 250) clip++; } const pc = (p) => { let c = 0; for (let i = 0; i < 256; i++) { c += hist[i]; if (c >= n * p) return i / 255; } return 1; };
+  return { mean: +(mean / n).toFixed(1), p1: +pc(0.01).toFixed(3), p50: +pc(0.5).toFixed(3), p98: +pc(0.98).toFixed(3), sat: +(sat / n * 255).toFixed(1), RB: +(rb / n).toFixed(1), clip: +(clip / n * 100).toFixed(2) }; }
+ctx.grade = grade; ctx.stats = stats;
+const mod = await import('./terkenal_props_x.js'); await mod.default(ctx);
+const out = document.createElement('canvas'); const cols = ctx.cols || panels.length, rows = Math.ceil(panels.length / cols); out.width = W * cols; out.height = H * rows; const g = out.getContext('2d'); INFO.stats = [];
+for (let i = 0; i < panels.length; i++) { const c = panels[i]; if (c.setup) await c.setup(i); const sc = c.scene || ctx.scene, k = c.camera || new THREE.PerspectiveCamera(c.fov || 40, W / H, 0.02, 300); if (!c.camera && c.p) { k.up.set(...c.up); k.position.set(...c.p); k.lookAt(...c.t); }
+  if (c.render) await c.render(k, i); else r.render(sc, k); const src = c.canvas || r.domElement; const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H; tmp.getContext('2d').drawImage(src, 0, 0, W, H); if (ctx.doGrade !== false && !c.noGrade) grade(tmp, ctx.gradeOpts || {}); INFO.stats.push(stats(tmp)); g.drawImage(tmp, (i % cols) * W, Math.floor(i / cols) * H); }
+INFO.errors = errs.slice(0, 8); INFO.tris = r.info.render.triangles; INFO.calls = r.info.render.calls; INFO.textures = r.info.memory.textures;
+window.OUT = out.toDataURL('image/jpeg', 0.92); window.DONE = true;
+</script></body></html>

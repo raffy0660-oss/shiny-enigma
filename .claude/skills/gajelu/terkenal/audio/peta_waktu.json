@@ -1,0 +1,1675 @@
+{
+ "fps": 24,
+ "durasi_vo": 141.48,
+ "total_jeda": 14.4583,
+ "durasi_video": 155.938,
+ "frame_video": 3743,
+ "ekor_hitam": "0,4 s opsional (hening) setelah kata terakhir; potong hitam",
+ "jeda": [
+  {
+   "id": "A1",
+   "tipe": "A",
+   "pos": 3.6,
+   "len": 3.0,
+   "hold": "next",
+   "after": 1,
+   "alasan": "audio video kotak-kotak (klip Kacaurus) terdengar penuh; layar HP menampilkan klip sejak awal jeda",
+   "naskah": "(jeda 3 detik: audio video kotak-kotak terdengar)",
+   "alami": 0.28,
+   "hening_total": null
+  },
+  {
+   "id": "A2",
+   "tipe": "A",
+   "pos": 7.555,
+   "len": 3.0,
+   "hold": "next",
+   "after": 3,
+   "alasan": "ibu jari menggeser, klip joget (Mawar dari belakang) mulai dan terdengar penuh",
+   "naskah": "(jeda 3 detik: audio video joget)",
+   "alami": 0.67,
+   "hening_total": null
+  },
+  {
+   "id": "A3",
+   "tipe": "A",
+   "pos": 12.515,
+   "len": 3.0,
+   "hold": "next",
+   "after": 7,
+   "alasan": "geser lagi, klip kucing naik motor mini mulai dan terdengar penuh",
+   "naskah": "(jeda 3 detik: audio video kucing)",
+   "alami": 0.39,
+   "hening_total": null
+  },
+  {
+   "id": "J1",
+   "tipe": "J",
+   "pos": 19.75,
+   "len": 0.7083,
+   "hold": "prev",
+   "after": 12,
+   "alasan": "\"Gw heran. Kenapa video kayak gini bisa viral?\" lalu scroll berhenti, Satria menatap layar; musik menipis (storyboard S06)",
+   "naskah": "(jeda beat) setelah \"bisa viral?\"",
+   "alami": 0.3,
+   "hening_total": 1.01
+  },
+  {
+   "id": "J2",
+   "tipe": "J",
+   "pos": 26.59,
+   "len": 0.7917,
+   "hold": "prev",
+   "after": 17,
+   "alasan": "setelah \"kenapa gw nggak?\": push sangat pelan ditahan (storyboard S08 minta beat; lihat konflik K3)",
+   "naskah": "(jeda beat) setelah \"kenapa gw nggak?\"",
+   "alami": 0.3,
+   "hening_total": 1.09
+  },
+  {
+   "id": "J0",
+   "tipe": "J",
+   "pos": 39.42,
+   "len": 0.625,
+   "hold": "prev",
+   "after": 24,
+   "alasan": "USULAN storyboard S12: wide shot teras harus menetap (tanpa ini cuma 0,8 s). Tidak ada di naskah; boleh dicoret (lihat Q3)",
+   "naskah": "(tidak ada di naskah)",
+   "alami": 0.26,
+   "hening_total": 0.89
+  },
+  {
+   "id": "J3",
+   "tipe": "J",
+   "pos": 62.305,
+   "len": 0.7083,
+   "hold": "prev",
+   "after": 36,
+   "alasan": "setelah \"Duitnya kapan cair?\": framing Budi ditahan, deadpan (storyboard S17 \"tahan cukup lama\")",
+   "naskah": "(jeda beat) setelah \"Duitnya kapan cair?\"",
+   "alami": 0.21,
+   "hening_total": 0.92
+  },
+  {
+   "id": "J4",
+   "tipe": "J",
+   "pos": 87.03,
+   "len": 0.75,
+   "hold": "prev",
+   "after": 54,
+   "alasan": "setelah \"Ucup sama ibunya Reyhan.\": hening canggung, musik puitis berhenti (storyboard S23)",
+   "naskah": "(jeda beat) setelah \"Ucup sama ibunya Reyhan.\"",
+   "alami": 0.24,
+   "hening_total": 0.99
+  },
+  {
+   "id": "J5",
+   "tipe": "J",
+   "pos": 111.49,
+   "len": 0.7083,
+   "hold": "prev",
+   "after": 69,
+   "alasan": "setelah \"Bahkan Ucup ketiduran.\": Ucup tidur, presentasi Adit memudar, lalu pindah ke \"Seminggu berlalu\"",
+   "naskah": "(jeda beat) setelah \"Bahkan Ucup ketiduran.\"",
+   "alami": 0.48,
+   "hening_total": 1.19
+  },
+  {
+   "id": "J6",
+   "tipe": "J",
+   "pos": 134.11,
+   "len": 1.1667,
+   "hold": "prev",
+   "after": 82,
+   "alasan": "setelah \"Dan kameranya masih nyala.\": lampu REC ditahan; beat terpanjang (1,17 s, di 94 % durasi VO)",
+   "naskah": "(jeda beat) setelah \"Dan kameranya masih nyala.\"",
+   "alami": 0.34,
+   "hening_total": 1.51
+  }
+ ],
+ "jeda_opsional": [
+  {
+   "id": "O1",
+   "pos": 49.94,
+   "len": 0.5,
+   "ket": "setelah pengulangan \"Aset nasional.\" (storyboard S14)"
+  },
+  {
+   "id": "O2",
+   "pos": 76.025,
+   "len": 0.6,
+   "ket": "setelah \"Itu konsep.\" (storyboard S20)"
+  },
+  {
+   "id": "O3",
+   "pos": 102.77,
+   "len": 0.4,
+   "ket": "sebelum \"Itu pesan.\" (storyboard S29, \"jeda kecil sebelum pesan\")"
+  }
+ ],
+ "scenes": [
+  {
+   "id": 1,
+   "judul": "Satria rebahan",
+   "vo0": 0.0,
+   "vo1": 1.53,
+   "v0": 0.0,
+   "v1": 1.53,
+   "dur": 1.53,
+   "kal": [
+    0,
+    0
+   ],
+   "spk": "N (mulut diam)",
+   "teks": "Gw pengen terkenal."
+  },
+  {
+   "id": 2,
+   "judul": "Membuka TakTok",
+   "vo0": 1.53,
+   "vo1": 3.6,
+   "v0": 1.53,
+   "v1": 3.6,
+   "dur": 2.07,
+   "kal": [
+    1,
+    1
+   ],
+   "spk": "N",
+   "teks": "Gw rebahan, buka TakTok."
+  },
+  {
+   "id": 3,
+   "judul": "Video kotak-kotak",
+   "vo0": 3.6,
+   "vo1": 7.55,
+   "v0": 3.6,
+   "v1": 10.55,
+   "dur": 6.96,
+   "kal": [
+    2,
+    3
+   ],
+   "spk": "N",
+   "teks": "Video pertama: animasi kotak-kotak. Sejuta penonton."
+  },
+  {
+   "id": 4,
+   "judul": "Video joget",
+   "vo0": 7.55,
+   "vo1": 12.52,
+   "v0": 10.55,
+   "v1": 18.52,
+   "dur": 7.96,
+   "kal": [
+    4,
+    7
+   ],
+   "spk": "N",
+   "teks": "Gw geser. Orang joget. Masuk FYP. Dua juta penonton."
+  },
+  {
+   "id": 5,
+   "judul": "Kucing naik motor mini",
+   "vo0": 12.52,
+   "vo1": 16.79,
+   "v0": 18.52,
+   "v1": 25.79,
+   "dur": 7.27,
+   "kal": [
+    8,
+    10
+   ],
+   "spk": "N",
+   "teks": "Gw geser lagi. Kucing naik motor mini. Tiga juta."
+  },
+  {
+   "id": 6,
+   "judul": "Satria heran",
+   "vo0": 16.79,
+   "vo1": 19.8,
+   "v0": 25.79,
+   "v1": 29.51,
+   "dur": 3.72,
+   "kal": [
+    11,
+    12
+   ],
+   "spk": "N",
+   "teks": "Gw heran. Kenapa video kayak gini bisa viral?"
+  },
+  {
+   "id": 7,
+   "judul": "Menonton sampai habis",
+   "vo0": 19.8,
+   "vo1": 22.98,
+   "v0": 29.51,
+   "v1": 32.69,
+   "dur": 3.18,
+   "kal": [
+    13,
+    14
+   ],
+   "spk": "N (bisik)",
+   "teks": "Gw nonton semuanya sampai habis. Tetep nggak ngerti."
+  },
+  {
+   "id": 8,
+   "judul": "Muncul pertanyaan",
+   "vo0": 22.98,
+   "vo1": 26.64,
+   "v0": 32.69,
+   "v1": 37.14,
+   "dur": 4.45,
+   "kal": [
+    15,
+    17
+   ],
+   "spk": "N",
+   "teks": "Terus gw mikir. Kalau mereka bisa... kenapa gw nggak?"
+  },
+  {
+   "id": 9,
+   "judul": "Menyadari keterbatasan",
+   "vo0": 26.64,
+   "vo1": 32.58,
+   "v0": 37.14,
+   "v1": 43.08,
+   "dur": 5.94,
+   "kal": [
+    18,
+    21
+   ],
+   "spk": "N (hela napas)",
+   "teks": "Jawabannya ada di kamar gw. Gw nggak bisa animasi. Nggak punya kucing. Bisanya cuma rebahan."
+  },
+  {
+   "id": 10,
+   "judul": "Ide: punya teman",
+   "vo0": 32.58,
+   "vo1": 36.46,
+   "v0": 43.08,
+   "v1": 46.96,
+   "dur": 3.88,
+   "kal": [
+    22,
+    23
+   ],
+   "spk": "N",
+   "teks": "Tapi gw punya satu hal yang orang-orang itu nggak punya. Temen."
+  },
+  {
+   "id": 11,
+   "judul": "Seamless zoom laptop -> teras",
+   "vo0": 36.46,
+   "vo1": 38.59,
+   "v0": 46.96,
+   "v1": 49.09,
+   "dur": 2.13,
+   "kal": [
+    24,
+    24
+   ],
+   "spk": "N",
+   "teks": "Makanya besoknya, gw kumpulin mereka di teras."
+  },
+  {
+   "id": 12,
+   "judul": "Wide tim di teras",
+   "vo0": 38.59,
+   "vo1": 39.45,
+   "v0": 49.09,
+   "v1": 50.58,
+   "dur": 1.49,
+   "kal": [
+    24,
+    24
+   ],
+   "spk": "(tanpa baris; jeda J0)",
+   "teks": "Makanya besoknya, gw kumpulin mereka di teras."
+  },
+  {
+   "id": 13,
+   "judul": "Ucup paling semangat",
+   "vo0": 39.45,
+   "vo1": 44.11,
+   "v0": 50.58,
+   "v1": 55.23,
+   "dur": 4.66,
+   "kal": [
+    25,
+    27
+   ],
+   "spk": "N + UCUP (mulut Ucup saat dialog)",
+   "teks": "Ucup langsung semangat. Aku jadi penonton pertama, Kak! Aku udah siap!"
+  },
+  {
+   "id": 14,
+   "judul": "Reyhan pemeran utama",
+   "vo0": 44.11,
+   "vo1": 49.92,
+   "v0": 55.23,
+   "v1": 61.05,
+   "dur": 5.81,
+   "kal": [
+    28,
+    30
+   ],
+   "spk": "N + REYHAN",
+   "teks": "Reyhan minta jadi pemeran utama. Wajah gue ini aset nasional, Sat. Aset nasional."
+  },
+  {
+   "id": 15,
+   "judul": "Adit bawa strategi",
+   "vo0": 49.92,
+   "vo1": 55.49,
+   "v0": 61.05,
+   "v1": 66.62,
+   "dur": 5.57,
+   "kal": [
+    31,
+    32
+   ],
+   "spk": "N + ADIT",
+   "teks": "Adit udah nyiapin strategi. Menurut catatan gue, video viral itu wajib ada kucing."
+  },
+  {
+   "id": 16,
+   "judul": "Adit melirik HP",
+   "vo0": 55.49,
+   "vo1": 59.32,
+   "v0": 66.62,
+   "v1": 70.44,
+   "dur": 3.83,
+   "kal": [
+    33,
+    34
+   ],
+   "spk": "N",
+   "teks": "Dia nyatet sambil ngelirik HP. Kayak lagi nyembunyiin sesuatu."
+  },
+  {
+   "id": 17,
+   "judul": "Budi tanya uang",
+   "vo0": 59.32,
+   "vo1": 62.31,
+   "v0": 70.44,
+   "v1": 74.14,
+   "dur": 3.7,
+   "kal": [
+    35,
+    36
+   ],
+   "spk": "N + BUDI",
+   "teks": "Budi cuma nanya satu hal. Duitnya kapan cair?"
+  },
+  {
+   "id": 18,
+   "judul": "Budi penasihat gratis",
+   "vo0": 62.31,
+   "vo1": 66.53,
+   "v0": 74.14,
+   "v1": 78.36,
+   "dur": 4.22,
+   "kal": [
+    37,
+    39
+   ],
+   "spk": "SATRIA (dialog) + BUDI",
+   "teks": "Belum ada. Kalau gitu gue jadi penasihat aja. Gratis."
+  },
+  {
+   "id": 19,
+   "judul": "Mawar datang terakhir",
+   "vo0": 66.53,
+   "vo1": 70.78,
+   "v0": 78.36,
+   "v1": 82.61,
+   "dur": 4.25,
+   "kal": [
+    40,
+    42
+   ],
+   "spk": "N + MAWAR",
+   "teks": "Mawar datang paling akhir. Maaf telat, ya. Dandan dulu."
+  },
+  {
+   "id": 20,
+   "judul": "Satria mengenali joget",
+   "vo0": 70.78,
+   "vo1": 76.01,
+   "v0": 82.61,
+   "v1": 87.84,
+   "dur": 5.23,
+   "kal": [
+    43,
+    47
+   ],
+   "spk": "N + SATRIA (dialog) + MAWAR",
+   "teks": "Dan gw baru sadar. Tunggu. Yang joget di video tadi... lu? Itu konsep."
+  },
+  {
+   "id": 21,
+   "judul": "Tim paling tidak meyakinkan",
+   "vo0": 76.01,
+   "vo1": 79.83,
+   "v0": 87.84,
+   "v1": 91.66,
+   "dur": 3.82,
+   "kal": [
+    48,
+    50
+   ],
+   "spk": "N",
+   "teks": "Ya udah. Tim lengkap. Tim paling nggak meyakinkan se-kampung."
+  },
+  {
+   "id": 22,
+   "judul": "Video 1: puisi",
+   "vo0": 79.83,
+   "vo1": 83.37,
+   "v0": 91.66,
+   "v1": 95.2,
+   "dur": 3.54,
+   "kal": [
+    51,
+    51
+   ],
+   "spk": "N",
+   "teks": "Video pertama: Reyhan baca puisi di depan pohon pisang."
+  },
+  {
+   "id": 23,
+   "judul": "Hasil puisi sepi",
+   "vo0": 83.37,
+   "vo1": 87.05,
+   "v0": 95.2,
+   "v1": 99.63,
+   "dur": 4.43,
+   "kal": [
+    52,
+    54
+   ],
+   "spk": "N",
+   "teks": "Tiga menit. Penontonnya dua. Ucup sama ibunya Reyhan."
+  },
+  {
+   "id": 24,
+   "judul": "Adit sarankan tutorial",
+   "vo0": 87.05,
+   "vo1": 90.18,
+   "v0": 99.63,
+   "v1": 102.76,
+   "dur": 3.13,
+   "kal": [
+    55,
+    56
+   ],
+   "spk": "N",
+   "teks": "Kata Adit, puisi nggak cocok. Orang butuh tutorial."
+  },
+  {
+   "id": 25,
+   "judul": "Video 2: tutorial mi",
+   "vo0": 90.18,
+   "vo1": 92.36,
+   "v0": 102.76,
+   "v1": 104.94,
+   "dur": 2.18,
+   "kal": [
+    57,
+    57
+   ],
+   "spk": "N (VO \"Jadi kami bikin tutorial masak mi\")",
+   "teks": "Jadi kami bikin tutorial masak mi."
+  },
+  {
+   "id": 26,
+   "judul": "Mi gosong",
+   "vo0": 92.36,
+   "vo1": 94.99,
+   "v0": 104.94,
+   "v1": 107.57,
+   "dur": 2.63,
+   "kal": [
+    58,
+    59
+   ],
+   "spk": "N",
+   "teks": "Mi-nya gosong. Kompornya hampir ikut."
+  },
+  {
+   "id": 27,
+   "judul": "Ucup satu-satunya penonton",
+   "vo0": 94.99,
+   "vo1": 98.96,
+   "v0": 107.57,
+   "v1": 111.54,
+   "dur": 3.97,
+   "kal": [
+    60,
+    62
+   ],
+   "spk": "N + UCUP",
+   "teks": "Penontonnya cuma Ucup. Keren, Kak! Itu efek spesial, kan?"
+  },
+  {
+   "id": 28,
+   "judul": "Video 3: teori kerupuk",
+   "vo0": 98.96,
+   "vo1": 102.75,
+   "v0": 111.54,
+   "v1": 115.33,
+   "dur": 3.79,
+   "kal": [
+    63,
+    64
+   ],
+   "spk": "N",
+   "teks": "Terakhir, Adit nyoba cara ilmiah. Teori konspirasi kerupuk."
+  },
+  {
+   "id": 29,
+   "judul": "Adit menyampaikan teori",
+   "vo0": 102.75,
+   "vo1": 106.03,
+   "v0": 115.33,
+   "v1": 118.61,
+   "dur": 3.28,
+   "kal": [
+    65,
+    66
+   ],
+   "spk": "ADIT",
+   "teks": "Kerupuk itu bukan sekadar makanan. Itu pesan."
+  },
+  {
+   "id": 30,
+   "judul": "Berlangsung 52 menit",
+   "vo0": 106.03,
+   "vo1": 108.15,
+   "v0": 118.61,
+   "v1": 120.73,
+   "dur": 2.12,
+   "kal": [
+    67,
+    67
+   ],
+   "spk": "N",
+   "teks": "Lima puluh dua menit."
+  },
+  {
+   "id": 31,
+   "judul": "Tidak ada penonton",
+   "vo0": 108.15,
+   "vo1": 111.63,
+   "v0": 120.73,
+   "v1": 124.92,
+   "dur": 4.19,
+   "kal": [
+    68,
+    69
+   ],
+   "spk": "N",
+   "teks": "Penontonnya nol. Bahkan Ucup ketiduran."
+  },
+  {
+   "id": 32,
+   "judul": "Seminggu berlalu",
+   "vo0": 111.63,
+   "vo1": 117.39,
+   "v0": 124.92,
+   "v1": 130.68,
+   "dur": 5.76,
+   "kal": [
+    70,
+    72
+   ],
+   "spk": "N",
+   "teks": "Seminggu berlalu. Gw makin rebahan. Mereka makin semangat, dan makin capek."
+  },
+  {
+   "id": 33,
+   "judul": "Satria sendirian malam",
+   "vo0": 117.39,
+   "vo1": 122.4,
+   "v0": 130.68,
+   "v1": 135.69,
+   "dur": 5.01,
+   "kal": [
+    73,
+    74
+   ],
+   "spk": "N",
+   "teks": "Malam itu gw duduk sendirian. Jempol gw udah di atas tombol hapus akun."
+  },
+  {
+   "id": 34,
+   "judul": "Hampir menghapus akun",
+   "vo0": 122.4,
+   "vo1": 124.86,
+   "v0": 135.69,
+   "v1": 138.15,
+   "dur": 2.46,
+   "kal": [
+    75,
+    76
+   ],
+   "spk": "N (bisik)",
+   "teks": "Tinggal pencet. Gw udah nyerah."
+  },
+  {
+   "id": 35,
+   "judul": "Teriakan dari luar",
+   "vo0": 124.86,
+   "vo1": 128.62,
+   "v0": 138.15,
+   "v1": 141.91,
+   "dur": 3.76,
+   "kal": [
+    77,
+    79
+   ],
+   "spk": "N + UCUP (teriak)",
+   "teks": "Terus dari luar kedengeran suara: Waaa—! Byur!"
+  },
+  {
+   "id": 36,
+   "judul": "Ucup kesandung kabel",
+   "vo0": 128.62,
+   "vo1": 132.33,
+   "v0": 141.91,
+   "v1": 145.62,
+   "dur": 3.71,
+   "kal": [
+    80,
+    81
+   ],
+   "spk": "N",
+   "teks": "Ucup kesandung kabel. Jatuh ke ember cucian."
+  },
+  {
+   "id": 37,
+   "judul": "Kamera masih menyala",
+   "vo0": 132.33,
+   "vo1": 134.18,
+   "v0": 145.62,
+   "v1": 148.64,
+   "dur": 3.02,
+   "kal": [
+    82,
+    82
+   ],
+   "spk": "N (bisik)",
+   "teks": "Dan kameranya masih nyala."
+  },
+  {
+   "id": 38,
+   "judul": "Rekaman paling penting",
+   "vo0": 134.18,
+   "vo1": 138.33,
+   "v0": 148.64,
+   "v1": 152.79,
+   "dur": 4.15,
+   "kal": [
+    83,
+    83
+   ],
+   "spk": "N",
+   "teks": "Gw nggak tau, itu rekaman paling penting di hidup gw."
+  },
+  {
+   "id": 39,
+   "judul": "Pagi: HP berbunyi",
+   "vo0": 138.33,
+   "vo1": 141.48,
+   "v0": 152.79,
+   "v1": 155.94,
+   "dur": 3.15,
+   "kal": [
+    84,
+    84
+   ],
+   "spk": "N",
+   "teks": "Paginya, HP gw bunyi nggak berhenti."
+  }
+ ],
+ "shots": [
+  {
+   "no": 1,
+   "scene": 1,
+   "vo0": 0.0,
+   "v0": 0.0,
+   "opsional": false,
+   "isi": "MCU Satria dari sisi kasur, push pelan ke wajah (cahaya HP)",
+   "v1": 1.53,
+   "dur": 1.53
+  },
+  {
+   "no": 2,
+   "scene": 2,
+   "vo0": 1.53,
+   "v0": 1.53,
+   "opsional": false,
+   "isi": "OTS/CU layar HP: ibu jari membuka TakTok (satu shot sampai S02 selesai)",
+   "v1": 3.6,
+   "dur": 2.07
+  },
+  {
+   "no": 3,
+   "scene": 3,
+   "vo0": 3.6,
+   "v0": 3.6,
+   "opsional": false,
+   "isi": "CU layar HP, TAHAN (tanpa rack focus ke wajah). S03-S07 = SATU gerak kamera menerus: klip kotak-kotak -> geser -> joget -> geser -> kucing, lalu menjauh ke medium rebahan pada \"Gw heran\" (tanpa potong; swipe di dalam bingkai)",
+   "v1": 32.69,
+   "dur": 29.09
+  },
+  {
+   "no": 4,
+   "scene": 8,
+   "vo0": 22.98,
+   "v0": 32.69,
+   "opsional": false,
+   "isi": "MCU Satria, push sangat pelan di \"kenapa gw nggak?\"",
+   "v1": 37.14,
+   "dur": 4.45
+  },
+  {
+   "no": 5,
+   "scene": 9,
+   "vo0": 26.64,
+   "v0": 37.14,
+   "opsional": false,
+   "isi": "M ikuti Satria bangun -> sakelar -> duduk di laptop (satu shot ikut, pan <= 0,1 lebar/s)",
+   "v1": 39.9,
+   "dur": 2.76
+  },
+  {
+   "no": 6,
+   "scene": 9,
+   "vo0": 29.4,
+   "v0": 39.9,
+   "opsional": false,
+   "isi": "INS CU layar laptop (software animasi, karakter 3D belum jadi), mulai di \"animasi.\"",
+   "v1": 41.7,
+   "dur": 1.8
+  },
+  {
+   "no": 7,
+   "scene": 9,
+   "vo0": 31.2,
+   "v0": 41.7,
+   "opsional": true,
+   "isi": "MCU reaksi Satria pada \"Bisanya cuma rebahan\" (bisa digabung ke shot sebelumnya bila perlu)",
+   "v1": 43.08,
+   "dur": 1.38
+  },
+  {
+   "no": 8,
+   "scene": 10,
+   "vo0": 32.58,
+   "v0": 43.08,
+   "opsional": false,
+   "isi": "MCU Satria + laptop, push pelan; tahan senyum kecil di \"Temen.\"",
+   "v1": 46.96,
+   "dur": 3.88
+  },
+  {
+   "no": 9,
+   "scene": 11,
+   "vo0": 36.46,
+   "v0": 46.96,
+   "opsional": false,
+   "isi": "SEAMLESS ZOOM: dari M laptop push terus ke layar sampai bezel keluar frame (selesai di kata \"di\", 38,59 VO), menyatu ke dunia teras tanpa potong; lanjut jadi S12 (settle, menetap)",
+   "v1": 50.58,
+   "dur": 3.62
+  },
+  {
+   "no": 10,
+   "scene": 13,
+   "vo0": 39.45,
+   "v0": 50.58,
+   "opsional": false,
+   "isi": "M Ucup (angkat tangan/maju), push pelan",
+   "v1": 53.92,
+   "dur": 3.34
+  },
+  {
+   "no": 11,
+   "scene": 13,
+   "vo0": 42.8,
+   "v0": 53.92,
+   "opsional": true,
+   "isi": "CU Satria datar saat \"Aku udah siap!\" (suara Ucup off-screen)",
+   "v1": 55.23,
+   "dur": 1.31
+  },
+  {
+   "no": 12,
+   "scene": 14,
+   "vo0": 44.11,
+   "v0": 55.23,
+   "opsional": false,
+   "isi": "M low angle ringan Reyhan: dagu naik, menunjuk wajah TV di \"aset nasional\"",
+   "v1": 59.67,
+   "dur": 4.44
+  },
+  {
+   "no": 13,
+   "scene": 14,
+   "vo0": 48.55,
+   "v0": 59.67,
+   "opsional": true,
+   "isi": "CU Satria datar saat \"Aset nasional.\" diulang (off-screen)",
+   "v1": 61.05,
+   "dur": 1.38
+  },
+  {
+   "no": 14,
+   "scene": 15,
+   "vo0": 49.92,
+   "v0": 61.05,
+   "opsional": false,
+   "isi": "M Adit membawa catatan, serius",
+   "v1": 63.33,
+   "dur": 2.28
+  },
+  {
+   "no": 15,
+   "scene": 15,
+   "vo0": 52.2,
+   "v0": 63.33,
+   "opsional": false,
+   "isi": "INS catatan di tangan Adit (garis/simbol, TANPA tulisan baru) di kata \"catatan\"",
+   "v1": 64.83,
+   "dur": 1.5
+  },
+  {
+   "no": 16,
+   "scene": 15,
+   "vo0": 53.7,
+   "v0": 64.83,
+   "opsional": true,
+   "isi": "M Adit kembali pada \"wajib ada kucing\"",
+   "v1": 66.62,
+   "dur": 1.79
+  },
+  {
+   "no": 17,
+   "scene": 16,
+   "vo0": 55.49,
+   "v0": 66.62,
+   "opsional": false,
+   "isi": "OTS Adit (bahu blur), menulis sambil melirik HP",
+   "v1": 67.83,
+   "dur": 1.21
+  },
+  {
+   "no": 18,
+   "scene": 16,
+   "vo0": 56.7,
+   "v0": 67.83,
+   "opsional": false,
+   "isi": "ECU mata Adit -> HP yang ditutup tangan (isi layar tidak terbaca)",
+   "v1": 70.44,
+   "dur": 2.61
+  },
+  {
+   "no": 19,
+   "scene": 17,
+   "vo0": 59.32,
+   "v0": 70.44,
+   "opsional": false,
+   "isi": "MCU Budi deadpan, STATIS/drift <= 1 %/s, tahan lama (J3 ditahan di sini)",
+   "v1": 74.14,
+   "dur": 3.7
+  },
+  {
+   "no": 20,
+   "scene": 18,
+   "vo0": 62.31,
+   "v0": 74.14,
+   "opsional": false,
+   "isi": "MCU Satria \"Belum ada.\" (dialog, mulut bergerak)",
+   "v1": 75.2,
+   "dur": 1.06
+  },
+  {
+   "no": 21,
+   "scene": 18,
+   "vo0": 63.37,
+   "v0": 75.2,
+   "opsional": false,
+   "isi": "MCU Budi smug \"Kalau gitu gue jadi penasihat aja.\"",
+   "v1": 77.48,
+   "dur": 2.28
+  },
+  {
+   "no": 22,
+   "scene": 18,
+   "vo0": 65.65,
+   "v0": 77.48,
+   "opsional": false,
+   "isi": "CU Budi pada \"Gratis.\"",
+   "v1": 78.36,
+   "dur": 0.88
+  },
+  {
+   "no": 23,
+   "scene": 19,
+   "vo0": 66.53,
+   "v0": 78.36,
+   "opsional": false,
+   "isi": "W singkat: Mawar masuk dari tepi frame, langkah ringan",
+   "v1": 80.13,
+   "dur": 1.77
+  },
+  {
+   "no": 24,
+   "scene": 19,
+   "vo0": 68.3,
+   "v0": 80.13,
+   "opsional": false,
+   "isi": "M Mawar \"Maaf telat, ya. Dandan dulu.\"",
+   "v1": 82.61,
+   "dur": 2.48
+  },
+  {
+   "no": 25,
+   "scene": 20,
+   "vo0": 70.78,
+   "v0": 82.61,
+   "opsional": false,
+   "isi": "CU Satria: sadar (narasi, mulut diam) lalu \"Tunggu... lu?\" (dialog) dengan gestur kecil menunjuk Mawar",
+   "v1": 86.43,
+   "dur": 3.82
+  },
+  {
+   "no": 26,
+   "scene": 20,
+   "vo0": 74.6,
+   "v0": 86.43,
+   "opsional": false,
+   "isi": "M/CU Mawar \"Itu konsep.\" tahan 1 beat",
+   "v1": 87.84,
+   "dur": 1.41
+  },
+  {
+   "no": 27,
+   "scene": 21,
+   "vo0": 76.01,
+   "v0": 87.84,
+   "opsional": false,
+   "isi": "W grup, pull-back pelan; pose khas tiap tokoh",
+   "v1": 91.66,
+   "dur": 3.82
+  },
+  {
+   "no": 28,
+   "scene": 22,
+   "vo0": 79.83,
+   "v0": 91.66,
+   "opsional": false,
+   "isi": "W establishing pohon pisang + Reyhan berdiri dramatis (overlay judul 1)",
+   "v1": 93.83,
+   "dur": 2.17
+  },
+  {
+   "no": 29,
+   "scene": 22,
+   "vo0": 82.0,
+   "v0": 93.83,
+   "opsional": false,
+   "isi": "M Reyhan menghadap kamera pada \"di depan pohon pisang\"",
+   "v1": 95.2,
+   "dur": 1.37
+  },
+  {
+   "no": 30,
+   "scene": 23,
+   "vo0": 83.37,
+   "v0": 95.2,
+   "opsional": false,
+   "isi": "W: Reyhan selesai, hanya Ucup + ibu Reyhan menonton, ruang sengaja kosong",
+   "v1": 97.23,
+   "dur": 2.03
+  },
+  {
+   "no": 31,
+   "scene": 23,
+   "vo0": 85.4,
+   "v0": 97.23,
+   "opsional": false,
+   "isi": "CU Reyhan (layar TV: ekspresi canggung) pada \"Ucup sama ibunya Reyhan.\"; J4 ditahan di sini",
+   "v1": 99.63,
+   "dur": 2.4
+  },
+  {
+   "no": 32,
+   "scene": 24,
+   "vo0": 87.05,
+   "v0": 99.63,
+   "opsional": false,
+   "isi": "M Adit memberi saran, yakin",
+   "v1": 102.76,
+   "dur": 3.13
+  },
+  {
+   "no": 33,
+   "scene": 25,
+   "vo0": 90.18,
+   "v0": 102.76,
+   "opsional": false,
+   "isi": "M kelompok menyiapkan kompor + panci (overlay judul 2)",
+   "v1": 103.86,
+   "dur": 1.1
+  },
+  {
+   "no": 34,
+   "scene": 25,
+   "vo0": 91.28,
+   "v0": 103.86,
+   "opsional": false,
+   "isi": "INS panci + mi di kompor pada \"tutorial masak mi\"",
+   "v1": 104.94,
+   "dur": 1.08
+  },
+  {
+   "no": 35,
+   "scene": 26,
+   "vo0": 92.36,
+   "v0": 104.94,
+   "opsional": false,
+   "isi": "CU mi gosong + asap kecil (\"Mi-nya gosong.\")",
+   "v1": 106.18,
+   "dur": 1.24
+  },
+  {
+   "no": 36,
+   "scene": 26,
+   "vo0": 93.6,
+   "v0": 106.18,
+   "opsional": true,
+   "isi": "M reaksi panik secukupnya + kompor hampir kena (\"Kompornya hampir ikut.\")",
+   "v1": 107.57,
+   "dur": 1.39
+  },
+  {
+   "no": 37,
+   "scene": 27,
+   "vo0": 94.99,
+   "v0": 107.57,
+   "opsional": false,
+   "isi": "M Ucup, tulus kagum, menunjuk asap (\"Keren, Kak!\")",
+   "v1": 109.98,
+   "dur": 2.41
+  },
+  {
+   "no": 38,
+   "scene": 27,
+   "vo0": 97.4,
+   "v0": 109.98,
+   "opsional": true,
+   "isi": "reaksi Satria/kelompok saat \"Itu efek spesial, kan?\" (off-screen)",
+   "v1": 111.54,
+   "dur": 1.56
+  },
+  {
+   "no": 39,
+   "scene": 28,
+   "vo0": 98.96,
+   "v0": 111.54,
+   "opsional": false,
+   "isi": "M Adit presenter, sedikit terlalu serius (overlay judul 3)",
+   "v1": 113.82,
+   "dur": 2.28
+  },
+  {
+   "no": 40,
+   "scene": 28,
+   "vo0": 101.24,
+   "v0": 113.82,
+   "opsional": false,
+   "isi": "INS kerupuk pada \"Teori konspirasi kerupuk.\"",
+   "v1": 115.33,
+   "dur": 1.51
+  },
+  {
+   "no": 41,
+   "scene": 29,
+   "vo0": 102.75,
+   "v0": 115.33,
+   "opsional": false,
+   "isi": "CU Adit \"Kerupuk itu bukan sekadar makanan.\"",
+   "v1": 117.58,
+   "dur": 2.25
+  },
+  {
+   "no": 42,
+   "scene": 29,
+   "vo0": 105.0,
+   "v0": 117.58,
+   "opsional": false,
+   "isi": "CU kerupuk diangkat pada \"Itu pesan.\"",
+   "v1": 118.61,
+   "dur": 1.03
+  },
+  {
+   "no": 43,
+   "scene": 30,
+   "vo0": 106.03,
+   "v0": 118.61,
+   "opsional": false,
+   "isi": "W Adit masih menjelaskan (gestur berulang)",
+   "v1": 119.78,
+   "dur": 1.17
+  },
+  {
+   "no": 44,
+   "scene": 30,
+   "vo0": 107.2,
+   "v0": 119.78,
+   "opsional": true,
+   "isi": "M Adit posisi lain, lebih lelah (tanpa timer)",
+   "v1": 120.73,
+   "dur": 0.95
+  },
+  {
+   "no": 45,
+   "scene": 31,
+   "vo0": 108.15,
+   "v0": 120.73,
+   "opsional": false,
+   "isi": "W Adit serius + Ucup tertidur di kursi (\"Penontonnya nol.\")",
+   "v1": 122.46,
+   "dur": 1.73
+  },
+  {
+   "no": 46,
+   "scene": 31,
+   "vo0": 109.88,
+   "v0": 122.46,
+   "opsional": false,
+   "isi": "CU Ucup tertidur pada \"Bahkan Ucup ketiduran.\" (J5 ditahan di sini)",
+   "v1": 124.92,
+   "dur": 2.46
+  },
+  {
+   "no": 47,
+   "scene": 32,
+   "vo0": 111.63,
+   "v0": 124.92,
+   "opsional": false,
+   "isi": "M Satria rebahan di kamar, cahaya hari bergeser pelan (\"Seminggu berlalu. Gw makin rebahan.\")",
+   "v1": 127.99,
+   "dur": 3.07
+  },
+  {
+   "no": 48,
+   "scene": 32,
+   "vo0": 114.7,
+   "v0": 127.99,
+   "opsional": false,
+   "isi": "W teman-teman di teras: gerak semangat tapi wajah capek",
+   "v1": 130.68,
+   "dur": 2.69
+  },
+  {
+   "no": 49,
+   "scene": 33,
+   "vo0": 117.39,
+   "v0": 130.68,
+   "opsional": false,
+   "isi": "M Satria duduk sendirian, kamar gelap, HP di tangan",
+   "v1": 132.89,
+   "dur": 2.21
+  },
+  {
+   "no": 50,
+   "scene": 33,
+   "vo0": 119.6,
+   "v0": 132.89,
+   "opsional": false,
+   "isi": "CU HP: jempol tepat di atas tombol hapus akun",
+   "v1": 135.69,
+   "dur": 2.8
+  },
+  {
+   "no": 51,
+   "scene": 34,
+   "vo0": 122.4,
+   "v0": 135.69,
+   "opsional": false,
+   "isi": "ECU jempol + layar (\"Tinggal pencet.\")",
+   "v1": 136.99,
+   "dur": 1.3
+  },
+  {
+   "no": 52,
+   "scene": 34,
+   "vo0": 123.7,
+   "v0": 136.99,
+   "opsional": false,
+   "isi": "CU wajah Satria menunduk (\"Gw udah nyerah.\")",
+   "v1": 138.15,
+   "dur": 1.16
+  },
+  {
+   "no": 53,
+   "scene": 35,
+   "vo0": 124.86,
+   "v0": 138.15,
+   "opsional": false,
+   "isi": "CU Satria tersentak, kepala naik (potong bersih, tanpa whip)",
+   "v1": 139.83,
+   "dur": 1.68
+  },
+  {
+   "no": 54,
+   "scene": 35,
+   "vo0": 126.54,
+   "v0": 139.83,
+   "opsional": false,
+   "isi": "W halaman malam: Ucup menjerit \"Waaa—!\" kaki kena kabel",
+   "v1": 140.79,
+   "dur": 0.96
+  },
+  {
+   "no": 55,
+   "scene": 35,
+   "vo0": 127.5,
+   "v0": 140.79,
+   "opsional": false,
+   "isi": "INS ember: cipratan \"Byur!\" (sinkron suara)",
+   "v1": 141.91,
+   "dur": 1.12
+  },
+  {
+   "no": 56,
+   "scene": 36,
+   "vo0": 128.62,
+   "v0": 141.91,
+   "opsional": false,
+   "isi": "W/M rendah SATU shot: kaki Ucup - kabel - ember (kamera turun mengikuti jatuh, tidak dipotong sebelum jatuh)",
+   "v1": 145.62,
+   "dur": 3.71
+  },
+  {
+   "no": 57,
+   "scene": 37,
+   "vo0": 132.33,
+   "v0": 145.62,
+   "opsional": false,
+   "isi": "INS HP/kamera di tripod: lampu REC merah menyala (J6 ditahan)",
+   "v1": 148.64,
+   "dur": 3.02
+  },
+  {
+   "no": 58,
+   "scene": 38,
+   "vo0": 134.18,
+   "v0": 148.64,
+   "opsional": false,
+   "isi": "POV kamera terkunci/statis: Ucup di ember, berusaha bangun; ditahan sampai awal S39",
+   "v1": 152.79,
+   "dur": 4.15
+  },
+  {
+   "no": 59,
+   "scene": 39,
+   "vo0": 138.33,
+   "v0": 152.79,
+   "opsional": false,
+   "isi": "CU HP bergetar -> tilt/pan ke wajah Satria terbangun; berhenti di framing yang menahan penasaran; potong hitam di akhir",
+   "v1": 155.94,
+   "dur": 3.15
+  }
+ ],
+ "cues": [
+  {
+   "tvo": 0.0,
+   "tv": 0.0,
+   "durasi": null,
+   "jenis": "AMB",
+   "isi": "ambience malam kamar tipis (jangkrik jauh, kipas), mulai dari frame 0; bertahan sampai lampu menyala (S09)"
+  },
+  {
+   "tvo": 0.0,
+   "tv": 0.0,
+   "durasi": null,
+   "jenis": "MUS",
+   "isi": "musik pembuka minimal, deadpan, tidak dramatis (S01); tipis sampai S05"
+  },
+  {
+   "tvo": 2.85,
+   "tv": 2.85,
+   "durasi": 0.4,
+   "jenis": "SFX",
+   "isi": "ketuk ikon / buka app, bunyi UI halus (S02), jangan dominan"
+  },
+  {
+   "tvo": 3.6,
+   "tv": 3.6,
+   "durasi": 3.0,
+   "jenis": "KLIP",
+   "isi": "AUDIO KLIP kotak-kotak terdengar PENUH selama jeda A1 (3,0 s); setelah VO masuk klip diredam >= -24 dB atau mati (lihat risiko audio klip)"
+  },
+  {
+   "tvo": 7.55,
+   "tv": 10.55,
+   "durasi": 3.0,
+   "jenis": "KLIP",
+   "isi": "swipe halus lalu AUDIO KLIP joget PENUH selama A2 (3,0 s), lalu diredam"
+  },
+  {
+   "tvo": 12.52,
+   "tv": 18.52,
+   "durasi": 3.0,
+   "jenis": "KLIP",
+   "isi": "swipe halus lalu AUDIO KLIP kucing (motor mini + meong, tanpa suara bicara) PENUH selama A3 (3,0 s), lalu diredam"
+  },
+  {
+   "tvo": 19.6,
+   "tv": 28.6,
+   "durasi": null,
+   "jenis": "MUS",
+   "isi": "musik berhenti/menipis tepat setelah \"viral?\" dan tetap tipis selama J1 (S06 AUDIO)"
+  },
+  {
+   "tvo": 19.8,
+   "tv": 29.51,
+   "durasi": 2.5,
+   "jenis": "AMB",
+   "isi": "audio video-video meredup bertahap, kembali ke ambience kamar (S07); scroll jari sesekali"
+  },
+  {
+   "tvo": 25.61,
+   "tv": 35.32,
+   "durasi": null,
+   "jenis": "MUS",
+   "isi": "musik memberi dorongan ringan rasa ingin mencoba pada \"kenapa gw nggak?\" (S08)"
+  },
+  {
+   "tvo": 26.74,
+   "tv": 37.24,
+   "durasi": null,
+   "jenis": "SFX",
+   "isi": "hela napas Satria: sudah ada di VO (tag [sighs]); JANGAN ditambah suara mulut"
+  },
+  {
+   "tvo": 27.0,
+   "tv": 37.5,
+   "durasi": 0.3,
+   "jenis": "SFX",
+   "isi": "selimut/kasur berderit saat Satria bangun (aksi terlihat)"
+  },
+  {
+   "tvo": 27.35,
+   "tv": 37.85,
+   "durasi": 0.8,
+   "jenis": "SFX",
+   "isi": "langkah kaki 2-3 langkah menuju sakelar"
+  },
+  {
+   "tvo": 28.15,
+   "tv": 38.65,
+   "durasi": 0.1,
+   "jenis": "SFX",
+   "isi": "KLIK sakelar lampu, tepat di frame jari menekan; cahaya kamar berganti HANGAT/NETRAL pada frame yang sama"
+  },
+  {
+   "tvo": 28.3,
+   "tv": 38.8,
+   "durasi": null,
+   "jenis": "AMB",
+   "isi": "dengung kipas/laptop halus mulai; ambience kamar terang menggantikan ambience malam"
+  },
+  {
+   "tvo": 28.4,
+   "tv": 38.9,
+   "durasi": 0.3,
+   "jenis": "SFX",
+   "isi": "kursi ditarik/duduk di depan laptop"
+  },
+  {
+   "tvo": 32.68,
+   "tv": 43.18,
+   "durasi": null,
+   "jenis": "MUS",
+   "isi": "musik mulai lebih optimis, tetap sederhana/komedi (S10)"
+  },
+  {
+   "tvo": 36.46,
+   "tv": 46.96,
+   "durasi": 2.1,
+   "jenis": "SFX",
+   "isi": "transisi laptop->teras: nada naik lembut/room tone bergeser (BUKAN woosh; Irav tidak suka). Storyboard S11 menyebut \"whoosh lembut\" (konflik K5). Tanpa glitch/portal"
+  },
+  {
+   "tvo": 38.59,
+   "tv": 49.09,
+   "durasi": null,
+   "jenis": "AMB",
+   "isi": "ambience kampung pagi (burung, lingkungan halus) mulai di \"di teras\" (S12); ruang kamar hilang"
+  },
+  {
+   "tvo": 55.59,
+   "tv": 66.72,
+   "durasi": null,
+   "jenis": "MUS",
+   "isi": "aksen misteri-komedi sangat tipis (S16), 3 s"
+  },
+  {
+   "tvo": 56.04,
+   "tv": 67.16,
+   "durasi": 1.5,
+   "jenis": "SFX",
+   "isi": "pena di kertas, goresan pelan saat Adit mencatat (S16)"
+  },
+  {
+   "tvo": 59.42,
+   "tv": 70.55,
+   "durasi": null,
+   "jenis": "MUS",
+   "isi": "S17: kering, TANPA musik (dialog Budi)"
+  },
+  {
+   "tvo": 66.63,
+   "tv": 78.46,
+   "durasi": 1.2,
+   "jenis": "SFX",
+   "isi": "langkah ringan Mawar masuk (S19)"
+  },
+  {
+   "tvo": 76.11,
+   "tv": 87.94,
+   "durasi": null,
+   "jenis": "MUS",
+   "isi": "musik komedi ringan mengantar ke montase produksi (S21), mulai pada \"Ya udah.\""
+  },
+  {
+   "tvo": 79.93,
+   "tv": 91.76,
+   "durasi": null,
+   "jenis": "MUS",
+   "isi": "musik puitis agak berlebihan tapi komedi (S22)"
+  },
+  {
+   "tvo": 83.47,
+   "tv": 95.3,
+   "durasi": null,
+   "jenis": "MUS",
+   "isi": "musik puitis berhenti canggung pada \"Tiga menit.\" (S23); hening selama J4"
+  },
+  {
+   "tvo": 87.15,
+   "tv": 99.73,
+   "durasi": null,
+   "jenis": "MUS",
+   "isi": "musik bergeser ke nuansa tutorial memasak ringan (S24-S25)"
+  },
+  {
+   "tvo": 90.9,
+   "tv": 103.48,
+   "durasi": 1.5,
+   "jenis": "SFX",
+   "isi": "air dituang/panci di kompor, klik kompor gas, api menyala (aksi harus terlihat) (S25)"
+  },
+  {
+   "tvo": 92.46,
+   "tv": 105.04,
+   "durasi": 1.2,
+   "jenis": "SFX",
+   "isi": "desis/berdesis gosong, lalu reaksi kecil (S26)"
+  },
+  {
+   "tvo": 99.06,
+   "tv": 111.64,
+   "durasi": null,
+   "jenis": "MUS",
+   "isi": "musik misteri/investigasi ringan, tidak terlalu tegang (S28)"
+  },
+  {
+   "tvo": 104.74,
+   "tv": 117.32,
+   "durasi": 0.34,
+   "jenis": "MUS",
+   "isi": "musik investigasi BERHENTI sejenak sebelum \"pesan\" (S29); lanjut tipis setelah"
+  },
+  {
+   "tvo": 106.13,
+   "tv": 118.71,
+   "durasi": null,
+   "jenis": "MUS",
+   "isi": "musik investigasi berputar/berulang secara komedik (S30), lalu berhenti pada \"menit.\" (S30)"
+  },
+  {
+   "tvo": 109.88,
+   "tv": 122.46,
+   "durasi": 3.0,
+   "jenis": "SFX",
+   "isi": "dengkuran kecil Ucup (opsional) dan suara presentasi Adit memudar (S31); tanpa gumam"
+  },
+  {
+   "tvo": 111.73,
+   "tv": 125.02,
+   "durasi": null,
+   "jenis": "MUS",
+   "isi": "musik montase ringan perlahan lesu (S32)"
+  },
+  {
+   "tvo": 117.49,
+   "tv": 130.78,
+   "durasi": null,
+   "jenis": "MUS",
+   "isi": "musik turun ke minimal dan emosional; ambience malam tipis (S33)"
+  },
+  {
+   "tvo": 122.5,
+   "tv": 135.79,
+   "durasi": null,
+   "jenis": "MUS",
+   "isi": "musik hampir hilang (S34); tahan hening sesuai VO"
+  },
+  {
+   "tvo": 126.57,
+   "tv": 139.86,
+   "durasi": null,
+   "jenis": "SFX",
+   "isi": "teriakan Ucup SUDAH ada di VO \"Waaa—!\" (126,57) dan \"Byur!\" (127,56): jangan diduplikasi suara manusia; tambah SFX air/ember byur sinkron di 127,56"
+  },
+  {
+   "tvo": 128.65,
+   "tv": 141.94,
+   "durasi": 0.73,
+   "jenis": "AMB",
+   "isi": "tetes air/riak ember (VO punya derau non-ucapan 128,65-129,38; jangan ditimpa hening total)"
+  },
+  {
+   "tvo": 130.4,
+   "tv": 143.69,
+   "durasi": 0.4,
+   "jenis": "SFX",
+   "isi": "kaki tersangkut kabel, kabel menegang/seret (S36), tepat di frame tersangkut"
+  },
+  {
+   "tvo": 131.45,
+   "tv": 144.74,
+   "durasi": 0.7,
+   "jenis": "SFX",
+   "isi": "cipratan air besar saat Ucup masuk ember (sinkron \"ember\" 131,41; \"BYUR!\" opsional di sini)"
+  },
+  {
+   "tvo": 132.43,
+   "tv": 145.72,
+   "durasi": null,
+   "jenis": "MUS",
+   "isi": "musik berhenti/turun drastis pada \"Dan kameranya masih nyala.\" (S37); suara air + ambience terdengar"
+  },
+  {
+   "tvo": 134.28,
+   "tv": 148.74,
+   "durasi": null,
+   "jenis": "MUS",
+   "isi": "musik naik perlahan memberi isyarat dampak besar (S38); tahan sampai awal S39"
+  },
+  {
+   "tvo": 138.33,
+   "tv": 152.79,
+   "durasi": null,
+   "jenis": "SFX",
+   "isi": "HP bergetar + dering/notifikasi BERTUMPUK, makin rapat sampai akhir (S39)"
+  },
+  {
+   "tvo": 141.48,
+   "tv": 155.94,
+   "durasi": null,
+   "jenis": "SFX",
+   "isi": "cut hitam pada beat kuat tepat di akhir kata \"berhenti.\" (tanpa ekor musik, tanpa dialog tambahan)"
+  }
+ ],
+ "overlay": [
+  {
+   "id": "T1",
+   "teks": "VIDEO 1: PUISI DI DEPAN POHON PISANG",
+   "vo": 79.93,
+   "dur": 2.4,
+   "scene": 22,
+   "ket": "masuk 0,3 s, tahan 1,8 s, keluar 0,3 s; mulai di kata \"Video\" (S22)",
+   "v0": 91.76,
+   "v1": 94.16
+  },
+  {
+   "id": "T2",
+   "teks": "VIDEO 2: TUTORIAL MASAK MI",
+   "vo": 90.28,
+   "dur": 2.4,
+   "scene": 25,
+   "ket": "mulai di kata \"Jadi\" (S25)",
+   "v0": 102.86,
+   "v1": 105.26
+  },
+  {
+   "id": "T3",
+   "teks": "VIDEO 3: TEORI KONSPIRASI KERUPUK",
+   "vo": 99.06,
+   "dur": 2.4,
+   "scene": 28,
+   "ket": "mulai di \"Terakhir,\" (S28)",
+   "v0": 111.64,
+   "v1": 114.04
+  },
+  {
+   "id": "BYUR",
+   "teks": "BYUR!",
+   "vo": 131.45,
+   "dur": 0.5,
+   "scene": 36,
+   "ket": "OPSIONAL, kecil, 0,5 s, tidak menutup Ucup/ember; hanya di benturan S36",
+   "v0": 144.74,
+   "v1": 145.24
+  }
+ ],
+ "rumus": "t_video = t_vo + jumlah len semua jeda dengan pos <= t_vo (jeda A milik scene sesudahnya: scene mulai di awal jeda)"
+}

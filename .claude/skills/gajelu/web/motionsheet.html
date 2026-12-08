@@ -1,0 +1,17 @@
+<!doctype html><html><body style="margin:0;background:#cfc8d0">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Pose sheet: characters driven by the Mawar motion library.  motionsheet.html?n=satria&m=cheer,clap,...&u=0.4
+import * as THREE from 'three'; import { loadChar, loadMotions, clipPose, resetPose } from './jrig.js';
+globalThis.NOLOCK = location.search.includes("nolock=1"); globalThis.NOFIT = location.search.includes("nofit=1");
+const Q = new URLSearchParams(location.search), n = Q.get('n') || 'satria', ms = (Q.get('m') || 'idle,cheer,clap,frightened,fold_arms,laugh_02,depressed,angry_01,heart_pose,agree').split(','), u = +(Q.get('u') || 0.45);
+const donor = ['budi', 'wati', 'pakrt', 'ucup'].includes(n) ? { donor: 'satria', srcRotY: -Math.PI / 2 } : n === 'reyhan' ? { rotY: -Math.PI / 2 } : {};
+const C = await loadChar(n, { ...donor, scale: 1 }), M = await loadMotions();
+const s = new THREE.Scene(); s.background = new THREE.Color('#cfc8d0'); s.add(new THREE.HemisphereLight('#fff', '#998', 2.4)); const d = new THREE.DirectionalLight('#fff', 1.3); d.position.set(0.5, 1, 3); s.add(d); s.add(C.root);
+const S = 260, cols = 5, rows = Math.ceil(ms.length / cols), out = document.createElement('canvas'); out.width = S * cols; out.height = S * 1.5 * rows; const g = out.getContext('2d');
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(S, S * 1.5);
+const cam = new THREE.PerspectiveCamera(30, 1 / 1.5, 0.01, 20); cam.position.set(0.9, 0.7, 2.6); cam.lookAt(0, 0.48, 0);
+for (let i = 0; i < ms.length; i++) { resetPose(C); const clip = M.clips[ms[i]]; if (clip) clipPose(C, M, ms[i], clip.duration * u, { weight: 1 }); C.root.updateMatrixWorld(true); if (Q.get('close')) { const h = C.bones.Head.getWorldPosition(new THREE.Vector3()), f = new THREE.Vector3(0, 0, 1).applyQuaternion(C.bones.Head.getWorldQuaternion(new THREE.Quaternion())).setY(0).normalize(); const fr = new THREE.Vector3(0.35, 0, 1).normalize(); const cd = +Q.get('close'); cam.position.copy(h).add(new THREE.Vector3(0.25 * cd, 0.06, 0.75 * cd)); cam.lookAt(h.x, h.y + 0.04 - 0.1 * (cd - 1), h.z); } r.render(s, cam);
+  g.drawImage(r.domElement, (i % cols) * S, Math.floor(i / cols) * S * 1.5); g.fillStyle = '#222'; g.font = 'bold 18px sans-serif'; g.fillText(ms[i] + (clip ? '' : ' ?'), (i % cols) * S + 8, Math.floor(i / cols) * S * 1.5 + 22); }
+window.OUT = out.toDataURL('image/jpeg', 0.88); window.DONE = true;
+</script></body></html>

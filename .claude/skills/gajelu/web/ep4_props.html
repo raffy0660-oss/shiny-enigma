@@ -1,0 +1,58 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:M;src:url(Montserrat-900.ttf)}@font-face{font-family:O;src:url(Oswald.ttf)}html,body{margin:0;background:#222}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// Halaman uji properti ep4 Part 1 (art director 3D). Satu halaman, banyak panel 540x960 digabung jadi satu foto.
+// URL: ep4_props.html?sheet=map|bottle|pipe|teras|warung|warga|bambu|saluran|rute&w=540&h=960  -> window.OUT (dataURL jpeg), window.DONE, window.INFO
+import * as THREE from 'three';
+import * as P from './gjep4props.js';
+const Q = new URLSearchParams(location.search), W = +(Q.get('w') || 540), H = +(Q.get('h') || 960), SHEET = Q.get('sheet') || 'map';
+const errs = []; window.addEventListener('error', (e) => errs.push(String(e.message)));
+await P.ensureEp4Fonts();
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); r.setPixelRatio(1);
+r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.72;
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#e4c9a8'); scene.fog = new THREE.Fog('#ddd0d8', 30, 110);
+// cahaya resep GajeLu: key hangat lembut, hemisphere lavender (bayangan = cahaya biru-lavender), rim dingin
+scene.add(new THREE.HemisphereLight('#b9c4ff', '#b8906c', 1.25));
+const sun = new THREE.DirectionalLight('#ffd7a8', 2.4); sun.position.set(-6, 9, 7); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 50 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; scene.add(sun, sun.target);
+const rim = new THREE.DirectionalLight('#a9b4ff', 0.7); rim.position.set(5, 5, -8); scene.add(rim);
+{ const es = new THREE.Scene(); es.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 p; void main(){ p = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+  fragmentShader: 'varying vec3 p; void main(){ float h = p.y; vec3 c = mix(vec3(.55,.42,.3), vec3(1.,.78,.55), smoothstep(-.3, .05, h)); c = mix(c, vec3(.55,.65,.9), smoothstep(.1, .8, h)); c += vec3(1.,.75,.45) * pow(max(dot(p, normalize(vec3(-.5,.4,.6))), 0.), 30.) * 3.; gl_FragColor = vec4(c, 1.); }' })));
+  const pm = new THREE.PMREMGenerator(r); scene.environment = pm.fromScene(es, 0.03).texture; scene.environmentIntensity = 0.6; pm.dispose(); }
+const floor = new THREE.Mesh(new THREE.CircleGeometry(60, 48), new THREE.MeshStandardMaterial({ color: '#8f9a63', roughness: 1 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+const updates = []; const INFO = { sheet: SHEET }; const panels = [];
+const cam = (p, t, fov = 40, up = [0, 1, 0]) => panels.push({ p, t, fov, up });
+const upd = (t) => updates.forEach((f) => f(t));
+const ctrl = {};      // per-panel setup callbacks: (i) => void
+let tMs = performance.now();
+function build() {
+  if (SHEET === 'map') {
+    floor.visible = false; scene.background = new THREE.Color('#d9cdbb'); const T = P.buildMapTable(); scene.add(T.group); sun.position.set(-3, 5, 4); sun.target.position.set(0, 0.7, 0);
+    const M = P.buildTreasureMap({ unroll: 1 }); M.group.position.set(0, T.topY + 0.004, 0.2); scene.add(M.group);
+    cam([0, 1.55, 0.02], [0, T.topY, -0.03], 36, [0, 0, -1]); cam([0.35, 1.1, 0.75], [0, T.topY + 0.02, -0.1], 42); cam([0.35, 1.0, 0.65], [0, T.topY + 0.02, -0.1], 42);
+    ctrl.setup = [() => M.setUnroll(1), () => M.setUnroll(0.35), () => M.setUnroll(0.72)]; INFO.table = T.size;
+  }
+  if (SHEET === 'bottle') {
+    floor.visible = false; scene.background = new THREE.Color('#d9cdbb'); const T = P.buildMapTable(); scene.add(T.group); sun.position.set(-3, 5, 4); sun.target.position.set(0, 0.7, 0);
+    const B = P.buildBottleMap(); B.group.position.set(0, T.topY + 0.004, 0); scene.add(B.group);
+    cam([0.15, T.topY + 0.38, 0.85], [0, T.topY + 0.22, 0], 34); cam([0.2, T.topY + 0.45, 0.8], [0.1, T.topY + 0.3, 0], 34); cam([0.2, T.topY + 0.5, 0.8], [0.05, T.topY + 0.4, 0], 36);
+    ctrl.setup = [() => { B.setCork(0); B.setScrollOut(0); }, () => { B.setCork(0.5); B.setScrollOut(0); }, () => { B.setCork(1); B.setScrollOut(0.6); }]; INFO.height = B.height;
+  }
+  if (SHEET === 'pipe') {
+    floor.visible = false; const S = P.buildBeringinSite({}); scene.add(S.group); updates.push((t) => S.update(t)); sun.position.set(-6, 9, 11); sun.target.position.set(0.2, 0, 5);
+    cam([0.2, 4.2, 8.3], [0.2, 0.0, 5.0], 38); cam([1.8, 2.6, 7.4], [0.2, -0.3, 5.0], 38); cam([0.2, 3.4, 6.7], [0.2, -0.4, 5.0], 38);
+    ctrl.setup = [() => S.setDig(0.35, 0), () => S.setDig(0.9, 0), () => { S.setDig(1, 0.7); S.pipe.setCap(0); }]; INFO.pipeLen = S.pipe.length;
+  }
+  if (P.__extra) P.__extra({ scene, cam, ctrl, updates, INFO, sun, floor, r, THREE });
+}
+build();
+if (SHEET !== 'map' && SHEET !== 'bottle' && SHEET !== 'pipe') { const m = await import('./ep4_props_x.js'); await m.default({ scene, cam, ctrl, updates, INFO, sun, floor, r, THREE, P, SHEET }); }
+const T = +(Q.get('t') || 2.4);
+const out = document.createElement('canvas'); out.width = W * panels.length; out.height = H; const g = out.getContext('2d');
+panels.forEach((c, i) => { if (ctrl.setup && ctrl.setup[i]) ctrl.setup[i](); upd(T + i * 0.7); const k = new THREE.PerspectiveCamera(c.fov, W / H, 0.02, 300); k.up.set(...c.up); k.position.set(...c.p); k.lookAt(...c.t); r.render(scene, k); g.drawImage(r.domElement, i * W, 0); });
+INFO.errors = errs; INFO.tris = r.info.render.triangles; INFO.calls = r.info.render.calls; window.INFO = INFO;
+window.OUT = out.toDataURL('image/jpeg', 0.92); window.DONE = true;
+</script></body></html>

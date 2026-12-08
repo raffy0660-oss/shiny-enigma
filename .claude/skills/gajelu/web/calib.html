@@ -1,0 +1,28 @@
+<!doctype html><html><body><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Palm-axis calibration: PCA of the hand vertices (bind pose) -> palm normal axis (smallest variance) + finger axis, expressed in Hand-bone space.
+// Sign of the normal: in the relaxed 'idle' pose the palm faces the thigh (medial).
+import * as THREE from 'three'; import { loadChar, loadMotions, clipPose, resetPose } from './jrig.js';
+const names = (new URLSearchParams(location.search).get('n') || 'satria').split(','), M = await loadMotions(), res = {};
+function jacobi(A) { const V = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]; A = A.map((r) => r.slice());
+  for (let it = 0; it < 60; it++) { let p = 0, q = 1, mx = 0; for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) if (Math.abs(A[i][j]) > mx) { mx = Math.abs(A[i][j]); p = i; q = j; }
+    if (mx < 1e-14) break; const th = 0.5 * Math.atan2(2 * A[p][q], A[q][q] - A[p][p]), c = Math.cos(th), s = Math.sin(th);
+    for (let k = 0; k < 3; k++) { const kp = A[k][p], kq = A[k][q]; A[k][p] = c * kp - s * kq; A[k][q] = s * kp + c * kq; }
+    for (let k = 0; k < 3; k++) { const pk = A[p][k], qk = A[q][k]; A[p][k] = c * pk - s * qk; A[q][k] = s * pk + c * qk; }
+    for (let k = 0; k < 3; k++) { const kp = V[k][p], kq = V[k][q]; V[k][p] = c * kp - s * kq; V[k][q] = s * kp + c * kq; } }
+  return { vals: [A[0][0], A[1][1], A[2][2]], vecs: [0, 1, 2].map((j) => new THREE.Vector3(V[0][j], V[1][j], V[2][j])) }; }
+for (const n of names) {
+  const donor = ['budi', 'wati', 'pakrt', 'ucup'].includes(n) ? { donor: 'satria', srcRotY: -Math.PI / 2 } : n === 'reyhan' ? { rotY: -Math.PI / 2 } : {};
+  const C = await loadChar(n, { ...donor, scale: 1 }); res[n] = {};
+  for (const side of ['L', 'R']) {
+    resetPose(C); C.root.updateMatrixWorld(true); const hand = C.bones[side + '_Hand'], mid = C.bones[side + '_Mid1'];
+    const fLoc = mid ? mid.position.clone().normalize() : C.bones[side + '_Palm'].position.clone().normalize();
+    clipPose(C, M, 'idle', 0, { weight: 1 }); C.root.updateMatrixWorld(true);
+    const q2 = hand.getWorldQuaternion(new THREE.Quaternion()), hx = hand.getWorldPosition(new THREE.Vector3()).x, med = new THREE.Vector3(-Math.sign(hx), 0, 0).applyQuaternion(q2.clone().invert());
+    const nLoc = med.clone().sub(fLoc.clone().multiplyScalar(med.dot(fLoc))).normalize();
+    res[n][side] = { n: nLoc.toArray().map((x) => +x.toFixed(3)), f: fLoc.toArray().map((x) => +x.toFixed(3)), fingerBones: !!mid };
+  }
+}
+const ref = res[names[0]]; for (const n of names) for (const side of ['L', 'R']) { const a = new THREE.Vector3(...res[n][side].n), b = new THREE.Vector3(...ref[side].n), c = new THREE.Vector3(...res[n][side].f), d = new THREE.Vector3(...ref[side].f); res[n][side].dotN = +a.dot(b).toFixed(2); res[n][side].dotF = +c.dot(d).toFixed(2); }
+window.RES = res; window.DONE = true;
+</script></body></html>

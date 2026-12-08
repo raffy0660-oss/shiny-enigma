@@ -1,0 +1,621 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:M;src:url(Montserrat-900.ttf)}@font-face{font-family:O;src:url(Oswald.ttf)}html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// ================= FILM "TIGA UNSUR DALAM SATU CAHAYA" (16:9 1920x1080, 24 fps) - panggung: render, kelas, pemeran, grade =================
+// Build: bash scripts/build_iman.sh  =  _iman_a.js (panggung) + _iman_b.js (kerangka: waktu, kamera, caption, helper) + iman/common.js (blocking + koreografi) + iman/sNN.js + _iman_z.js (frame loop, QA)
+// Waktu: t = detik VIDEO, mulai 0 di kata VO 'Pagi itu' (intro 15,5 s terpisah). VO + JEDA: t_video = t_vo + jeda sebelumnya (lihat JEDA di _iman_b.js, docs/IMAN_ANALISA.md 'Jeda').
+import * as THREE from 'three';
+import { loadMotions, resetPose, aim, ik, wpos, clipPose, FACES } from './jrig.js';
+import { IMAN, IMAN_NAMES, loadIman, actAt, headNod, headShake, rotW } from './gjiman.js';
+import { holdProp, releaseProp, applyCurl, holdTwo, pointAt, GRIP_PRESETS } from './gjgrip.js';
+import { reachPalm, reachWeighted, resetStretch, buildCollider, palmFrame, gripCurl, lookAtPoint, leanSpine, orientPalm } from './gjinteract.js';
+import * as SCH from './gjschool.js';
+import { nameTag, loadNameTagFonts } from './gjnametag.js';
+import * as GC from './gjcam.js';
+import { applyCamera } from './camtrack.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+
+const Q = new URLSearchParams(location.search);
+const W = +(Q.get('w') || 1920), H = +(Q.get('h') || 1080);
+const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+await document.fonts.load('900 40px M').catch(() => {}); await document.fonts.load('700 40px O').catch(() => {});
+await SCH.ensureSchoolFonts(); await loadNameTagFonts();
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.78;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#c9ced8');
+const cam = new THREE.PerspectiveCamera(35, W / H, 0.03, 400);
+{ const es = new THREE.Scene(); es.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 p; void main(){ p = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+  fragmentShader: 'varying vec3 p; void main(){ float h = p.y; vec3 c = mix(vec3(.62,.58,.55), vec3(.85,.86,.9), smoothstep(-.3, .3, h)); c = mix(c, vec3(.72,.78,.92), smoothstep(.2, .9, h)); gl_FragColor = vec4(c, 1.); }' })));
+  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(es, 0.03).texture; scene.environmentIntensity = 0.45; pm.dispose(); }
+
+// ---------------- set: kelas di titik asal (lantai y=0, papan tulis di z=-3.6, jendela kiri x=-4), eksterior ditaruh supaya jendela kelas = jendela facade ----------------
+const cls = SCH.buildClassroom(); scene.add(cls.group);
+const MK = SCH.buildMaket({ state: 0 }); cls.putMaket(MK);
+cls.chairs.forEach((c) => { c.visible = false; });                                              // siswa berdiri: kursi meja utama disingkirkan (sisi dekat kamera kosong)
+{ const td = cls.teacherDesk; td.children.forEach((c) => { if (c.position.y > 0.79 && c.position.y < 0.9 && Math.abs(c.position.x + 0.55) > 0.05) c.visible = false; }); }          // buku + buku tulis di meja guru disingkirkan (maket diletakkan di sini)
+const BEAM = new THREE.SpotLight('#ffd9a8', 0, 16, 0.17, 1, 2); BEAM.position.set(-3.7, 2.7, -0.3); BEAM.target.position.set(2.4, 0.9, -2.75); scene.add(BEAM, BEAM.target);   // sinar matahari lembut dari jendela kiri (ending)
+const ext = SCH.buildSchoolExterior(); scene.add(ext.group);
+{ const slotM = new THREE.Matrix4().compose(V3(0, 0, -4.2), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI / 2, 0)), V3(1, 1, 1)); ext.group.matrixAutoUpdate = false; ext.group.matrix.copy(slotM).invert(); ext.group.matrixWorldNeedsUpdate = true; ext.group.updateMatrixWorld(true); }
+const EXT = (p) => ext.group.localToWorld(p.clone ? p.clone() : V3(...p));                       // titik dari bingkai eksterior ke dunia
+const TL = SCH.buildTools(); for (const k of ['glue', 'cardboard', 'scissors', 'eraser', 'cloth']) scene.add(TL[k].group);
+const BIN = (() => { const G = new THREE.Group(); const m = new THREE.MeshStandardMaterial({ color: '#6f8fa6', roughness: 0.8 }); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.06, 0.13, 16, 1, true), Object.assign(m, { side: THREE.DoubleSide })); b.position.y = 0.065; b.castShadow = b.receiveShadow = true; G.add(b);
+  const bot = new THREE.Mesh(new THREE.CircleGeometry(0.06, 16), new THREE.MeshStandardMaterial({ color: '#4d6578', roughness: 0.9 })); bot.rotation.x = -Math.PI / 2; bot.position.y = 0.004; G.add(bot); scene.add(G); return G; })();
+const CUTPIECE = TL.cardboard.group.clone(true); scene.add(CUTPIECE); const SCRAP = TL.cardboard.group.clone(true); scene.add(SCRAP); SCRAP.scale.set(0.12, 1, 0.12);
+const EXTCAM = { position: V3() };
+
+// ---------------- post: bloom + bokeh + grade (resep ep4: lantai terangkat sedikit, saturasi di nada tengah, bayangan biru-lavender, glow sempit) ----------------
+const composer = new EffectComposer(renderer); composer.setSize(W, H); composer.addPass(new RenderPass(scene, cam));
+const ao = new GTAOPass(scene, cam, W, H); ao.blendIntensity = 0.6; ao.updateGtaoMaterial({ radius: 0.18, distanceExponent: 1.5, thickness: 0.6, scale: 1.0, samples: 16 }); ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 8, rings: 2, samples: 16 }); if (Q.get('ao') !== '0') composer.addPass(ao);
+const BLOOM = new UnrealBloomPass(new THREE.Vector2(W, H), 0.07, 0.3, 1.0); composer.addPass(BLOOM);
+const dof = new BokehPass(scene, cam, { focus: 3.0, aperture: 0.0, maxblur: 0.006 }); composer.addPass(dof);
+const grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, flash: { value: 0 }, fade: { value: 0 }, uSh: { value: new THREE.Vector3() }, uShA: { value: 0 }, uSat: { value: 0.5 }, uSatHi: { value: 0.8 }, uShMul: { value: new THREE.Vector4(.95, 1, 1.07, .35) }, uKnee: { value: 0.5 }, uKS: { value: 1 }, uCream: { value: 0.4 }, uLift: { value: new THREE.Vector3() }, uGain: { value: new THREE.Vector3() }, uWarm: { value: new THREE.Vector3(1, 1, 1) }, uVig: { value: 0.12 }, uCon: { value: 1.0 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float flash, fade; uniform vec4 uShMul; uniform vec3 uSh, uLift, uGain, uWarm; uniform float uShA, uSat, uSatHi, uKnee, uKS, uCream, uVig, uCon; varying vec2 vUv;
+  void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; float l = dot(c, vec3(.299,.587,.114)); float sh = 1. - smoothstep(0., .55, l);
+    c = mix(c, c * uShMul.rgb, sh * uShMul.w * 2.); c += uSh * sh * sh * uShA;
+    float wm = clamp((c.r - c.b) / max(max(c.r, c.g), .001), 0., 1.); c = mix(vec3(l), c, 1. + (mix(2.5, 1.3, wm) - 1.) * uSat * (1. - smoothstep(.5, .85, l) * uSatHi));
+    { vec3 hi = max(c - uKnee, 0.); c = min(c, vec3(uKnee)) + hi / (1. + hi * uKS); }
+    c = mix(c, c * vec3(1.03, 1.0, .96), smoothstep(.35, 1., l) * uCream); c *= uWarm; c = (c - .42) * uCon + .42; c = uLift + max(c, 0.) * (uGain - uLift);
+    vec2 q = vUv - .5; q.x *= .75; c *= 1. - smoothstep(.45, .95, length(q)) * uVig; c += flash; c *= 1. - fade; gl_FragColor = vec4(c, 1.); }` });
+composer.addPass(grade); composer.addPass(new OutputPass());
+// TUNE: seluruh resep grade (bisa diganti lewat query ?sat=0.7&ex=0.8 ...). Cahaya per waktu datang dari SCH.lightAt(u) (progres dingin -> hangat).
+const TUNE = globalThis.TUNE = { exK: 1.12, con: 1.13, warmK: 0.25, sat: 0.4, satHi: 0.8, knee: 0.72, kneeS: 0.8, cream: 0.4, liftR: 0.014, liftG: 0.014, liftB: 0.03, gainR: 0.9, gainG: 0.88, gainB: 0.86, shA: 0.08, shR: 0.45, shG: 0.52, shB: 0.75, shMulR: 0.95, shMulG: 1.0, shMulB: 1.07, shMulW: 0.35, vig: 0.12, bloom: 0.07, warmR: 1.0, warmG: 1.0, warmB: 1.0 };
+for (const k of Object.keys(TUNE)) if (Q.get(k) !== null) TUNE[k] = +Q.get(k);
+
+// ---------------- pemeran ----------------
+const M = await loadMotions();
+const CHARS = {}; for (const n of IMAN_NAMES) CHARS[n] = await loadIman(n);
+const NAMES = IMAN_NAMES.slice();                         // arip erlangga asadun rafi aqifu butuha
+const STUDENTS = NAMES.filter((n) => n !== 'butuha');
+for (const n of NAMES) { const C = CHARS[n]; scene.add(C.root); scene.add(C.blob); C.root.visible = C.blob.visible = false; C.root.position.set(0, 0, 0); C.root.rotation.set(0, 0, 0); resetPose(C); C.root.updateMatrixWorld(true); buildCollider(C);
+  const hip = wpos(C, 'Hip'), sh = wpos(C, 'L_Upperarm'), el = wpos(C, 'L_Forearm'), ha = wpos(C, 'L_Hand'); C.hipY = hip.y; C.armL = sh.distanceTo(el) + el.distanceTo(ha); C.footY = wpos(C, 'L_Foot').y; }
+const CAST = NAMES.map((n) => CHARS[n]);
+const NAME_OF = new Map(NAMES.map((n) => [CHARS[n], n]));
+const tagScene = new THREE.Scene();
+
+// ---------------- data audio ----------------
+const VW = await (await fetch('audio_iman/vo_words.json')).json();             // [mulai, selesai, kata] (detik VO)
+const SPK = await (await fetch('audio_iman/vo_spk.json')).json();              // [mulai, selesai, PEMBICARA] (detik VO)
+const VOENV = await (await fetch('audio_iman/vo_env.json')).json();
+const env = (tv) => { const i = Math.max(0, Math.min(VOENV.env.length - 1, tv * VOENV.fps)), a = Math.floor(i), f = i - a; return VOENV.env[a] * (1 - f) + (VOENV.env[Math.min(a + 1, VOENV.env.length - 1)] || 0) * f; };
+
+// ================= IMAN kerangka: waktu (VO + jeda), scene, kamera 16:9, cahaya, helper akting, caption, ekor =================
+const cl = (x) => Math.min(1, Math.max(0, x));
+const ss = (a, b, t) => { const x = cl((t - a) / (b - a)); return x * x * (3 - 2 * x); };
+const lerp = (a, b, u) => a + (b - a) * u;
+const hsh = (x) => { const v = Math.sin(x * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+const upV = V3(0, 1, 0);
+const lerpYaw = (a, b, u) => { const d = ((b - a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; return a + d * u; };
+const yawFrom = (from, to) => Math.atan2(to.x - from.x, to.z - from.z);
+const B = (C, n) => C.bones[n];
+const S_ = (P) => (P === 'L_' ? 1 : -1);
+
+// ---------------- waktu: detik VO -> detik video. JEDA = hening pendek di batas kalimat (keputusan Irav no. 10); VO utuh, hanya ditunda. ----------------
+const JEDA = [{ at: 26.49, len: 1.0, why: 'reaksi Erlangga: senyum memudar setelah "Kita tidak seharusnya berbohong."' }, { at: 59.47, len: 1.2, why: 'Erlangga terdiam, memutuskan (sebelum narasi "Erlangga terdiam")' }, { at: 94.62, len: 1.0, why: 'maket selesai, mereka mundur menatap hasilnya' }, { at: 108.60, len: 0.8, why: 'Bu Tuha menatap maket sebelum "Iman menjadi pondasi"' }, { at: 128.43, len: 1.0, why: 'sinar matahari di maket sebelum kalimat penutup' }];
+const VO_END = 132.44, TAIL = 4.5;
+const jsum = (f) => JEDA.filter(f).reduce((a, j) => a + j.len, 0);
+const V = (x) => x + jsum((j) => j.at <= x + 1e-6);                     // saat VO memainkan detik x (setelah jeda yang jatuh di x)
+const VB = (x) => x + jsum((j) => j.at < x - 1e-6);                     // detik x SEBELUM jeda di x (awal jeda)
+const voT = (t) => { let off = 0; for (const j of JEDA) { const s = j.at + off; if (t < s) break; if (t < s + j.len) return j.at; off += j.len; } return t - off; };
+const inJeda = (t) => { let off = 0; for (const j of JEDA) { const s = j.at + off; if (t >= s && t < s + j.len) return true; off += j.len; } return false; };
+const DURATION = globalThis.DURATION = V(VO_END) + TAIL;
+globalThis.JEDA = JEDA; globalThis.V = V; globalThis.voT = voT;
+const SPKV = SPK.map(([a, b, w]) => [V(a), V(b), w]);                   // pembicara dalam detik video
+const spkIdx = (t) => { let j = 0; for (let k = 0; k < SPKV.length; k++) if (SPKV[k][0] - 0.02 <= t) j = k; return j; };
+const spkAt = (t) => SPKV[spkIdx(t)][2];
+const WHOK = { ARIP: 'arip', ERLANGGA: 'erlangga', ASADUN: 'asadun', RAFI: 'rafi', AQIFU: 'aqifu', GURU: 'butuha' };
+// mulut: hanya selama jendela bicara tokoh itu sendiri dan ada kata/energi suara; NARASI -> semua mulut diam
+const talking = (t, name) => { if (inJeda(t)) return false; const tv = voT(t), s = SPK[spkIdx(V(tv))]; return WHOK[s[2]] === name && tv >= s[0] - 0.03 && tv <= s[1] + 0.08 && (VW.some(([a, b]) => tv >= a - 0.02 && tv <= b + 0.08) || env(tv) > 0.15); };
+const talk = (tv, k = 1.25) => Math.min(1, env(tv) * k) * (0.35 + 0.65 * Math.abs(Math.sin(Math.PI * 6.2 * tv)));
+
+// ---------------- scene + kamera ----------------
+const SCENES = [];
+const scn = (o) => { SCENES.push(o); return o; };
+const sceneAt = (t) => { let s = SCENES[0]; for (const x of SCENES) if (x.t0 <= t + 1e-6) s = x; return s; };
+const segAt = (S, t) => { let s = S.segs[0]; for (const x of S.segs) if (x.t0 <= t + 1e-6) s = x; return s; };
+const K = (t, pos, tgt, fov = 34, ease = 'inout') => ({ t, pos: pos.toArray ? pos.toArray() : pos, tgt: tgt.toArray ? tgt.toArray() : tgt, fov, ease });
+// shot tetap/gerak dengan titik eksplisit: SH(t0,t1,[pos,tgt,fov],[pos,tgt,fov]?, {fx, dof})
+const SH = (t0, t1, a, b = a, o = {}) => ({ t0, t1, kind: o.kind || 'wide', subj: o.subj, keys: [K(t0, a[0], a[1], a[2] ?? 34, 'inout'), K(t1, b[0], b[1], b[2] ?? a[2] ?? 34, 'inout')], fx: o.fx || [], dof: o.dof ?? 0.0012, maxblur: o.maxblur ?? 0.006 });
+const IDX = { c: null };
+function camera(t, S) {
+  const sg = segAt(S, t); const keys = typeof sg.keys === 'function' ? (sg._k = sg._k || sg.keys()) : sg.keys;
+  const c = applyCamera(cam, keys, t); let tgt = c.tgt.clone();
+  if (sg.fx && sg.fx.length) { let st = GC.state({ pos: cam.position.clone(), tgt: c.tgt.clone(), fov: cam.fov, aspect: W / H }); for (const L of sg.fx) st = L(st, t) || st; GC.apply(cam, st); tgt = st.tgt; }
+  if (Q.get('cam')) { const v = Q.get('cam').split(',').map(Number); cam.position.set(v[0], v[1], v[2]); cam.lookAt(v[3], v[4], v[5]); cam.fov = v[6] || 40; cam.updateProjectionMatrix(); tgt = V3(v[3], v[4], v[5]); }
+  const d = cam.position.distanceTo(tgt); dof.uniforms.focus.value = d; dof.uniforms.maxblur.value = sg.maxblur ?? 0.006; dof.uniforms.aperture.value = Q.get('cam') ? 0 : Math.min(sg.dof ?? 0.0012, d < 4 ? 0.0045 : 0.0016) * (sg.dof === 0 ? 0 : 1);
+  return { ...c, tgt, d };
+}
+// ---------------- cahaya: progres dingin mendung -> konflik kontras -> hangat -> matahari lembut di ending (u = parameter SCH.lightAt, fungsi waktu VO) ----------------
+const LU = [[0, 0], [2.95, 0.03], [15.5, 0.08], [16.4, 0.3], [26.49, 0.32], [29, 0.52], [59.47, 0.56], [66, 0.68], [81.75, 0.78], [94.62, 0.84], [98.75, 0.86], [116, 0.9], [122.19, 0.94], [126, 1.0], [140, 1]];
+const lightU = (tv) => { if (Q.get('u') !== null) return +Q.get('u'); let i = 0; while (i < LU.length - 2 && LU[i + 1][0] <= tv) i++; const [a, ua] = LU[i], [b, ub] = LU[i + 1]; return lerp(ua, ub, ss(a, b, tv)); };
+const RIM = new THREE.DirectionalLight('#a9b4ff', 0.4); RIM.castShadow = false; scene.add(RIM, RIM.target);
+function mood(t, S, c) {
+  const ext1 = t < V(2.95) - 1e-6, u = lightU(voT(t)), E = SCH.lightAt(u);
+  ext.group.visible = ext1; cls.useExternalLight(ext1);
+  if (ext1) { ext.setLight(u); ext.setRain(1); } cls.setLight(u); cls.setRain(1 - 0.8 * ss(0.7, 1, u));
+  renderer.toneMappingExposure = E.ex * TUNE.exK * (S.exK || 1) * (ext1 ? 0.84 : 1) * (segAt(S, t).kind === 'mcu' ? 0.9 : 1);
+  const g = grade.uniforms; g.uSh.value.set(TUNE.shR, TUNE.shG, TUNE.shB); g.uShA.value = TUNE.shA; const insK = segAt(S, t).kind === 'ins'; g.uSat.value = TUNE.sat * (ext1 ? 1.5 : 1) * (insK ? -0.05 : (segAt(S, t).kind === 'mcu' ? 0.45 : 1)); g.uSatHi.value = TUNE.satHi; g.uShMul.value.set(TUNE.shMulR, TUNE.shMulG, TUNE.shMulB, TUNE.shMulW); g.uKnee.value = TUNE.knee; g.uKS.value = TUNE.kneeS; g.uCream.value = TUNE.cream;
+  g.uLift.value.set(TUNE.liftR, TUNE.liftG, TUNE.liftB); g.uGain.value.set(TUNE.gainR, TUNE.gainG, TUNE.gainB); g.uCon.value = TUNE.con * (ext1 ? 1.12 : 1) * (insK ? 1.05 : 1) * (segAt(S, t).kind === 'mcu' ? 1.12 : 1); const wk = TUNE.warmK, ww = ss(0.35, 1.0, u); g.uWarm.value.set(TUNE.warmR * lerp(1.07, 1.0 + 0.17 * wk + 0.02, ww), TUNE.warmG * lerp(1.0, 0.98, ww), TUNE.warmB * lerp(0.91, 1.0 - 0.27 * wk - 0.02, ww)); g.uVig.value = TUNE.vig; BLOOM.strength = TUNE.bloom * (1 + 0.8 * ss(0.9, 1, u));
+  BEAM.intensity = ext1 ? 0 : (+(Q.get('beam') || 140)) * ss(V(121.0), V(125.5), t) * (0.8 + 0.2 * ss(V(125.5), V(128.5), t));
+  const dir = c.tgt.clone().sub(cam.position).setY(0).normalize(), sd = V3(-dir.z, 0, dir.x); RIM.position.copy(c.tgt).addScaledVector(dir, 5).addScaledVector(sd, 2).add(V3(0, 3.5, 0)); RIM.target.position.copy(c.tgt); RIM.target.updateMatrixWorld(); RIM.intensity = ext1 ? 0 : 0.4;
+  if (ext1) { EXTCAM.position.copy(ext.group.worldToLocal(cam.position.clone())); ext.update(t, EXTCAM); ext.focus(EXTCAM.position.x, EXTCAM.position.z - 6, 16); } else cls.update(t);
+  return u;
+}
+
+// ---------------- helper pose ----------------
+const basis = (C) => { const f = V3(0, 0, 1).applyQuaternion(C.root.getWorldQuaternion(new THREE.Quaternion())); f.y = 0; f.normalize(); return { f, l: V3().crossVectors(upV, f).normalize() }; };
+const at = (C, bone, df, dl, du) => { const { f, l } = basis(C); return wpos(C, bone).addScaledVector(f, df).addScaledVector(l, dl).add(V3(0, du, 0)); };
+const hideAll = () => { for (const C of CAST) { resetStretch(C); C.root.visible = C.blob.visible = false; } };
+function place(C, P, yaw = 0) { resetPose(C); C.root.visible = C.blob.visible = true; C.root.position.copy(P); C.root.position.y = P.y || 0; C.root.rotation.set(0, yaw, 0); C.root.updateMatrixWorld(true); C.blob.position.set(P.x, 0.006, P.z); C.blob.scale.setScalar(0.55); }
+const IDLE = new Map(NAMES.map((n, i) => [n, { clip: i % 2 ? 'idle' : 'standing_relax', off: i * 2.7 }]));
+function idlePose(C, t, w = 1) { const n = NAME_OF.get(C), I = IDLE.get(n); clipPose(C, M, 'standing_relax', t * 0.8 + I.off, { weight: w }); }
+const headOf = (C) => wpos(C, 'Head');
+const HQ0 = new Map(CAST.map((C) => { C.root.position.set(0, 0, 0); C.root.rotation.set(0, 0, 0); resetPose(C); C.root.updateMatrixWorld(true); return [C, B(C, 'Head').getWorldQuaternion(new THREE.Quaternion()).invert()]; }));
+const _hq = new THREE.Quaternion();
+function headFace(C) { B(C, 'Head').getWorldQuaternion(_hq); const v = V3(0, 0, 1).applyQuaternion(_hq.multiply(HQ0.get(C))); v.y = 0; return v.lengthSq() < 1e-6 ? basis(C).f.clone() : v.normalize(); }
+const blinkVal = (t, seed = 0) => { const p = 2.6 + 1.7 * hsh(Math.floor((t + seed * 1.7) / 3) + seed * 3.3), ph = (t + seed * 1.7) % p; return ph < 0.2 ? Math.sin(Math.PI * ph / 0.2) : 0; };
+// onset kata (VO) untuk gerak mikro kepala: 1 kata = 1 gerak, + denyut suku kata
+const ONSETS = VW.map((w) => w[0]);
+const SYL = VW.flatMap(([a, b, txt]) => { const n = Math.max(1, (txt.toLowerCase().match(/[aiueo]+/g) || []).length), d = Math.max(0.08, b - a); return Array.from({ length: n }, (_, i) => a + d * i / n); });
+function rotWorld(bone, axis, ang) { if (Math.abs(ang) < 1e-5) return; bone.updateWorldMatrix(true, false);
+  const qb = bone.getWorldQuaternion(new THREE.Quaternion()), qp = bone.parent.getWorldQuaternion(new THREE.Quaternion()); bone.quaternion.copy(qp.invert().multiply(new THREE.Quaternion().setFromAxisAngle(axis, ang).multiply(qb))); bone.updateWorldMatrix(false, true); }
+function speakHead(C, t, amt = 1, seed = 0) {
+  const tv = voT(t), { f, l } = basis(C); let nod = 0, tilt = 0, turn = 0;
+  for (let k = 0; k < ONSETS.length; k++) { const u = tv - ONSETS[k]; if (u < 0) break; if (u > 0.6) continue;
+    const p = Math.sin(Math.min(1, u / 0.12) * Math.PI / 2) * Math.exp(-u / 0.25), r1 = hsh(k + seed * 7.3), r2 = hsh(k * 3.1 + seed), r3 = hsh(k * 5.7 + seed * 2.1); nod += p * (0.025 + 0.05 * r1); tilt += p * (r2 - 0.5) * 0.1; turn += p * (r3 - 0.5) * 0.08; }
+  for (let k = 0; k < SYL.length; k++) { const u = tv - SYL[k]; if (u < 0) break; if (u > 0.45) continue; const p = Math.sin(Math.min(1, u / 0.1) * Math.PI / 2) * Math.exp(-u / 0.14); nod += p * 0.018; tilt += p * (hsh(k * 2.3 + seed) - 0.5) * 0.025; }
+  tilt += amt * 0.012 * Math.sin(t * 0.9 + seed);
+  rotWorld(B(C, 'Head'), l, amt * nod); rotWorld(B(C, 'Head'), f, amt * tilt); rotWorld(B(C, 'Head'), upV, amt * turn); rotWorld(B(C, 'Spine02'), l, amt * nod * 0.25); }
+// wajah: ekspresi per tokoh dari tabel EXPR (detik VO, crossfade 0,45 s); mulut hanya bila TOKOH ITU bicara
+const EXPR = {};           // EXPR[nama] = [[tVO, 'ekspresi'], ...] diisi di common.js
+function exprAt(n, t) { const tv = voT(t), L = EXPR[n] || [[0, 'neutral']]; let i = 0; for (let k = 0; k < L.length; k++) if (V(L[k][0]) <= t + 1e-6) i = k; const a = L[i][1], nx = L[i + 1]; if (!nx) return { expr: a }; const tn = V(nx[0]), k = ss(tn - 0.45, tn, t); return k > 0.001 ? { expr: a, expr2: nx[1], mix: k } : { expr: a }; }
+function face(C, t) { const n = NAME_OF.get(C), on = talking(t, n), e = exprAt(n, t), tv = voT(t); const sd = CAST.indexOf(C);
+  C.setFace({ ...e, open: on ? Math.min(0.95, talk(tv, 1.3)) : 0, round: on ? Math.max(0, Math.sin(tv * 9.3 + sd)) * 0.5 * talk(tv, 1.3) : 0, blink: blinkVal(t, sd * 0.7) });
+  if (on) speakHead(C, t, 1, sd); return on; }
+// kaki di lantai (tinggi telapak terendah = 0)
+const FOOTV = new Map(CAST.map((C) => { C.root.updateMatrixWorld(true); const sk = C.skinned, v = V3(), idx = []; const n = sk.geometry.attributes.position.count; let minY = 9;
+  for (let i = 0; i < n; i += 3) { sk.getVertexPosition(i, v); v.applyMatrix4(sk.matrixWorld); if (v.y < minY) minY = v.y; }
+  for (let i = 0; i < n; i += 3) { sk.getVertexPosition(i, v); v.applyMatrix4(sk.matrixWorld); if (v.y < minY + 0.09) idx.push(i); }
+  const step = Math.max(1, Math.floor(idx.length / 400)); return [C, idx.filter((_, k) => k % step === 0)]; }));
+const _fv = V3();
+function soleLow(C) { const sk = C.skinned; sk.skeleton.update(); let m = 9; for (const i of FOOTV.get(C)) { sk.getVertexPosition(i, _fv); _fv.applyMatrix4(sk.matrixWorld); if (_fv.y < m) m = _fv.y; } return m; }
+function groundFix(C) { if (!C.root.visible) return; C.root.updateMatrixWorld(true); const low = soleLow(C), dy = -Math.max(-0.3, Math.min(0.35, low)); if (Math.abs(dy) > 1e-4) { C.root.position.y += dy; C.root.updateMatrixWorld(true); } C.blob.position.y = 0.006; }
+globalThis.soleLow = soleLow;
+// langkah mengikuti JARAK (kaki tidak meluncur): tabel jarak telapak tumpu per siklus klip walk
+const WTAB = new Map();
+function walkTab(C) { if (WTAB.has(C)) return WTAB.get(C);
+  const clip = M.clips.walk, D = clip.duration, N = Math.max(48, Math.round(D * 60)), dt = D / N, rp = C.root.position.clone(), rr = C.root.rotation.clone(); C.root.position.set(0, 0, 0); C.root.rotation.set(0, 0, 0);
+  const cum = [0]; let pL = null, pR = null, pLow = null;
+  for (let k = 0; k <= N; k++) { resetPose(C); clipPose(C, M, 'walk', k * dt, {}); C.root.updateMatrixWorld(true); const L = wpos(C, 'L_Sole'), R = wpos(C, 'R_Sole'), low = L.y <= R.y ? 'L' : 'R';
+    if (k > 0) { const cur = low === 'L' ? L : R, prev = low === 'L' ? pL : pR, d = pLow === low ? -(cur.z - prev.z) : 0; cum.push(cum[k - 1] + Math.max(0, d)); } pL = L.clone(); pR = R.clone(); pLow = low; }
+  resetPose(C); C.root.position.copy(rp); C.root.rotation.copy(rr); C.root.updateMatrixWorld(true);
+  const len = Math.max(0.25, cum[N]), Wn = Math.round(N / 10), ext_ = (k) => { const m = Math.floor(k / N); return cum[k - m * N] + m * len; }, sm = [];
+  for (let k = 0; k <= N; k++) { let a = 0; for (let j = -Wn; j <= Wn; j++) a += ext_(k + j); sm.push(0.12 * (a / (2 * Wn + 1)) + 0.88 * cum[k]); }
+  for (let k = 1; k <= N; k++) sm[k] = Math.max(sm[k], sm[k - 1] + 1e-5); const off = sm[0]; for (let k = 0; k <= N; k++) sm[k] -= off; const sc = len / sm[N]; for (let k = 0; k <= N; k++) sm[k] *= sc;
+  const T = { cum: sm, D, N, dt, len }; WTAB.set(C, T); return T; }
+function walkPhase(C, S) { const T = walkTab(C), q = Math.max(0, S) / T.len, n = Math.floor(q), r = (q - n) * T.len; let lo = 0, hi = T.N; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (T.cum[m] <= r) lo = m; else hi = m; }
+  const span = Math.max(1e-6, T.cum[lo + 1] - T.cum[lo]); return n * T.D + (lo + Math.min(1, (r - T.cum[lo]) / span)) * T.dt; }
+// jalan dengan ease: dari -> ke antara t0..t1 (jalur lurus atau titik antara), yaw1 = hadap akhir. Mengembalikan {P,yaw,moving,w}
+function walkPath(C, pts, t0, t1, t, { yaw0 = 0, yaw1 = null } = {}) {
+  const L = []; let tot = 0; for (let i = 1; i < pts.length; i++) { const d = pts[i].distanceTo(pts[i - 1]); L.push(d); tot += d; }
+  const lin = cl((t - t0) / (t1 - t0)), u = (lin * lin * (3 - 2 * lin) * 0.45 + lin * 0.55) * tot; let s = u, i = 0; while (i < L.length - 1 && s > L[i]) { s -= L[i]; i++; }
+  const P = pts[i].clone().lerp(pts[i + 1], Math.min(1, s / L[i])), dir = pts[i + 1].clone().sub(pts[i]); let travel = Math.atan2(dir.x, dir.z);
+  let yaw = lerpYaw(yaw0, travel, ss(t0 - 0.05, t0 + 0.35, t)); if (yaw1 !== null) yaw = lerpYaw(yaw, yaw1, ss(t1 - 0.5, t1 + 0.1, t));
+  const moving = t > t0 && t < t1; return { P, yaw, moving, S: u, done: t >= t1, w: ss(t0, t0 + 0.3, t) * (1 - ss(t1 - 0.3, t1, t)) }; }
+function applyWalk(C, wk, t) { place(C, wk.P, wk.yaw); idlePose(C, t); if (wk.w > 0.002) clipPose(C, M, 'walk', walkPhase(C, wk.S + 0.4), { weight: wk.w }); groundFix(C); }
+
+// ---------------- kamera close-up pembicara 16:9: kamera di DEPAN wajah (3/4), wajah di sepertiga, jangan memotong kepala ----------------
+const SAMP = new Map();
+let SAMPLING = false;
+function sampleAll(t) { const k = Math.round(t * 24); if (SAMP.has(k)) return SAMP.get(k); const S = sceneAt(t); hideAll(); SAMPLING = true; try { S.perform(t); } finally { SAMPLING = false; } scene.updateMatrixWorld(true); const m = new Map(); for (const C of CAST) if (C.root.visible) m.set(C, { h: headOf(C).clone(), f: headFace(C), b: basis(C).f.clone(), chest: wpos(C, 'Spine02'), p: C.root.position.clone() }); SAMP.set(k, m); return m; }
+const HTOP = new Map(CAST.map((C) => { C.root.position.set(0, 0, 0); C.root.rotation.set(0, 0, 0); resetPose(C); C.root.updateMatrixWorld(true); return [C, new THREE.Box3().setFromObject(C.model || C.root).max.y - wpos(C, 'Head').y]; }));
+const FACEOFF = 0.27;    // pusat wajah di atas tulang Head
+// CU('rafi', t0, t1, {hf0, hf1, ang, side, fy, push:[delay,to], lookTo:'nama', dy, ots})   hf = tinggi bingkai di subjek (m)
+function CU(who, t0, t1, o = {}) {
+  const HFK = 1.3; o = { ...o, hf0: (o.hf0 ?? 1.0) * HFK, hf1: o.hf1 !== undefined ? o.hf1 * HFK : undefined };
+  const { hf0 = 1.0, hf1 = null, ang = 0.55, side = 0, fy = 0.4, fov = 34, kind = 'cu', pushTo = 1.12, hold = 0.7, still = false, dy = 0, lead = 0.12, camBias = 0 } = o;
+  return { t0, t1, kind, subj: who, dof: o.dof ?? 0.0035, maxblur: o.maxblur ?? 0.008, exK: o.exK,
+    fx: still ? (o.fx || []) : [o.drift ? GC.drift({ t0, zoomPct_s: o.drift, panPct_s: 0 }) : GC.push({ t0: t0 + Math.min(hold, (t1 - t0) / 3), t1: t1 - 0.1, to: pushTo, ease: GC.EASE.asym(2, 1.6) }), ...(o.fx || [])],
+    keys: () => { const C = CHARS[who], tm = (t0 + t1) / 2, m = sampleAll(Math.min(t1 - 0.05, Math.max(t0, tm))), r = m.get(C); if (!r) return [K(t0, [0, 1.6, 3], [0, 1.4, 0], 34), K(t1, [0, 1.6, 3], [0, 1.4, 0], 34)];
+      const fc = r.h.clone().add(V3(0, FACEOFF + dy, 0)), dist = Math.min(2.7, hf0 / (2 * Math.tan(fov * Math.PI / 360))), fovE = 2 * Math.atan(hf0 / (2 * dist)) * 180 / Math.PI, f0 = (o.yaw !== undefined ? V3(Math.sin(o.yaw), 0, Math.cos(o.yaw)) : r.f.clone());
+      const segD = (A, Bp, Pp) => { const ab = Bp.clone().sub(A), u = Math.max(0, Math.min(1, Pp.clone().sub(A).dot(ab) / ab.lengthSq())); return A.clone().addScaledVector(ab, u).distanceTo(Pp); };
+      const camAt = (a, k = 1) => { const d = f0.clone().applyAxisAngle(upV, a); return V3(fc.x + d.x * dist * k, fc.y + 0.03, fc.z + d.z * dist * k); };
+      const score = (p, relax) => { if (Math.abs(p.x) > 3.45 || p.z > 3.05 || p.z < -3.05) return -9; let mn = 9; for (const [D, q] of m) if (D !== C) { mn = Math.min(mn, (p.distanceTo(q.h) - 1.0) * relax, (p.distanceTo(q.chest) - 0.9) * relax, (segD(p, fc, q.h) - 0.5) * relax, (segD(p, fc, q.chest) - 0.45) * relax); } return mn; };
+      let best = 0, bk = 1, bs = -99; const cands = []; for (let k = 0; k <= 15; k++) for (const sg of (side ? [side] : [1, -1])) cands.push(sg * (ang * 0.5 + k * 0.1));
+      for (const kk of [1, 0.85]) for (const a of cands) { const sc = score(camAt(a, kk), 1); const tot = sc > 0.02 ? 5 - Math.abs(a) + (camAt(a, kk).z > fc.z ? camBias * 0.3 : 0) : sc; if (tot > bs) { bs = tot; best = a; bk = kk; } if (bs > 3) break; if (bs > 3) break; }
+      if (!(bs > 0)) { for (const a of cands) { const sc = score(camAt(a, 0.7), 1); if (sc > bs - 5 && sc > -1) { bs = 5 + sc; best = a; bk = 0.7; } } }
+      const p = camAt(best, bk), rt = V3().crossVectors(upV, fc.clone().sub(p).setY(0).normalize()).multiplyScalar(-1).normalize();      // kanan kamera
+      const faceScreen = r.f.dot(rt), hfx = hf0 * (W / H), shift = -Math.sign(faceScreen || 1) * hfx * 0.14 * (o.noShift ? 0 : 1);
+      const zmax = still ? 1 : Math.max(1, pushTo, o.drift ? 1.05 : 1), fyN = Math.max(fy, 0.5 - (0.5 / zmax - (HTOP.get(C) + 0.05 - FACEOFF - dy) / hf0)), eyeToCenter = (fyN - 0.5) * hf0;                                                                           // fy = tinggi mata dari atas bingkai (0..1)
+      const tgt = fc.clone().add(V3(0, eyeToCenter + 0.0, 0)).addScaledVector(rt, -shift); const pos = p.clone().add(V3(0, eyeToCenter, 0)).addScaledVector(rt, -shift);
+      const hf1v = hf1 ?? hf0; return [K(t0, pos, tgt, fovE, 'inout'), K(t1, pos, tgt, fovE * (hf1v / hf0), 'inout')]; } }; }
+
+// ---------------- overlay 2D: caption, watermark, ekor ----------------
+const out = document.createElement('canvas'); out.width = W; out.height = H; const og = out.getContext('2d');
+const COL = { ARIP: '#f2c36b', ERLANGGA: '#f0a79a', ASADUN: '#8fd0f0', RAFI: '#a9e0a6', AQIFU: '#c9b3f0', GURU: '#f0b877', NARASI: '#ffffff' };
+const LABEL = { GURU: 'BU TUHA' };
+const CAPS = (() => { const caps = []; let cur = null;
+  for (let i = 0; i < VW.length; i++) { const [a, b, tx] = VW[i], prevEnd = i ? VW[i - 1][1] : 0, spk = SPK[(() => { let j = 0; for (let k = 0; k < SPK.length; k++) if (SPK[k][0] - 0.05 <= a) j = k; return j; })()][2];
+    if (!cur || cur.words.length >= 6 || a - prevEnd > 0.5 || (/[.?!]$/.test(cur.words[cur.words.length - 1]) || (/,$/.test(cur.words[cur.words.length - 1]) && cur.words.length >= 3)) || spk !== cur.spk || b - cur.t0 > 3.6) { cur = { t0: a, words: [], end: b, spk }; caps.push(cur); } cur.words.push(tx); cur.end = b; }
+  for (let i = 0; i < caps.length; i++) { const nx = caps[i + 1]; caps[i].text = caps[i].words.join(' ').toUpperCase().replace(/[,]$/, ''); caps[i].t1 = nx && nx.t0 - caps[i].end < 0.45 ? nx.t0 : caps[i].end + 0.3; } return caps; })();
+globalThis.CAPS = CAPS;
+function watermark() { const fs = 30 * W / 1080, x = 34 * W / 1920, y = 56 * H / 1080; og.save(); og.font = `900 ${fs}px M`; og.textAlign = 'left'; og.textBaseline = 'alphabetic'; og.shadowColor = 'rgba(0,0,0,.45)'; og.shadowBlur = fs * 0.25; og.shadowOffsetY = fs * 0.05;
+  og.fillStyle = 'rgba(255,255,255,.92)'; og.fillText('Gaje', x, y); const wG = og.measureText('Gaje').width; og.fillStyle = '#ffa630'; og.fillText('Lu', x + wG, y); og.restore(); }
+function caption(t) { watermark(); if (Q.get('captions') === '0' || inJeda(t) || t > V(VO_END) + 0.3) return; const tv = voT(t); const c = [...CAPS].reverse().find((x) => tv >= x.t0 - 0.02 && tv < x.t1); if (!c) return;
+  const u = tv - c.t0, size = 50 * H / 1080 * (1 + 0.06 * Math.max(0, 1 - u / 0.1)), cy = H * 0.9, col = COL[c.spk] || '#fff';
+  og.save(); og.translate(W / 2, cy); og.font = `700 ${size}px O`; og.textAlign = 'center'; og.textBaseline = 'middle'; og.lineJoin = 'round'; og.strokeStyle = 'rgba(15,12,25,.55)'; og.lineWidth = size * 0.16; og.shadowColor = 'rgba(0,0,0,.55)'; og.shadowBlur = size * 0.3; og.shadowOffsetY = size * 0.05;
+  og.strokeText(c.text, 0, 0); og.shadowColor = 'transparent'; og.fillStyle = col; og.fillText(c.text, 0, 0); og.restore();
+  if (c.spk !== 'NARASI') { const fs = 26 * H / 1080, lb = LABEL[c.spk] || c.spk; og.save(); og.font = `700 ${fs}px O`; const tw = og.measureText(lb).width + fs * 0.9, h = fs * 1.5, x = W / 2, y = cy - size * 0.9 - h * 0.35;
+    og.fillStyle = 'rgba(18,18,28,.62)'; og.beginPath(); og.roundRect(x - tw / 2, y - h / 2, tw, h, h / 2); og.fill(); og.strokeStyle = col; og.lineWidth = fs * 0.08; og.stroke(); og.fillStyle = col; og.textAlign = 'center'; og.textBaseline = 'middle'; og.fillText(lb, x, y + fs * 0.04); og.restore(); } }
+// ekor teks penutup 4,5 s: 'IMAN • ISLAM • IHSAN' (+0,3 s) lalu kalimat (+1,5 s), fade hitam di 0,8 s terakhir
+function ending(t) { const t0 = V(VO_END), u = t - t0; if (u < 0) return; const fadeIn = ss(0, 1.2, u) * 0.28; og.save(); og.fillStyle = `rgba(14,10,24,${fadeIn})`; og.fillRect(0, 0, W, H);
+  const k1 = ss(0.3, 0.9, u), k2 = ss(1.5, 2.1, u), fo = 1 - ss(TAIL - 0.8, TAIL, u); og.globalAlpha = fo; og.textAlign = 'center'; og.textBaseline = 'middle';
+  if (k1 > 0.001) { const fs = 92 * H / 1080 * (0.95 + 0.05 * k1); og.globalAlpha = fo * k1; og.font = `700 ${fs}px O`; og.shadowColor = 'rgba(0,0,0,.6)'; og.shadowBlur = fs * 0.22; og.fillStyle = '#fff'; if ('letterSpacing' in og) og.letterSpacing = `${fs * 0.06}px`; og.fillText('IMAN • ISLAM • IHSAN', W / 2, H * 0.42); if ('letterSpacing' in og) og.letterSpacing = '0px'; }
+  if (k2 > 0.001) { const fs = 42 * H / 1080; og.globalAlpha = fo * k2; og.font = `700 ${fs}px O`; og.shadowColor = 'rgba(0,0,0,.6)'; og.shadowBlur = fs * 0.25; og.fillStyle = '#ffd9a8'; og.fillText('Tiga unsur yang membimbing kehidupan seorang Muslim.', W / 2, H * 0.54); }
+  og.restore(); }
+function fadeBlack(a) { if (a <= 0) return; og.save(); og.fillStyle = `rgba(0,0,0,${cl(a)})`; og.fillRect(0, 0, W, H); og.restore(); }
+// OTS: kamera di belakang bahu 'over' menghadap 'who' (bahu = latar depan); TILT: close-up lalu miring ke titik sasaran; INS: insert tangan/benda dengan push pelan
+function OTS(who, over, t0, t1, o = {}) { const { back = 1.3, side = 0.7, hf = 1.4, dy = 0.12, fov0 = 30 } = o;
+  return { t0, t1, kind: 'ots', dof: o.dof ?? 0.004, maxblur: 0.009, fx: [GC.push({ t0: t0 + 0.7, t1: t1 - 0.1, to: o.pushTo ?? 1.08, ease: 'sineInOut' })],
+    keys: () => { const m = sampleAll((t0 + t1) / 2), a = m.get(CHARS[who]), b = m.get(CHARS[over]); const d = a.h.clone().sub(b.h).setY(0).normalize(), rt = V3(-d.z, 0, d.x); let p = null; for (const sg of [1, -1]) { const q = b.h.clone().addScaledVector(d, -back).addScaledVector(rt, side * sg).add(V3(0, dy, 0)); let ok = Math.abs(q.x) < 3.7 && q.z < 3.3; for (const [D, r] of m) if (D !== CHARS[who] && D !== CHARS[over]) ok = ok && q.distanceTo(r.h) > 0.8; if (ok && !p) p = q; } p = p || b.h.clone().addScaledVector(d, -back).addScaledVector(rt, side).add(V3(0, dy, 0)); const tg = a.h.clone().add(V3(0, 0.02, 0));
+      const dist = p.distanceTo(tg), fov = 2 * Math.atan(hf / (2 * dist)) * 180 / Math.PI; return [K(t0, p, tg, fov), K(t1, p, tg, fov)]; } }; }
+function TILT(who, t0, t1, tgtFn, o = {}) { const base = CU(who, t0, t1, { ...o, still: true, hf0: o.hf0 ?? 1.0 });
+  return { ...base, kind: 'tilt', fx: [], keys: () => { const k = base.keys(), p = k[0].pos, tg2 = tgtFn(), ta = o.tilt ?? [0.7, 1.6]; return [K(t0, p, k[0].tgt, k[0].fov), K(t0 + ta[0], p, k[0].tgt, k[0].fov), K(Math.min(t1 - 0.05, t0 + ta[1]), p, tg2, (o.fovTo ?? 26)), K(t1, p, tg2, (o.fovTo ?? 26) * 0.96)]; } }; }
+const INS = (t0, t1, a, b = a, o = {}) => ({ t0, t1, kind: 'ins', keys: [K(t0, a[0], a[1], a[2] ?? 28, 'inout'), K(t0 + (o.hold ?? 0), a[0], a[1], a[2] ?? 28, 'inout'), K(t1, b[0], b[1], b[2] ?? a[2] ?? 28, 'inout')], fx: o.fx || [], dof: o.dof ?? 0.0025, maxblur: o.maxblur ?? 0.007 });
+
+// ================= IMAN common: blocking, tatapan, tangan (IK), properti dipegang, maket bertahap, koreografi satu kelas yang kontinu =================
+// Satu fungsi choreo(t) memosisikan SEMUA tokoh + properti + maket untuk detik video t (murni fungsi t: aman untuk render acak/paralel).
+// Waktu peristiwa ditulis dalam detik VO lalu dikonversi V(x) (V(x) = x + jeda yang jatuh <= x); peristiwa DI DALAM jeda memakai VB(x)+offset.
+// Kelas: lantai y=0, papan tulis z=-3.6, jendela kiri x=-4, kamera biasa di belakang-kanan (z>0) atau depan-kiri (z<-2.2, adegan guru).
+const TB = { c: V3(0.2, 0, 0.1), hx: 1.05, hz: 0.525, top: 0.765 };            // meja utama (2,1 x 1,05 m)
+const TOPY = 0.78;                                                              // tinggi telapak saat bertumpu di meja
+const TDESK = { c: V3(2.45, 0, -2.75), top: 0.785 };
+// posisi berdiri di meja: busur terbuka ke kamera; ujung meja kiri/kanan untuk Asadun/Aqifu (sisi dekat kamera dikosongkan)
+const POS = { asadun: [-1.2, 0.2, 0.6], rafi: [-0.55, -0.72, 0.2], arip: [0.2, -0.76, 0.0], erlangga: [0.85, -0.72, -0.2], aqifu: [1.65, 0.2, -0.6] };
+const ROW = { asadun: [1.75, -2.2], rafi: [0.9, -1.5], arip: [1.35, -1.0], erlangga: [2.0, -1.45], aqifu: [2.7, -1.15] };            // setelah menyerahkan maket: berbaris di depan meja guru (menghadap -z, ke guru)
+const TEACH0 = V3(3.45, 0, -2.75);                                                // Bu Tuha berdiri di kiri meja guru (bukan di baliknya)
+const SC = Object.fromEntries(NAMES.map((n) => [n, IMAN[n].scale / 1.7]));
+const eyeP = (n, p) => V3(p.x, 1.28 * SC[n], p.z);
+// ---------------- lokasi analitik (posisi + yaw dasar) setiap saat ----------------
+const T_WALK0 = () => V(97.25), T_WALK1 = () => V(99.8);                         // siswa berjalan ke meja guru
+const WSTAG = { asadun: 0.0, rafi: 0.55, arip: 0.8, erlangga: 1.0, aqifu: 1.2 };      // keberangkatan tidak serempak
+function tablePos(n) { const [x, z] = POS[n]; return V3(x, 0, z); }
+function rowPos(n) { const [x, z] = ROW[n]; return V3(x, 0, z); }
+function walkPts(n) { const a = tablePos(n), b = rowPos(n); return n === 'asadun' ? [a, V3(-0.5, 0, -1.75), b] : [a, b]; }
+function locOf(n, t) { if (n === 'butuha') return { p: TEACH0.clone(), yaw0: -0.2, walk: null };
+  const a = tablePos(n), t0 = T_WALK0() + WSTAG[n], t1 = T_WALK1() + WSTAG[n] * 0.85;
+  if (t < t0) return { p: a, yaw0: POS[n][2], walk: null }; const wk = walkPath(CHARS[n], walkPts(n), t0, t1, t, { yaw0: POS[n][2], yaw1: yawFrom(rowPos(n), V3(2.4, 0, -2.75)) }); return { p: wk.P, yaw0: wk.yaw, walk: wk }; }
+// ---------------- tatapan: daftar [waktu video, sasaran] per tokoh. Sasaran: 'maket' | 'roof' | 'cam' | 'teacher' | 'desk' | 'class' | nama tokoh ----------------
+const GZ = Object.fromEntries(NAMES.map((n) => [n, [[0, 'maket']]]));
+const DLG = [[15.75, 'arip', 'maket'], [16.98, 'arip', 'erlangga'], [18.86, 'erlangga', 'arip'], [21.53, 'erlangga', 'maket'], [22.93, 'aqifu', 'erlangga'], [24.98, 'aqifu', 'erlangga'], [26.58, 'asadun', 'arip'], [31.59, 'asadun', 'rafi'], [37.42, 'rafi', 'asadun'], [41.88, 'rafi', 'aqifu'],
+  [45.44, 'arip', 'rafi'], [47.44, 'aqifu', 'arip'], [49.76, 'aqifu', 'arip'], [55.69, 'aqifu', 'erlangga'], [63.24, 'erlangga', 'asadun'], [65.48, 'erlangga', 'aqifu'], [82.79, 'rafi', 'asadun'], [84.17, 'rafi', 'maket'], [90.75, 'rafi', 'erlangga'], [104.17, 'butuha', 'class'], [108.69, 'butuha', 'class']];
+for (const [vs, spk, adr] of DLG) { const j = SPK.findIndex((s) => Math.abs(s[0] - vs) < 0.02), [a, b] = [V(SPK[j][0]), V(SPK[j][1])]; GZ[spk].push([a - 0.15, adr]);
+  for (const n of NAMES) if (n !== spk) { GZ[n].push([a - 0.1 + 0.05 * NAMES.indexOf(n), spk]); if (hsh(vs + NAMES.indexOf(n) * 3.1) > 0.45 && b - a > 1.6) GZ[n].push([b - (b - a) * 0.3, 'maket']); } if (b - a > 1.5) GZ[spk].push([b - 0.35, spk === 'butuha' ? 'class' : adr === 'maket' ? 'maket' : adr]); }
+const gz = (n, list) => { for (const [x, k] of list) GZ[n].push([V(x), k]); };
+// narasi (mulut diam): tokoh mengangkat muka pada namanya, lalu kembali ke pekerjaan
+gz('asadun', [[4.0, 'cam'], [5.2, 'maket']]); gz('rafi', [[4.85, 'cam'], [6.0, 'maket']]); gz('arip', [[5.6, 'cam'], [6.7, 'maket']]); gz('erlangga', [[6.15, 'cam'], [7.3, 'maket']]); gz('aqifu', [[6.85, 'cam'], [8.0, 'maket']]);
+gz('aqifu', [[52.3, 'cam'], [55.4, 'erlangga']]); gz('arip', [[11.9, 'roof'], [14.6, 'roof']]); gz('erlangga', [[11.9, 'roof']]); gz('asadun', [[12.0, 'roof']]); gz('rafi', [[12.0, 'roof']]); gz('aqifu', [[12.0, 'roof']]);
+gz('erlangga', [[VB(59.47) + 0.2, 'maket'], [61.0, 'maket']]); for (const n of ['asadun', 'rafi', 'arip', 'aqifu']) gz(n, [[VB(59.47) + 0.1 + hsh(n.length) * 0.4, 'erlangga'], [62.9, 'erlangga']]);
+gz('erlangga', [[69.4, 'maket']]); gz('arip', [[69.5, 'maket']]); gz('rafi', [[66.9, 'erlangga'], [69.4, 'maket']]); gz('asadun', [[66.9, 'erlangga'], [69.5, 'maket']]); gz('aqifu', [[66.9, 'erlangga'], [69.5, 'maket']]);
+gz('erlangga', [[80.9, 'maket']]); for (const n of ['asadun', 'arip', 'aqifu', 'erlangga']) gz(n, [[81.9, 'rafi']]); gz('rafi', [[81.9, 'maket'], [82.45, 'asadun']]);
+gz('asadun', [[94.8, 'maket']]); gz('arip', [[94.8, 'maket'], [97.0, 'asadun']]); gz('rafi', [[94.8, 'maket']]); gz('erlangga', [[94.8, 'maket']]); gz('aqifu', [[94.8, 'maket']]);
+for (const n of STUDENTS) gz(n, [[98.7, 'desk'], [99.9, 'teacher']]); gz('butuha', [[98.0, 'class'], [100.0, 'desk'], [101.4, 'class'], [102.0, 'class'], [103.0, 'maket'], [103.9, 'class'], [VB(108.60), 'maket'], [V(108.69) - 0.1, 'class']]);
+for (const n of STUDENTS) gz(n, [[116.0, 'teacher'], [120.5, 'cam'], [121.4, 'teacher']]); gz('butuha', [[116.0, 'class'], [119.5, 'class'], [121.5, 'class']]);
+gz('butuha', [[122.5, 'window']]); for (const n of STUDENTS) gz(n, [[122.4, 'window'], [127.0, 'maket']]);
+for (const n of NAMES) GZ[n].sort((a, b) => a[0] - b[0]);
+const MKW = () => MK.group.localToWorld(V3(0, 0.09, 0.0));
+function gpt(key, n, t) { const C = CHARS[n]; switch (key) { case 'maket': return maketPos(t).add(V3(0, 0.35, 0)); case 'roof': return MK.group.localToWorld(V3(-0.2, 0.02, 0.3)); case 'cam': return cam.position.clone().lerp(V3(2.2, 1.45, 4.5), 0.0).setY(1.55); case 'desk': return V3(TDESK.c.x, 0.9, TDESK.c.z + 0.2); case 'class': return V3(2.9, 1.25, -0.2); case 'window': return V3(-3.9, 1.7, 0.2);
+    case 'teacher': return eyeP('butuha', locOf('butuha', t).p); default: return eyeP(key, locOf(key, t).p); } }
+function gazeAt(n, t) { const L = GZ[n]; let i = 0; for (let k = 0; k < L.length; k++) if (L[k][0] <= t) i = k; const cur = L[i], prv = L[Math.max(0, i - 1)], k = ss(cur[0], cur[0] + 0.55, t);
+  const a = gpt(cur[1], n, t), b = gpt(prv[1], n, t); return { pt: b.lerp(a, k), key: cur[1], k }; }
+// ---------------- maket: posisi (meja utama -> dibawa Asadun -> meja guru) + bagian-bagian bertahap ----------------
+const MKTAB = V3(0.2, 0.765, 0.1), MKDESK = V3(2.4, TDESK.top, -2.75);
+const MK_PICK = () => V(97.35), MK_PLACE = () => V(99.7);
+function maketPos(t) { const k0 = ss(MK_PICK(), MK_PICK() + 0.45, t), k1 = ss(MK_PLACE() - 0.45, MK_PLACE(), t); const w = tableAsa(t); return MKTAB.clone().lerp(w.carry, k0).lerp(MKDESK, k1); }
+function tableAsa(t) { const A = CHARS.asadun, lo = locOf('asadun', t), fwd = V3(Math.sin(lo.yaw0), 0, Math.cos(lo.yaw0)); return { carry: lo.p.clone().addScaledVector(fwd, 0.46).add(V3(0, 0.98, 0)), yaw: lo.yaw0 }; }
+const MKP = { baseFix: [72.2, 74.0], pillar: [72.0, 74.2], wallChip: [73.4, 74.7], door: [71.0, 72.5], roofB: [73.0, 75.0], roofF: [76.6, 78.3], tree: [74.5, 75.9], deco: [75.2, 76.5], scraps: [77.8, 79.6] };
+function maketAt(t) {
+  const mp = maketPos(t), w = tableAsa(t), k0 = ss(MK_PICK(), MK_PICK() + 0.45, t), k1 = ss(MK_PLACE() - 0.45, MK_PLACE(), t); MK.group.position.copy(mp); MK.group.parent.worldToLocal(MK.group.position);
+  MK.group.rotation.y = k1 > 0 ? lerpYaw(lerpYaw(0, w.yaw + Math.PI, k0), 0, k1) : lerpYaw(0, w.yaw + Math.PI, k0);
+  const p = (k) => ss(V(MKP[k][0]), V(MKP[k][1]), t);
+  for (const k of ['baseFix', 'pillar', 'wallChip', 'door', 'roofB', 'roofF', 'tree']) MK.setPart(k, p(k)); MK.setPart('fence', ss(V(86.0), V(87.3), t)); MK.setPart('deco', p('deco')); MK.setPart('flowers', ss(V(87.6), V(88.9), t));
+  MK.setPart('ridge', p('roofF')); MK.setPart('scraps', ss(V(77.8), V(79.5), t)); MK.setPart('scrapGone', ss(V(79.5), V(80.1), t));
+  MK.setPart('glue', t < V(72) ? 0 : t < V(88.5) ? ss(V(72), V(88), t) : lerp(1, 0.45, ss(V(89.0), V(90.5), t)));
+  MK.group.updateMatrixWorld(true); }
+globalThis.maketAt = maketAt;
+// ---------------- tangan: segmen IK [waktu video t0..t1 penuh, ramp masuk/keluar], target dunia fn(t,C) -> V3 | {p,n,f} ----------------
+const ARMS = [], DRAG = [], PRP = {};
+const ND = V3(0, -1, 0), NU = V3(0, 1, 0);
+const arm = (n, P, t0, t1, fn, o = {}) => ARMS.push({ n, P, t0, t1, ramp: o.ramp ?? 0.4, fn, nrm: o.n, fwd: o.f, hold: o.hold || null, lean: o.lean ?? 1 });
+const segW = (s, t) => ss(s.t0 - s.ramp, s.t0, t) * (1 - ss(s.t1, s.t1 + s.ramp, t));
+const Tp = (x, z, dy = 0) => V3(x, TOPY + dy, z);
+const mk = (lx, ly, lz) => MK.group.localToWorld(V3(lx, ly, lz));
+const anc = (k, dx = 0, dy = 0, dz = 0) => MK.anchors[k].getWorldPosition(V3()).add(V3(dx, dy, dz));
+const pulse = (t, t0, w = 0.12) => Math.exp(-(((t - t0) / w) ** 2));
+const lat = (C, P, k) => basis(C).l.multiplyScalar(S_(P) * k);                          // geser ke sisi tangan P (k>0 keluar)
+function restEdge(n, P) { const C = CHARS[n], lo = locOf(n, 0).p, c = TB.c.clone(), d = c.clone().sub(lo).setY(0).normalize(), q = lo.clone(); const inside = (v) => Math.abs(v.x - c.x) <= TB.hx && Math.abs(v.z - c.z) <= TB.hz; for (let s = 0; s < 3; s += 0.02) { q.copy(lo).addScaledVector(d, s); if (inside(q)) break; }
+  const side = V3(d.z, 0, -d.x).multiplyScalar(S_(P) * 0.17); return q.addScaledVector(d, 0.03).add(side).setY(TOPY); }
+// properti: preset genggam, pose istirahat bertahap [detik VO, x, z, yaw] (di atas meja)
+const TABLE_Y = 0.765;
+const prop = (key, g, preset, scale, rests, o = {}) => { PRP[key] = { g, preset, scale, rests: rests.map(([vo, x, z, yaw, y]) => ({ t: vo < 0 ? -1e9 : V(vo), p: V3(x, y ?? TABLE_Y, z), yaw })), ...o }; };
+prop('glue', TL.glue.group, 'botol_lem', 1.15, [[-1, 1.05, -0.2, 0.3], [69.6, 0.55, -0.32, 0.5], [81.95, -0.15, -0.3, 0.0]]);
+prop('card', TL.cardboard.group, null, 1, [[-1, 0.95, 0.15, 0.2], [69.5, 0.12, -0.33, 0.0]]);
+prop('scis', TL.scissors.group, 'gunting', 1.7, [[-1, -0.45, -0.25, 0.4], [73.2, 0.62, -0.34, 0.2]]);
+prop('cloth', TL.cloth.group, null, 1, [[-1, 1.0, 0.3, 0.2], [91.0, 1.0, 0.3, 0.6]]);
+const propRest = (k, t) => { let r = PRP[k].rests[0]; for (const q of PRP[k].rests) if (q.t <= t) r = q; return r; };
+const drag = (key, t0, t1, fn) => DRAG.push({ key, t0, t1, fn });
+function resetProps(t) { for (const k of Object.keys(PRP)) { const P = PRP[k], g = P.g; if (g.userData.heldBy) releaseProp(g, scene); g.visible = true; const r = propRest(k, t); g.scale.setScalar(1); g.position.copy(r.p); g.rotation.set(0, r.yaw, 0);
+    for (const d of DRAG) if (d.key === k && t >= d.t0 && t <= d.t1) { const o = d.fn(t); g.position.copy(o.p); g.rotation.set(0, o.yaw ?? r.yaw, 0); } g.updateMatrixWorld(true); }
+  TL.eraser.group.visible = false; TL.glue.setSqueeze(0); TL.scissors.setOpen(0.3); CUTPIECE.visible = SCRAP.visible = false; BIN.position.set(1.28, TABLE_Y, 0.33); BIN.visible = true; }
+// ---- maket: lokasi tetap benda di meja ----
+// ---------------- aksi tiap tokoh (detik VO -> V()) ----------------
+const R_ = 'R_', L_ = 'L_';
+const fwdOf = (C) => basis(C).f;
+// ARIP
+arm('arip', R_, V(7.0), V(9.0), () => mk(0.36, 0.13, -0.05), { n: NU.clone().multiplyScalar(0).add(V3(0, -1, 0)) });
+arm('arip', R_, V(15.9), V(17.2), (t, C) => ({ p: MK.group.localToWorld(V3(-0.2, 0.13, 0.3)).add(V3(0, 0.1 * Math.sin((t - V(15.9)) * 6) * 0.2, 0)), n: V3(0, -1, 0.4), f: MK.group.localToWorld(V3(-0.2, 0.02, 0.3)).sub(wpos(C, 'R_Hand')).setY(0).normalize() }), { ramp: 0.35 });
+// gunting (Arip, R): ambil -> potong karton 4 gunting -> taruh
+{ const c = () => PRP.card.rests[1].p, a0 = V(69.55), a1 = V(70.55), c0 = V(71.0), c1 = V(72.35), d1 = V(73.2);
+  const sc = (t) => { const r0 = propRest('scis', a0 - 1).p; const cutP = (u) => V3(lerp(0.1, 0.34, u), TOPY + 0.045, -0.33 + 0.02 * Math.sin(u * 6)); const restP = r0.clone().setY(TOPY + 0.04), restP2 = PRP.scis.rests[1].p.clone().setY(TOPY + 0.04);
+    if (t < a1) return restP.lerp(cutP(0), ss(a0 + 0.2, a1, t)).add(V3(0, 0.05 * Math.sin(Math.PI * ss(a0 + 0.1, a1, t)), 0)); if (t < c1) return cutP(cl((t - c0) / (c1 - c0))); return cutP(1).lerp(restP2, ss(c1 + 0.1, d1, t)).add(V3(0, 0.06 * Math.sin(Math.PI * ss(c1 + 0.1, d1, t)), 0)); };
+  arm('arip', R_, a0 + 0.2, d1 - 0.1, (t) => ({ p: sc(t), n: V3(1, 0, 0), f: V3(0, 0, 1) }), { ramp: 0.4, hold: { key: 'scis', t0: a0 + 0.2, t1: d1 - 0.05 } });
+  arm('arip', L_, V(70.6), V(72.5), () => ({ p: Tp(0.0, -0.45, 0.02), n: ND }), { ramp: 0.4 }); }
+// RAFI
+arm('rafi', R_, V(7.0), V(9.0), (t) => Tp(-0.2 + 0.05 * Math.sin((t - V(7)) * 5), -0.05, 0.08), { n: ND });
+arm('rafi', R_, V(37.8), V(39.9), (t, C) => ({ p: mk(0.0, 0.1, 0.16), n: V3(0, -1, 0.2), f: mk(0, 0.04, 0.14).sub(wpos(C, 'R_Hand')).setY(0).normalize() }), { ramp: 0.4 });
+arm('rafi', R_, V(42.2), V(43.4), (t) => ({ p: mk(-0.2, 0.07, 0.12 + 0.02 * Math.sin((t - V(42.2)) * 14)), n: V3(0, -1, 0.3) }), { ramp: 0.3 });
+arm('rafi', L_, V(71.0), V(72.2), () => anc('door', 0.04, 0.04, 0.02), { ramp: 0.4 });
+arm('rafi', L_, V(72.2), V(74.2), () => anc('pillar', 0, 0.02, 0.0), { ramp: 0.3 });
+{ const g0 = V(70.3), g1 = V(81.95), gp = (t) => { const rp = propRest('glue', g0 - 1).p, rp2 = PRP.glue.rests[2].p; if (t < g0 + 0.7) return rp.clone().setY(TOPY + 0.05).lerp(V3(-0.1, TOPY + 0.2, -0.1), ss(g0, g0 + 0.7, t)); if (t < V(74.6)) return mk(-0.172, 0.16, 0.12).lerp(V3(-0.1, TOPY + 0.2, -0.1), 1 - ss(V(72.3), V(72.8), t)).add(V3(0, 0.03 * Math.sin((t - V(72.8)) * 7), 0)); if (t < V(81.2)) return V3(-0.1, TOPY + 0.2, -0.1).lerp(V3(-0.2, TOPY + 0.25, -0.15), ss(V(74.6), V(75.5), t)); return V3(-0.2, TOPY + 0.25, -0.15).lerp(rp2.clone().setY(TOPY + 0.05), ss(V(81.2), g1, t)); };
+  arm('rafi', R_, g0, g1, (t) => ({ p: gp(t), n: lat(CHARS.rafi, R_, -1), f: V3(0, 0, 1).lerp(V3(0, -0.5, 0.6), 0.2) }), { ramp: 0.45, hold: { key: 'glue', t0: g0 + 0.5, t1: g1 - 0.4 } }); }
+// ASADUN
+arm('asadun', R_, V(7.0), V(9.0), (t, C) => ({ p: mk(-0.1, 0.16, 0.02), n: V3(0, -1, 0), f: mk(0, 0.1, 0).sub(wpos(C, 'R_Hand')).setY(0).normalize() }), { ramp: 0.35 });
+arm('asadun', R_, V(29.6), V(31.5), (t, C) => ({ p: at(C, 'Spine02', 0.34, -0.12, -0.05 - 0.1 * pulse(t, V(30.18), 0.1) - 0.1 * pulse(t, V(30.78), 0.1)), n: ND, f: fwdOf(C) }), { ramp: 0.3 });
+arm('asadun', R_, V(32.2), V(33.7), (t, C) => ({ p: at(C, 'Spine02', 0.3, -0.2, 0.02), n: NU, f: fwdOf(C) }), { ramp: 0.4 });
+arm('asadun', R_, V(73.0), V(75.1), () => anc('roofB', 0.0, 0.03, 0.0), { ramp: 0.4 });
+arm('asadun', L_, V(76.6), V(79.6), () => anc('roofF', -0.17, 0.0, 0.0), { ramp: 0.4, n: V3(1, 0, 0) });
+arm('asadun', R_, V(76.6), V(79.6), () => anc('roofF', 0.17, 0.0, 0.0), { ramp: 0.4, n: V3(-1, 0, 0) });
+arm('asadun', R_, V(85.8), V(87.5), (t) => mk(0.12 + 0.02 * Math.sin((t - V(86)) * 9), 0.3, -0.06), { ramp: 0.35, n: V3(0, -1, 0.3) });
+// AQIFU
+arm('aqifu', R_, V(7.0), V(9.0), (t) => mk(0.3 + 0.03 * Math.sin((t - V(7)) * 4), 0.06, 0.2), { n: ND });
+arm('aqifu', R_, V(23.2), V(24.8), (t, C) => ({ p: at(C, 'Spine02', 0.3, -0.1, 0.1), n: fwdOf(C), f: NU }), { ramp: 0.4 });
+arm('aqifu', R_, V(47.8), V(49.3), (t, C) => ({ p: at(C, 'Spine02', 0.3, -0.15, 0.0), n: NU, f: fwdOf(C) }), { ramp: 0.5 });
+arm('aqifu', R_, V(52.3), V(55.4), (t) => { const y = TOPY + 0.12 - 0.11 * Math.max(pulse(t, V(52.92), 0.1), pulse(t, V(53.6), 0.1), pulse(t, V(54.98), 0.1)); return { p: V3(1.1, y, 0.36), n: ND }; }, { ramp: 0.5 });
+arm('aqifu', R_, V(72.2), V(74.0), () => anc('baseFix', 0, 0.02, 0.0), { ramp: 0.4 });
+arm('aqifu', L_, V(73.4), V(74.8), () => anc('wallChip', 0, 0.03, 0.0), { ramp: 0.4 });
+arm('aqifu', R_, V(74.4), V(76.0), () => anc('tree', 0, 0.05, 0.0), { ramp: 0.4 });
+arm('aqifu', L_, V(75.2), V(76.6), () => anc('pot', 0, 0.03, 0.0), { ramp: 0.4 });
+arm('aqifu', R_, V(87.3), V(89.1), (t) => mk(0.12 + 0.18 * ss(V(87.4), V(88.8), t), 0.05 + 0.05 * Math.sin(Math.PI * ss(V(87.4), V(88.8), t)), 0.2 - 0.02 * Math.sin((t - V(87.4)) * 6)), { ramp: 0.4, n: ND });
+// ERLANGGA
+arm('erlangga', R_, V(18.95), V(21.3), (t, C) => ({ p: at(C, 'Spine02', 0.35, -0.2 + 0.1 * Math.sin((t - V(19.5)) * 3), 0.04), n: NU, f: fwdOf(C) }), { ramp: 0.45 });
+{ const g0 = V(61.6), g1 = V(69.55); const gp = (t) => { const rp = PRP.glue.rests[0].p, rp2 = PRP.glue.rests[1].p; if (t < V(63.0)) return rp.clone().setY(TOPY + 0.05).lerp(V3(0.8, TOPY + 0.2, 0.0), ss(g0, V(62.6), t)); const gl = V(66.8), ge = V(69.0); if (t < gl) return V3(0.8, TOPY + 0.2, 0.0).lerp(mk(-0.16, 0.12, 0.3), ss(V(63.5), V(66.2), t)); if (t < ge) { const u = cl((t - gl) / (ge - gl)); return mk(-0.2 + 0.4 * u, 0.1, 0.3 - 0.03 * u); } return mk(0.2, 0.12, 0.3).lerp(rp2.clone().setY(TOPY + 0.05), ss(ge, g1, t)); };
+  arm('erlangga', R_, g0, g1, (t) => ({ p: gp(t), n: lat(CHARS.erlangga, R_, -1), f: V3(0, 0, 1) }), { ramp: 0.45, hold: { key: 'glue', t0: g0 + 0.5, t1: g1 - 0.4 } });
+  drag('card', V(62.55), V(69.55), (t) => ({ p: V3(0.95, TABLE_Y, 0.15).lerp(V3(0.55, TABLE_Y, 0.3), ss(V(62.55), V(63.3), t)).lerp(PRP.card.rests[1].p, ss(V(68.7), V(69.5), t)), yaw: 0.2 * (1 - ss(V(68.7), V(69.5), t)) }));
+  arm('erlangga', L_, V(62.4), V(69.6), (t) => { const cp = V3(0.95, TABLE_Y, 0.15).lerp(V3(0.55, TABLE_Y, 0.3), ss(V(62.55), V(63.3), t)).lerp(PRP.card.rests[1].p, ss(V(68.7), V(69.5), t)); return { p: cp.add(V3(0.15, 0.025, 0)), n: ND }; }, { ramp: 0.4 }); }
+{ const s0 = V(78.4), s1 = V(80.15); arm('erlangga', R_, s0, s1, (t) => { const pile = mk(0.5, 0.04, 0.24), bn = V3(BIN.position.x, TABLE_Y + 0.17, BIN.position.z); const u = ss(V(79.2), V(80.0), t); const w = V3(0.03 * Math.sin((t - s0) * 9), 0, 0.02 * Math.cos((t - s0) * 9)); return { p: pile.clone().lerp(bn, u).add(w).add(V3(0, 0.02 + 0.1 * Math.sin(Math.PI * u), 0)), n: ND }; }, { ramp: 0.35 }); }
+{ const w0 = V(88.8), w1 = V(90.9); const cp = (t) => { const b = mk(0.25, 0.015, 0.26), c0 = PRP.cloth.rests[0].p; const u = ss(w0, w0 + 0.6, t), k = ss(w1 - 0.5, w1, t); const s = Math.sin((t - w0) * 8) * 0.09; const q = c0.clone().lerp(b.add(V3(s, 0, 0.0)), u); return q.lerp(PRP.cloth.rests[1].p, k); };
+  drag('cloth', w0, w1 + 0.1, (t) => ({ p: cp(t).setY(TABLE_Y + 0.004), yaw: 0.2 })); arm('erlangga', R_, w0, w1, (t) => ({ p: cp(t).add(V3(0, 0.03, 0)), n: ND }), { ramp: 0.4 }); }
+// BU TUHA
+arm('butuha', R_, V(102.95), V(104.0), (t, C) => ({ p: maketPos(t).add(V3(0, 0.25, 0.1)), n: V3(0, -0.5, 0.5), f: V3(1, -0.2, 0.5).normalize() }), { ramp: 0.4 });
+arm('butuha', R_, V(108.65), V(110.5), (t, C) => ({ p: maketPos(t).add(V3(-0.05, 0.22, 0.12)), n: NU, f: V3(0.5, 0, -0.5).normalize() }), { ramp: 0.45 });
+// Asadun membawa maket (dua telapak di sisi alas), meletakkan di meja guru
+arm('asadun', L_, V(96.9), V(99.85), () => ({ p: MK.group.localToWorld(V3(-0.34, 0.03, 0.0)), n: MK.group.localToWorld(V3(1, 0, 0)).sub(MK.group.localToWorld(V3())).normalize(), f: V3(0, 0, 1) }), { ramp: 0.5, lean: 0.4 });
+arm('asadun', R_, V(96.9), V(99.85), () => ({ p: MK.group.localToWorld(V3(0.34, 0.03, 0.0)), n: MK.group.localToWorld(V3(-1, 0, 0)).sub(MK.group.localToWorld(V3())).normalize(), f: V3(0, 0, 1) }), { ramp: 0.5, lean: 0.4 });
+// ---------------- ekspresi (detik VO) ----------------
+Object.assign(EXPR, {
+  arip: [[0, 'neutral'], [3.5, 'serius'], [11.9, 'khawatir'], [15.6, 'panik'], [17.2, 'khawatir'], [22.6, 'khawatir'], [26.6, 'merenung'], [45.3, 'penasaran'], [47.5, 'neutral'], [59.5, 'serius'], [69.5, 'serius'], [73.5, 'tersenyum'], [81.8, 'santai'], [94.7, 'lega'], [96.9, 'tersenyum'], [98.8, 'senang'], [116, 'tersenyum']],
+  erlangga: [[0, 'santai'], [11.9, 'serius'], [18.7, 'santai'], [22.8, 'santai'], [24.7, 'neutral'], [26.0, 'serius'], [27.2, 'merenung'], [59.4, 'merenung'], [61.5, 'serius'], [63.1, 'tegas'], [65.4, 'serius'], [69.4, 'serius'], [78.5, 'neutral'], [90.6, 'lega'], [94.7, 'lega'], [96.9, 'senang'], [98.8, 'tersenyum'], [116, 'senang']],
+  asadun: [[0, 'neutral'], [11.9, 'khawatir'], [26.2, 'serius'], [29.8, 'tegas'], [31.4, 'tersenyum'], [37.4, 'neutral'], [66.8, 'tersenyum'], [69.5, 'serius'], [76.6, 'serius'], [79.7, 'tersenyum'], [94.7, 'lega'], [96.9, 'senang'], [116, 'tersenyum']],
+  rafi: [[0, 'neutral'], [11.9, 'khawatir'], [26.2, 'serius'], [37.3, 'tersenyum'], [45.3, 'neutral'], [59.5, 'serius'], [66.8, 'santai'], [70.3, 'serius'], [81.9, 'tersenyum'], [94.7, 'lega'], [96.9, 'senang'], [116, 'tersenyum']],
+  aqifu: [[0, 'neutral'], [11.9, 'khawatir'], [21.6, 'tidaksetuju'], [26.4, 'serius'], [47.3, 'tersenyum'], [59.3, 'tersenyum'], [66.8, 'santai'], [74.4, 'serius'], [76.6, 'tersenyum'], [94.7, 'lega'], [96.9, 'senang'], [116, 'tersenyum']],
+  butuha: [[0, 'tersenyum'], [104.1, 'tersenyum'], [116, 'tersenyum']],
+});
+// ---------------- name tag: tiap tokoh saat MUNCUL/BICARA pertama kali ----------------
+const NTA = { asadun: 4.07, rafi: 4.90, arip: 5.66, erlangga: 6.22, aqifu: 6.90, butuha: 100.0 };
+globalThis.NTS = NAMES.map((n, i) => { const C = CHARS[n], I = IMAN[n]; C.root.position.set(0, 0, 0); C.root.rotation.set(0, 0, 0); resetPose(C); C.root.updateMatrixWorld(true);
+  const N = nameTag(C, I.label, V(NTA[n]), { role: I.role, accent: I.accent, screenH: n === 'butuha' ? 0.085 : 0.075, lift: n === 'butuha' ? 0.07 : 0.07 + (i % 2) * 0.16, tHold: 1.8 }); return N; });
+// ---------------- koreografi ----------------
+const REST_UNTIL = () => V(97.05);
+function rc(C, P, tgt, o) { const sh = wpos(C, P + 'Upperarm'), mx = C.armL * 0.97 + wpos(C, P + 'Palm').distanceTo(wpos(C, P + 'Hand')), d = tgt.distanceTo(sh); const t2 = d > mx ? sh.clone().add(tgt.clone().sub(sh).multiplyScalar(mx / d)) : tgt; return reachPalm(C, P, t2, { ...o, stretch: false }); }       // jangkauan dijepit ke panjang lengan asli (tanpa melar)
+function reachNeed(C, P, tg) { const sh = wpos(C, P + 'Upperarm'); return Math.max(0, sh.distanceTo(tg) - C.armL * 0.9); }
+const spkNow = (t) => { const j = spkIdx(t), s = SPKV[j]; return WHOK[s[2]] && t >= s[0] - 0.25 && t <= s[1] + 0.3 ? { n: WHOK[s[2]], a: s[0], b: s[1] } : null; };
+function choreo(t) {
+  hideAll(); resetProps(t); if (t < V(2.95) - 1e-6) { return; }
+  maketAt(t);
+  const active = [];
+  // 1) pose dasar: posisi, yaw (menghadap lawan bicara 55 %), napas, kaki di lantai
+  for (const n of NAMES) { if (n === 'butuha' && t < V(98.0)) continue; const C = CHARS[n], lo = locOf(n, t), g = gazeAt(n, t); let yaw;
+    if (lo.walk && !lo.walk.done) yaw = lo.yaw0; else if (lo.walk && lo.walk.done) yaw = lerpYaw(yawFrom(lo.p, V3(2.4, 0, -2.75)), yawFrom(lo.p, locOf('butuha', t).p), 0.25); else yaw = lerpYaw(lo.yaw0, yawFrom(lo.p, g.pt), 0.35);
+    if (lo.walk && !lo.walk.done) applyWalk(C, { ...lo.walk, yaw }, t); else { place(C, lo.p, yaw); idlePose(C, t); groundFix(C); } C.root.updateMatrixWorld(true); }
+  // 2) segmen aktif -> sasaran, badan maju/condong bila jangkauan jauh
+  const segs = ARMS.filter((s) => t >= s.t0 - s.ramp && t <= s.t1 + s.ramp).map((s) => { const w = segW(s, t), C = CHARS[s.n]; const o = s.fn(t, C); const tg = o.isVector3 ? { p: o } : o; return { s, w, C, tg }; });
+  for (const n of NAMES) { if (!CHARS[n].root.visible || n === 'butuha') continue; const C = CHARS[n], mine = segs.filter((q) => q.s.n === n && q.w > 0.01); if (!mine.length) continue; const walking = locOf(n, t).walk && locOf(n, t).walk.w > 0.05; if (walking && !(n === 'asadun')) continue;
+    let shift = V3(), lean = 0; for (const q of mine) { const need = reachNeed(C, q.s.P, q.tg.p), dir = q.tg.p.clone().sub(C.root.position).setY(0); if (dir.lengthSq() > 1e-6) dir.normalize(); const k = Math.min(1, need / 0.55) * q.w * q.s.lean; if (k > 0) { shift.addScaledVector(dir, 0.5 * k); lean = Math.max(lean, 0.42 * k); } }
+    if (shift.length() > 0.42) shift.setLength(0.42); { const q = C.root.position.clone().add(shift), ex = TB.hx + 0.3, ez = TB.hz + 0.2, dx = q.x - TB.c.x, dz = q.z - TB.c.z; if (Math.abs(dx) < ex && Math.abs(dz) < ez) { const ox = ex - Math.abs(dx), oz = ez - Math.abs(dz); if (oz < ox) q.z = TB.c.z + Math.sign(dz || (C.root.position.z - TB.c.z)) * ez; else q.x = TB.c.x + Math.sign(dx || (C.root.position.x - TB.c.x)) * ex; shift = q.sub(C.root.position); } }
+    for (const n2 of NAMES) { const o = CHARS[n2]; if (o === C || !o.root.visible) continue; for (let g = 0; g < 8; g++) { const q = C.root.position.clone().add(shift); if (q.setY(0).distanceTo(o.root.position.clone().setY(0)) >= 0.62) break; shift.multiplyScalar(0.7); } }
+    if (shift.lengthSq() > 0) { C.root.position.add(shift); C.root.updateMatrixWorld(true); }
+    if (lean > 0.01) { const d = mine.reduce((a, q) => a.add(q.tg.p.clone().sub(C.root.position).setY(0)), V3()).normalize(); leanSpine(C, d, lean); C.root.updateMatrixWorld(true); } }
+  // erlangga bersandar (shot 3) + hormat kecil lain
+  { const C = CHARS.erlangga, k = ss(V(7.2), V(7.8), t) * (1 - ss(V(8.9), V(9.5), t)); if (k > 0.01 && t < V(10)) { leanSpine(C, basis(C).f.clone().multiplyScalar(-1), 0.16 * k); C.root.updateMatrixWorld(true); } }
+  // 3) kepala/tatapan, ekspresi, mulut
+  for (const n of NAMES) { if (!CHARS[n].root.visible) continue; const C = CHARS[n], g = gazeAt(n, t); const w = (g.key === 'maket' || g.key === 'roof') ? 0.55 : 0.85; if (!Q.get('nolook')) lookAtPoint(C, g.pt, w); C.root.updateMatrixWorld(true); }
+  for (const n of NAMES) { if (CHARS[n].root.visible) face(CHARS[n], t); }
+  // reaksi: angguk / geleng terjadwal + listener nod di akhir kalimat lawan bicara
+  { headNod(CHARS.aqifu, t, V(58.9), 0.8, 0.22); headShake(CHARS.aqifu, t, V(23.2), 1.1, 0.26); headNod(CHARS.asadun, t, V(112.0), 0.8, 0.2); headNod(CHARS.rafi, t, V(70.2), 0.6, 0.12); headNod(CHARS.erlangga, t, V(81.8), 0.6, 0.12);
+    for (const [vs, spk] of DLG) { const j = SPK.findIndex((s) => Math.abs(s[0] - vs) < 0.02), b = V(SPK[j][1]); for (const n of NAMES) if (n !== spk && n !== 'butuha' && hsh(vs * 1.7 + NAMES.indexOf(n)) > 0.62 && b - V(SPK[j][0]) > 1.4) headNod(CHARS[n], t, b - 0.35, 0.7, 0.1); } }
+  // 4) tangan: istirahat di tepi meja (kiri), lalu segmen eksplisit, lalu gestur ketukan kata untuk pembicara (tangan kanan)
+  for (const n of STUDENTS) { const C = CHARS[n]; const rw = 1 - ss(REST_UNTIL() - 0.2, REST_UNTIL() + 0.3, t); resetStretch(C);
+    for (const P of ['L_', 'R_']) { const exp = segs.filter((q) => q.s.n === n && q.s.P === P).reduce((a, q) => Math.max(a, q.w), 0); const rest = P === 'L_' ? rw : 0;
+      if (rest > 0.01 && !Q.get('norest')) { const e = restEdge(n, P); rc(C, P, wpos(C, P + 'Palm').lerp(e, rest), { n: ND, f: fwdOf(C), w: rest }); } } }
+  for (const q of segs) { if (q.w < 0.01) continue; const { s, C, tg } = q; const cur = wpos(C, s.P + 'Palm'); const n = s.nrm ? (typeof s.nrm === 'function' ? s.nrm(C, t) : s.nrm) : (tg.n || ND), f = tg.f || (s.fwd ? s.fwd : fwdOf(C));
+    rc(C, s.P, cur.lerp(tg.p, q.w), { n, f, w: Math.min(1, q.w * 1.2) }); C.root.updateMatrixWorld(true);
+    if (s.hold && t >= s.hold.t0 && t <= s.hold.t1 && q.w > 0.9) { const P = PRP[s.hold.key]; holdProp(C, s.P, P.g, P.preset, { scale: P.scale }); applyCurl(C, s.P, P.g); } }
+  // beat gestures (pembicara, tangan kanan) bila tidak ada segmen eksplisit
+  { const sp = spkNow(t); if (sp && sp.n !== 'butuha' || sp && sp.n === 'butuha') { const C = CHARS[sp.n], exp = segs.filter((q) => q.s.n === sp.n && q.s.P === 'R_').reduce((a, q) => Math.max(a, q.w), 0), w = ss(sp.a - 0.2, sp.a + 0.2, t) * (1 - ss(sp.b - 0.1, sp.b + 0.35, t)) * (1 - exp) * (sp.n === 'butuha' ? 0.9 : 0.75);
+      if (w > 0.02 && !(sp.n !== 'butuha' && t >= T_WALK0())) { const tv = voT(t); let p = 0; for (let k = 0; k < ONSETS.length; k++) { const u = tv - ONSETS[k]; if (u < 0) break; if (u > 0.5) continue; p += Math.sin(Math.min(1, u / 0.12) * Math.PI / 2) * Math.exp(-u / 0.22); } p = Math.min(1, p);
+        const tgt = at(C, 'Spine02', 0.3 + 0.04 * p, -0.14 + 0.04 * Math.sin(tv * 1.7), -0.12 + 0.12 * p); rc(C, 'R_', wpos(C, 'R_Palm').lerp(tgt, w), { n: NU.clone().multiplyScalar(0.5).add(basis(C).l.multiplyScalar(0.8)), f: fwdOf(C), w }); } } }
+  // 5) efek properti
+  { const cu = ss(V(71.0), V(72.35), t); const o = 0.5 + 0.5 * Math.cos(2 * Math.PI * (t - V(71.05)) / 0.3); TL.scissors.setOpen(t >= V(71.0) && t <= V(72.4) ? o : 0.3);
+    TL.glue.setSqueeze(Math.max(t > V(66.8) && t < V(69.0) ? 0.8 : 0, t > V(72.4) && t < V(73.8) ? 0.8 : 0)); }
+  { const k = t > V(72.3); CUTPIECE.visible = k; if (k) { CUTPIECE.scale.set(0.32, 1, 0.5); CUTPIECE.position.set(0.40 + 0.06 * ss(V(72.3), V(72.9), t), TABLE_Y, -0.33 - 0.02); CUTPIECE.rotation.set(0, 0.2 + 0.2 * ss(V(72.3), V(72.9), t), 0); }
+    const u = (t - V(72.2)) / 0.45; SCRAP.visible = u > 0 && u < 1.2; if (SCRAP.visible) { SCRAP.position.set(0.5, Math.max(TABLE_Y, TABLE_Y + 0.12 - 4.9 * u * u * 0.2), -0.35); SCRAP.rotation.set(u * 4, u * 2, 0); } }
+  // close-up: tokoh lain yang lebih dekat ke kamera daripada subjek (penghalang latar depan) disingkirkan dari shot
+  if (!SAMPLING && cam) { const sg = segAt(sceneAt(t), t); if (sg.subj && sg.kind !== 'wide' && sg.kind !== 'med') { const sC = CHARS[sg.subj]; if (sC.root.visible) { const ds = cam.position.distanceTo(headOf(sC)); for (const n of NAMES) { const C = CHARS[n]; if (C !== sC && C.root.visible && cam.position.distanceTo(headOf(C)) < ds - 0.15) { C.root.visible = C.blob.visible = false; for (const k of Object.keys(PRP)) if (PRP[k].g.userData.heldBy && PRP[k].g.userData.heldBy.C === C) PRP[k].g.visible = false; } } } } }
+  scene.updateMatrixWorld(true);
+}
+// ================= S01 OPENING (VO 0,00-2,95): hujan di halaman sekolah -> fasad -> jendela kelas berlampu. Tanpa karakter. =================
+{ const t0 = 0, t1 = V(2.95);
+  // kamera dalam bingkai eksterior (EXT): fase A tilt-up dari genangan ke fasad (tepat 'halaman' 1,74), fase B dolly-in ke jendela kiri sampai kaca
+  const pd = ext.puddles[0].position, P = (x, y, z) => EXT(V3(x, y, z));
+  const keys = [{ t: 0, pos: P(pd.x + 0.6, 0.3, pd.z + 1.8).toArray(), tgt: P(pd.x - 0.1, 0.0, pd.z - 0.1).toArray(), fov: 44, ease: 'inout' },
+    { t: 1.74, pos: P(pd.x * 0.5, 0.5, 12.3).toArray(), tgt: P(0, 2.1, 0).toArray(), fov: 38, ease: 'inout' },
+    { t: t1, pos: P(0.1, 1.72, 2.0).toArray(), tgt: P(0.0, 1.7, -1.0).toArray(), fov: 34, ease: 'inout' }];
+  scn({ id: 's01', t0, t1, segs: [{ t0, t1, kind: 'ins', keys, fx: [], dof: 0.0006, maxblur: 0.004 }], perform: (t) => choreo(t) }); }
+// ================= S02 Maket yang rusak (VO 2,95-15,66): 5 siswa berdiri melingkar, truck pelan, nama tiap tokoh; insert maket rusak =================
+{ const m = (x, y, z) => V3(x, y, z), tg = m(0.1, 1.1, -0.2);
+  scn({ id: 's02', t0: V(2.95), t1: V(15.66), segs: [
+    { t0: V(2.95), t1: V(7.31), kind: 'wide', keys: [K(V(2.95), m(2.4, 1.7, 3.3), tg, 38), K(V(2.95) + 0.8, m(2.4, 1.7, 3.3), tg, 38), K(V(7.31), m(2.6, 1.65, 2.8), m(0.5, 1.12, -0.2), 34)], fx: [], dof: 0.0012, maxblur: 0.006 },
+    SH(V(7.31), V(8.90), [m(-1.9, 1.5, 2.4), m(0.2, 1.1, -0.2), 36], [m(-1.7, 1.5, 2.2), m(0.2, 1.1, -0.2), 35], { kind: 'med' }),
+    INS(V(8.90), V(11.72), [m(0.55, 1.4, 1.3), m(0.2, 0.86, 0.12), 30], [m(0.42, 1.3, 1.12), m(0.2, 0.86, 0.12), 28]),
+    SH(V(11.72), V(13.14), [m(1.4, 1.6, 2.7), m(0.2, 1.15, -0.2), 42], [m(1.3, 1.6, 2.6), m(0.2, 1.15, -0.2), 41], { kind: 'med' }),
+    INS(V(13.14), V(15.66), [m(-0.45, 1.15, 1.15), m(0.0, 0.85, 0.34), 30], [m(-0.3, 1.05, 1.0), m(0.0, 0.84, 0.34), 26]),
+  ], perform: (t) => choreo(t) }); }
+// ================= S03 Usulan untuk berbohong (VO 15,66-22,84): Arip panik, Erlangga santai, Aqifu tidak setuju =================
+scn({ id: 's03', t0: V(15.66), t1: V(22.84), segs: [
+  CU('arip', V(15.66), V(16.89), { hf0: 1.05, ang: 0.6, still: true }),
+  CU('arip', V(16.89), V(18.77), { hf0: 1.05, ang: 0.5, pushTo: 1.1, hold: 0.6 }),
+  CU('erlangga', V(18.77), V(21.44), { hf0: 1.2, ang: 0.6, pushTo: 1.12, hold: 0.8 }),
+  CU('aqifu', V(21.44), V(22.84), { hf0: 1.05, ang: 0.5, drift: 1.0, kind: 'reaksi' }),
+], perform: (t) => choreo(t) });
+// ================= S04 Pentingnya kejujuran (VO 22,84-37,33). Jeda 1,0 s pada reaksi Erlangga (26,49). =================
+scn({ id: 's04', t0: V(22.84), t1: V(37.33), segs: [
+  CU('aqifu', V(22.84), V(24.89), { hf0: 1.05, ang: 0.7, pushTo: 1.06, hold: 0.7, fy: 0.38 }),
+  CU('erlangga', V(24.89), V(26.49), { hf0: 1.0, ang: 0.45, drift: 1.2, kind: 'reaksi' }),                 // t1 = V(26.49): menutupi jeda 1,0 s (senyum memudar, hening)
+  CU('asadun', V(26.49), V(29.64), { hf0: 1.5, ang: 0.55, pushTo: 1.1, hold: 0.6, fy: 0.34 }),
+  CU('asadun', V(29.64), V(31.50), { hf0: 1.15, ang: 0.5, pushTo: 1.12, hold: 0.0, fy: 0.36 }),
+  CU('asadun', V(31.50), V(33.55), { hf0: 1.1, ang: 0.4, pushTo: 1.06, hold: 0.0, fy: 0.38 }),
+  SH(V(33.55), V(37.33), [V3(1.3, 1.6, 3.1), V3(0.3, 1.15, -0.2), 44], [V3(0.9, 1.58, 2.5), V3(0.3, 1.15, -0.2), 42], { kind: 'med' }),
+], perform: (t) => choreo(t) });
+// ================= S05 Iman sebagai pondasi (VO 37,33-45,35): Rafi menjelaskan, tilt ke pondasi =================
+scn({ id: 's05', t0: V(37.33), t1: V(45.35), segs: [
+  TILT('rafi', V(37.33), V(39.68), () => V3(0.2, 0.84, 0.2), { hf0: 1.0, ang: 0.55, tilt: [0.7, 1.5], fovTo: 24 }),
+  CU('rafi', V(39.68), V(41.79), { hf0: 1.0, ang: 0.45, pushTo: 1.1, hold: 0.5 }),
+  CU('rafi', V(41.79), V(45.35), { hf0: 1.0, ang: 0.25, pushTo: 1.14, hold: 0.8, fy: 0.42 }),
+], perform: (t) => choreo(t) });
+// ================= S06 Islam sebagai tiang (VO 45,35-59,47): Arip bertanya, Aqifu menjawab, insert tiang maket =================
+scn({ id: 's06', t0: V(45.35), t1: VB(59.47), segs: [
+  CU('arip', V(45.35), V(47.35), { hf0: 1.1, ang: 0.5, pushTo: 1.06, hold: 0.0 }),
+  CU('aqifu', V(47.35), V(49.67), { hf0: 1.45, ang: 0.5, pushTo: 1.08, hold: 0.7, fy: 0.34 }),
+  CU('aqifu', V(49.67), V(52.43), { hf0: 1.15, ang: 0.5, pushTo: 1.12, hold: 0.8 }),
+  SH(V(52.43), V(55.60), [V3(0.5, 1.4, 1.25), V3(1.45, 1.2, 0.25), 44], [V3(0.55, 1.38, 1.2), V3(1.45, 1.2, 0.25), 41], { kind: 'cu', subj: 'aqifu', dof: 0.003 }),
+  { t0: V(55.60), t1: V(57.37), kind: 'ins', keys: [K(V(55.60), V3(0.15, 1.05, 0.95), V3(0.2, 0.82, 0.22), 28), K(V(55.60) + 0.5, V3(0.15, 1.05, 0.95), V3(0.2, 0.82, 0.22), 28), K(V(57.37) - 0.1, V3(0.15, 1.05, 0.95), V3(0.05, 0.98, 0.18), 24), K(V(57.37), V3(0.15, 1.05, 0.95), V3(0.05, 0.98, 0.18), 24)], fx: [], dof: 0.0025, maxblur: 0.007 },
+  CU('aqifu', V(57.37), VB(59.47), { hf0: 1.15, ang: 0.45, pushTo: 1.12, hold: 0.0 }),
+], perform: (t) => choreo(t) });
+// ================= S07 Perubahan sikap Erlangga (VO 59,47-69,40). Jeda 1,2 s di awal (Erlangga terdiam). =================
+scn({ id: 's07', t0: VB(59.47), t1: V(69.40), segs: [
+  CU('erlangga', VB(59.47), V(61.53), { hf0: 1.0, ang: 0.5, pushTo: 1.1, hold: 1.3 }),
+  INS(V(61.53), V(63.15), [V3(1.7, 1.3, 1.0), V3(1.0, 0.86, -0.1), 28], [V3(1.5, 1.25, 0.85), V3(0.9, 0.9, 0.05), 28]),
+  CU('erlangga', V(63.15), V(65.39), { hf0: 1.2, ang: 0.5, pushTo: 1.12, hold: 0.6, fy: 0.38 }),
+  CU('erlangga', V(65.39), V(66.97), { hf0: 1.0, ang: 0.35, pushTo: 1.08, hold: 0.0 }),
+  SH(V(66.97), V(69.40), [V3(2.7, 1.55, 2.2), V3(0.5, 1.15, 0.0), 32], [V3(3.1, 1.7, 2.9), V3(0.45, 1.15, -0.05), 36], { kind: 'med' }),
+], perform: (t) => choreo(t) });
+// ================= S08 Bekerja sama memperbaiki maket (VO 69,40-81,75): gunting memotong, lem, atap, pohon, lap =================
+scn({ id: 's08', t0: V(69.40), t1: V(81.75), segs: [
+  SH(V(69.40), V(70.91), [V3(2.3, 1.75, 3.3), V3(0.2, 1.1, -0.2), 38], [V3(2.0, 1.7, 2.9), V3(0.2, 1.1, -0.2), 35], { kind: 'wide' }),
+  INS(V(70.91), V(72.41), [V3(0.75, 1.75, 0.5), V3(0.25, 0.85, -0.38), 30], [V3(0.7, 1.7, 0.45), V3(0.25, 0.85, -0.38), 28], { dof: 0.003 }),
+  INS(V(72.41), V(74.46), [V3(-0.9, 1.7, 1.2), V3(-0.1, 0.9, -0.1), 30], [V3(-0.8, 1.65, 1.1), V3(-0.05, 0.9, -0.1), 28], { dof: 0.003 }),
+  INS(V(74.46), V(76.63), [V3(0.95, 1.6, 1.3), V3(0.8, 0.95, 0.2), 30], [V3(0.9, 1.55, 1.2), V3(0.75, 0.95, 0.2), 28], { dof: 0.003 }),
+  INS(V(76.63), V(78.52), [V3(1.3, 1.7, 1.5), V3(0.1, 1.0, 0.0), 32], [V3(1.2, 1.65, 1.4), V3(0.12, 1.0, 0.0), 30], { dof: 0.003 }),
+  CU('erlangga', V(78.52), V(80.06), { hf0: 1.45, ang: 0.5, drift: 1.0, fy: 0.3 }),
+  SH(V(80.06), V(81.75), [V3(2.3, 1.75, 3.3), V3(0.3, 1.1, -0.2), 42], [V3(2.2, 1.72, 3.1), V3(0.3, 1.1, -0.2), 40], { kind: 'wide' }),
+], perform: (t) => choreo(t) });
+// ================= S09 Penjelasan ihsan (VO 81,75-94,62): Rafi bicara, insert tangan Asadun/Aqifu/Erlangga =================
+scn({ id: 's09', t0: V(81.75), t1: VB(94.62), segs: [
+  CU('rafi', V(81.75), V(86.00), { hf0: 1.1, ang: 0.5, pushTo: 1.14, hold: 1.8 }),
+  INS(V(86.00), V(87.35), [V3(-0.2, 1.65, 1.3), V3(0.2, 1.0, 0.0), 28], [V3(-0.1, 1.6, 1.25), V3(0.2, 1.0, 0.0), 27]),
+  INS(V(87.35), V(89.01), [V3(1.2, 1.6, 1.3), V3(0.45, 0.88, 0.22), 28], [V3(1.15, 1.55, 1.25), V3(0.45, 0.88, 0.22), 27]),
+  INS(V(89.01), V(90.66), [V3(1.5, 1.6, 1.2), V3(0.6, 0.87, 0.28), 28], [V3(1.4, 1.55, 1.15), V3(0.6, 0.87, 0.28), 27]),
+  CU('rafi', V(90.66), VB(94.62), { hf0: 1.05, ang: 0.4, pushTo: 1.14, hold: 0.6 }),
+], perform: (t) => choreo(t) });
+// ================= S10 Maket selesai (VO 94,62-98,75). Jeda 1,0 s di awal. =================
+scn({ id: 's10', t0: VB(94.62), t1: V(98.75), segs: [
+  INS(VB(94.62), V(96.98), [V3(0.85, 1.25, 1.1), V3(0.2, 0.9, 0.1), 28], [V3(0.7, 1.2, 1.0), V3(0.2, 0.9, 0.1), 26]),
+  INS(V(96.98), V(98.75), [V3(0.6, 1.15, 1.0), V3(0.2, 0.9, 0.1), 27], [V3(2.1, 1.65, 2.5), V3(0.3, 1.15, -0.2), 38], { hold: 0.2 }),
+], perform: (t) => choreo(t) });
+// ================= S11 Menyerahkan maket kepada guru (VO 98,75-102,93) =================
+scn({ id: 's11', t0: V(98.75), t1: V(102.93), segs: [
+  SH(V(98.75), V(99.89), [V3(-1.4, 1.6, -3.2), V3(1.8, 1.2, -1.8), 48], [V3(-1.2, 1.58, -3.1), V3(1.9, 1.2, -1.9), 46], { kind: 'wide' }),
+  { t0: V(99.89), t1: V(101.57), kind: 'push', keys: [K(V(99.89), V3(3.3, 1.5, -0.2), V3(2.2, 1.1, -2.6), 40), K(V(99.89) + 0.5, V3(3.3, 1.5, -0.2), V3(2.2, 1.1, -2.6), 40), K(V(101.57), V3(3.3, 1.5, -0.2), V3(3.55, 1.25, -2.75), 31)], fx: [], dof: 0.003, maxblur: 0.007 },
+  SH(V(101.57), V(102.93), [V3(3.05, 1.5, -3.45), V3(1.7, 1.0, -1.7), 54], [V3(3.0, 1.48, -3.4), V3(1.7, 1.0, -1.7), 48], { kind: 'med' }),
+], perform: (t) => choreo(t) });
+// ================= S12 Pesan dari guru (VO 102,93-116,02). Jeda 0,8 s sebelum 'Iman menjadi pondasi' (108,60). Bu Tuha berdiri di kanan meja guru menghadap kelas; kamera di sisi kelas (kanan-belakang) supaya wajahnya terlihat. =================
+{ const P = (a, b, f) => [V3(...a), V3(...b), f];
+scn({ id: 's12', t0: V(102.93), t1: V(116.02), segs: [
+  SH(V(102.93), V(104.08), P([3.35, 1.3, 0.3], [3.4, 1.1, -2.7], 36), P([3.35, 1.3, 0.3], [3.4, 1.1, -2.7], 34), { kind: 'med', dof: 0.002 }),
+  { t0: V(104.08), t1: V(108.60), kind: 'mcu', subj: 'butuha', keys: [K(V(104.08), V3(3.15, 1.25, -0.5), V3(3.5, 1.15, -2.7), 32), K(V(104.08) + 0.8, V3(3.15, 1.25, -0.5), V3(3.5, 1.15, -2.7), 32), K(V(108.60), V3(3.15, 1.25, -0.5), V3(3.5, 1.15, -2.7), 27)], fx: [], dof: 0.0035, maxblur: 0.008 },
+  SH(VB(108.60), V(110.43), P([3.3, 1.3, 0.2], [3.0, 1.0, -2.7], 40), P([3.3, 1.3, 0.2], [3.0, 1.0, -2.7], 37), { kind: 'mcu', subj: 'butuha', dof: 0.002 }),
+  SH(V(110.43), V(112.97), P([3.05, 1.5, -3.45], [1.7, 1.0, -1.7], 54), P([3.0, 1.48, -3.4], [1.7, 1.0, -1.7], 48), { kind: 'med' }),
+  { t0: V(112.97), t1: V(116.02), kind: 'mcu', subj: 'butuha', keys: [K(V(112.97), V3(3.35, 1.2, -0.45), V3(3.5, 1.15, -2.7), 31), K(V(112.97) + 0.6, V3(3.35, 1.2, -0.45), V3(3.5, 1.15, -2.7), 31), K(V(116.02), V3(3.35, 1.2, -0.45), V3(3.5, 1.15, -2.7), 26)], fx: [], dof: 0.0035, maxblur: 0.008 },
+], perform: (t) => choreo(t) }); }
+// ================= S13 CLOSING (VO 116,02-132,44 + ekor 4,5 s). Jeda 1,0 s sebelum kalimat penutup (128,43). Matahari lembut menembus jendela. =================
+{ const D = DURATION, tE = V(132.44);
+scn({ id: 's13', t0: V(116.02), t1: D, segs: [
+  SH(V(116.02), V(119.51), [V3(3.15, 1.5, -3.5), V3(1.9, 1.0, -1.6), 62], [V3(3.1, 1.48, -3.45), V3(1.9, 1.0, -1.6), 56], { kind: 'wide' }),
+  SH(V(119.51), V(122.19), [V3(3.05, 1.5, -3.45), V3(1.7, 1.0, -1.7), 54], [V3(3.0, 1.48, -3.4), V3(1.7, 1.0, -1.7), 48], { kind: 'med' }),
+  { t0: V(122.19), t1: V(125.39), kind: 'wide', keys: [K(V(122.19), V3(3.3, 1.55, 1.3), V3(1.6, 1.1, -2.0), 46), K(V(125.39), V3(2.5, 1.85, 3.2), V3(0.4, 1.2, -1.6), 54)], fx: [], dof: 0.0008, maxblur: 0.005 },
+  INS(V(125.39), V(128.43), [V3(3.0, 1.3, -1.4), V3(2.4, 0.95, -2.75), 28], [V3(2.95, 1.28, -1.45), V3(2.4, 0.95, -2.75), 27]),
+  { t0: V(128.43), t1: D, kind: 'ins', keys: [K(V(128.43), V3(3.0, 1.3, -1.45), V3(2.4, 0.98, -2.75), 28), K(tE, V3(2.85, 1.15, -1.85), V3(2.4, 0.97, -2.75), 24), K(D, V3(2.85, 1.15, -1.85), V3(2.4, 0.97, -2.75), 24)], fx: [], dof: 0.002, maxblur: 0.006 },
+], perform: (t) => choreo(t) }); }
+
+// ================= IMAN frame loop + QA =================
+const NTS = globalThis.NTS || []; for (const N of NTS) tagScene.add(N.sprite);
+function stage(t) { hideAll(); const S = sceneAt(t); if (S !== CUR_S) { CUR_S = S; if (S.setup) S.setup(); } const c = camera(t, S); const u = mood(t, S, c); return { S, c, u }; }
+let CUR_S = null;
+Object.assign(globalThis, { HTOP, segAt, sceneAt, cam, cls, MK, ext, TL, CHARS, CAST, NAMES, M, dof, THREE_: THREE, wpos, SCENES, DURATION, W, H, grade });
+window.DURATION = DURATION;
+window.frame = async (t) => {
+  const { S, c } = stage(t); S.perform(t, c); scene.updateMatrixWorld(true);
+  const done = t >= DURATION - 1e-6; const raw = Q.get('raw') === '1';
+  if (raw) renderer.render(scene, cam); else composer.render();
+  renderer.autoClear = false; for (const N of NTS) N.update(t, cam); if (!Q.get('tags') || Q.get('tags') !== '0') renderer.render(tagScene, cam); renderer.autoClear = true;
+  og.clearRect(0, 0, W, H); og.drawImage(renderer.domElement, 0, 0); caption(t); ending(t); fadeBlack(done ? 1 : 0);
+  return out.toDataURL('image/jpeg', 0.92);
+};
+window.pose = (t) => { const { S, c } = stage(t); S.perform(t, c); scene.updateMatrixWorld(true); cam.updateMatrixWorld(true); return S.id; };
+const RCQ = new THREE.Raycaster(), DIRS = [V3(1, 0, 0), V3(-1, 0, 0), V3(0, 1, 0), V3(0, -1, 0), V3(0, 0, 1), V3(0, 0, -1)];
+let OBS = null;
+function obstacles() { if (OBS) return OBS; const skip = new Set(); for (const C of CAST) { C.root.traverse((o) => skip.add(o)); skip.add(C.blob); } OBS = []; scene.traverse((o) => { if (o.isMesh && !o.isSkinnedMesh && !o.isSprite && !skip.has(o) && !(o.material && (o.material.side === THREE.BackSide || o.material.transparent && o.material.opacity < 0.95)) && !(o.geometry && o.geometry.type === 'PlaneGeometry' && (o.geometry.parameters.width > 40 || o.geometry.parameters.height > 40)) && !(o.geometry && o.geometry.type === 'CircleGeometry')) OBS.push(o); }); return OBS; }
+const visQ = (o) => { for (let p = o; p; p = p.parent) if (p.visible === false) return false; return true; };
+// qaScan: kamera di dalam geometri / dekat permukaan, kamera di kepala, tokoh menembus benda (jalur pinggul), kepala/tangan terpotong tepi bingkai
+window.qaScan = (t0, t1, step = 0.25) => { const obs = obstacles(), res = [], prev = {}, hit = (o, d, far) => { RCQ.set(o, d); RCQ.far = far; for (const h of RCQ.intersectObjects(obs, false)) if (visQ(h.object)) return h; return null; };
+  for (let t = t0; t <= t1 + 1e-6; t += step) { const id = window.pose(t), p = cam.position.clone(); let inside = 0, near = 9;
+    for (const d of DIRS) { const h = hit(p, d, 8); if (h) { near = Math.min(near, h.distance); if (h.face && h.face.normal.clone().transformDirection(h.object.matrixWorld).dot(d) > 0.05) inside++; } }
+    if (inside >= 4) res.push({ t: +t.toFixed(2), id, kind: 'cam-inside', n: inside }); else if (near < 0.1) res.push({ t: +t.toFixed(2), id, kind: 'cam-touching', d: +near.toFixed(2) });
+    const seen = new Set();
+    for (const C of CAST) { if (!C.root.visible) continue; const k = C.name, hd = headOf(C), dd = hd.distanceTo(p); seen.add(k); if (dd < 0.38) res.push({ t: +t.toFixed(2), id, kind: 'cam-in-head', who: k, d: +dd.toFixed(2) });
+      const q = wpos(C, 'Hip'), a = prev[k]; if (a && a.distanceTo(q) > 0.004 && a.distanceTo(q) < 1.2) { const d = q.clone().sub(a), L = d.length(), h = hit(a, d.normalize(), L + 0.15); if (h) res.push({ t: +t.toFixed(2), id, kind: 'walk-through', who: k, obj: h.object.name || h.object.parent?.name || '?' }); } prev[k] = q;
+      const sg = segAt(sceneAt(t), t); const full = sg.kind === 'wide' || sg.kind === 'med', chk = full || sg.subj === NAME_OF.get(C); if (!chk || sg.kind === 'tilt') continue;
+      const pr = (v) => v.clone().project(cam), hc = pr(hd), tp = pr(hd.clone().add(V3(0, HTOP.get(C) * 1.0, 0)));
+      if (hc.z < 1 && Math.abs(hc.x) < 0.98 && hc.y < 0.98 && hc.y > -0.98 && (tp.y > 1.0 || Math.abs(tp.x) > 1.0)) res.push({ t: +t.toFixed(2), id, kind: 'head-cropped', who: k });
+      if (full && hc.z < 1 && Math.abs(hc.x) < 1 && Math.abs(hc.y) < 1) for (const P of ['L_Palm', 'R_Palm']) { const pp = pr(wpos(C, P)); if (pp.z < 1 && (Math.abs(pp.x) > 0.985 && Math.abs(pp.x) < 1.12 || Math.abs(pp.y) > 0.985 && Math.abs(pp.y) < 1.12)) res.push({ t: +t.toFixed(2), id, kind: 'hand-cropped', who: k, hand: P }); } }
+    const vis = CAST.filter((C) => C.root.visible); for (let i = 0; i < vis.length; i++) for (let j = i + 1; j < vis.length; j++) { const d = wpos(vis[i], 'Hip').setY(0).distanceTo(wpos(vis[j], 'Hip').setY(0)); if (d < 0.42) res.push({ t: +t.toFixed(2), id, kind: 'char-overlap', who: vis[i].name + '/' + vis[j].name, d: +d.toFixed(2) }); }
+    for (const k of Object.keys(prev)) if (!seen.has(k)) prev[k] = null; }
+  return res; };
+// footqa: tinggi telapak terendah di atas lantai + kecepatan geser kaki tumpu (tanpa render)
+window.footqa = (t0, t1, step = 1 / 12) => { const rows = [], prev = {}; for (let t = t0; t <= t1 + 1e-6; t += step) { const id = window.pose(t);
+  for (const C of CAST) { const k = C.name; if (!C.root.visible) { prev[k] = null; continue; } const L = wpos(C, 'L_Sole'), R = wpos(C, 'R_Sole'), low = soleLow(C), rp = C.root.position.clone(), dl = L.y - low, dr = R.y - low, pv = prev[k]; let sl = 0, sp = 0;
+    if (pv && pv.id === id) { sp = Math.hypot(rp.x - pv.rp.x, rp.z - pv.rp.z) / step; const lowerL = dl <= dr, q = lowerL ? L : R, o = lowerL ? pv.L : pv.R, d = lowerL ? dl : dr; if (d < 0.025 && o.d < 0.025 && (lowerL === (pv.L.d <= pv.R.d))) sl = Math.hypot(q.x - o.x, q.z - o.z) / step; }
+    rows.push({ t: +t.toFixed(3), id, n: k, low: +low.toFixed(4), sock: +Math.min(L.y, R.y).toFixed(4), sp: +sp.toFixed(3), sl: +sl.toFixed(3) }); prev[k] = { id, rp, L: { x: L.x, z: L.z, d: dl }, R: { x: R.x, z: R.z, d: dr } }; } } return rows; };
+window.frame(+(Q.get('t') || 0)).then(() => { document.body.appendChild(out); renderer.domElement.style.display = 'none'; window.DONE = true; });
+</script></body></html>

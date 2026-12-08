@@ -1,0 +1,14 @@
+<!doctype html><html><body style="margin:0;background:#cfcac6">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const Q=new URLSearchParams(location.search), files=await (await fetch('ENV_list.json')).json(), yaw=+(Q.get('yaw')||0);
+const C=5, S=300, R=Math.ceil(files.length/C);
+const out=document.createElement('canvas'); out.width=C*S; out.height=R*S; const g=out.getContext('2d'); g.fillStyle='#cfcac6'; g.fillRect(0,0,out.width,out.height); g.font='bold 15px sans-serif';
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setSize(S,S); r.outputColorSpace=THREE.SRGBColorSpace;
+for (let i=0;i<files.length;i++){ const s=new THREE.Scene(); s.background=new THREE.Color('#d9d4cf'); s.add(new THREE.HemisphereLight('#fff','#777',2.2)); const d=new THREE.DirectionalLight('#fff',1.6); d.position.set(1,2,3); s.add(d);
+  const m=(await new GLTFLoader().loadAsync('ENV/'+files[i])).scene; m.rotation.y=yaw; s.add(m); const b=new THREE.Box3().setFromObject(m), sz=b.getSize(new THREE.Vector3()), c=b.getCenter(new THREE.Vector3());
+  const D=Math.max(sz.x,sz.y,sz.z)*1.6; const cam=new THREE.PerspectiveCamera(35,1,0.01,100); cam.position.set(c.x+D*0.55,c.y+D*0.4,c.z+D); cam.lookAt(c); r.render(s,cam);
+  g.drawImage(r.domElement,(i%C)*S,Math.floor(i/C)*S); g.fillStyle='#000'; g.fillText(files[i].replace('.glb',''),(i%C)*S+6,Math.floor(i/C)*S+18); }
+window.OUT=out.toDataURL('image/jpeg',.85); window.DONE=true;
+</script></body></html>
