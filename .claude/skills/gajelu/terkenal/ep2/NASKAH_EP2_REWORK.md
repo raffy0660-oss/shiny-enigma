@@ -1,7 +1,7 @@
 # EP 2 (REWORK) — "Viral Banget… Tapi Cuma Mimpi"
 
 Sumber konsep: `KONSEP_REWORK_EP2_EP3.txt` (docx asli di folder yang sama).
-Status: **DRAFT v2** (8 Des 2026, setelah arahan Irav: hook dibuka dengan video Ucup 10 juta; Ep2 TIDAK menyebut mimpi; Tuan Buas dan Om Wili memakai model 3D buatan Irav; cerita lama dihapus).
+Status: **DRAFT v5** (8 Des 2026, setelah arahan Irav: hook dibuka dengan video Ucup 10 juta; Ep2 TIDAK menyebut mimpi; Tuan Buas dan Koh Wilim memakai model 3D buatan Irav; cerita lama dihapus; Tuan Buas menawarkan 5 miliar; Koh Wilim dengan 1000 kg gorengan; Ep2 bergaya dokumentasi Ucup).
 
 Suara: SATRIA (narator, "gw"), satu suara untuk semua baris. Tag `[..]` = arahan ekspresi (tidak dibaca keras). Baris miring dalam kurung = catatan produser (tidak dibaca).
 Gaya: kalimat pendek 5–9 kata, humor kering, narator ±80% kata (`.claude/youtube/voice.md`).
@@ -12,9 +12,9 @@ Durasi: lihat bagian Naskah VO.
 - Kenyataan (mimpi) baru terbongkar di awal Ep3, saat ibu menyiram Satria dengan ember biru yang sama.
 - Ep2 ditutup dengan suara "byur" lalu layar hitam, BERSAMBUNG.
 
-## Naskah VO (format baru: narasi + dialog, ±69% narasi)
+## Naskah VO (format narasi + dialog, ±69% narasi)
 Format seperti `docs/NASKAH_FINAL_v2_DIALOG.md`: `SATRIA (N)` = narasi (voice-over, mulut Satria tidak bergerak). Pembicara lain = dialog langsung dengan lip-sync dan kamera fokus ke yang bicara. Caption narasi putih, dialog berwarna pakaian pembicara.
-Kata: narasi 157, dialog 69. VO murni ±68 detik; dengan jeda dan napas visual ±85–95 detik.
+Kata: narasi 176, dialog 80. VO murni ±78 detik; dengan jeda dan napas visual ±90–100 detik.
 
 SATRIA (N): [amazed] Video Ucup jatuh kemarin: sepuluh juta penonton.
 SATRIA (N): [flat] HP gw sampai panas.
@@ -26,13 +26,17 @@ UCUP: [cool] Aku siap, Kak. Aduh!
 SATRIA (N): [deadpan] Nabrak pintu.
 *(jeda beat)*
 SATRIA (N): [shocked] Siangnya terdengar suara baling-baling. Helikopter mendarat di lapangan kampung.
-SATRIA (N): [flat] Turun Tuan Buas.
-TUAN BUAS: [booming] Di mana Ucup? Gue terbang jauh-jauh buat Ucup!
-SATRIA (N): [sarcastic] Lima menit kemudian, Om Wili nyusul naik gerobak.
-OM WILI: [friendly] Mana Ucup, Nak? Om udah siapin nasi buat kolaborasi.
-SATRIA (N): [sarcastic] Dua-duanya nyari Ucup. Bukan gw. Mereka rebutan kayak rebutan pemain bola.
+SATRIA (N): [flat] Turun Tuan Buas. Dia nyariin Ucup.
+TUAN BUAS: [booming] Mana Ucup? Gue terbang jauh-jauh cuma buat dia!
+UCUP: [startled] Aku, Tuan?
+TUAN BUAS: [booming] Kolaborasi sama gue. Gue kasih lima miliar. Tunai.
+SATRIA (N): [shocked] Lima miliar. Gw sampai lupa napas.
+SATRIA (N): [flat] Pas dia ngomong gitu, ada bau menyengat dari warung sebelah.
+SATRIA (N): [deadpan] Ternyata Koh Wilim lagi masak gorengan. Seribu kilo.
+KOH WILIM: [loud] Ucup! Kolaborasi sama koh! Seribu kilo gorengan, semuanya buat kamu!
+SATRIA (N): [sarcastic] Dua-duanya nyari Ucup. Bukan gw. Ucup langsung direbutin kayak pemain bola.
 SATRIA (N): [deadpan] Ucup bilang dia mau mikir dulu. Lagi sarapan gorengan.
-UCUP: [mouth full] Bentar ya, Om. Aku lagi makan.
+UCUP: [mouth full] Bentar ya, Koh. Aku lagi makan.
 *(jeda beat)*
 SATRIA (N): [amazed] Seluruh kampung ikut heboh. Bu Wati bikin gorengan edisi ember. Budi jual ember seratus ribu.
 BUDI: [smug] Ember seratus ribu! Limited edition, bekas Ucup!
@@ -58,9 +62,10 @@ SATRIA (N): [startled] Terus... byur.
 | S1 | 1–2 | HOOK: kamar Satria, kamera bergerak dari awal, HP di tangan Satria menampilkan video Ucup jatuh + angka 10.000.000, HP bergetar/panas. Ucup di sudut frame memegang HP, merekam. | Aturan hook Ep1: kamera tidak diam, wajah terbaca >=25%, cahaya HP menyatu. Ucup merekam = petunjuk Ep3. |
 | S2 | 3–4 | Jalan ke warung Bu Wati; orang-orang menyapa ke arah Ucup yang membawa ember | Warung + etalase. |
 | S3 | 5 | Ucup kacamata hitam di dalam rumah, menabrak pintu | Lelucon fisik, satu take. |
-| S4 | 6 | Suara baling-baling, helikopter mendarat di lapangan kampung, warga berlari melihat | Helikopter + lapangan kampung. |
-| S5 | 7 | Tuan Buas turun dari helikopter, bertanya mencari Ucup (lip-sync dialog, kamera fokus ke dia) | Model Tuan Buas dari Irav. |
-| S6 | 8 | Om Wili datang naik gerobak, keduanya rebutan Ucup, menarik kiri-kanan | Model Om Wili dari Irav + gerobak. |
+| S4 | 6 | Suara baling-baling, helikopter mendarat di lapangan kampung, warga berlari melihat | Helikopter + lapangan. Tampil sebagai rekaman HP Ucup (REC). |
+| S5 | 7 | Tuan Buas turun, mencari Ucup, menawarkan kolaborasi + 5 miliar (koper/tumpukan uang, papan "Rp5.000.000.000") | Model Tuan Buas dari Irav. Lip-sync, kamera fokus ke dia lalu ke Ucup. |
+| S6 | 8 | Saat Tuan Buas bicara, asap tebal dan bau menyengat dari warung sebelah (efek asap kuning, warga menutup hidung); Koh Wilim di depan wajan raksasa dengan gunungan gorengan 1000 kg, menawarkan kolaborasi | Model Koh Wilim dari Irav, wajan raksasa, gunungan gorengan, asap. |
+| S6b | 8 | Ucup direbutin: ditarik kiri (Tuan Buas) dan kanan (Koh Wilim), kacamata hitam miring, tetap pegang HP | Slapstick, tanpa dialog tambahan. |
 | S7 | 9 | Ucup makan gorengan sambil "mikir" | Close-up komedi. |
 | S8 | 10 | Kampung heboh: etalase "gorengan edisi ember", stan ember Budi Rp100.000 antre | Aset warung + stan. |
 | S9 | 11 | Mawar (kamera sisi kiri), Reyhan pose tiga jam (tiga frame lompat waktu) | Model sudah ada. |
@@ -71,6 +76,13 @@ SATRIA (N): [startled] Terus... byur.
 | S14 | 17 | BYUR: guyuran air ember biru ke arah kamera, hitam | Overlay greenscreen BYUR. |
 | S15 | — | BERSAMBUNG | `terkenal/remotion/Bersambung.tsx`. |
 
+## Gaya dokumentasi Ucup (petunjuk untuk Ep3)
+Irav: di Ep2 buat seolah-olah **Ucup mendokumentasikan**, supaya di Ep3 reveal channel YouTube-nya terasa masuk akal.
+- Ucup selalu terlihat memegang HP di sudut frame (S1, S4, S5, S6b, S9, S10), tanpa dijelaskan di VO dan tanpa kata "channel".
+- Beberapa shot bergaya rekaman HP Ucup: titik REC merah berkedip, timecode kecil, bingkai viewfinder, sedikit goyang tangan, tinggi mata Ucup (rendah). Dipakai terutama di S4, S5, S6, S9. Sisanya tetap kamera sinematik normal supaya tidak melelahkan.
+- Tidak ada layar akun YouTube, nama channel, atau angka subscriber di Ep2.
+- **Ep3 frame akhir:** Satria bingung karena video itu ada di akun YouTube Ucup. Aset yang perlu dibuat nanti: layar HP/laptop dengan halaman channel Ucup. Yang masih perlu diputuskan: "video itu" = video apa tepatnya (lihat pertanyaan no. 6).
+
 ## Kontinuitas
 - Ember biru muncul di S1 (HP), S2, S8, S10, dan S14. Satu model yang sama dengan Ep1 dan Ep3.
 - Satria "gw", Ucup memanggil "Kak". Dialog teman tetap lewat narasi satu suara.
@@ -79,12 +91,14 @@ SATRIA (N): [startled] Terus... byur.
 
 ## Daftar aset
 Sudah ada: kamar Satria + cahaya HP, ember biru + kabel, klip HP, rig karakter, kamera hook, overlay BYUR dan BERSAMBUNG.
-Dari Irav (belum diterima): **model 3D Tuan Buas dan Om Wili** (glb/7z). Perlu: rig/pose sederhana, skala sama dengan karakter kampung, dimasukkan lewat pipeline aset.
+Dari Irav (belum diterima): **model 3D Tuan Buas dan Koh Wilim** (glb/7z). Perlu: rig/pose sederhana, skala sama dengan karakter kampung, dimasukkan lewat pipeline aset.
 Perlu dibuat:
 1. Warung Bu Wati + etalase "gorengan edisi ember".
 2. Stan ember Budi + papan harga Rp100.000 + antrean.
 3. Kacamata hitam Ucup + pintu.
-4. Helikopter (mendarat, baling-baling berputar) dan gerobak Om Wili. Lapangan kampung.
+4. Helikopter (mendarat, baling-baling berputar), lapangan kampung, koper/tumpukan uang 5 miliar.
+4b. Warung Koh Wilim (sebelah warung Bu Wati), wajan raksasa, gunungan gorengan 1000 kg, efek asap/bau menyengat.
+4c. Efek tampilan HP Ucup: titik REC merah, timecode, bingkai viewfinder (lihat "Gaya dokumentasi Ucup").
 5. Tiga bodyguard (pinjam model, ubah pakaian) + ember cadangan.
 6. Layar HP: layar video 10.000.000 (hook). Tidak perlu UI notifikasi kolab lagi.
 7. Papan rencana Satria (ikon kolab, studio, piala emas).
@@ -94,7 +108,8 @@ Perlu dibuat:
 2. Sengatan listrik Ucup: cukup di luar layar dan disebut ibu di Ep3? Atau mau ada satu kalimat ringan Ucup di Ep2?
 3. Judul tampilan: "Viral Banget… Tapi Cuma Mimpi" memberi bocoran di judul. Karena Ep2 tidak menyebut mimpi, mungkin judul diganti (mis. "Viral Banget") dan "Cuma Mimpi" disimpan untuk Ep3.
 4. Mau Ep2 sekitar 80 detik (rapat), atau ditambah ±30 detik eskalasi?
-5. Kapan model Tuan Buas dan Om Wili bisa dikirim?
+5. Kapan model Tuan Buas dan Koh Wilim bisa dikirim?
+6. Frame akhir Ep3, "video itu" = video apa? Pilihan: (a) rekaman Ucup tentang Satria yang tidur dan mengigau soal jadi manajer (menjelaskan kenapa Ep2 berupa mimpi, dan lucu), (b) video Ucup jatuh ke ember, (c) video lain. Saran saya (a), tapi kamu yang putuskan.
 
 ## Langkah setelah disetujui
 1. Terima model 3D, rekam atau setujui VO (kuota ElevenLabs habis di sesi lalu).
