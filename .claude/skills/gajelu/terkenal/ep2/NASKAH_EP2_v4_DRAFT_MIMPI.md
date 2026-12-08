@@ -33,9 +33,8 @@ Ucup = ADIK Satria ("Kak"), jadi "ibunya Ucup" = ibu Satria.
 25. SATRIA (N): [confused, softly] Kok... langitnya...
 26. *(PAYOFF visual: langit oranye berubah jadi biru tua dalam 1-2 detik; hujan deras turun tiba-tiba; confetti berubah jadi tetes air; semua orang, helikopter, dan suara tepuk tangan meredup/larut)*
 27. SATRIA (N): [startled] Hujan?! Kok deras banget?! Kok... dingin?!
-28. *(SFX: BYUR! layar putih, napas kaget)*
-29. SATRIA (N): [startled] Gw buka mata. Atap kamar. Baju gw basah. Di depan gw, ibu gw. Megang ember. Biru.
-    *(Bersambung)*
+28. *(SFX: BYUR! layar putih, napas kaget)*   <- baris terakhir yang diucapkan/bunyi
+    *(Visual tanpa narasi: Satria membuka mata, basah kuyup, atap kamar; ibu berdiri memegang ember biru. Tahan 1-2 detik. BERSAMBUNG.)*
 
 ## Arahan visual PAYOFF (langit oranye -> biru tua + hujan deras)
 - Sebelum payoff: grade hangat (golden hour oranye, cahaya tegas dari kanan) selama seluruh mimpi, supaya perubahan terasa mengejutkan.
