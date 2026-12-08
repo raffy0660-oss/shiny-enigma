@@ -4,6 +4,7 @@ Ringkasan semua yang dikerjakan dan yang berikutnya. Dibuat supaya bisa dilanjut
 
 ## Link cepat (satu halaman ini cukup)
 - [Ep2 "Viral Tapi Salah": folder proyek + naskah Word](.claude/skills/gajelu/terkenal/ep2/)
+- [REWORK Ep2 & Ep3: bahan serah-terima lengkap (Word + md)](.claude/skills/gajelu/terkenal/REWORK_EP2_EP3.md)
 - [Ep2: README (langkah berikutnya + daftar aset)](.claude/skills/gajelu/terkenal/ep2/README.md)
 - [Ep1: pelajaran lengkap (aturan Irav, teknik, kegagalan)](.claude/skills/gajelu/docs/PELAJARAN_TERKENAL_EP1.md)
 - [Naskah final 3 episode](.claude/skills/gajelu/docs/NASKAH_FINAL_SATRIA_TERKENAL.md)
