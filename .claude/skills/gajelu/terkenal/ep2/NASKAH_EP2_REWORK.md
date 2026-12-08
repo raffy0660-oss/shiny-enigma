@@ -39,7 +39,7 @@ SATRIA (N): [sarcastic] Dua-duanya nyari Ucup. Bukan gw. Ucup langsung direbutin
 SATRIA (N): [deadpan] Ucup bilang dia mau mikir dulu. Lagi sarapan gorengan.
 UCUP: [mouth full] Bentar ya, Koh. Aku lagi makan.
 *(jeda beat)*
-SATRIA (N): [flat] Gw masuk warung. Pintunya nggak bisa kebuka lebar. Ada yang ngganjel.
+SATRIA (N): [flat] Gw balik masuk ke warung Bu Wati. Pintunya nggak bisa kebuka lebar. Ada yang ngganjel.
 SATRIA (N): [shocked] Ternyata Diamond Play Button. Punya Tuan Buas. Dipakai buat ganjel pintu.
 TUAN BUAS: [casual] Oh, itu? Pintunya suka nutup sendiri.
 SATRIA (N): [flat] Impian gw dipakai buat ganjel pintu. Dan pemiliknya santai banget. Gw bahkan nggak bisa marah.
