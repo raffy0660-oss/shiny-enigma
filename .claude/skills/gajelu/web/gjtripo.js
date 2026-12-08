@@ -46,7 +46,7 @@ function signMesh(sg) {
 async function src(name, dir = 'tripo_env') {
   const key = dir + '/' + name; if (cache[key]) return cache[key];
   return (cache[key] = (async () => {
-    const sc = (await L.loadAsync(`${dir}/${name}.glb`)).scene; sc.updateMatrixWorld(true);
+    let sc; try { sc = (await L.loadAsync(`${dir}/${name}.glb`)).scene; } catch (e) { console.warn('aset hilang (dilewati): ' + name); sc = new THREE.Group(); sc.add(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ visible: false }))); } sc.updateMatrixWorld(true);
     sc.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach((m) => soften(m)); } });
     const b = new THREE.Box3().setFromObject(sc), size = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
     const wrap = new THREE.Group(); sc.position.set(-c.x, -b.min.y, -c.z); wrap.add(sc);

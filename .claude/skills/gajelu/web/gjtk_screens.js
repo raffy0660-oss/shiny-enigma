@@ -91,7 +91,7 @@ export function drawTerasFallback(g, W, H, t) {
   const cols = ['#e5a56c', '#d9503f', '#6fa7ae', '#e8d49a', '#c97a8f', '#8d9bd0']; cols.forEach((c, i) => { const x = W * (0.2 + i * 0.12), y = H * 0.66 + (i % 2) * 14, s = 38 + (i === 0 ? 8 : 0); g.fillStyle = c; g.fillRect(x - s / 2, y, s, s * 1.1); g.fillStyle = '#ecbf96'; g.fillRect(x - s * 0.45, y - s * 0.8, s * 0.9, s * 0.8); });
 }
 // ---------------------------------------------------------------------------------- pemutar urutan gambar
-export const CLIP_DEFAULT = { kotak: { dir: 'terkenal/clips/kotak/', n: 98, fps: 24, audio: 'terkenal/clips/kotak.wav' }, joget: { dir: 'terkenal/clips/joget/', n: 96, fps: 24, audio: 'terkenal/clips/joget.wav' }, kucing: { dir: 'terkenal/clips/kucing/', n: 96, fps: 24, audio: 'terkenal/clips/kucing.wav' } };
+export const CLIP_DEFAULT = { kotak: { dir: 'terkenal/clips/kotak/', n: 98, fps: 24, audio: 'terkenal/clips/kotak.wav' }, joget: { dir: 'terkenal/clips/joget/', n: 96, fps: 24, audio: 'terkenal/clips/joget.wav' }, kucing: { dir: 'terkenal/clips/kucing/', n: 96, fps: 24, audio: 'terkenal/clips/kucing.wav' }, ucup: { dir: 'terkenal/clips/ucup/', n: 96, fps: 24, audio: null } };
 const _clips = {};
 export function setClipSource(name, spec) { _clips[name] = { ...(CLIP_DEFAULT[name] || {}), ...spec, imgs: null, p: null }; return _clips[name]; }   // slot swappable (ganti klip tanpa ubah kode)
 export async function loadClip(name) {
@@ -116,6 +116,7 @@ const iconShare = (g, x, y, s) => { g.fillStyle = '#fff'; g.beginPath(); g.moveT
 
 // ---------------------------------------------------------------------------------- identitas per video (pp, akun, caption, musik) - buatan sendiri, tanpa logo/akun nyata, tanpa angka
 export const VIDEO_META = {
+  ucup:   { acc: '@ucup.official', cap: 'Ucup jatuh ke ember', mus: 'suara asli - ucup.official', av: ['ember', '#3b86d8', '#f0b08c'], views: true },
   kotak:  { acc: '@kotak.kuning', cap: 'si kotak lari', mus: 'suara asli - kotak.kuning', av: ['kotak', '#f2c14e', '#3b3b55'] },
   joget:  { acc: '@bunga.joget', cap: 'goyang sore', mus: 'musik joget ceria', av: ['bunga', '#ff9ccf', '#ffd54a'] },
   kucing: { acc: '@kucingmotor', cap: 'ngebut dikit', mus: 'suara asli - kucingmotor', av: ['kucing', '#f0a050', '#2a2230'] },
@@ -129,6 +130,7 @@ export const VIDEO_META = {
 function drawAvatar(g, x, y, r, kind, c1, c2) {
   g.save(); g.translate(x, y); g.beginPath(); g.arc(0, 0, r, 0, TAU); g.clip(); g.fillStyle = c2; g.fillRect(-r, -r, 2 * r, 2 * r); g.fillStyle = c1; g.strokeStyle = c1;
   if (kind === 'kotak') { rr(g, -r * 0.62, -r * 0.62, r * 1.24, r * 1.24, r * 0.2); g.fill(); g.fillStyle = c2; g.fillRect(-r * 0.3, -r * 0.18, r * 0.16, r * 0.3); g.fillRect(r * 0.14, -r * 0.18, r * 0.16, r * 0.3); }
+  else if (kind === 'ember') { g.beginPath(); g.moveTo(-r * 0.5, -r * 0.45); g.lineTo(r * 0.5, -r * 0.45); g.lineTo(r * 0.38, r * 0.55); g.lineTo(-r * 0.38, r * 0.55); g.closePath(); g.fill(); g.strokeStyle = c2; g.lineWidth = r * 0.12; g.beginPath(); g.arc(0, -r * 0.45, r * 0.5, Math.PI, 0); g.stroke(); }
   else if (kind === 'bunga') { for (let i = 0; i < 5; i++) { const a = i * TAU / 5; g.beginPath(); g.arc(Math.cos(a) * r * 0.42, Math.sin(a) * r * 0.42, r * 0.3, 0, TAU); g.fill(); } g.fillStyle = c2; g.beginPath(); g.arc(0, 0, r * 0.26, 0, TAU); g.fill(); }
   else if (kind === 'kucing') { g.beginPath(); g.arc(0, r * 0.1, r * 0.62, 0, TAU); g.fill(); for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * r * 0.62, -r * 0.1); g.lineTo(s * r * 0.55, -r * 0.8); g.lineTo(s * r * 0.15, -r * 0.46); g.closePath(); g.fill(); } g.fillStyle = c2; for (const s of [-1, 1]) { g.beginPath(); g.arc(s * r * 0.25, 0, r * 0.08, 0, TAU); g.fill(); } g.beginPath(); g.arc(0, r * 0.22, r * 0.07, 0, TAU); g.fill(); g.lineWidth = 1.6; g.strokeStyle = c2; for (const s of [-1, 1]) for (const d of [-0.1, 0.1]) { g.beginPath(); g.moveTo(s * r * 0.2, r * 0.3 + d * r); g.lineTo(s * r * 0.62, r * 0.3 + d * r * 2.2); g.stroke(); } }
   else if (kind === 'bintang') { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? r * 0.3 : r * 0.7; g.lineTo(Math.cos(a) * rad, Math.sin(a) * rad); } g.closePath(); g.fill(); }
@@ -143,6 +145,8 @@ function drawVideoMeta(g, W, H, name) {
   const M = VIDEO_META[name]; if (!M) return; const sc = W / 540; g.save(); g.scale(sc, sc); const rx = 484;
   drawAvatar(g, rx, 520, 31, M.av[0], M.av[1], M.av[2]); g.fillStyle = '#ff3b6b'; g.beginPath(); g.arc(rx, 556, 11, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.fillRect(rx - 5, 555, 10, 2.4); g.fillRect(rx - 1.2, 551, 2.4, 10);
   g.fillStyle = '#222'; g.beginPath(); g.arc(rx, 894, 26, 0, TAU); g.fill(); g.fillStyle = M.av[1]; g.beginPath(); g.arc(rx, 894, 11, 0, TAU); g.fill(); g.fillStyle = '#111'; g.beginPath(); g.arc(rx, 894, 3, 0, TAU); g.fill();
+  if (M.views && globalThis.UCUP_VIEWS) { const v = globalThis.UCUP_VIEWS(globalThis.__feedT || 0), txt = Math.floor(v.n).toLocaleString('id-ID'), k = v.k || 0; g.save(); g.translate(22, 700); const pw = 330, ph = 56; g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 10; g.fillStyle = `rgba(10,10,14,${0.62 + 0.2 * k})`; rr(g, 0, 0, pw, ph, 28); g.fill(); g.shadowBlur = 0; g.lineWidth = 3; g.strokeStyle = k > 0.01 ? `rgba(255,${Math.round(214 - 90 * k)},${Math.round(84 - 40 * k)},1)` : 'rgba(255,255,255,.55)'; g.stroke();
+    g.fillStyle = '#fff'; g.beginPath(); g.moveTo(24, 17); g.lineTo(24, 39); g.lineTo(44, 28); g.closePath(); g.fill(); g.font = font(32 * (1 + 0.12 * k), 700); g.textBaseline = 'middle'; g.fillStyle = k > 0.01 ? '#ffd45a' : '#fff'; g.fillText(txt, 56, 30); const tw = g.measureText(txt).width; g.font = font(22, 500); g.fillStyle = 'rgba(255,255,255,.8)'; g.fillText('x ditonton', 56 + tw + 8, 31); g.restore(); }
   g.textAlign = 'left'; g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 6; g.fillStyle = '#fff'; g.font = font(25, 700); g.fillText(M.acc, 22, 772); g.font = font(21, 500); g.fillText(M.cap, 22, 804); g.font = font(18, 500); g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText('♪ ' + M.mus, 22, 834); g.restore();
 }
 function drawVid(g, name, im, W, H) {
@@ -184,6 +188,7 @@ export function feedState(t, cfg = FEED_DEFAULT) {
   return { mode, lt, idx, prog, p: _ease(prog), clipT: Math.max(0, lt - starts2[Math.min(idx + (prog > 0 ? 0 : 0), starts2.length - 1)]), starts: starts2, C };
 }
 export function drawFeed(g, W, H, t, cfg = FEED_DEFAULT) {
+  globalThis.__feedT = t;
   const S = feedState(t, cfg), C = S.C, sc = W / 540; g.save();
   if (S.mode === 'home') { drawHomeScreen(g, W, H, t, { hover: ss(C.openAt - 0.35, C.openAt, S.lt) }); const z = ss(C.openAt - 0.18, C.openAt, S.lt); if (z > 0) { g.fillStyle = `rgba(10,10,14,${z})`; g.save(); const cx = W * 0.5, cy = H * 0.5; g.beginPath(); g.rect(cx - W * 0.1 - z * W, cy - W * 0.1 - z * H, W * 0.2 + 2 * z * W, W * 0.2 + 2 * z * H); g.fill(); g.restore(); } }
   else if (S.mode === 'splash') drawSplash(g, W, H, (S.lt - C.openAt) / C.splashLen);
