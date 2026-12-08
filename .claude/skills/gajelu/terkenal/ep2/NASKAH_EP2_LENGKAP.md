@@ -3,7 +3,7 @@ Versi: draft v7 (8 Des 2026). Rencana shot, aset, dan pertanyaan terbuka: `NASKA
 
 **Tokoh bersuara:** Satria (narator, "gw"), Bu Wati, Ucup, Tuan Buas, Koh Wilim, Adit.
 **Format:** `SATRIA (N)` = narasi (voice-over, mulut Satria tidak bergerak). Pembicara lain = dialog langsung dengan lip-sync, kamera fokus ke yang bicara. Tag `[..]` = arahan ekspresi (tidak dibaca keras). Baris miring dalam kurung = catatan produser.
-**Rasio:** narasi 186 kata, dialog 76 kata (71% narasi). VO murni ±79 detik; dengan jeda dan hujan tanpa VO ±90–100 detik.
+**Rasio:** narasi 222 kata, dialog 85 kata (72% narasi). VO murni ±93 detik; dengan jeda dan hujan tanpa VO ±90–100 detik.
 **Aturan:** Ep2 diceritakan seolah NYATA. Tidak ada kata "mimpi", "ketiduran", atau "bangun". Ucup selalu merekam, disampaikan lewat satu kalimat narasi Satria (bukan teks layar atau gaya rekaman HP di video).
 
 ---
@@ -40,9 +40,12 @@ SATRIA: [whispers] Dit, kira-kira gw kapan bisa dapet itu? Kan udah sepuluh juta
 ADIT: [deadpan] Sat, Play Button itu dapetnya dari subscriber. Bukan dari like.
 SATRIA (N): [flat] Gw diem. Gw ngitung ulang. Kayaknya ada yang salah.
 SATRIA (N): [excited] Tapi nggak masalah. Gw udah bisa bayangin Play Button gw sendiri. Buat ganjel pintu rumah.
-*(jeda beat. Langit cerah tiba-tiba gelap, hujan deras mendadak)*
-SATRIA (N): [confused] Terus langit mendadak gelap. Hujan. Deras banget.
-*(±6–8 detik TANPA VO: semua orang lari berteduh, Tuan Buas ke helikopter, Koh Wilim menyelamatkan gorengan, Adit menutupi kepala pakai buku catatan. Hanya Satria diam di tengah lapangan. Kamera zoom out lebar, lalu pelan-pelan zoom in ke wajah Satria yang bingung. Suara hujan makin keras.)*
+SATRIA (N): [determined] Gw langsung naik ke atas meja. Hari ini juga, gw harus nentuin Ucup kolaborasi sama siapa.
+SATRIA (N): [proud] Semua diem. Tuan Buas nunggu. Koh Wilim nunggu. Gw berdehem.
+SATRIA: [booming] Hadirin sekalian! Setelah pertimbangan panjang, Ucup akan berkolaborasi dengan...
+*(jeda setengah detik. Gemuruh. Langit yang cerah banget tiba-tiba berubah biru pekat)*
+SATRIA (N): [confused] Tapi sebelum pengumumannya selesai, langit yang tadi cerah banget tiba-tiba berubah biru pekat. Terus langsung hujan deras.
+*(±6–8 detik TANPA VO: semua orang lari berteduh, Tuan Buas ke helikopter, Koh Wilim menyelamatkan gorengan, Adit menutupi kepala pakai buku catatan. Hanya Satria yang masih berdiri di atas meja, diam di tengah hujan. Kamera zoom out lebar, lalu pelan-pelan zoom in ke wajah Satria yang bingung. Suara hujan makin keras.)*
 SATRIA: [confused] Kok... basah banget?
 *(layar menghitam, suara byur)*
 *(Bersambung)*
