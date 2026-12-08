@@ -2,43 +2,46 @@
 
 Arahan Irav: dibuka dengan "Video Ucup jatuh kemarin 10 juta penonton.."; ada PERTANYAAN yang menggerakkan cerita; ada PLOT TWIST; ada influencer besar (nama diplesetkan) yang mengincar Ucup; butuh banyak karakter baru (langganan Tripo hampir habis).
 
-## Inti cerita
-- Pertanyaan: "Kampung ini isinya tiga ratus orang. Sepuluh juta penonton itu dari mana?"
-- Influencer "Mister Bebek" (plesetan MrBeast; 50 juta pengikut) datang, memuja Ucup, menawar kontrak: jadi "wajah kanal". Syaratnya Ucup harus jatuh tiap minggu.
-- Twist 1: video 10 juta direkam dari ATAS (drone), bukan dari HP Satria. Satria menemukan drone nyangkut di pohon pisang dengan stiker Mister Bebek.
-- Twist 2: kabel yang bikin Ucup kesandung (Ep1) bukan milik mereka. Kru Mister Bebek sudah berhari-hari memasang jebakan "kecelakaan natural".
-- Akhir: Mister Bebek sudah di belakang Satria, Ucup sudah memegang pulpen. BERSAMBUNG.
-- Sambungan Ep3 (usul): drone ini = "kampung sebelah yang punya drone" di Ep3; lomba Pak RT bisa disponsori Mister Bebek.
+## Inti cerita (revisi: penonton = internet, tidak hadir di video)
+- Pertanyaan 1: siapa yang upload video Ucup? (viral di akun lain, bukan akun Satria)
+- Pertanyaan 2: dari mana dia dapat videonya? (HP Satria tidak pernah dikirim ke siapa pun)
+- Influencer "Mister Bebek" (plesetan MrBeast, 50 juta pengikut) datang, memuja Ucup, menawar kontrak jadi "wajah kanal". Syarat: Ucup jatuh tiap minggu.
+- Twist 1: video 10 juta direkam dari ATAS (drone). Drone nyangkut di pohon pisang, stiker Mister Bebek.
+- Twist 2: kabel yang bikin Ucup kesandung (Ep1) dipasang kru Mister Bebek: mereka berhari-hari memburu "kecelakaan natural".
+- Akhir: Mister Bebek di belakang Satria, Ucup sudah memegang pulpen. BERSAMBUNG.
+- Sambungan Ep3 (usul): drone = "kampung sebelah yang punya drone"; lomba Pak RT disponsori Mister Bebek.
 
-## Naskah draft (tag [..] tidak dibaca)
+## Naskah draft v2 (tag [..] tidak dibaca)
 1. [amazed] Video Ucup jatuh kemarin: sepuluh juta penonton.
-2. [flat] Gw sampai ngitung ulang nolnya. Tujuh. Tetep tujuh.
-3. [curious] Tapi ada yang janggal. Penduduk kampung ini tiga ratus orang. Dua ratus di antaranya ayam.
-4. [whispers] Jadi pertanyaannya: sepuluh juta orang itu... dari mana?
+2. [flat] Masalahnya, bukan di akun gw. Akun gw tetap: sebelas pengikut. Satu di antaranya bot.
+3. [whispers] Jadi pertanyaannya: siapa yang upload video Ucup?
    *(jeda beat)*
-5. [casual] Paginya kampung berubah. Warung Bu Wati jual gorengan edisi ember. Budi jual ember seratus ribu. Laku satu. Yang beli ibunya Ucup.
-6. [amused] Ucup pakai kacamata hitam. Di dalam rumah. Nabrak pintu.
-7. [flat] Jam sepuluh, ada mobil hitam masuk gang yang lebarnya cuma muat motor. Spionnya copot dua.
-8. [deadpan] Yang turun: Mister Bebek. Lima puluh juta pengikut. Jaket mengilap. Kacamata hitam, malam atau siang.
-9. [amused] Dia nyapa semua orang pakai nama. Kecuali gw. Gw dipanggil: mas yang pegang HP.
-10. [sarcastic] Dia peluk Ucup. Katanya: kamu bakat alam. Itu pertama kalinya ada yang bilang Ucup berbakat.
-11. [flat] Dia nawarin kontrak. Jadi wajah kanalnya. Tinggal di kota. Makan tiga kali sehari. Ucup nanya: ada gorengan? Cuma satu syaratnya: Ucup harus jatuh. Tiap minggu.
-12. [deadpan] Reyhan langsung daftar jadi manajer. Adit minta bagi hasil. Budi udah ngitung bagi hasilnya. Mawar minta Ucup difoto dari sisi kiri.
+4. [deadpan] Gw cek. Akun centang biru. Lima puluh juta pengikut. Namanya Mister Bebek.
+5. [confused] Tapi video itu cuma ada di HP gw. Nggak pernah gw kirim ke siapa-siapa. Dia dapet dari mana?
+   *(jeda beat)*
+6. [casual] Paginya kampung berubah. Warung Bu Wati jual gorengan edisi ember. Budi jual ember seratus ribu. Laku satu. Yang beli ibunya Ucup.
+7. [amused] Ucup pakai kacamata hitam. Di dalam rumah. Nabrak pintu.
+8. [flat] Jam sepuluh, mobil hitam masuk gang yang lebarnya cuma muat motor. Spionnya copot dua.
+9. [deadpan] Yang turun: Mister Bebek. Jaket mengilap. Kacamata hitam, malam atau siang.
+10. [amused] Dia nyapa semua orang pakai nama. Kecuali gw. Gw dipanggil: mas yang pegang HP.
+11. [sarcastic] Dia peluk Ucup. Katanya: kamu bakat alam. Pertama kalinya ada yang bilang Ucup berbakat.
+12. [flat] Dia nawarin kontrak. Jadi wajah kanalnya. Tinggal di kota. Makan tiga kali sehari. Ucup nanya: ada gorengan? Cuma satu syaratnya: Ucup harus jatuh. Tiap minggu.
+13. [deadpan] Reyhan daftar jadi manajer. Adit minta bagi hasil. Budi udah ngitung bagi hasilnya. Mawar minta Ucup difoto dari sisi kiri.
     *(jeda beat)*
-13. [serious] Tapi gw nggak tenang. Gw buka lagi video sepuluh juta itu. Gw tonton pelan-pelan.
-14. [curious] Ucup jatuh. Ember kena. Air muncrat. Bagus. Tapi...
-15. [whispers] Videonya dari atas.
-16. [confused] Video gw direkam dari HP di meja. Sejajar tanah. Video ini miring. Muter. Dari langit.
+14. [serious] Gw nggak tenang. Gw tonton lagi video sepuluh juta itu, pelan-pelan.
+15. [curious] Ucup jatuh. Ember kena. Air muncrat. Bagus. Tapi...
+16. [whispers] Videonya dari atas.
+17. [confused] Video gw dari HP di meja, sejajar tanah. Ini miring, muter. Dari langit.
     *(jeda beat panjang)*
-17. [flat] Gw lari ke teras. Ngecek langit. Nggak ada apa-apa. Terus gw denger bunyi bzzzt dari pohon pisang.
-18. [startled] Drone kecil. Nyangkut di daun. Lampunya merah. Masih ngerekam.
-19. [whispers, stunned] Di badannya ada stiker. Logo Mister Bebek.
-20. [serious] Gw lacak kabel yang bikin Ucup kesandung kemarin. Itu bukan kabel kami. Ujungnya ke pagar sebelah.
-21. [sad] Mereka udah di kampung ini berhari-hari. Nyari satu orang yang bakal jatuh.
-22. [whispers, firm] Sepuluh juta itu bukan yang nonton gw. Itu video dia. Ucup cuma bahan.
+18. [flat] Gw lari ke teras. Ada bunyi bzzzt dari pohon pisang.
+19. [startled] Drone kecil. Nyangkut di daun. Lampunya merah. Masih ngerekam.
+20. [whispers, stunned] Di badannya ada stiker. Logo Mister Bebek.
+21. [serious] Gw lacak kabel yang bikin Ucup kesandung kemarin. Bukan kabel kami. Ujungnya ke pagar sebelah.
+22. [sad] Mereka udah berhari-hari di sini. Nyari satu orang yang bakal jatuh.
+23. [whispers, firm] Sepuluh juta itu bukan nonton video gw. Itu video dia. Ucup cuma bahan.
     *(jeda beat panjang ±1 detik)*
-23. [startled] Gw balik badan. Mister Bebek berdiri di belakang gw. Senyum lebar. Pegang kontrak.
-24. [whispers] Dan Ucup udah megang pulpen.
+24. [startled] Gw balik badan. Mister Bebek berdiri di belakang gw. Senyum lebar. Pegang kontrak.
+25. [whispers] Dan Ucup udah megang pulpen.
     *(Bersambung)*
 
 ## Karakter baru untuk dibuat di Tripo (urut prioritas)
@@ -47,9 +50,8 @@ TIER 1: wajib Ep2
 2. Manajer influencer (Mbak Kontrak): rapi, memegang papan jalan/kontrak + pulpen.
 3. Kru kamera: kamera besar di bahu, headphone, rompi.
 4. Kru drone: kontroler drone, topi, rompi berlogo. (Jadi "tim drone kampung sebelah" di Ep3.)
-5. Penggemar kecil x2: anak-anak memakai topi ember.
-6. (Opsional) Reporter infotainment dengan mikrofon.
-Props Ep2: drone kecil, mobil hitam (SUV) sempit di gang, kontrak + pulpen, ember emas, ring light/tripod, stiker logo Mister Bebek.
+(Penggemar dan reporter DIHAPUS: penonton ada di internet, tidak perlu hadir di video.)
+Props Ep2: drone kecil, mobil hitam (SUV) sempit di gang, kontrak + pulpen, ember emas, ring light/tripod, stiker logo Mister Bebek, layar HP (akun centang biru + angka 10 juta).
 TIER 2: Ep3
 Pak RT, Pak Wowo, ayam x3 variasi, MC panggung, juri x3, kucing + motor mini (kanal Adit), panggung + banner lomba, kipas angin (hadiah).
 TIER 3: pengisi
