@@ -4,7 +4,8 @@ python3 build.py            -> render semua
 python3 build.py --preview N -> render shot N saja"""
 import json, subprocess, sys, os, re
 W, H, FPS = 1080, 1920, 30
-B = "/home/user/aiedit_dl/ex/Ai Editor/Raw Footage/"
+B = os.environ.get("RAW_DIR", "/home/user/aiedit_dl/ex/Ai Editor/Raw Footage/")   # folder footage mentah (dari Ai Editor.zip)
+if not B.endswith("/"): B += "/"
 CLIPS = {
  'c2': "AhaTik_caseyhurbis_7c4386dd-0626-4eae-ac94-01cbe3799f7d_.mp4",
  'c1': "AhaTik_bambulab_official_9f2404e4-f9e4-46b4-969a-ac98c223fde2_.mp4",
