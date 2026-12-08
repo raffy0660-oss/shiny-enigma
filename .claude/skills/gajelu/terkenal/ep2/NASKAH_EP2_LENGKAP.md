@@ -8,15 +8,18 @@ Versi: draft v7 (8 Des 2026). Rencana shot, aset, dan pertanyaan terbuka: `NASKA
 
 ---
 
+*(TEKS LAYAR, sudut kiri atas: ● REC 00:00:03 | kanan atas: ARSIP UCUP #047)*
 SATRIA (N): [amazed] Video Ucup jatuh kemarin: sepuluh juta penonton.
 SATRIA (N): [flat] HP gw sampai panas.
 SATRIA (N): [flat] Gw jalan ke warung. Semua orang nyapa. Tapi bukan nyapa gw.
 BU WATI: [excited] Mas Ucup! Mas Ember! Gorengannya gratis, Mas!
 SATRIA (N): [deadpan] Mereka nyapa Ucup. Atau lebih tepatnya, embernya.
 SATRIA (N): [amused] Ucup langsung berubah. Kacamata hitam. Di dalam rumah.
+*(TEKS LAYAR, bergaya rekaman HP Ucup: ● REC | ARSIP UCUP #051 | catatan kecil tulisan tangan: "kacamata, gagal")*
 UCUP: [cool] Aku siap, Kak. Aduh!
 SATRIA (N): [deadpan] Nabrak pintu.
 *(jeda beat)*
+*(TEKS LAYAR: ● REC | ARSIP UCUP #052 | "ada helikopter")*
 SATRIA (N): [shocked] Siangnya terdengar suara baling-baling. Helikopter mendarat di lapangan kampung.
 SATRIA (N): [flat] Turun Tuan Buas. Dia nyariin Ucup.
 TUAN BUAS: [booming] Mana Ucup? Gue terbang jauh-jauh cuma buat dia!
@@ -35,6 +38,7 @@ SATRIA (N): [shocked] Ternyata Diamond Play Button. Punya Tuan Buas. Dipakai bua
 TUAN BUAS: [casual] Oh, itu? Pintunya suka nutup sendiri.
 SATRIA (N): [flat] Impian gw dipakai buat ganjel pintu. Dan pemiliknya santai banget. Gw bahkan nggak bisa marah.
 SATRIA (N): [thoughtful] Gw bengong lama. Terus gw bisik ke Adit.
+*(TEKS LAYAR, Ucup merekam dari belakang: ● REC | ARSIP UCUP #058 | "Kak Satria bisik-bisik")*
 SATRIA: [whispers] Dit, kira-kira gw kapan bisa dapet itu? Kan udah sepuluh juta penonton.
 ADIT: [deadpan] Sat, Play Button itu dapetnya dari subscriber. Bukan dari like.
 SATRIA (N): [flat] Gw diem. Gw ngitung ulang. Kayaknya ada yang salah.

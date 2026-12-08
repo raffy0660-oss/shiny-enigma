@@ -17,15 +17,18 @@ Durasi: lihat bagian Naskah VO.
 Format seperti `docs/NASKAH_FINAL_v2_DIALOG.md`: `SATRIA (N)` = narasi (voice-over, mulut Satria tidak bergerak). Pembicara lain = dialog langsung dengan lip-sync dan kamera fokus ke yang bicara. Caption narasi putih, dialog berwarna pakaian pembicara.
 Kata: narasi 174, dialog 76. VO murni ±76 detik; dengan jeda, hujan tanpa VO, dan napas visual ±90–100 detik.
 
+*(TEKS LAYAR, sudut kiri atas: ● REC 00:00:03 | kanan atas: ARSIP UCUP #047)*
 SATRIA (N): [amazed] Video Ucup jatuh kemarin: sepuluh juta penonton.
 SATRIA (N): [flat] HP gw sampai panas.
 SATRIA (N): [flat] Gw jalan ke warung. Semua orang nyapa. Tapi bukan nyapa gw.
 BU WATI: [excited] Mas Ucup! Mas Ember! Gorengannya gratis, Mas!
 SATRIA (N): [deadpan] Mereka nyapa Ucup. Atau lebih tepatnya, embernya.
 SATRIA (N): [amused] Ucup langsung berubah. Kacamata hitam. Di dalam rumah.
+*(TEKS LAYAR, bergaya rekaman HP Ucup: ● REC | ARSIP UCUP #051 | catatan kecil tulisan tangan: "kacamata, gagal")*
 UCUP: [cool] Aku siap, Kak. Aduh!
 SATRIA (N): [deadpan] Nabrak pintu.
 *(jeda beat)*
+*(TEKS LAYAR: ● REC | ARSIP UCUP #052 | "ada helikopter")*
 SATRIA (N): [shocked] Siangnya terdengar suara baling-baling. Helikopter mendarat di lapangan kampung.
 SATRIA (N): [flat] Turun Tuan Buas. Dia nyariin Ucup.
 TUAN BUAS: [booming] Mana Ucup? Gue terbang jauh-jauh cuma buat dia!
@@ -44,6 +47,7 @@ SATRIA (N): [shocked] Ternyata Diamond Play Button. Punya Tuan Buas. Dipakai bua
 TUAN BUAS: [casual] Oh, itu? Pintunya suka nutup sendiri.
 SATRIA (N): [flat] Impian gw dipakai buat ganjel pintu. Dan pemiliknya santai banget. Gw bahkan nggak bisa marah.
 SATRIA (N): [thoughtful] Gw bengong lama. Terus gw bisik ke Adit.
+*(TEKS LAYAR, Ucup merekam dari belakang: ● REC | ARSIP UCUP #058 | "Kak Satria bisik-bisik")*
 SATRIA: [whispers] Dit, kira-kira gw kapan bisa dapet itu? Kan udah sepuluh juta penonton.
 ADIT: [deadpan] Sat, Play Button itu dapetnya dari subscriber. Bukan dari like.
 SATRIA (N): [flat] Gw diem. Gw ngitung ulang. Kayaknya ada yang salah.
@@ -83,6 +87,16 @@ Irav: di Ep2 buat seolah-olah **Ucup mendokumentasikan**, supaya di Ep3 reveal c
 - Beberapa shot bergaya rekaman HP Ucup: titik REC merah berkedip, timecode kecil, bingkai viewfinder, sedikit goyang tangan, tinggi mata Ucup (rendah). Dipakai terutama di S4, S5, S6, S9. Sisanya tetap kamera sinematik normal supaya tidak melelahkan.
 - Tidak ada layar akun YouTube, nama channel, atau angka subscriber di Ep2.
 - **Ep3 frame akhir:** Satria bingung karena video itu ada di akun YouTube Ucup. Aset yang perlu dibuat nanti: layar HP/laptop dengan halaman channel Ucup. Yang masih perlu diputuskan: "video itu" = video apa tepatnya (lihat pertanyaan no. 6).
+
+## Teks layar "Ucup mendokumentasikan"
+HUD bergaya rekaman HP Ucup (putih, kecil di sudut, tidak menutupi caption narasi/dialog):
+| Shot | Teks |
+|------|------|
+| S1 hook | ● REC 00:00:03 • ARSIP UCUP #047 |
+| S3 nabrak pintu | ● REC • ARSIP UCUP #051 • catatan tulisan tangan: "kacamata, gagal" |
+| S4 helikopter | ● REC • ARSIP UCUP #052 • "ada helikopter" |
+| S10 Satria bisik ke Adit | ● REC • ARSIP UCUP #058 • "Kak Satria bisik-bisik" |
+Aturan: nomor arsip naik tiap kemunculan; satu catatan tulisan tangan per shot; tidak ada kata YouTube/channel/subscriber; shot hujan (S13–S14b) tanpa HUD. Dibuat sebagai lapisan komposit (bukan 3D) supaya tidak mengubah scene lain. Tanda `TEKS LAYAR` sudah ada di `NASKAH_EP2_LENGKAP.md`.
 
 ## Kontinuitas
 - Ember biru muncul di S1 (HP), S2, S13 dan di suara BYUR akhir. Satu model yang sama dengan Ep1 dan Ep3.
