@@ -1,2 +1,16 @@
 node_modules
 __pycache__/
+# berkas berat / rekaman / model (sengaja tidak di git; lihat README Ep2): ada di Drive Irav atau dibuat ulang oleh skrip
+.claude/skills/gajelu/out/
+.claude/skills/gajelu/web/lo/
+.claude/skills/gajelu/web/tripo_env/
+.claude/skills/gajelu/web/assets/
+.claude/skills/gajelu/web/motions/
+.claude/skills/gajelu/web/ENV
+.claude/skills/gajelu/web/audio
+.claude/skills/gajelu/analisa_ref/
+.claude/skills/gajelu/audio2/
+.claude/skills/gajelu/audio3/vo_ep3.mp3
+.claude/skills/gajelu/web/audio3/vo_ep3.mp3
+.claude/skills/gajelu/terkenal/audio2/
+.claude/skills/gajelu/terkenal/bahan/*.mp3
