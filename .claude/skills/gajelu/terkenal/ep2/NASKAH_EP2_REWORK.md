@@ -5,9 +5,9 @@ Status: **DRAFT v1, menunggu persetujuan Irav sebelum VO direkam.**
 
 Suara: SATRIA (narator, "gw"), satu suara untuk semua baris. Tag `[..]` = arahan ekspresi (tidak dibaca keras). Baris miring dalam kurung = catatan produser (tidak dibaca).
 Gaya: kalimat pendek 5–9 kata, humor kering, narator ±80% kata (sesuai `.claude/youtube/voice.md`).
-Target durasi: ±110 detik (Ep1 160 detik; Ep2 sengaja lebih rapat karena eskalasi cepat).
+Durasi: VO murni ±55 detik (180 kata). Dengan jeda beat dan napas visual jadi ±80–90 detik. Ep1 160 detik, jadi Ep2 lebih pendek. Kalau Irav mau mendekati 2 menit, tambah baris eskalasi (lihat keputusan no. 6).
 
-## Naskah VO (17 baris, ±215 kata)
+## Naskah VO (17 baris, 180 kata)
 
 *(Pembuka nyambung dari Ep1: malam, kamar Satria, HP di tangan)*
 1. [tired] Malam itu gw upload video Ucup jatuh. Penontonnya nol. Gw ketiduran.
@@ -41,7 +41,7 @@ Target durasi: ±110 detik (Ep1 160 detik; Ep2 sengaja lebih rapat karena eskala
 
 *(Bersambung. Ep3 langsung mulai dari Satria terbangun disiram ibu pakai ember biru yang sama)*
 
-## Daftar shot (draf, durasi perkiraan dari kecepatan baca ±3,3 kata/detik + jeda)
+## Daftar shot (draf kasar. Kolom detik MASIH KELEBIHAN dan akan dihitung ulang dari VO yang direkam, bukan dipakai apa adanya)
 
 | # | VO | Shot | ± detik | Catatan visual |
 |---|----|------|---------|----------------|
@@ -61,7 +61,7 @@ Target durasi: ±110 detik (Ep1 160 detik; Ep2 sengaja lebih rapat karena eskala
 | S14 | 17 | Satria terkena guyuran air ember biru, terbangun kaget (potong cepat ke hitam) | 110–112 | BYUR (overlay greenscreen seperti Ep1). Ibu belum tampak jelas; tampil penuh di Ep3. |
 | S15 | — | BERSAMBUNG (greenscreen terpisah) | 112–114 | Pakai komponen `terkenal/remotion/Bersambung.tsx`. |
 
-Total ±114 detik.
+Total di tabel ±114 detik adalah angka longgar. Perkiraan nyata ±80–90 detik setelah VO ada.
 
 ## Kontinuitas yang dijaga
 - Ember biru: jadi bahan mimpi (S3, S8, S10) lalu dipakai ibu di S14. Satu model ember yang sama dengan Ep1.
@@ -88,6 +88,8 @@ Perlu dibuat atau dimodifikasi:
 3. Angka: "sepuluh juta" (baris 2) dan "seribu biji" (baris 10), boleh, atau mau lebih besar/kecil?
 4. Judul tampilan: "Viral Banget… Tapi Cuma Mimpi" atau tetap "Viral Tapi Salah"? Konsep Irav memakai yang pertama.
 5. Cerita lama yang saya buang di Ep2: 12 kali jatuh Ucup, Adit dengan 14 halaman fakta ember, 11 penonton, "bikin yang jatuh lagi dong", dan HP bunyi dari nomor tak dikenal. Konsep baru tidak memakai itu. Mau ada yang dipindahkan ke Ep3 (mis. isi channel Ucup)?
+
+6. Durasi: pas ±85 detik (rapat), atau mau ditambah ±30 detik eskalasi (mis. Adit dan kucing menawarkan "ide viral", Ucup dikejar wartawan, tawaran sponsor ember)?
 
 ## Langkah setelah disetujui
 1. Irav merekam atau menyetujui VO (ElevenLabs kuota habis saat sesi lalu; perlu kuota atau suara Irav).
