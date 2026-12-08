@@ -1,19 +1,22 @@
 # EP 2 (REWORK) — "Viral Banget… Tapi Cuma Mimpi"
 
-Sumber konsep: `KONSEP_REWORK_EP2_EP3.txt` (docx asli di folder yang sama). Naskah lama disimpan sebagai `NASKAH_EP2_LAMA_Viral_Tapi_Salah.docx` (jangan dipakai).
-Status: **DRAFT v1, menunggu persetujuan Irav sebelum VO direkam.**
+Sumber konsep: `KONSEP_REWORK_EP2_EP3.txt` (docx asli di folder yang sama).
+Status: **DRAFT v2** (8 Des 2026, setelah arahan Irav: hook dibuka dengan video Ucup 10 juta; Ep2 TIDAK menyebut mimpi; MrBeast dan Willie Salim memakai model 3D buatan Irav; cerita lama dihapus).
 
 Suara: SATRIA (narator, "gw"), satu suara untuk semua baris. Tag `[..]` = arahan ekspresi (tidak dibaca keras). Baris miring dalam kurung = catatan produser (tidak dibaca).
-Gaya: kalimat pendek 5–9 kata, humor kering, narator ±80% kata (sesuai `.claude/youtube/voice.md`).
-Durasi: VO murni ±55 detik (180 kata). Dengan jeda beat dan napas visual jadi ±80–90 detik. Ep1 160 detik, jadi Ep2 lebih pendek. Kalau Irav mau mendekati 2 menit, tambah baris eskalasi (lihat keputusan no. 6).
+Gaya: kalimat pendek 5–9 kata, humor kering, narator ±80% kata (`.claude/youtube/voice.md`).
+Durasi: VO murni ±50 detik, dengan jeda beat dan napas visual ±75–85 detik.
 
-## Naskah VO (17 baris, 180 kata)
+## Aturan cerita Ep2
+- Ep2 diceritakan seolah-olah NYATA. Tidak ada kata "mimpi", "ketiduran", atau "bangun" di VO maupun caption. Tidak ada grade/bloom mimpi yang mencolok.
+- Kenyataan (mimpi) baru terbongkar di awal Ep3, saat ibu menyiram Satria dengan ember biru yang sama.
+- Ep2 ditutup dengan suara "byur" lalu layar hitam, BERSAMBUNG.
 
-*(Pembuka nyambung dari Ep1: malam, kamar Satria, HP di tangan)*
-1. [tired] Malam itu gw upload video Ucup jatuh. Penontonnya nol. Gw ketiduran.
+## Naskah VO (16 baris)
 
-*(masuk mimpi: grade lebih cerah, bloom lembut, kabut mimpi tipis; ember biru menyala di sudut frame)*
-2. [amazed] Paginya HP gw panas. Video Ucup jatuh: sepuluh juta penonton.
+*(HOOK, 2 detik pertama: kamera bergerak, Satria memegang HP, layar HP: video Ucup jatuh ke ember, angka 10.000.000)*
+1. [amazed] Video Ucup jatuh kemarin: sepuluh juta penonton.
+2. [flat] HP gw sampai panas.
 3. [flat] Gw jalan ke warung. Semua orang nyapa. Tapi bukan nyapa gw.
 4. [deadpan] Mereka nyapa Ucup. Atau lebih tepatnya, embernya.
 5. [amused] Ucup langsung berubah. Kacamata hitam. Di dalam rumah. Nabrak pintu.
@@ -39,60 +42,55 @@ Durasi: VO murni ±55 detik (180 kata). Dengan jeda beat dan napas visual jadi �
 
 17. [startled] Terus... byur.
 
-*(Bersambung. Ep3 langsung mulai dari Satria terbangun disiram ibu pakai ember biru yang sama)*
+*(Bersambung)*
 
-## Daftar shot (draf kasar. Kolom detik MASIH KELEBIHAN dan akan dihitung ulang dari VO yang direkam, bukan dipakai apa adanya)
+## Daftar shot (draf kasar; detik akan dihitung ulang dari VO yang direkam)
 
-| # | VO | Shot | ± detik | Catatan visual |
-|---|----|------|---------|----------------|
-| S1 | 1 | Kamar malam, Satria rebahan, HP menyala 0 penonton, Ucup di pintu pegang HP merekam | 0–9 | Kamera bergerak sejak awal (aturan hook). Ucup merekam = petunjuk untuk Ep3 (channel rahasia). Ucup bilang "gw nggak apa-apa" ringan, jangan bahas sengatan. |
-| S2 | 2 | Transisi ke mimpi: layar HP angka 10 juta, HP bergetar panas, kamar dibanjiri cahaya | 9–15 | Grade mimpi dimulai di sini. |
-| S3 | 3–4 | Jalan ke warung Bu Wati, orang-orang menyapa ke arah Ucup yang membawa ember | 15–27 | Warung + etalase sudah direncanakan di daftar aset lama. |
-| S4 | 5 | Ucup kacamata hitam di dalam rumah, menabrak pintu | 27–33 | Lelucon fisik, satu take. |
-| S5 | 6–7 | Layar HP: notifikasi MrBeast lalu Willie Salim ke Ucup | 36–47 | Dua tawaran tampil di layar HP, bukan model karakter (lihat catatan nama asli). |
-| S6 | 8 | Montase rebutan: jet mainan di langit, gerobak datang, Ucup di tengah | 47–56 | Cukup siluet/prop lucu. Jet dan gerobak model sederhana. |
-| S7 | 9 | Ucup makan gorengan sambil "mikir" | 56–61 | Close-up komedi. |
-| S8 | 10 | Kampung heboh: etalase "gorengan edisi ember", stan ember Budi Rp100.000 antre | 61–71 | Aset warung + stan ember dari daftar lama. |
-| S9 | 11 | Mawar (kamera sisi kiri), Reyhan pose tiga jam (ditampilkan 3 frame lompat waktu) | 71–79 | Callback cepat ke karakter. |
-| S10 | 12 | Ucup dikawal tiga bodyguard, satu memegang ember cadangan | 82–88 | Bodyguard = model karakter pinjaman (ganti warna). |
-| S11 | 13–14 | Satria mengangguk sendiri, hitung dengan jari, papan rencana: kolab, studio, piala emas | 88–99 | Satria mulai "kegedean ego". |
-| S12 | 15–16 | Satria dan Budi berhadapan, HP menunjukkan angka, Satria dramatis menatap langit | 99–108 | Punchline "Tuan Buas". Kamera dolly pelan masuk ke wajah. |
-| S13 | (jeda) | Layar menghitam, suara air mendekat, semuanya meredup | 108–110 | Jembatan ke Ep3. |
-| S14 | 17 | Satria terkena guyuran air ember biru, terbangun kaget (potong cepat ke hitam) | 110–112 | BYUR (overlay greenscreen seperti Ep1). Ibu belum tampak jelas; tampil penuh di Ep3. |
-| S15 | — | BERSAMBUNG (greenscreen terpisah) | 112–114 | Pakai komponen `terkenal/remotion/Bersambung.tsx`. |
+| # | VO | Shot | Catatan visual |
+|---|----|------|----------------|
+| S1 | 1–2 | HOOK: kamar Satria, kamera bergerak dari awal, HP di tangan Satria menampilkan video Ucup jatuh + angka 10.000.000, HP bergetar/panas. Ucup di sudut frame memegang HP, merekam. | Aturan hook Ep1: kamera tidak diam, wajah terbaca >=25%, cahaya HP menyatu. Ucup merekam = petunjuk Ep3. |
+| S2 | 3–4 | Jalan ke warung Bu Wati; orang-orang menyapa ke arah Ucup yang membawa ember | Warung + etalase. |
+| S3 | 5 | Ucup kacamata hitam di dalam rumah, menabrak pintu | Lelucon fisik, satu take. |
+| S4 | 6 | Layar HP: notifikasi MrBeast ke Ucup (model 3D MrBeast muncul sebentar di video call atau poster) | Model dari Irav. |
+| S5 | 7 | Layar HP: notifikasi Willie Salim; keduanya sekarang di frame split | Model dari Irav. |
+| S6 | 8 | Rebutan Ucup: jet mainan di langit, gerobak datang, MrBeast dan Willie Salim tarik-menarik Ucup | Dua model + prop sederhana. |
+| S7 | 9 | Ucup makan gorengan sambil "mikir" | Close-up komedi. |
+| S8 | 10 | Kampung heboh: etalase "gorengan edisi ember", stan ember Budi Rp100.000 antre | Aset warung + stan. |
+| S9 | 11 | Mawar (kamera sisi kiri), Reyhan pose tiga jam (tiga frame lompat waktu) | Model sudah ada. |
+| S10 | 12 | Ucup dikawal tiga bodyguard, satu memegang ember cadangan | Model karakter pinjaman. |
+| S11 | 13–14 | Satria menghitung dengan jari, papan rencana: kolab, studio, piala emas | Ego Satria naik. |
+| S12 | 15–16 | Satria dan Budi berhadapan, HP menunjukkan angka, Satria menatap langit; dolly pelan ke wajah | Punchline "Tuan Buas". |
+| S13 | (jeda) | Layar menghitam, suara air mendekat | Jembatan ke Ep3. |
+| S14 | 17 | BYUR: guyuran air ember biru ke arah kamera, hitam | Overlay greenscreen BYUR. |
+| S15 | — | BERSAMBUNG | `terkenal/remotion/Bersambung.tsx`. |
 
-Total di tabel ±114 detik adalah angka longgar. Perkiraan nyata ±80–90 detik setelah VO ada.
+## Kontinuitas
+- Ember biru muncul di S1 (HP), S2, S8, S10, dan S14. Satu model yang sama dengan Ep1 dan Ep3.
+- Satria "gw", Ucup memanggil "Kak". Dialog teman tetap lewat narasi satu suara.
+- Sengatan listrik Ucup terjadi di luar layar; tidak ada adegan listrik di Ep2.
+- Petunjuk untuk Ep3: Ucup memegang HP dan merekam di S1, sekilas di S9 dan S10.
 
-## Kontinuitas yang dijaga
-- Ember biru: jadi bahan mimpi (S3, S8, S10) lalu dipakai ibu di S14. Satu model ember yang sama dengan Ep1.
-- Satria "gw", Ucup memanggil "Kak". Dialog teman tetap disampaikan lewat narasi satu suara.
-- Petunjuk untuk Ep3: Ucup memegang HP dan merekam di S1 dan sekilas di S9/S10.
-- Sengatan listrik Ucup terjadi **di luar layar** antara akhir Ep1 dan awal Ep3. Tidak ada adegan listrik di Ep2.
-
-## Daftar aset (selisih dari yang sudah ada)
-Sudah ada: kamar Satria + cahaya HP, ember biru + kabel, kerupuk/papan teori, klip HP, rig karakter, kamera hook, overlay BYUR dan BERSAMBUNG (Remotion).
-Perlu dibuat atau dimodifikasi:
-1. Warung Bu Wati + etalase "gorengan edisi ember" (ada di daftar lama, belum dibuat).
+## Daftar aset
+Sudah ada: kamar Satria + cahaya HP, ember biru + kabel, klip HP, rig karakter, kamera hook, overlay BYUR dan BERSAMBUNG.
+Dari Irav (belum diterima): **model 3D MrBeast dan Willie Salim** (glb/7z). Perlu: rig/pose sederhana, skala sama dengan karakter kampung, dimasukkan lewat pipeline aset.
+Perlu dibuat:
+1. Warung Bu Wati + etalase "gorengan edisi ember".
 2. Stan ember Budi + papan harga Rp100.000 + antrean.
-3. Kacamata hitam Ucup + pintu (tabrakan).
-4. Jet mainan dan gerobak (prop sederhana untuk S6).
-5. Tiga bodyguard (pinjam model karakter, ubah pakaian) + ember cadangan.
-6. Layar HP: UI notifikasi tawaran kolab (teks "MrBeast"/"Willie Salim", tanpa logo atau foto asli).
-7. Papan rencana Satria: ikon kolab, studio, piala emas.
-8. Efek mimpi: grade lebih cerah, bloom, kabut tipis, transisi masuk dan keluar.
-9. Mawar (kamera sisi kiri) dan Reyhan (pose) untuk S9: model sudah ada.
+3. Kacamata hitam Ucup + pintu.
+4. Jet mainan dan gerobak.
+5. Tiga bodyguard (pinjam model, ubah pakaian) + ember cadangan.
+6. Layar HP: UI notifikasi tawaran kolab dan layar video 10.000.000.
+7. Papan rencana Satria (ikon kolab, studio, piala emas).
 
-## Keputusan yang perlu Irav pastikan sebelum VO direkam
-1. **MrBeast dan Willie Salim adalah orang sungguhan.** Saran saya: sebut nama di VO (parodi), tetapi di layar hanya teks notifikasi dan siluet/prop (jet, gerobak). Jangan membuat model 3D yang menyerupai wajah mereka. Setuju?
-2. **Sengatan listrik Ucup**: apakah cukup dipasang di luar layar (disebut ibu di Ep3), tanpa petunjuk visual di Ep2? Saran saya: ya, plus satu kalimat ringan Ucup di S1 ("gw nggak apa-apa, cuma kesemutan") supaya tidak terasa muncul tiba-tiba. Saya belum memasukkannya ke VO. Mau dimasukkan?
-3. Angka: "sepuluh juta" (baris 2) dan "seribu biji" (baris 10), boleh, atau mau lebih besar/kecil?
-4. Judul tampilan: "Viral Banget… Tapi Cuma Mimpi" atau tetap "Viral Tapi Salah"? Konsep Irav memakai yang pertama.
-5. Cerita lama yang saya buang di Ep2: 12 kali jatuh Ucup, Adit dengan 14 halaman fakta ember, 11 penonton, "bikin yang jatuh lagi dong", dan HP bunyi dari nomor tak dikenal. Konsep baru tidak memakai itu. Mau ada yang dipindahkan ke Ep3 (mis. isi channel Ucup)?
-
-6. Durasi: pas ±85 detik (rapat), atau mau ditambah ±30 detik eskalasi (mis. Adit dan kucing menawarkan "ide viral", Ucup dikejar wartawan, tawaran sponsor ember)?
+## Yang masih perlu dijawab Irav
+1. Hook "10 juta subs": maksudnya 10 juta **penonton** (views) video Ucup? Saya tulis "penonton" karena channel 100 ribu subscriber di Ep3 adalah rahasia Ucup, dan kalau Satria sudah punya 10 juta subs, angka 100 ribu itu terasa kecil.
+2. Sengatan listrik Ucup: cukup di luar layar dan disebut ibu di Ep3? Atau mau ada satu kalimat ringan Ucup di Ep2?
+3. Judul tampilan: "Viral Banget… Tapi Cuma Mimpi" memberi bocoran di judul. Karena Ep2 tidak menyebut mimpi, mungkin judul diganti (mis. "Viral Banget") dan "Cuma Mimpi" disimpan untuk Ep3.
+4. Mau Ep2 sekitar 80 detik (rapat), atau ditambah ±30 detik eskalasi?
+5. Kapan model MrBeast dan Willie Salim bisa dikirim?
 
 ## Langkah setelah disetujui
-1. Irav merekam atau menyetujui VO (ElevenLabs kuota habis saat sesi lalu; perlu kuota atau suara Irav).
-2. Buat `peta_waktu.json` dari VO (jeda beat), analisa shot (pola `docs/TERKENAL_EP1_ANALISA.md`).
-3. Bangun aset dulu (butir 1–8), lalu scene `web/tk/` (mulai `s13.js` dst.; jangan menyentuh Ep1).
-4. QA, audio (-14 LUFS), render resumable `scripts/render_terkenal.sh`, overlay greenscreen BYUR dan BERSAMBUNG.
+1. Terima model 3D, rekam atau setujui VO (kuota ElevenLabs habis di sesi lalu).
+2. `peta_waktu.json` dari VO, analisa shot (pola `docs/TERKENAL_EP1_ANALISA.md`).
+3. Bangun aset dulu, lalu scene di `web/tk/` (mulai `s13.js`; jangan menyentuh Ep1).
+4. QA, audio (-14 LUFS), render resumable `scripts/render_terkenal.sh`, overlay BYUR dan BERSAMBUNG.

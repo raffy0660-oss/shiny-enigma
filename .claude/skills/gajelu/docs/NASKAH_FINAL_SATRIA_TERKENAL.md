@@ -51,39 +51,8 @@ Rekam tanpa jeda panjang; jeda beat dan jeda audio disisipkan produser.
 [serious] Paginya, HP gw bunyi nggak berhenti.
 *(Bersambung)*
 
-## EP 2 — "Viral Tapi Salah"
-[amazed] Gw bikin video seminggu: nol penonton. Ucup jatuh ke ember lima detik: sejuta.
-[flat] Itu bukan kiasan. HP gw sampai panas.
-[casual] Paginya gw jalan ke warung. Semua orang nyapa. Tapi bukan nyapa gw.
-[deadpan] Mereka nyapa Ucup. Atau lebih tepatnya, embernya.
-*(jeda beat)*
-[amused] Ucup langsung berubah. Dia pakai kacamata hitam. Di dalam rumah. Nabrak pintu.
-[deadpan] Warung Bu Wati ikut-ikutan. Gorengan edisi ember. Isinya sama. Harganya naik.
-[flat] Budi mencium peluang. Dia jual ember. Seratus ribu.
-[laughs] Embernya laku satu. Yang beli ibunya Ucup.
-[sarcastic] Mawar minta kolaborasi. Asal kamera dari sisi kiri. Sisi kanannya lagi libur.
-[amused] Dia nawarin joget bareng Ucup. Ucup nolak. Katanya jogetnya nggak aman buat ember.
-[sarcastic] Reyhan iri. Katanya kalau Ucup viral gara-gara jatuh, dia bisa viral gara-gara ganteng. Dia pose depan kamera tiga jam. Hasilnya nol.
-[tired] Semua orang minta video kedua. Masalahnya, Ucup nggak bisa jatuh dua kali dengan natural.
-*(jeda beat)*
-[flat] Kami coba juga. Jatuh pertama, kurang lucu. Kedua, terlalu dibuat-buat. Ketiga, kelihatan sadar kamera.
-[sad, softly] Jatuh keduabelas, Ucup berhenti. Katanya dia capek jadi konten.
-[sighs] Gw jadi ngerasa bersalah. Terus Adit ngasih ide. Tiru kanal Inggris itu. Serius, misterius, banyak fakta.
-[deadpan] Adit bikin daftar fakta tentang ember. Empat belas halaman. Semuanya dia karang.
-[amused] Judulnya: Kenapa Ember Kampung Ini Selalu Biru. Gw sendiri nggak tau jawabannya. Tapi judulnya keren.
-*(jeda beat)*
-[flat] Tiga hari kami kerjain. Reyhan jadi narator. Suaranya dalam. Kayak sumur.
-[hopeful] Diunggah. Ditonton... sebelas orang.
-[desperate] Gw refresh. Sebelas. Gw refresh lagi. Sebelas. Tiga puluh kali. Tetep sebelas.
-[deadpan] Komentar pertama: mana yang jatuh? Kedua: mana embernya?
-[laughs] Ketiga dari Reyhan: karya agung. Dia like komentarnya sendiri.
-*(jeda beat)*
-[serious] Gw baru ngerti. Orang nggak nonton kami. Orang nonton kecelakaannya.
-[sad] Gw baca komentar sambil rebahan. Ada satu yang bilang: bikin yang jatuh lagi dong.
-[whispers, firm] Dan gw nggak mau terkenal cuma gara-gara itu.
-*(jeda beat panjang ±1 detik)*
-[startled] Terus HP gw bunyi lagi. Nomor nggak dikenal: kami lihat video kalian, mau ketemu?
-*(Bersambung)*
+## EP 2 — (naskah lama dihapus 8 Des 2026)
+Ep2 dibuat ulang. Naskah terbaru: `.claude/skills/gajelu/terkenal/ep2/NASKAH_EP2_REWORK.md`.
 
 ## EP 3 — "Kampung GajeLu"
 [serious] Yang ngetok pintu gw malam itu, Pak RT.
