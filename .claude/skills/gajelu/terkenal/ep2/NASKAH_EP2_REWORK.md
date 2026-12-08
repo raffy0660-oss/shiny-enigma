@@ -1,7 +1,7 @@
 # EP 2 (REWORK) — "Viral Banget… Tapi Cuma Mimpi"
 
 Sumber konsep: `KONSEP_REWORK_EP2_EP3.txt` (docx asli di folder yang sama).
-Status: **DRAFT v2** (8 Des 2026, setelah arahan Irav: hook dibuka dengan video Ucup 10 juta; Ep2 TIDAK menyebut mimpi; MrBeast dan Willie Salim memakai model 3D buatan Irav; cerita lama dihapus).
+Status: **DRAFT v2** (8 Des 2026, setelah arahan Irav: hook dibuka dengan video Ucup 10 juta; Ep2 TIDAK menyebut mimpi; Tuan Buas dan Om Wili memakai model 3D buatan Irav; cerita lama dihapus).
 
 Suara: SATRIA (narator, "gw"), satu suara untuk semua baris. Tag `[..]` = arahan ekspresi (tidak dibaca keras). Baris miring dalam kurung = catatan produser (tidak dibaca).
 Gaya: kalimat pendek 5–9 kata, humor kering, narator ±80% kata (`.claude/youtube/voice.md`).
@@ -23,9 +23,9 @@ Durasi: VO murni ±50 detik, dengan jeda beat dan napas visual ±75–85 detik.
 
 *(jeda beat)*
 
-6. [shocked] Siangnya ada notifikasi. MrBeast, alias Tuan Buas, ngajak Ucup kolaborasi.
-7. [flat] Lima menit kemudian, Willie Salim juga. Dua-duanya ngajak Ucup. Bukan gw.
-8. [sarcastic] Mereka rebutan Ucup kayak rebutan pemain bola. Yang satu kirim jet. Yang satu kirim gerobak.
+6. [shocked] Siangnya terdengar suara baling-baling. Helikopter mendarat di lapangan kampung.
+7. [flat] Turun Tuan Buas. Dia cuma nanya satu hal: Ucup di mana?
+8. [sarcastic] Lima menit kemudian, Om Wili nyusul naik gerobak. Dia juga nanya Ucup. Bukan gw. Mereka rebutan Ucup kayak rebutan pemain bola.
 9. [deadpan] Ucup bilang dia mau mikir dulu. Lagi sarapan gorengan.
 10. [amazed] Seluruh kampung ikut heboh. Bu Wati bikin gorengan edisi ember. Budi jual ember seratus ribu. Laku seribu biji.
 11. [laughs] Mawar minta kolaborasi dari sisi kiri. Reyhan pose depan kamera tiga jam. Nggak ada yang nanya.
@@ -51,9 +51,9 @@ Durasi: VO murni ±50 detik, dengan jeda beat dan napas visual ±75–85 detik.
 | S1 | 1–2 | HOOK: kamar Satria, kamera bergerak dari awal, HP di tangan Satria menampilkan video Ucup jatuh + angka 10.000.000, HP bergetar/panas. Ucup di sudut frame memegang HP, merekam. | Aturan hook Ep1: kamera tidak diam, wajah terbaca >=25%, cahaya HP menyatu. Ucup merekam = petunjuk Ep3. |
 | S2 | 3–4 | Jalan ke warung Bu Wati; orang-orang menyapa ke arah Ucup yang membawa ember | Warung + etalase. |
 | S3 | 5 | Ucup kacamata hitam di dalam rumah, menabrak pintu | Lelucon fisik, satu take. |
-| S4 | 6 | Layar HP: notifikasi MrBeast ke Ucup (model 3D MrBeast muncul sebentar di video call atau poster) | Model dari Irav. |
-| S5 | 7 | Layar HP: notifikasi Willie Salim; keduanya sekarang di frame split | Model dari Irav. |
-| S6 | 8 | Rebutan Ucup: jet mainan di langit, gerobak datang, MrBeast dan Willie Salim tarik-menarik Ucup | Dua model + prop sederhana. |
+| S4 | 6 | Suara baling-baling, helikopter mendarat di lapangan kampung, warga berlari melihat | Helikopter + lapangan kampung. |
+| S5 | 7 | Tuan Buas turun dari helikopter, bertanya mencari Ucup (mulut sinkron VO, tanpa suara sendiri) | Model Tuan Buas dari Irav. |
+| S6 | 8 | Om Wili datang naik gerobak, keduanya rebutan Ucup, menarik kiri-kanan | Model Om Wili dari Irav + gerobak. |
 | S7 | 9 | Ucup makan gorengan sambil "mikir" | Close-up komedi. |
 | S8 | 10 | Kampung heboh: etalase "gorengan edisi ember", stan ember Budi Rp100.000 antre | Aset warung + stan. |
 | S9 | 11 | Mawar (kamera sisi kiri), Reyhan pose tiga jam (tiga frame lompat waktu) | Model sudah ada. |
@@ -72,14 +72,14 @@ Durasi: VO murni ±50 detik, dengan jeda beat dan napas visual ±75–85 detik.
 
 ## Daftar aset
 Sudah ada: kamar Satria + cahaya HP, ember biru + kabel, klip HP, rig karakter, kamera hook, overlay BYUR dan BERSAMBUNG.
-Dari Irav (belum diterima): **model 3D MrBeast dan Willie Salim** (glb/7z). Perlu: rig/pose sederhana, skala sama dengan karakter kampung, dimasukkan lewat pipeline aset.
+Dari Irav (belum diterima): **model 3D Tuan Buas dan Om Wili** (glb/7z). Perlu: rig/pose sederhana, skala sama dengan karakter kampung, dimasukkan lewat pipeline aset.
 Perlu dibuat:
 1. Warung Bu Wati + etalase "gorengan edisi ember".
 2. Stan ember Budi + papan harga Rp100.000 + antrean.
 3. Kacamata hitam Ucup + pintu.
-4. Jet mainan dan gerobak.
+4. Helikopter (mendarat, baling-baling berputar) dan gerobak Om Wili. Lapangan kampung.
 5. Tiga bodyguard (pinjam model, ubah pakaian) + ember cadangan.
-6. Layar HP: UI notifikasi tawaran kolab dan layar video 10.000.000.
+6. Layar HP: layar video 10.000.000 (hook). Tidak perlu UI notifikasi kolab lagi.
 7. Papan rencana Satria (ikon kolab, studio, piala emas).
 
 ## Yang masih perlu dijawab Irav
@@ -87,7 +87,7 @@ Perlu dibuat:
 2. Sengatan listrik Ucup: cukup di luar layar dan disebut ibu di Ep3? Atau mau ada satu kalimat ringan Ucup di Ep2?
 3. Judul tampilan: "Viral Banget… Tapi Cuma Mimpi" memberi bocoran di judul. Karena Ep2 tidak menyebut mimpi, mungkin judul diganti (mis. "Viral Banget") dan "Cuma Mimpi" disimpan untuk Ep3.
 4. Mau Ep2 sekitar 80 detik (rapat), atau ditambah ±30 detik eskalasi?
-5. Kapan model MrBeast dan Willie Salim bisa dikirim?
+5. Kapan model Tuan Buas dan Om Wili bisa dikirim?
 
 ## Langkah setelah disetujui
 1. Terima model 3D, rekam atau setujui VO (kuota ElevenLabs habis di sesi lalu).
