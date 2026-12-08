@@ -12,9 +12,9 @@ Durasi: lihat bagian Naskah VO.
 - Kenyataan (mimpi) baru terbongkar di awal Ep3, saat ibu menyiram Satria dengan ember biru yang sama.
 - Ep2 ditutup dengan suara "byur" lalu layar hitam, BERSAMBUNG.
 
-## Naskah VO (format baru: narasi + dialog, ±65% narasi)
+## Naskah VO (format baru: narasi + dialog, ±69% narasi)
 Format seperti `docs/NASKAH_FINAL_v2_DIALOG.md`: `SATRIA (N)` = narasi (voice-over, mulut Satria tidak bergerak). Pembicara lain = dialog langsung dengan lip-sync dan kamera fokus ke yang bicara. Caption narasi putih, dialog berwarna pakaian pembicara.
-Kata: narasi 157, dialog 84. VO murni ±73 detik; dengan jeda dan napas visual ±85–95 detik.
+Kata: narasi 157, dialog 69. VO murni ±68 detik; dengan jeda dan napas visual ±85–95 detik.
 
 SATRIA (N): [amazed] Video Ucup jatuh kemarin: sepuluh juta penonton.
 SATRIA (N): [flat] HP gw sampai panas.
@@ -31,8 +31,6 @@ TUAN BUAS: [booming] Di mana Ucup? Gue terbang jauh-jauh buat Ucup!
 SATRIA (N): [sarcastic] Lima menit kemudian, Om Wili nyusul naik gerobak.
 OM WILI: [friendly] Mana Ucup, Nak? Om udah siapin nasi buat kolaborasi.
 SATRIA (N): [sarcastic] Dua-duanya nyari Ucup. Bukan gw. Mereka rebutan kayak rebutan pemain bola.
-TUAN BUAS: [competitive] Ucup ikut gue! Gue kasih studio!
-OM WILI: [calm] Ikut Om aja, Cup. Om kasih tempat paling enak.
 SATRIA (N): [deadpan] Ucup bilang dia mau mikir dulu. Lagi sarapan gorengan.
 UCUP: [mouth full] Bentar ya, Om. Aku lagi makan.
 *(jeda beat)*
