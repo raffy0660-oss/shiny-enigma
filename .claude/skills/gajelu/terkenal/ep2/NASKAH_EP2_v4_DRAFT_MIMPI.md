@@ -25,20 +25,24 @@ Ucup = ADIK Satria ("Kak"), jadi "ibunya Ucup" = ibu Satria.
 18. SATRIA (N): [flat] Kontraknya ditulis di meja warung. Tinta emas. Budi sama Reyhan rebutan jadi manajer. Mereka berantem soal komisi.
 19. SATRIA (N): [casual] Cuma satu orang yang tenang. Ucup. Dari tadi dia ngerekam semuanya pakai HP. Katanya buat kenang-kenangan. Kayak biasa.   <-- CLUE kecil (Ucup suka merekam/menyimpan momen)
 20. SATRIA (N): [thoughtful] Terus gw sadar. Kalau Ucup udah segini, gw ini... kakaknya. Berarti kita semua ikut naik.
-21. SATRIA (N): [calm] Gw ambil tisu warung. Gw mulai ngitung.
-22. SATRIA (N): [excited] Video Tuan Buas biasanya seratus juta views. Video Ucup: sepuluh juta. Berarti tinggal sepuluh kali lipat.
-23. SATRIA: [excited] Kurang berapa lagi kita bisa nyalip Tuan Buas?
-24. ADIT: [serious] Secara matematis? Sembilan kali lipat lagi. Atau satu ember yang lebih besar.
-25. SATRIA (N): [proud] Gw naik ke atas meja warung. Langit sore oranye. Tuan Buas sama Om Wili ngangkat Ucup di pundak. Helikopter muter. Confetti turun.
-26. KERUMUNAN: [chanting] UCUP! UCUP! UCUP!
-27. SATRIA: [proud] Dan ini kakaknya! Satria!
-28. KERUMUNAN: [flat, murmuring] ...Siapa?
+21. SATRIA (N): [deadpan] Tuan Buas ngeluarin Play Button dari berlian. Segede ban. Dipakai buat ganjal pintu warung.
+22. SATRIA (N): [whispers] Gw bisik-bisik ke Adit.
+23. SATRIA: [whispers] Kira-kira butuh berapa penonton lagi ya biar dapat play button gitu?
+24. ADIT: [serious, whispers] Itu patokannya subscriber, Sat. Bukan penonton. Yang perak: seratus ribu.
+25. SATRIA: [excited] Kurang berapa lagi kita bisa nyalip Tuan Buas?
+26. ADIT: [flat] Satu ember yang lebih besar.
+27. SATRIA (N): [proud] Gw naik ke atas meja warung. Langit sore oranye. Tuan Buas sama Om Wili ngangkat Ucup di pundak. Helikopter muter. Confetti turun.
+28. KERUMUNAN: [chanting] UCUP! UCUP! UCUP!
+29. SATRIA: [proud] Dan ini kakaknya! Satria!
+30. KERUMUNAN: [flat, murmuring] ...Siapa?
     *(jeda beat panjang sekitar 1 detik: sorak berhenti, angin berhenti)*
-29. SATRIA (N): [confused, softly] Kok... langitnya...
-30. *(PAYOFF visual: langit oranye berubah biru tua dalam 1-2 detik; hujan deras mendadak; kerumunan bubar berhamburan; Tuan Buas dan Om Wili berlari menutupi kepala; helikopter menjauh; Ucup ikut tersapu bersama kerumunan; kuali dan confetti hanyut)*
-31. SATRIA (N): [confused, softly] Lho... pada ke mana?
-32. *(Satria sendirian di atas meja warung, basah kuyup, hujan deras terus. Kamera zoom in perlahan ke wajahnya yang bingung. Tahan sekitar 3 detik.)*
-33. *(TRANSISI: tulisan BERSAMBUNG, fade-in di atas hujan, greenscreen seperti Ep1. Hujan tetap terdengar lalu fade out.)*
+31. SATRIA (N): [confused, softly] Kok... langitnya...
+32. *(PAYOFF visual: langit oranye berubah biru tua dalam 1-2 detik; hujan deras mendadak; kerumunan bubar berhamburan; Tuan Buas dan Om Wili berlari menutupi kepala; helikopter menjauh; Ucup ikut tersapu bersama kerumunan; kuali dan confetti hanyut)*
+33. SATRIA (N): [confused, softly] Lho... pada ke mana?
+34. *(Satria sendirian di atas meja warung, basah kuyup, hujan deras terus. Kamera zoom in perlahan ke wajahnya yang bingung. Tahan sekitar 3 detik.)*
+35. *(TRANSISI: tulisan BERSAMBUNG, fade-in di atas hujan, greenscreen seperti Ep1. Hujan tetap terdengar lalu fade out.)*
+
+Catatan: Play Button Perak = 100 ribu subscriber (patokan YouTube). Angka ini sengaja sama dengan channel rahasia Ucup di Ep3 (100 ribu subscriber): payoff diam-diam, tanpa membocorkan mimpi.
 
 ## Arahan visual akhir (hujan deras, kerumunan bubar, zoom ke Satria)
 - Sebelum payoff: grade hangat (golden hour oranye) selama seluruh mimpi.
