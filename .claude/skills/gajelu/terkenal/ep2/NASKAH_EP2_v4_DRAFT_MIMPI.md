@@ -12,7 +12,7 @@ Ucup = ADIK Satria ("Kak"), jadi "ibunya Ucup" = ibu Satria.
 6. SATRIA (N): [amused] Ucup langsung berubah. Kacamata hitam. Di dalam rumah. Terus nabrak pintu.
 7. SATRIA (N): [deadpan] Budi jual ember edisi terbatas. Seratus ribu. Laku satu. Yang beli ibu gw.
 8. SATRIA (N): [flat] Jam sepuluh, ada suara baling-baling. Di kampung kami. Yang jalannya cuma muat motor.
-9. SATRIA (N): [surprised] Dari helikopter turun: Tuan Buas. Seratus juta pengikut. Hobinya bagi-bagi duit.
+9. SATRIA (N): [surprised] Dari helikopter turun: Tuan Buas. Seratus juta subscriber. Hobinya bagi-bagi duit.
 10. TUAN BUAS: [excited] Mana Ucup?! Gue mau kolaborasi! Hadiahnya lima miliar!
 11. SATRIA (N): [deadpan] Lima miliar. Buat orang yang jatuh ke ember.
 12. SATRIA (N): [flat] Belum sempat Ucup jawab, ada suara panci. Besar. Dari arah warung.
@@ -26,9 +26,9 @@ Ucup = ADIK Satria ("Kak"), jadi "ibunya Ucup" = ibu Satria.
 19. SATRIA (N): [casual] Cuma satu orang yang tenang. Ucup. Dari tadi dia ngerekam semuanya pakai HP. Katanya buat kenang-kenangan. Kayak biasa.   <-- CLUE kecil (Ucup suka merekam/menyimpan momen)
 20. SATRIA (N): [thoughtful] Terus gw sadar. Kalau Ucup udah segini, gw ini... kakaknya. Berarti kita semua ikut naik.
 21. SATRIA (N): [calm] Gw ambil tisu warung. Gw mulai ngitung.
-22. SATRIA (N): [excited] Satu video: sepuluh juta. Sepuluh video: seratus juta. Seratus juta. Itu sama kayak Tuan Buas.
+22. SATRIA (N): [excited] Video Tuan Buas biasanya seratus juta views. Video Ucup: sepuluh juta. Berarti tinggal sepuluh kali lipat.
 23. SATRIA: [excited] Kurang berapa lagi kita bisa nyalip Tuan Buas?
-24. ADIT: [serious] Secara matematis? Sembilan video lagi. Atau satu ember yang lebih besar.
+24. ADIT: [serious] Secara matematis? Sembilan kali lipat lagi. Atau satu ember yang lebih besar.
 25. SATRIA (N): [proud] Gw naik ke atas meja warung. Langit sore oranye. Tuan Buas sama Om Wili ngangkat Ucup di pundak. Helikopter muter. Confetti turun.
 26. KERUMUNAN: [chanting] UCUP! UCUP! UCUP!
 27. SATRIA: [proud] Dan ini kakaknya! Satria!
@@ -48,6 +48,8 @@ Ucup = ADIK Satria ("Kak"), jadi "ibunya Ucup" = ibu Satria.
 - Shot terakhir: Satria sendirian di meja warung, basah kuyup, wajah bingung (alis turun, mulut sedikit terbuka). Zoom in pelan (dolly lambat, sekitar 3 detik) dari medium ke close-up wajah. Tanpa musik.
 - Callback warna: ember biru Ep1, biru langit hujan, dan ember biru ibu di awal Ep3 satu warna. Air hujan = air ember (terungkap di awal Ep3, bukan di sini).
 - Sambungan ke Ep3: Ep3 dibuka dengan BYUR dan Satria terbangun basah, ibu memegang ember biru.
+
+Catatan satuan: subscriber/pengikut = jumlah orang yang mengikuti kanal (Tuan Buas 100 juta); views/penonton = jumlah tonton video (Ucup 10 juta, Tuan Buas rata-rata 100 juta per video). Jangan dibandingkan silang.
 
 ## Petunjuk mimpi (supaya twist terasa adil, "oalah" saat bangun)
 - Helikopter di gang sempit, kontrak tinta emas, confetti di warung, angka yang terlalu besar: absurditas bertambah pelan-pelan.
