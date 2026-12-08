@@ -16,7 +16,6 @@ SATRIA (N): [deadpan] Mereka nyapa Ucup. Atau lebih tepatnya, embernya.
 SATRIA (N): [amused] Ucup langsung berubah. Kacamata hitam. Di dalam rumah.
 UCUP: [cool] Aku siap, Kak. Aduh!
 SATRIA (N): [deadpan] Nabrak pintu.
-SATRIA (N): [thoughtful] Anehnya, di saat-saat kayak gini, Ucup selalu ngerekam...
 *(jeda beat)*
 SATRIA (N): [shocked] Siangnya terdengar suara baling-baling. Helikopter mendarat di lapangan kampung.
 SATRIA (N): [flat] Turun Tuan Buas. Dia nyariin Ucup.
@@ -26,6 +25,7 @@ TUAN BUAS: [booming] Kolaborasi sama gue. Gue kasih lima miliar. Tunai.
 SATRIA (N): [shocked] Lima miliar. Gw sampai lupa napas.
 SATRIA (N): [flat] Pas dia ngomong gitu, ada bau menyengat dari warung sebelah.
 SATRIA (N): [deadpan] Ternyata Koh Wilim lagi masak gorengan. Seribu kilo.
+SATRIA (N): [thoughtful] Anehnya, di saat-saat kayak gini, Ucup selalu ngerekam...
 KOH WILIM: [loud] Ucup! Kolaborasi sama koh! Seribu kilo gorengan, semuanya buat kamu!
 SATRIA (N): [sarcastic] Dua-duanya nyari Ucup. Bukan gw. Ucup langsung direbutin kayak pemain bola.
 SATRIA (N): [deadpan] Ucup bilang dia mau mikir dulu. Lagi sarapan gorengan.

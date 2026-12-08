@@ -25,7 +25,6 @@ SATRIA (N): [deadpan] Mereka nyapa Ucup. Atau lebih tepatnya, embernya.
 SATRIA (N): [amused] Ucup langsung berubah. Kacamata hitam. Di dalam rumah.
 UCUP: [cool] Aku siap, Kak. Aduh!
 SATRIA (N): [deadpan] Nabrak pintu.
-SATRIA (N): [thoughtful] Anehnya, di saat-saat kayak gini, Ucup selalu ngerekam...
 *(jeda beat)*
 SATRIA (N): [shocked] Siangnya terdengar suara baling-baling. Helikopter mendarat di lapangan kampung.
 SATRIA (N): [flat] Turun Tuan Buas. Dia nyariin Ucup.
@@ -35,6 +34,7 @@ TUAN BUAS: [booming] Kolaborasi sama gue. Gue kasih lima miliar. Tunai.
 SATRIA (N): [shocked] Lima miliar. Gw sampai lupa napas.
 SATRIA (N): [flat] Pas dia ngomong gitu, ada bau menyengat dari warung sebelah.
 SATRIA (N): [deadpan] Ternyata Koh Wilim lagi masak gorengan. Seribu kilo.
+SATRIA (N): [thoughtful] Anehnya, di saat-saat kayak gini, Ucup selalu ngerekam...
 KOH WILIM: [loud] Ucup! Kolaborasi sama koh! Seribu kilo gorengan, semuanya buat kamu!
 SATRIA (N): [sarcastic] Dua-duanya nyari Ucup. Bukan gw. Ucup langsung direbutin kayak pemain bola.
 SATRIA (N): [deadpan] Ucup bilang dia mau mikir dulu. Lagi sarapan gorengan.
@@ -80,8 +80,8 @@ SATRIA: [confused] Kok... basah banget?
 
 ## Ucup selalu mendokumentasikan (petunjuk untuk Ep3)
 Arahan Irav: cukup **satu kalimat narasi Satria**, bukan teks layar atau gaya rekaman HP di video:
-"Anehnya, di saat-saat kayak gini, Ucup selalu ngerekam..." (setelah "Nabrak pintu.", sebelum helikopter).
-- Di layar Ucup terlihat memegang HP di sudut frame (S1, S3, S4, S5, S6b, S10), tanpa kamera POV, REC, atau timecode.
+"Anehnya, di saat-saat kayak gini, Ucup selalu ngerekam..." (setelah "Ternyata Koh Wilim lagi masak gorengan. Seribu kilo.", sebelum dialog Koh Wilim).
+- Di layar Ucup terlihat memegang HP di sudut frame (S1, S3, S4, S5, S6b, S10), dan di S6 Ucup terlihat merekam Koh Wilim yang sedang masak, tanpa kamera POV, REC, atau timecode.
 - Tidak ada kata YouTube/channel/subscriber di Ep2.
 - **Ep3 frame akhir:** Satria bingung karena video itu ada di akun YouTube Ucup. Aset layar channel dibuat saat Ep3. "Video itu" = video apa masih perlu diputuskan (lihat pertanyaan no. 6).
 
