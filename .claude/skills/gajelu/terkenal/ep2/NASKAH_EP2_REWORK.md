@@ -4,6 +4,7 @@ Sumber konsep: `KONSEP_REWORK_EP2_EP3.txt` (docx asli di folder yang sama).
 Status: **DRAFT v5** (8 Des 2026, setelah arahan Irav: hook dibuka dengan video Ucup 10 juta; Ep2 TIDAK menyebut mimpi; Tuan Buas dan Koh Wilim memakai model 3D buatan Irav; cerita lama dihapus; Tuan Buas menawarkan 5 miliar; Koh Wilim dengan 1000 kg gorengan; Ep2 bergaya dokumentasi Ucup).
 
 Suara: SATRIA (narator, "gw"), satu suara untuk semua baris. Tag `[..]` = arahan ekspresi (tidak dibaca keras). Baris miring dalam kurung = catatan produser (tidak dibaca).
+Catatan: Mawar, Reyhan, Budi, bodyguard, dan punchline "Kurang berapa lagi kita bisa nyalip Tuan Buas?" dihapus dari Ep2 (arahan Irav). Punchline itu masih ada di konsep Ep3.
 Gaya: kalimat pendek 5–9 kata, humor kering, narator ±80% kata (`.claude/youtube/voice.md`).
 Durasi: lihat bagian Naskah VO.
 
@@ -12,9 +13,9 @@ Durasi: lihat bagian Naskah VO.
 - Kenyataan (mimpi) baru terbongkar di awal Ep3, saat ibu menyiram Satria dengan ember biru yang sama.
 - Ep2 ditutup dengan hujan deras mendadak, Satria sendirian dan bingung, lalu suara "byur" dan layar hitam, BERSAMBUNG.
 
-## Naskah VO (format narasi + dialog, ±69% narasi)
+## Naskah VO (format narasi + dialog, ±70% narasi)
 Format seperti `docs/NASKAH_FINAL_v2_DIALOG.md`: `SATRIA (N)` = narasi (voice-over, mulut Satria tidak bergerak). Pembicara lain = dialog langsung dengan lip-sync dan kamera fokus ke yang bicara. Caption narasi putih, dialog berwarna pakaian pembicara.
-Kata: narasi 181, dialog 83. VO murni ±80 detik; dengan jeda, hujan tanpa VO, dan napas visual ±95–105 detik.
+Kata: narasi 174, dialog 76. VO murni ±76 detik; dengan jeda, hujan tanpa VO, dan napas visual ±90–100 detik.
 
 SATRIA (N): [amazed] Video Ucup jatuh kemarin: sepuluh juta penonton.
 SATRIA (N): [flat] HP gw sampai panas.
@@ -38,22 +39,18 @@ SATRIA (N): [sarcastic] Dua-duanya nyari Ucup. Bukan gw. Ucup langsung direbutin
 SATRIA (N): [deadpan] Ucup bilang dia mau mikir dulu. Lagi sarapan gorengan.
 UCUP: [mouth full] Bentar ya, Koh. Aku lagi makan.
 *(jeda beat)*
-SATRIA (N): [amazed] Seluruh kampung ikut heboh. Bu Wati bikin gorengan edisi ember. Budi jual ember seratus ribu.
-BUDI: [smug] Ember seratus ribu! Limited edition, bekas Ucup!
-SATRIA (N): [flat] Laku seribu biji.
-SATRIA (N): [laughs] Mawar minta kolaborasi dari sisi kiri.
-MAWAR: [sweet] Kameranya dari kiri aja, ya, Cup. Sisi kanan lagi libur.
-SATRIA (N): [laughs] Reyhan pose depan kamera tiga jam. Nggak ada yang nanya.
-*(jeda beat)*
-SATRIA (N): [flat] Ucup dikawal tiga bodyguard. Satu bawa ember cadangan.
-SATRIA (N): [thoughtful] Di situ gw mulai ngitung. Kalau Ucup sebesar ini... berarti gw manajernya.
-SATRIA (N): [excited] Gw nyusun rencana. Kolaborasi sama keduanya. Terus studio. Terus piala emas.
-SATRIA (N): [smug] Gw lihat angka kami, terus nanya ke Budi dengan percaya diri.
-SATRIA: [proud] Bud, kurang berapa lagi kita bisa nyalip Tuan Buas?
-BUDI: [deadpan] Kurang sepuluh juta lagi. Tapi gue minta komisi dulu.
+SATRIA (N): [flat] Gw masuk warung. Pintunya nggak bisa kebuka lebar. Ada yang ngganjel.
+SATRIA (N): [shocked] Ternyata Diamond Play Button. Punya Tuan Buas. Dipakai buat ganjel pintu.
+TUAN BUAS: [casual] Oh, itu? Pintunya suka nutup sendiri.
+SATRIA (N): [flat] Impian gw dipakai buat ganjel pintu. Dan pemiliknya santai banget. Gw bahkan nggak bisa marah.
+SATRIA (N): [thoughtful] Gw bengong lama. Terus gw bisik ke Adit.
+SATRIA: [whispers] Dit, kira-kira gw kapan bisa dapet itu? Kan udah sepuluh juta penonton.
+ADIT: [deadpan] Sat, Play Button itu dapetnya dari subscriber. Bukan dari like.
+SATRIA (N): [flat] Gw diem. Gw ngitung ulang. Kayaknya ada yang salah.
+SATRIA (N): [excited] Tapi nggak masalah. Gw udah bisa bayangin Play Button gw sendiri. Buat ganjel pintu rumah.
 *(jeda beat. Langit cerah tiba-tiba gelap, hujan deras mendadak)*
 SATRIA (N): [confused] Terus langit mendadak gelap. Hujan. Deras banget.
-*(±6–8 detik TANPA VO: semua orang lari berteduh, Tuan Buas ke helikopter, Koh Wilim menyelamatkan gorengan, Budi memeluk ember. Hanya Satria diam di tengah lapangan. Kamera zoom out lebar, lalu pelan-pelan zoom in ke wajah Satria yang bingung. Suara hujan makin keras.)*
+*(±6–8 detik TANPA VO: semua orang lari berteduh, Tuan Buas ke helikopter, Koh Wilim menyelamatkan gorengan, Adit menutupi kepala pakai buku catatan. Hanya Satria diam di tengah lapangan. Kamera zoom out lebar, lalu pelan-pelan zoom in ke wajah Satria yang bingung. Suara hujan makin keras.)*
 SATRIA: [confused] Kok... basah banget?
 *(layar menghitam, suara byur)*
 *(Bersambung)*
@@ -70,25 +67,25 @@ SATRIA: [confused] Kok... basah banget?
 | S6 | 8 | Saat Tuan Buas bicara, asap tebal dan bau menyengat dari warung sebelah (efek asap kuning, warga menutup hidung); Koh Wilim di depan wajan raksasa dengan gunungan gorengan 1000 kg, menawarkan kolaborasi | Model Koh Wilim dari Irav, wajan raksasa, gunungan gorengan, asap. |
 | S6b | 8 | Ucup direbutin: ditarik kiri (Tuan Buas) dan kanan (Koh Wilim), kacamata hitam miring, tetap pegang HP | Slapstick, tanpa dialog tambahan. |
 | S7 | 9 | Ucup makan gorengan sambil "mikir" | Close-up komedi. |
-| S8 | 10 | Kampung heboh: etalase "gorengan edisi ember", stan ember Budi Rp100.000 antre | Aset warung + stan. |
-| S9 | 11 | Mawar (kamera sisi kiri), Reyhan pose tiga jam (tiga frame lompat waktu) | Model sudah ada. |
-| S10 | 12 | Ucup dikawal tiga bodyguard, satu memegang ember cadangan | Model karakter pinjaman. |
-| S11 | 13–14 | Satria menghitung dengan jari, papan rencana: kolab, studio, piala emas | Ego Satria naik. |
-| S12 | 15–16 | Satria dan Budi berhadapan di lapangan cerah, HP menunjukkan angka, Satria menatap langit dengan percaya diri; dolly pelan ke wajah | Punchline "Tuan Buas". Siang terang, bayangan tegas. |
-| S13 | 17 | Langit mendadak gelap (key light meredup, awan, fog naik) dan hujan deras langsung turun; semua berlari berteduh, kecuali Satria | Transisi cahaya cepat (±1 dtk), partikel hujan, genangan, karakter berlari (panik ringan, lucu). Tuan Buas ke helikopter, Koh Wilim menutupi gorengan, Budi memeluk ember, Ucup tetap memegang HP merekam. |
+| S8 | 10 | Satria masuk warung, pintu tidak bisa terbuka lebar karena diganjal sesuatu yang berkilau | Interior/pintu warung Bu Wati. |
+| S9 | 11–12 | Close-up Diamond Play Button mengganjal pintu (berkilau, berlian); Tuan Buas bicara santai | Prop Diamond Play Button: bentuk play generik, tanpa logo/merek asli. Model Tuan Buas. |
+| S10 | 13–14 | Satria berbisik ke Adit (two-shot, lip-sync); Adit menjawab datar; Ucup di belakang merekam diam-diam | Model Adit sudah ada. Ucup merekam = petunjuk Ep3. |
+| S11 | 15–16 | Satria diam menghitung dengan jari, lalu membayangkan Play Button di pintu rumahnya sendiri (gelembung pikiran / cutaway pintu rumah) | Cutaway pendek. |
+| S12 | — | Satria keluar ke lapangan yang cerah, menatap langit dengan percaya diri; dolly pelan ke wajah | Siang terang, bayangan tegas. |
+| S13 | 17 | Langit mendadak gelap (key light meredup, awan, fog naik) dan hujan deras langsung turun; semua berlari berteduh, kecuali Satria | Transisi cahaya cepat (±1 dtk), partikel hujan, genangan, karakter berlari (panik ringan, lucu). Tuan Buas ke helikopter, Koh Wilim menutupi gorengan, Adit menutupi kepala pakai buku catatan, Ucup tetap memegang HP merekam. |
 | S14 | — | Kamera zoom out lebar (lapangan kosong kecuali Satria di tengah), lalu pelan-pelan zoom in sampai wajah Satria yang bingung, hujan makin keras | Zoom lanjut tanpa cut, wajah terbaca >=25% di akhir. Satu take kontinu. Rekaman bergaya HP Ucup tidak dipakai di shot ini. |
 | S14b | 18 | Close-up wajah Satria basah: "Kok... basah banget?" lalu layar hitam, suara BYUR | Hujan = air ember yang disiram ibu (diungkap di Ep3). |
 | S15 | — | BERSAMBUNG | `terkenal/remotion/Bersambung.tsx`. |
 
 ## Gaya dokumentasi Ucup (petunjuk untuk Ep3)
 Irav: di Ep2 buat seolah-olah **Ucup mendokumentasikan**, supaya di Ep3 reveal channel YouTube-nya terasa masuk akal.
-- Ucup selalu terlihat memegang HP di sudut frame (S1, S4, S5, S6b, S9, S10), tanpa dijelaskan di VO dan tanpa kata "channel".
+- Ucup selalu terlihat memegang HP di sudut frame (S1, S4, S5, S6b, S10), tanpa dijelaskan di VO dan tanpa kata "channel".
 - Beberapa shot bergaya rekaman HP Ucup: titik REC merah berkedip, timecode kecil, bingkai viewfinder, sedikit goyang tangan, tinggi mata Ucup (rendah). Dipakai terutama di S4, S5, S6, S9. Sisanya tetap kamera sinematik normal supaya tidak melelahkan.
 - Tidak ada layar akun YouTube, nama channel, atau angka subscriber di Ep2.
 - **Ep3 frame akhir:** Satria bingung karena video itu ada di akun YouTube Ucup. Aset yang perlu dibuat nanti: layar HP/laptop dengan halaman channel Ucup. Yang masih perlu diputuskan: "video itu" = video apa tepatnya (lihat pertanyaan no. 6).
 
 ## Kontinuitas
-- Ember biru muncul di S1 (HP), S2, S8, S10, S13 (Budi memeluknya) dan di suara BYUR akhir. Satu model yang sama dengan Ep1 dan Ep3.
+- Ember biru muncul di S1 (HP), S2, S13 dan di suara BYUR akhir. Satu model yang sama dengan Ep1 dan Ep3.
 - Satria "gw", Ucup memanggil "Kak". Dialog teman tetap lewat narasi satu suara.
 - Sengatan listrik Ucup terjadi di luar layar; tidak ada adegan listrik di Ep2.
 - Petunjuk untuk Ep3: Ucup memegang HP dan merekam di S1, sekilas di S9 dan S10.
@@ -98,18 +95,17 @@ Sudah ada: kamar Satria + cahaya HP, ember biru + kabel, klip HP, rig karakter, 
 Dari Irav (belum diterima): **model 3D Tuan Buas dan Koh Wilim** (glb/7z). Perlu: rig/pose sederhana, skala sama dengan karakter kampung, dimasukkan lewat pipeline aset.
 Perlu dibuat:
 1. Warung Bu Wati + etalase "gorengan edisi ember".
-2. Stan ember Budi + papan harga Rp100.000 + antrean.
+2. Diamond Play Button (prop berlian, bentuk play generik) + pintu warung yang diganjal.
 3. Kacamata hitam Ucup + pintu.
 4. Helikopter (mendarat, baling-baling berputar), lapangan kampung, koper/tumpukan uang 5 miliar.
 4b. Warung Koh Wilim (sebelah warung Bu Wati), wajan raksasa, gunungan gorengan 1000 kg, efek asap/bau menyengat.
 4d. Hujan deras (partikel + suara), transisi langit cerah ke gelap (cahaya, fog, awan), genangan/basah di lapangan, animasi karakter berlari berteduh.
 4c. Efek tampilan HP Ucup: titik REC merah, timecode, bingkai viewfinder (lihat "Gaya dokumentasi Ucup").
-5. Tiga bodyguard (pinjam model, ubah pakaian) + ember cadangan.
+5. Cutaway pintu rumah Satria dengan Play Button (S11).
 6. Layar HP: layar video 10.000.000 (hook). Tidak perlu UI notifikasi kolab lagi.
-7. Papan rencana Satria (ikon kolab, studio, piala emas).
 
 ## Yang masih perlu dijawab Irav
-1. Hook "10 juta subs": maksudnya 10 juta **penonton** (views) video Ucup? Saya tulis "penonton" karena channel 100 ribu subscriber di Ep3 adalah rahasia Ucup, dan kalau Satria sudah punya 10 juta subs, angka 100 ribu itu terasa kecil.
+1. (Terjawab) "10 juta" = penonton, dan Adit menegaskan Play Button dari subscriber, bukan dari penonton atau like.
 2. Sengatan listrik Ucup: cukup di luar layar dan disebut ibu di Ep3? Atau mau ada satu kalimat ringan Ucup di Ep2?
 3. Judul tampilan: "Viral Banget… Tapi Cuma Mimpi" memberi bocoran di judul. Karena Ep2 tidak menyebut mimpi, mungkin judul diganti (mis. "Viral Banget") dan "Cuma Mimpi" disimpan untuk Ep3.
 4. Mau Ep2 sekitar 80 detik (rapat), atau ditambah ±30 detik eskalasi?
