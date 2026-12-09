@@ -1,7 +1,7 @@
 // ================= EP2 S20-S23 (66.30 - 78.55 s): Ucup direbutin kayak pemain bola -> mau mikir dulu, sarapan gorengan -> "Bentar ya, Koh. Aku lagi makan." =================
 const PU9 = LW(1.3, 0, 0.6), PT9 = LW(-0.1, 0, 0.5), PK9 = LW(2.7, 0, 0.5);
 function act09(t) {
-  skyOn(0); extras(t, { focus: PU9 }); WAJAN.group.visible = true; WAJAN.setFire(1); WAJAN.setSteam(1); WAJAN.update(t); HELI.group.visible = true; HELI.group.position.copy(LW(2, 0, 22)); HELI.group.rotation.set(0, Math.PI, 0); HELI.setRotor(0.6); HELI.setGrounded(true); HELI.setLights(false); HELI.setDoor(1); HELI.update(t);
+  MEJA.group.visible = true; MEJA.group.position.copy(LW(1.55, 0, 2.6)); skyOn(0); extras(t, { focus: PU9 }); WAJAN.group.visible = true; WAJAN.setFire(1); WAJAN.setSteam(1); WAJAN.update(t); HELI.group.visible = true; HELI.group.position.copy(LW(2, 0, 22)); HELI.group.rotation.set(0, Math.PI, 0); HELI.setRotor(0.6); HELI.setGrounded(true); HELI.setLights(false); HELI.setDoor(1); HELI.update(t);
   warungLight(0);
   if (t < 71.6) {                                    // ---- rebutan: Tuan Buas tarik tangan kanan, Koh Wilim tarik tangan kiri, Ucup terseret kiri-kanan
     const sw = Math.sin(t * 2.4) * 0.28 + Math.sin(t * 1.1 + 1) * 0.12;
@@ -15,7 +15,7 @@ function act09(t) {
     armPalm(koh, 'L_', wpos(ucup, 'L_Hand').add(V3(0.0, 0.0, 0.03)), 0.2, 0.3, 0); armPalm(koh, 'R_', wpos(ucup, 'L_Hand').add(V3(0.0, 0.0, -0.03)), 0.2, -0.3, 0);
     st('sat', LW(-3.3, 0, 1.4), 0.5, t, { expr: 'sad' }); lookAtPoint(sat, fcp(ucup), 0.7); handsOnHips(sat);
   } else {                                           // ---- Ucup duduk di bangku meja, makan gorengan sambil "mikir"
-    const seat = V3(LW(-0.2).x, 0.47, 3.28); sitOn(ucup, seat, Math.PI, t); upright(ucup); sunglassesOn(ucup, 1);
+    const seat = V3(LW(-0.2).x, 0.47, 3.28); sitOn(ucup, seat, Math.PI, t); upright(ucup); /* kacamata dilepas */
     const chew = Math.abs(Math.sin(t * 5.5)); const eatU = 0.5 + 0.5 * Math.sin(t * 1.3); const eatK = E3(71.9, 72.4, t);
     const mouthP = fcp(ucup).add(V3(0, -0.04, 0)).addScaledVector(basis(ucup).f, 0.08);
     const hP = wpos(ucup, 'R_Palm'); armPalm(ucup, 'R_', mouthP.clone().lerp(mouthP.clone().add(V3(0.05, -0.18, 0.12)), 1 - eatK * (0.6 + 0.4 * eatU)), 0.1, -0.3, -0.1);
@@ -32,7 +32,7 @@ function act09(t) {
 scn({ id: 'tk2_s09', t0: 66.30, t1: 78.55, indoor: false, light: LIGHT_DAY,
   segs: [
     { kind: 'orbit', t0: 66.30, t1: 71.70, dof: 0.003, maxblur: 0.008, keys: [K(66.3, LW(1.3, 1.5, 7.2), LW(1.3, 1.1, 0.6), 46, 'flow'), K(68.6, LW(-2.4, 1.4, 6.4), LW(1.2, 1.1, 0.6), 46, 'flow'), K(71.7, LW(4.6, 1.4, 6.2), LW(1.4, 1.1, 0.6), 46, 'flow')] },
-    { kind: 'mcu', t0: 71.70, t1: 75.96, dof: 0.0035, maxblur: 0.009, keys: () => { POSEAT(73.0); const h = fcp(ucup); return [K(71.7, h.clone().add(V3(0.3, 0.1, -1.5)), h.clone().add(V3(0, -0.1, 0)), 38, 'flow'), K(75.96, h.clone().add(V3(0.5, 0.02, -1.0)), h.clone().add(V3(0, -0.05, 0)), 32, 'flow')]; } },
-    { kind: 'cu', t0: 75.96, t1: 78.55, dof: 0.003, maxblur: 0.009, keys: () => { POSEAT(77.0); const h = fcp(ucup); return [K(75.96, h.clone().add(V3(0.5, 0.02, -0.95)), h.clone().add(V3(0, -0.04, 0)), 30, 'flow'), K(78.55, h.clone().add(V3(0.38, 0.02, -0.75)), h.clone().add(V3(0, -0.04, 0)), 28, 'flow')]; } },
+    { kind: 'mcu', t0: 71.70, t1: 75.96, dof: 0.0035, maxblur: 0.009, keys: () => { POSEAT(73.0); const h = fcp(ucup), o = (dx, dy, dz) => h.clone().add(V3(dx, dy, dz)); return [K(71.7, o(-1.6, 0.9, -1.7), h.clone().add(V3(0, -0.15, 0)), 40, 'flow'), K(75.96, o(-1.4, 0.75, -1.45), h.clone().add(V3(0, -0.1, 0)), 38, 'flow')]; } },
+    { kind: 'cu', t0: 75.96, t1: 78.55, dof: 0.003, maxblur: 0.009, keys: () => { POSEAT(77.0); const h = fcp(ucup), o = (dx, dy, dz) => h.clone().add(V3(dx, dy, dz)); return [K(75.96, o(-1.0, 0.55, -1.1), h.clone().add(V3(0, -0.06, 0)), 34, 'flow'), K(78.55, o(-0.85, 0.45, -0.95), h.clone().add(V3(0, -0.06, 0)), 32, 'flow')]; } },
   ],
   perform(t) { act09(t); } });

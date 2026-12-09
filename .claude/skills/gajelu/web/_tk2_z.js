@@ -42,6 +42,17 @@ window.qaScan = (t0, t1, step = 1 / 6) => {
       for (const bp of pts) { const d = bp.clone().sub(hc), L = d.length(), h = hit(hc, d.normalize(), L); if (h) { res.push({ t: +t.toFixed(2), id, kind: 'hat-through', who: 'mawar', obj: h.object.name || h.object.parent?.name || '?', at: [+bp.x.toFixed(2), +bp.y.toFixed(2), +bp.z.toFixed(2)] }); break; }
         for (const C of CAST) if (C !== mawar && C.root.visible) { const hd = wpos(C, 'Head'), sp = wpos(C, 'Spine02'); if (bp.distanceTo(hd) < 0.16 || bp.distanceTo(sp) < 0.16) { res.push({ t: +t.toFixed(2), id, kind: 'hat-in-char', who: C.name }); break; } } } } }
   return res; };
+// ---- pindai lonjakan gerak (popscan): per frame, sudut terbesar antar-frame tiap tulang tokoh yang terlihat + loncatan kamera. Waktu potongan (batas segmen) dilewati.
+window.popScan = (t0 = 0, t1 = 155.6, thr = 28) => {
+  const F = 24, ev = [], cuts = new Set(); for (const S of SCENES) { if (S.t0 >= 900) continue; for (const sg of S.segs) cuts.add(Math.round(sg.t0 * F)); }
+  let prev = null; const names = {}; CAST.forEach((C) => (names[C.name] = C));
+  for (let i = Math.round(t0 * F); i <= Math.round(t1 * F); i++) { const t = i / F; evalPose(t); scene.updateMatrixWorld(true); const cur = { cam: cam.position.clone(), fov: cam.fov, ch: {} };
+    for (const C of CAST) if (C.root.visible) { const q = {}; for (const k in C.bones) q[k] = C.bones[k].quaternion.clone(); cur.ch[C.name] = { q, p: C.root.position.clone(), yaw: C.root.rotation.y }; }
+    if (prev && !cuts.has(i)) { for (const n in cur.ch) { const a = prev.ch[n], b = cur.ch[n]; if (!a) continue; const dp = a.p.distanceTo(b.p); if (dp > 0.5) continue; let mx = 0, mb = '';
+        for (const k in b.q) { const ang = 2 * Math.acos(Math.min(1, Math.abs(a.q[k].dot(b.q[k])))) * 180 / Math.PI; if (ang > mx) { mx = ang; mb = k; } } if (mx > thr) ev.push({ t: +t.toFixed(3), who: n, bone: mb, deg: +mx.toFixed(1) }); if (dp > 0.22) ev.push({ t: +t.toFixed(3), who: n, move: +dp.toFixed(2) }); }
+      const dc = prev.cam.distanceTo(cur.cam); if (dc > 0.45) ev.push({ t: +t.toFixed(3), cam: +dc.toFixed(2) }); if (Math.abs(prev.fov - cur.fov) > 4) ev.push({ t: +t.toFixed(3), fov: +(cur.fov - prev.fov).toFixed(1) }); }
+    prev = cur; }
+  return ev; };
 window.frame(+(Q.get('t') || 0)); document.body.appendChild(out); renderer.domElement.style.display = 'none';
 window.DONE = true;
 </script></body></html>

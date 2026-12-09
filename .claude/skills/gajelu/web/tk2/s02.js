@@ -3,7 +3,7 @@
 FACEOFF.set(tuan, 0.12); FACEOFF.set(koh, 0.08);
 const W1 = { counter: LW(-8.1, 0.14, -7.2), front: LW(-6.9, 0, -5.7) };
 FACEOFF.set(ucup, -0.09);
-const P2S = [LW(-12.6, 0, 9.6), LW(-10.0, 0, 2.6), LW(-7.4, 0, -4.9)], P2U = [LW(-13.9, 0, 11.0), LW(-11.6, 0, 4.0), LW(-8.9, 0, -4.7)];
+const P2S = [LW(-9.7, 0, -0.5), LW(-8.6, 0, -2.8), LW(-7.4, 0, -4.9)], P2U = [LW(-10.8, 0, 0.6), LW(-9.7, 0, -2.2), LW(-8.9, 0, -4.7)];
 function act02(t) {
   skyOn(0); extras(t, { focus: LW(-8, 0, 0), wave: ss(7.2, 7.7, t) }); EMBU.visible = true;
   const ws = pathWalk(sat, P2S, 6.3, 9.0, t, { yaw1: Math.PI }); upright(sat); face(sat, t, { expr: t < 9.0 ? 'bored' : t < 10.2 ? 'sad' : 'bored' });

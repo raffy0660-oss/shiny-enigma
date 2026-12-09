@@ -7,7 +7,7 @@ function act12(t) {
   st('sat', PS12.clone().add(V3(0.12 * lean, 0, 0)), Math.PI / 2, t, { expr: t < 100.9 ? 'bored' : t < 105.2 ? 'surprised' : t < 107.3 ? 'excited' : t < 112.4 ? 'shocked' : 'bored' }); if (lean > 0.01) leanSpine(sat, V3(1, 0, 0), 0.22 * lean);
   const cup = E3(101.0, 101.5, t) * (1 - E3(107.0, 107.4, t)); if (cup > 0.01) handBlend(sat, 'R_', fcp(sat).add(V3(0.08, -0.09, 0.0)).add(V3(0.1, 0, 0)), cup, {}); lookAtPoint(sat, fcp(adit), 0.8);
   st('adit', PA12, -Math.PI / 2, t, { expr: 'bored' }); face(adit, t, { mouth: 'flat' }); lookAtPoint(adit, fcp(sat), 0.7); if (t > 107.2 && t < 111.8) { const sh = E3(110.2, 110.7, t) * 0.0; } if (t > 101.6) tiltHead(adit, 0.06 * lean, 0, 0);
-  st('ucup', LW(1.2, 0, -1.6), yawFrom(LW(1.2, 0, -1.6), PS12), t, { expr: 'senang' }); sunglassesOn(ucup, 1); holdPhone(ucup, PS12, t, {});
+  st('ucup', LW(1.2, 0, -1.6), yawFrom(LW(1.2, 0, -1.6), PS12), t, { expr: 'senang' }); /* kacamata dilepas */ holdPhone(ucup, PS12, t, {});
   st('tuan', LW(2.6, 0, -3.6), -0.6, t, { expr: 'bored' }); st('koh', LW(3.7, 0, -1.2), -0.7, t, { expr: 'happy' }); st('wati', LW(-8.1, 0.14, -7.2), 0, t, { expr: 'happy' }); face(wati, t, { mouth: 'smile' });
 }
 scn({ id: 'tk2_s12', t0: 99.45, t1: 112.45, indoor: false, light: LIGHT_DAY,

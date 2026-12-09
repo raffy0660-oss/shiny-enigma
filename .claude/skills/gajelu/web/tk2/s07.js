@@ -8,7 +8,7 @@ function act07(t) {
   const spr = E3(35.0, 35.7, t) * (1 - E3(36.8, 37.3, t)) + E3(37.5, 37.9, t) * (1 - E3(38.7, 39.1, t)); spread(tuan, Math.min(1, spr));
   const chest = E3(40.5, 40.9, t) * (1 - E3(41.8, 42.2, t)); if (chest > 0.01) handBlend(tuan, 'R_', at(tuan, 'Spine02', 0.2, -0.05, 0.02), chest, {});
   const kp = E3(42.35, 43.2, t) * (1 - E3(46.2, 46.9, t));
-  if (kp > 0.01) { tuan.root.updateMatrixWorld(true); const { f, l } = basis(tuan), c = wpos(tuan, 'Spine02').addScaledVector(f, 0.36).add(V3(0, 0.02, 0)); KOPER.group.visible = true; KOPER.setOpen(E3(42.9, 43.6, t)); KOPER.group.position.copy(c); KOPER.group.rotation.set(Math.PI / 2 * kp, Math.atan2(f.x, f.z), 0, 'YXZ'); KOPER.group.position.y += 0.05 - 0.1 * (1 - kp);
+  if (kp > 0.01) { tuan.root.updateMatrixWorld(true); const { f, l } = basis(tuan), c = wpos(tuan, 'Spine02').addScaledVector(f, 0.42).add(V3(0, -0.3, 0)); KOPER.group.visible = true; KOPER.setOpen(E3(42.9, 43.6, t)); KOPER.group.position.copy(c); KOPER.group.rotation.set(Math.PI / 2 * kp * 0.62, Math.atan2(f.x, f.z), 0, 'YXZ'); KOPER.group.position.y += 0.03 - 0.1 * (1 - kp);
     for (const P of ['L_', 'R_']) handBlend(tuan, P, c.clone().addScaledVector(l, P === 'L_' ? 0.3 : -0.3).add(V3(0, -0.12, 0)), kp, {}); }
   else if (t < 42.35) holdKoper(tuan, t, { open: 0 });
   // Ucup (kacamata hitam, ember di tangan)
@@ -32,7 +32,7 @@ scn({ id: 'tk2_s07', t0: 34.80, t1: 49.05, indoor: false, light: LIGHT_DAY,
   ],
   perform(t) { act07(t); } });
 // ---- teks uang: "Rp 5.000.000.000" + stempel "TUNAI"
-overlayP((t) => { if (t < 42.55 || t > 46.8) return; const k = E3(42.55, 42.95, t) * (1 - E3(46.3, 46.8, t)); if (k < 0.01) return; const fs = 76 * W / 720 * (0.92 + 0.08 * k);
-  og.save(); og.globalAlpha = k; og.translate(W / 2, H * 0.24); og.rotate(-0.05); og.font = `700 ${fs}px O`; og.textAlign = 'center'; og.textBaseline = 'middle'; og.lineJoin = 'round'; og.lineWidth = fs * 0.14; og.strokeStyle = '#3a0f06'; og.shadowColor = 'rgba(0,0,0,.5)'; og.shadowBlur = fs * 0.3;
+overlayP((t) => { if (t < 42.55 || t > 46.8) return; const k = E3(42.55, 42.95, t) * (1 - E3(45.2, 45.6, t)); if (k < 0.01) return; const fs = 76 * W / 720 * (0.92 + 0.08 * k);
+  og.save(); og.globalAlpha = k; og.translate(W / 2, H * 0.1); og.rotate(-0.05); og.font = `700 ${fs}px O`; og.textAlign = 'center'; og.textBaseline = 'middle'; og.lineJoin = 'round'; og.lineWidth = fs * 0.14; og.strokeStyle = '#3a0f06'; og.shadowColor = 'rgba(0,0,0,.5)'; og.shadowBlur = fs * 0.3;
   const txt = 'Rp 5.000.000.000'; og.strokeText(txt, 0, 0); const gr = og.createLinearGradient(0, -fs / 2, 0, fs / 2); gr.addColorStop(0, '#fff2a0'); gr.addColorStop(1, '#f2a21c'); og.fillStyle = gr; og.fillText(txt, 0, 0); og.restore();
-  const u = t - 44.37; if (u > 0) { const sc = 1 + 0.5 * Math.exp(-u * 9) * Math.cos(u * 14), a = E3(44.37, 44.5, t) * (1 - E3(46.3, 46.8, t)); og.save(); og.globalAlpha = a; og.translate(W / 2, H * 0.36); og.rotate(0.16); og.scale(sc, sc); og.font = `700 ${100 * W / 720}px O`; og.textAlign = 'center'; og.textBaseline = 'middle'; og.lineWidth = 9; og.strokeStyle = '#d63a2a'; og.strokeRect(-210 * W / 720, -78 * W / 720, 420 * W / 720, 156 * W / 720); og.fillStyle = '#d63a2a'; og.fillText('TUNAI', 0, 4); og.restore(); } });
+  const u = t - 44.37; if (u > 0) { const sc = 1 + 0.5 * Math.exp(-u * 9) * Math.cos(u * 14), a = E3(44.37, 44.5, t) * (1 - E3(45.0, 45.2, t)); og.save(); og.globalAlpha = a; og.translate(W / 2, H * 0.2); og.rotate(0.16); og.scale(sc, sc); og.font = `700 ${100 * W / 720}px O`; og.textAlign = 'center'; og.textBaseline = 'middle'; og.lineWidth = 9; og.strokeStyle = '#d63a2a'; og.strokeRect(-210 * W / 720, -78 * W / 720, 420 * W / 720, 156 * W / 720); og.fillStyle = '#d63a2a'; og.fillText('TUNAI', 0, 4); og.restore(); } });

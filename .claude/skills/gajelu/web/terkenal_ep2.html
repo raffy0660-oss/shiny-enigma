@@ -309,10 +309,55 @@ const CAPS = (() => { const caps = []; let cur = null;
 globalThis.CAPS = CAPS;
 
 // ---- camera (keys: array or a function evaluated ONCE at the segment's first frame) ----
+
+// ================= KAMERA ANTI-TERTUTUP (revisi Irav 9 Des: "kebanyakan frame yang ketutupan") =================
+// Tiap segmen kamera dipindai SEKALI (pose tiap 0,25 s): sinar kamera -> pusat wajah subjek diuji terhadap bola-bola tokoh lain (kepala/badan/pinggul), kotak pembatas prop, dan dinding warung.
+// Bila tertutup, dicari offset TETAP per segmen (putar mengelilingi subjek, mendekat, naik) yang paling bebas; offset ini dipakai sepanjang segmen (murni fungsi t -> render paralel aman).
+// Subjek = sg.subj (tokoh / titik / fungsi) atau tokoh dengan wajah terdekat ke target kamera (<= 1,6 m). ?noavoid=1 mematikan.
+const AVOID_ON = Q.get('noavoid') !== '1', _rc = new THREE.Raycaster(), _ab = new Map();
+function occSnapshot(skip) {
+  const sp = []; for (const C of CAST) { if (!C.root.visible || C === skip) continue; const sc = C.root.scale.x || 1, hd = wpos(C, 'Head'), sp2 = wpos(C, 'Spine02'), hp = wpos(C, 'Hip');
+    sp.push([hd, 0.115 * sc], [sp2, 0.15 * sc], [hp, 0.15 * sc]); { const hat = { sat: [0.3, 0.2], ucup: [0.2, 0.17], tuan: [0.12, 0.34], koh: [0.16, 0.2], wati: [0.1, 0.2], adit: [0.1, 0.14], mawar: [0.22, 0.2], rey: [0.2, 0.2], budi: [0.14, 0.14], pakrt: [0.14, 0.18], wowo: [0.28, 0.24] }[C === sat ? 'sat' : C === ucup ? 'ucup' : C === tuan ? 'tuan' : C === koh ? 'koh' : C === wati ? 'wati' : C === adit ? 'adit' : C === mawar ? 'mawar' : C === rey ? 'rey' : C === budi ? 'budi' : C === pakrt ? 'pakrt' : 'wowo']; if (hat) sp.push([hd.clone().add(V3(0, hat[0] * sc / 1.6, 0)), hat[1] * sc / 1.2]); } if (C.bones.L_Foot) sp.push([wpos(C, 'L_Foot').add(V3(0, 0.25, 0)), 0.1 * sc]); }
+  const bx = []; for (const o of [globalThis.MEJA && MEJA.group, globalThis.WAJAN && WAJAN.group, globalThis.HELI && HELI.group, globalThis.KOPER && KOPER.group, globalThis.EMBU]) { if (!o || !o.visible) continue; o.updateMatrixWorld(true); bx.push(new THREE.Box3().setFromObject(o)); }
+  if (globalThis.STIR && STIR.visible) { STIR.updateMatrixWorld(true); const a = STIR.position.clone(), L = STIR.scale.z, d = V3(0, 0, 1).applyQuaternion(STIR.quaternion); for (let k = 0; k <= 4; k++) sp.push([a.clone().addScaledVector(d, L * k / 4), 0.07]); }
+  return { sp, bx }; }
+function segHit(a, b, snap, statics) {
+  const d = b.clone().sub(a), L = d.length(); if (L < 1e-4) return false; d.divideScalar(L);
+  for (const [c, r] of snap.sp) { const w = c.clone().sub(a), t = Math.max(0, Math.min(L - 0.04, w.dot(d))), q = a.clone().addScaledVector(d, t); if (q.distanceTo(c) < r && t < L - 0.05) return true; }
+  for (const B of snap.bx) { if (B.containsPoint(b)) continue; if (B.containsPoint(a)) return true; const ray = new THREE.Ray(a, d), hit = ray.intersectBox(B, new THREE.Vector3()); if (hit && a.distanceTo(hit) < L - 0.06) return true; }
+  _rc.set(a, d); _rc.far = L - 0.06; for (const g of statics) { const h = _rc.intersectObject(g, true).filter((x) => x.object.isMesh && !x.object.material.transparent && x.object.visible); if (h.length) return true; }
+  return false; }
+function cleanPose(S, t) { hideAll(); for (const f of RESETS) f(); S.perform(t, null); scene.updateMatrixWorld(true); }
+function computeAvoid(S, sg) {
+  const keys = typeof sg.keys === 'function' ? (sg._k = sg._k || sg.keys()) : sg.keys, N = Math.max(2, Math.min(48, Math.round((sg.t1 - sg.t0) / 0.25) + 1)), samples = [], statics = [globalThis.WBU && WBU.group, globalThis.WKW && WKW.group, S.indoor && globalThis.LV && LV.group].filter(Boolean);
+  for (let i = 0; i < N; i++) { const t = sg.t0 + (sg.t1 - sg.t0) * i / (N - 1); cleanPose(S, t); const st = cameraAt(keys, t); let subj = sg.subj, p = null, skipC = null;
+    if (typeof subj === 'function') p = subj(t); else if (subj && subj.isVector3) p = subj.clone(); else if (subj && subj.root) { skipC = subj; p = fcp(subj); }
+    else { let best = 1.6; for (const C of CAST) { if (!C.root.visible) continue; const f = fcp(C), dd = f.distanceTo(st.tgt); if (dd < best) { best = dd; skipC = C; p = f; } } }
+    if (!p) { samples.push({ t, none: true }); continue; }
+    samples.push({ t, cam: st.pos.clone(), tgt: st.tgt.clone(), p: p.clone(), snap: occSnapshot(skipC) }); }
+  hideAll(); for (const f of RESETS) f(); STATE.flash = STATE.black = STATE.whip = 0; STATE.full = null;
+  const ok = samples.filter((s) => !s.none); if (!ok.length) return { none: true, samples };
+  const cand = []; for (const dy of [0, 0.3, 0.6]) for (const s of [1, 0.8, 0.65]) for (const th of [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9, 1.3, -1.3, 1.8, -1.8, 2.4, -2.4, 3.14]) cand.push({ th, s, dy });
+  const xf = (smp, c) => { const rel = smp.cam.clone().sub(smp.p), h = V3(rel.x, 0, rel.z), ct = Math.cos(c.th), st2 = Math.sin(c.th), hx = (h.x * ct + h.z * st2) * c.s, hz = (-h.x * st2 + h.z * ct) * c.s; return smp.p.clone().add(V3(hx, rel.y + c.dy, hz)); };
+  let best = null, bestScore = -1; const rep = [];
+  for (const c of cand) { let free = 0; for (const smp of ok) { const cp = xf(smp, c); if (cp.y < 0.12) continue; if (!segHit(cp, smp.p, smp.snap, statics)) free++; } const sc = free / ok.length - 0.0001 * (Math.abs(c.th) + (1 - c.s) * 2 + c.dy);
+    if (c.th === 0 && c.s === 1 && c.dy === 0) rep.push(free / ok.length); if (sc > bestScore) { bestScore = sc; best = c; } if (free / ok.length >= 0.985) { best = c; bestScore = sc; break; } }
+  const free0 = rep[0] ?? 0; return { best, free0, freeBest: Math.round(bestScore * 100) / 100, samples: ok, xf };
+}
+globalThis.AVOID_LOG = [];
+function ensureAvoid(S, sg) { if (!sg._av) { sg._av = computeAvoid(S, sg); AVOID_LOG.push({ id: S.id, t0: sg.t0, t1: sg.t1, free0: sg._av.free0, best: sg._av.best, freeBest: sg._av.freeBest, none: !!sg._av.none }); } return sg._av; }
+globalThis.avoidAll = () => { for (const S of SCENES) { if (S.t0 >= 900) continue; for (const sg of S.segs) ensureAvoid(S, sg); } return AVOID_LOG; };
+function avoidCamera(S, sg, t, c) {
+  if (!AVOID_ON || sg._noav) return c; ensureAvoid(S, sg);
+  const av = sg._av; if (av.none || !av.best || (av.best.th === 0 && av.best.s === 1 && av.best.dy === 0)) return c;
+  const sm = av.samples; let i = 0; while (i < sm.length - 2 && sm[i + 1].t < t) i++; const a = sm[i], b = sm[Math.min(i + 1, sm.length - 1)], u = b.t > a.t ? Math.max(0, Math.min(1, (t - a.t) / (b.t - a.t))) : 0;
+  const p = a.p.clone().lerp(b.p, u), rel = c.pos.clone().sub(p), ct = Math.cos(av.best.th), st = Math.sin(av.best.th), hx = (rel.x * ct + rel.z * st) * av.best.s, hz = (-rel.x * st + rel.z * ct) * av.best.s;
+  const np = p.clone().add(V3(hx, rel.y + av.best.dy, hz)); cam.position.copy(np); cam.up.set(0, 1, 0); cam.lookAt(c.tgt); if (c.roll) cam.rotateZ(THREE.MathUtils.degToRad(c.roll)); cam.updateProjectionMatrix(); c.pos = np; return c; }
+
 const shk = (t, a, f = 1) => V3(Math.sin(t * 17 * f) * a + Math.sin(t * 29 * f + 1) * a * 0.5, Math.sin(t * 13 * f + 2) * a + Math.sin(t * 31 * f) * a * 0.4, 0);
 function camera(t, S) {
   const sg = segAt(S, t); const keys = typeof sg.keys === 'function' ? (sg._k = sg._k || sg.keys()) : sg.keys;
-  const c = applyCamera(cam, keys, t);
+  let c = applyCamera(cam, keys, t); if (c && !Q.get('cam') && !globalThis.CAMOVR) c = avoidCamera(S, sg, t, c);
   if (sg.fx && sg.fx.length) { let st = GC.state({ pos: cam.position.clone(), tgt: c.tgt.clone(), fov: cam.fov }); for (const L of sg.fx) st = L(st, t) || st; GC.apply(cam, st); }       // accents (gjcam.js): jolt / snap-zoom on emphatic words, pure functions of t
   if (Q.get('cam')) { const v = Q.get('cam').split(',').map(Number); cam.position.set(v[0], v[1], v[2]); cam.lookAt(v[3], v[4], v[5]); cam.fov = v[6] || 45; cam.updateProjectionMatrix(); }
   if (globalThis.CAMOVR) { const v = globalThis.CAMOVR; cam.position.set(v[0], v[1], v[2]); cam.lookAt(v[3], v[4], v[5]); cam.fov = v[6] || 40; cam.updateProjectionMatrix(); c.tgt = V3(v[3], v[4], v[5]); }      // debug: window.CAMOVR = [x,y,z,tx,ty,tz,fov]
@@ -748,7 +793,7 @@ function CU(C, t0, t1, { hf = 0.9, hf1 = null, fov = 30, ang = 0.4, dy = 0.0, fy
   hf *= HFK; if (hf1 !== null) hf1 *= HFK; hf1 = push ? (hf1 ?? hf) : hf; /* lensa DIAM kecuali push:true */ return { kind, t0, t1, dof, maxblur: 0.009, keys: () => { POSEAT(tm ?? (t0 + t1) / 2); const fc = fcp(C), f = basis(C).f, a = Math.atan2(f.x, f.z) + ang, dist = Math.max(hf, hf1) / (2 * Math.tan(fov * Math.PI / 360)), pos = fc.clone().add(V3(Math.sin(a) * dist, dy, Math.cos(a) * dist)), tg = V3(fc.x, fc.y - (0.5 - fy) * Math.max(hf, hf1), fc.z);
     const f0 = 2 * Math.atan(hf / (2 * dist)) * 180 / Math.PI, f1 = 2 * Math.atan(hf1 / (2 * dist)) * 180 / Math.PI; return Math.abs(f0 - f1) < 0.01 ? [K(t0, pos, tg, f0, 'hold'), K(t1, pos, tg, f0, 'hold')] : [K(t0, pos, tg, f0, 'flow'), K(t1, pos, tg, f1, 'flow')]; } }; }
 // OTS: kamera di belakang bahu pendengar (lis) menghadap pembicara (spk)
-function OTSH(spk, lis, t0, t1, { back = 1.0, side = 0.45, dy = 0.25, fov = 32, hf1 = 1, ty = -0.05, kind = 'ots', tm = null } = {}) { back *= 1.45; side *= 1.15; dy += 0.12; ty -= 0.1; return { kind, t0, t1, dof: 0.0035, maxblur: 0.009, keys: () => { POSEAT(tm ?? (t0 + t1) / 2); const s = fcp(spk), l = fcp(lis); const k0 = camOTS(t0, s, l, { back, side, dy, fov, ty }); const k1 = camOTS(t1, s, l, { back: back * hf1, side, dy, fov, ty }); return hf1 === 1 ? [{ ...k0, ease: 'hold' }, { ...k0, t: t1, ease: 'hold' }] : [k0, k1]; } }; }
+function OTSH(spk, lis, t0, t1, { back = 1.0, side = 0.45, dy = 0.25, fov = 32, hf1 = 1, ty = -0.05, kind = 'ots', tm = null } = {}) { back *= 1.5; side *= 1.85; dy += 0.14; ty -= 0.1; return { kind, t0, t1, dof: 0.0035, maxblur: 0.009, keys: () => { POSEAT(tm ?? (t0 + t1) / 2); const s = fcp(spk), l = fcp(lis); const k0 = camOTS(t0, s, l, { back, side, dy, fov, ty }); const k1 = camOTS(t1, s, l, { back: back * hf1, side, dy, fov, ty }); return hf1 === 1 ? [{ ...k0, ease: 'hold' }, { ...k0, t: t1, ease: 'hold' }] : [k0, k1]; } }; }
 // two-shot / wide statis atau gerak pelan: titik + target + fov (konstanta world)
 const WIDE = (t0, t1, p0, g0, f0, p1 = p0, g1 = g0, f1 = f0, kind = 'wide') => ({ kind, t0, t1, dof: 0.0025, maxblur: 0.007, keys: [K(t0, p0, g0, f0, p0 === p1 && g0 === g1 && f0 === f1 ? 'hold' : 'inout'), K(t1, p1, g1, f1, p0 === p1 && g0 === g1 && f0 === f1 ? 'hold' : 'inout')] });
 Object.assign(globalThis, { standAt, CK, CNM, snapC, applySnap, E3, POSEAT, fcp, CU, OTSH, WIDE, kitchenLight, fireAt, flick });
@@ -888,7 +933,7 @@ globalThis.CUW = CUW;
 globalThis.POV = []; const overlayP = (fn) => globalThis.POV.push(fn); globalThis.overlayP = overlayP;
 
 // ---- ekstra warga: Reyhan, Mawar, Budi, Pak RT, Pak Wowo berdiri di sekeliling lapangan (semua tokoh model Irav masuk frame)
-const EXP = { rey: LW(-12.3, 0, -3.6), mawar: LW(-10.8, 0, 5.0), budi: LW(9.6, 0, -3.4), pakrt: LW(8.2, 0, 5.8), wowo: LW(11.8, 0, 1.6) };
+const EXP = { rey: LW(-15.5, 0, -2.0), mawar: LW(-15.0, 0, 7.5), budi: LW(10.8, 0, -3.2), pakrt: LW(9.6, 0, 6.6), wowo: LW(12.8, 0, 1.0) };
 const EXC = { rey: rey, mawar: mawar, budi: budi, pakrt: pakrt, wowo: wowo }, SHELTER = { rey: LW(-8.6, 0.14, -6.7), mawar: LW(-7.0, 0.14, -6.7), pakrt: LW(-5.3, 0.14, -6.9), budi: LW(6.2, 0.14, -6.9), wowo: LW(4.7, 0.14, -6.9) };
 function extras(t, { focus = LW(0, 0, 3), look = null, wave = 0, flee = null, expr = 'surprised', only = null } = {}) {
   Object.keys(EXP).forEach((k, i) => { if (only && !only.includes(k)) return; const C = EXC[k], P = EXP[k]; const yawF = yawFrom(P, focus);
@@ -903,38 +948,40 @@ globalThis.extras = extras;
 // cahaya siang (revisi Irav 8 Des: "bagusin kualitas cahaya"): kunci hangat lebih kuat dari kiri-depan (bayangan jelas), fill biru lebih rendah (kontras), kabut tipis, hitam tidak terlalu terangkat
 globalThis.LIGHT_DAY = { sun: 1.7, ex: 0.86, hemi: 0.6, sunDir: [-0.5, 0.6, 0.6], liftR: 0.004, liftG: 0.005, liftB: 0.012, gainR: 0.98, gainG: 0.97, gainB: 0.95, sat: 0.85, satHi: 0.6, fogNear: 60, fogFar: 260, vig: 0.2, cream: 0.2, shA: 0.05 };
 const LIGHT_DAY = globalThis.LIGHT_DAY;
-// ================= EP2 S01-S02 (0 - 6.30 s): HOOK rebahan miring (seperti Ep1) -> masuk ke layar HP: video Ucup jatuh, penonton tembus 10.000.000 -> HP panas =================
-// Waktu video = waktu VO. 0-1.8 "Video Ucup jatuh kemarin" (HP di dalam frame, kamera dolly terus) | 2.06 "sepuluh juta penonton" (POV layar, angka melewati 10.000.000) | 4.16-5.84 "HP gw sampai panas" (keluar POV, HP berkedut, uap).
+// ================= EP2 S01-S02 (0 - 6.30 s): HOOK v2 (revisi Irav 9 Des: jangan sama dengan Ep1): Satria DUDUK di tepi kasur, menatap HP, lalu kamera masuk dan layar video Ucup jatuh ditampilkan LAMA (1,5-4,2 s), angka tembus 10.000.000 -> HP panas =================
+// Waktu video = waktu VO. 0-1.5 "Video Ucup jatuh kemarin" (duduk, melihat HP, kamera mendekat halus) | 1.5-4.2 POV layar (angka melewati 10.000.000 di 2,06 s) | 4.2-6.3 "HP gw sampai panas" (potong ke medium, HP berkedut + uap)
 await TKM.loadClip('ucup');
-const HP_T0 = 1.5;                                            // klip 'ucup' mulai dari t = 0 video (ta = t)
-const phoneCfg2 = { t0: HP_T0, openAt: -2, splashLen: 0.5, swipeLen: 0.5, clips: ['ucup'], swipes: [] };
+const phoneCfg2 = { t0: 1.5, openAt: -2, splashLen: 0.5, swipeLen: 0.5, clips: ['ucup'], swipes: [] };
 globalThis.UCUP_VIEWS = (t) => ({ n: 10000000 + (t - 2.06) * 4300, k: Math.exp(-(((t - 2.06) / 0.55) ** 2)) });
-const heat2 = (t) => E3(4.1, 4.9, t) * (1 - E3(5.9, 6.3, t));
-const satExpr2 = (t) => (t < 1.9 ? 'bored' : t < 4.1 ? 'shocked' : t < 5.0 ? 'surprised' : 'annoyed');
+const heat2 = (t) => E3(4.2, 4.9, t) * (1 - E3(5.9, 6.3, t));
+const SEAT = KW(-1.16, 0.52, -0.62), SYAW = Math.PI / 2;
+const satExpr2 = (t) => (t < 1.9 ? 'bored' : t < 2.35 ? 'surprised' : t < 4.2 ? 'shocked' : t < 5.2 ? 'surprised' : 'annoyed');
 globalThis.satHookFrame = (t) => {
-  globalThis.PH_RES = (t > 2.2 && t < 4.3) ? 2 : 1;
-  kamarLight({ phone: 1, k: 0.28 }); PH.setCfg(phoneCfg2);
-  const hk = t < 2.6 ? 1 - E3(1.9, 2.6, t) : 0, h = heat2(t), shake = h * (0.012 * Math.sin(t * 30) + 0.008 * Math.sin(t * 41 + 1));      // <= 6.5 Hz alias-aman: 30/41 rad/s = 4.8/6.5 Hz
-  const L = lieSide(sat, t, { knees: 0.3, phoneOff: LIE.phoneOff.clone().add(V3(0, 0, 0.18 * hk)).add(V3(shake, shake * 0.7, 0.02 * h)) });
-  lieHold(sat, t, L);
-  globalThis.PH_HEAT = h;
-  if (t >= 2.9 && t < 4.05) { sat.root.visible = false; sat.blob.visible = false; PHS.visible = false; PHP.visible = false; KM.setPhoneLight(PH.group.position, 0.0); }      // POV mata: kamera = mata Satria
-  { const wr = t < 1.5 ? 1 : 1 - E3(1.5, 2.6, t); if (wr > 0.001) hookTurn(sat, wr); }
-  { let lk = [0, 0]; if (t < 2.6) { const ff = faceFrame(sat), d = wpos(sat, 'Head').add(V3(0, 0, -0.1)).add(L.phoneOff).sub(ff.c).normalize(), w = 1 - E3(1.9, 2.6, t); lk = [Math.max(-0.9, Math.min(0.9, d.dot(ff.r) * 1.4)) * w, Math.max(-0.9, Math.min(0.9, -d.dot(ff.u) * 1.4)) * w]; }
-    sat.setFace({ expr: satExpr2(t), look: lk, blink: blinkAt(t, 0.3), brows: t > 4.1 ? 'up' : undefined }); }
-  return L; };
+  globalThis.PH_RES = (t > 1.0 && t < 4.4) ? 2 : 1;
+  kamarLight({ phone: 1, k: 0.28 }); PH.setCfg(phoneCfg2); PH.setMode('feed'); const h = heat2(t);
+  sitOn(sat, SEAT, SYAW, t); leanSpine(sat, V3(1, 0, 0), 0.10 + 0.05 * E3(1.0, 2.0, t) - 0.06 * E3(4.3, 4.9, t));      // sedikit membungkuk ke HP, menegak saat HP panas
+  sat.root.updateMatrixWorld(true);
+  const { f, l } = basis(sat), hd = wpos(sat, 'Head'), reach = 0.34 + 0.12 * E3(4.3, 4.9, t), shake = V3(h * (0.012 * Math.sin(t * 30) + 0.008 * Math.sin(t * 41 + 1)), h * 0.009 * Math.sin(t * 27), 0);
+  const c = hd.clone().addScaledVector(f, reach).add(V3(0, -0.2 + 0.04 * Math.sin(t * 1.2), 0)).add(shake);
+  for (const P of ['L_', 'R_']) armPalm(sat, P, c.clone().addScaledVector(l, P === 'L_' ? 0.125 : -0.125).add(V3(0, -0.03, 0.0)).addScaledVector(f, 0.05), 0.0, S_(P) * 0.5, -0.2);      // tangan di sisi layar (tidak menutupi)
+  const nrm = hd.clone().sub(c).normalize(), xx = V3().crossVectors(V3(0, 1, 0), nrm).normalize(), yy = V3().crossVectors(nrm, xx).normalize();
+  PH.group.visible = true; PH.group.scale.setScalar(2.2); PH.group.position.copy(c).addScaledVector(nrm, 0.045); PH.group.quaternion.copy(mkBasis(xx, yy, nrm)); PH.group.updateMatrixWorld(true); PH.update(t); globalThis.PH_HEAT = h;
+  lookAtPoint(sat, c, 0.95); if (t > 4.2) { tiltHead(sat, 0.05 * Math.sin(t * 9) * h, -0.1 * E3(4.3, 4.9, t), 0); }
+  const face = fcp(sat); PHS.visible = true; PHS.position.copy(c).addScaledVector(nrm, 0.07); PHS.target.position.copy(face).add(V3(0, 0.0, 0.04)); PHS.target.updateMatrixWorld(); PHS.intensity = 0.45; PHP.visible = true; PHP.position.copy(PHS.position); PHP.intensity = 0.2; KM.setPhoneLight(PH.group.position, 0.0);
+  sat.setFace({ expr: satExpr2(t), blink: blinkAt(t, 0.3), brows: t > 4.2 ? 'up' : undefined, mouth: (t > 4.9 && t < 5.7) ? 'o' : undefined, open: (t > 4.9 && t < 5.7) ? 0.35 * Math.abs(Math.sin(t * 7)) : 0 });
+  return { c, nrm };
+};
 scn({ id: 'tk2_s01', t0: 0, t1: 6.3, indoor: true, light: { inSun: 0.0, inHemi: 0.1, ex: 0.86, env: 0.12, bloom: 0.1, rim: 1.6 },
   segs: [
-    { kind: 'mcu', t0: 0, t1: 6.3, dof: 0.0, maxblur: 0.002, keys: () => { POSEAT(0.8); const ff = faceFrame(sat), p0 = ff.c.clone().addScaledVector(HOOKD, 1.25).add(V3(0, 0.1, 0)), tg0 = ff.c.clone().add(V3(0.0, -0.05, 0.14));
-      POSEAT(3.3); const phC = PH.group.getWorldPosition(V3()), q = PH.group.quaternion, nn = V3(0, 0, 1).applyQuaternion(q), pUp = V3(0, 1, 0).applyQuaternion(q), p1 = phC.clone().add(V3(-0.78, 1.0, 0.0));
-      const eye = phC.clone().addScaledVector(nn, 0.30), f = phC.clone().sub(eye).normalize(), u0 = V3(0, 1, 0).sub(f.clone().multiplyScalar(f.y)).normalize(), phi = Math.atan2(f.dot(V3().crossVectors(u0, pUp)), u0.dot(pUp)), roll = -phi * 180 / Math.PI;
-      const fovPOV = 2 * Math.atan(0.92 * 0.1307 * 2.2 / 2 / 0.30) * 180 / Math.PI, KE = (t, o = V3()) => ({ t, pos: eye.clone().add(o).toArray(), tgt: phC.clone().addScaledVector(o, 0.5).toArray(), fov: fovPOV, roll, ease: 'flow' });
-      const pW = ff.c.clone().addScaledVector(HOOKD, 2.4).add(V3(0, 0.25, 0)), tgW = ff.c.clone().add(V3(0.0, -0.1, 0.25)), pM = ff.c.clone().addScaledVector(HOOKD, 1.7).add(V3(0, 0.15, 0)), tgM = ff.c.clone().add(V3(0.0, -0.07, 0.19));
-      return [K(0, pW, tgW, 42, 'flow'), K(0.8, pM, tgM, 42, 'flow'), K(1.5, p0.clone().lerp(tg0, 0.03), tg0, 42, 'flow'), K(2.2, p1, phC, 30, 'flow'), { ...KE(2.9), ease: 'inout' },
-        KE(3.3, V3(0.003 * Math.sin(3.3 * 1.9), 0.003, 0)), { ...KE(4.05), ease: 'inout' }, K(4.9, KW(0.8, 1.35, 0.7), KW(-1.3, 0.8, -1.0), 38, 'inout'), K(6.3, KW(0.55, 1.28, 0.55), KW(-1.3, 0.8, -1.0), 34, 'inout')]; } },
+    { kind: 'mcu', t0: 0, t1: 4.2, dof: 0.0, maxblur: 0.002, keys: () => { POSEAT(2.6); const fc = faceFrame(sat).c.clone(), phC = PH.group.getWorldPosition(V3()), q = PH.group.quaternion, nn = V3(0, 0, 1).applyQuaternion(q), pUp = V3(0, 1, 0).applyQuaternion(q);
+      const eye = phC.clone().addScaledVector(nn, 0.30), fw = phC.clone().sub(eye).normalize(), u0 = V3(0, 1, 0).sub(fw.clone().multiplyScalar(fw.y)).normalize(), phi = Math.atan2(fw.dot(V3().crossVectors(u0, pUp)), u0.dot(pUp)), roll = -phi * 180 / Math.PI;
+      const fovPOV = 2 * Math.atan(0.92 * 0.1307 * 2.2 / 2 / 0.30) * 180 / Math.PI, KE = (t, o = V3()) => ({ t, pos: eye.clone().add(o).toArray(), tgt: phC.clone().addScaledVector(o, 0.5).toArray(), fov: fovPOV, roll, ease: 'inout' });
+      const side = (d, a, b) => fc.clone().add(V3(d, a, b));
+      return [K(0, side(1.3, 0.0, 3.6), side(0.0, -0.45, 0.0), 40, 'inout'), K(1.0, side(1.0, 0.0, 2.6), side(0.0, -0.3, 0.0), 38, 'inout'), K(1.55, side(0.75, -0.02, 1.7), phC.clone().lerp(fc, 0.35), 36, 'inout'), { ...KE(2.15) }, KE(3.2, V3(0.003, 0.002, 0)), KE(4.2)]; } },
+    { kind: 'mcu', t0: 4.2, t1: 6.3, dof: 0.0, maxblur: 0.002, keys: () => { POSEAT(5.0); const fc = faceFrame(sat).c.clone(), s = (d, a, b) => fc.clone().add(V3(d, a, b)); return [K(4.2, s(1.2, 0.0, 2.3), s(0.0, -0.26, 0.0), 40, 'inout'), K(5.3, s(1.05, -0.02, 2.0), s(0.0, -0.26, 0.0), 38, 'inout'), K(6.3, s(0.95, -0.02, 1.8), s(0.0, -0.26, 0.0), 36, 'inout')]; } },
   ],
   perform(t, c) { satHookFrame(t); } });
-// kilau panas di layar HP + uap (overlay 2D, fungsi t): tint oranye saat HP panas, uap lembut naik dari HP
+// uap dari HP panas (overlay persisten)
 overlayP((t) => { const h = heat2(t); if (h < 0.01 || t > 6.3) return; const p = toScreen(PH.group.getWorldPosition(V3())); og.save(); og.globalCompositeOperation = 'lighter';
   for (let i = 0; i < 5; i++) { const u = ((t * 0.55 + i * 0.2) % 1), x = p[0] + Math.sin(t * 2.2 + i * 2.1) * W * 0.04 * u, y = p[1] - u * H * 0.16, r = W * (0.03 + 0.05 * u), gr = og.createRadialGradient(x, y, 0, x, y, r); const a = 0.2 * h * Math.sin(Math.PI * u); gr.addColorStop(0, `rgba(255,215,190,${a})`); gr.addColorStop(1, 'rgba(255,200,170,0)'); og.fillStyle = gr; og.beginPath(); og.arc(x, y, r, 0, 7); og.fill(); }
   og.restore(); });
@@ -943,7 +990,7 @@ overlayP((t) => { const h = heat2(t); if (h < 0.01 || t > 6.3) return; const p =
 FACEOFF.set(tuan, 0.12); FACEOFF.set(koh, 0.08);
 const W1 = { counter: LW(-8.1, 0.14, -7.2), front: LW(-6.9, 0, -5.7) };
 FACEOFF.set(ucup, -0.09);
-const P2S = [LW(-12.6, 0, 9.6), LW(-10.0, 0, 2.6), LW(-7.4, 0, -4.9)], P2U = [LW(-13.9, 0, 11.0), LW(-11.6, 0, 4.0), LW(-8.9, 0, -4.7)];
+const P2S = [LW(-9.7, 0, -0.5), LW(-8.6, 0, -2.8), LW(-7.4, 0, -4.9)], P2U = [LW(-10.8, 0, 0.6), LW(-9.7, 0, -2.2), LW(-8.9, 0, -4.7)];
 function act02(t) {
   skyOn(0); extras(t, { focus: LW(-8, 0, 0), wave: ss(7.2, 7.7, t) }); EMBU.visible = true;
   const ws = pathWalk(sat, P2S, 6.3, 9.0, t, { yaw1: Math.PI }); upright(sat); face(sat, t, { expr: t < 9.0 ? 'bored' : t < 10.2 ? 'sad' : 'bored' });
@@ -1015,7 +1062,7 @@ function actHeli(t) {
   const hp = p.clone().add(V3(0, 1, 0)); const yawUp = 0.0; const look = (C) => lookAtPoint(C, hp, 0.9);
   st('sat', LW(-4.6, 0, 3.6), yawUp, t, { expr: t < 29.4 ? 'surprised' : 'shocked' }); look(sat); st('ucup', LW(-2.7, 0, 3.9), yawUp - 0.1, t, { expr: 'kaget' }); look(ucup); sunglassesOn(ucup, 1); st('adit', LW(-6.6, 0, 3.3), yawUp + 0.1, t, { expr: 'surprised' }); look(adit);
   // Tuan Buas turun
-  if (t > 32.75) { const door = HELI.group.localToWorld(HELI.anchors.doorStep.clone()); const pts = [door.clone().add(V3(-0.3, 0, 0.0)), LW(-0.5, 0, 17.5), LW(-1.0, 0, 11.4)]; const sw = t > 33.3 ? pathWalk(tuan, pts, 33.3, 34.9, t, { yaw1: yawFrom(LW(-1, 0, 11.4), LW(-1.6, 0, 4.6)) }) : null;
+  if (t > 32.75) { const door = HELI.group.localToWorld(HELI.anchors.doorStep.clone()); const pts = [door.clone().add(V3(-0.3, 0, 0.0)), LW(0.9, 0, 19.7), LW(0.4, 0, 17.4)]; const sw = t > 32.95 ? pathWalk(tuan, pts, 32.95, 34.9, t, { yaw1: yawFrom(LW(0.4, 0, 17.4), LW(-1.6, 0, 10.6)) }) : null;
     if (!sw) { place(tuan, door.clone().add(V3(-0.3, 0, 0.0)), Math.PI - 0.5); tuan.root.position.y = 0.0; play(tuan, 'standing_relax', t); } upright(tuan); face(tuan, t, { expr: 'smug' }); holdKoper(tuan, t, { open: 0 }); }
 }
 scn({ id: 'tk2_s06', t0: 26.70, t1: 34.80, indoor: false, light: LIGHT_DAY,
@@ -1024,7 +1071,7 @@ scn({ id: 'tk2_s06', t0: 26.70, t1: 34.80, indoor: false, light: LIGHT_DAY,
     CU(sat, 28.30, 29.60, { hf: 0.74, hf1: 0.62, fov: 30, ang: 0.0, push: true, dy: -0.05, dof: 0.003, tm: 28.9 }),
     { kind: 'wide', t0: 29.60, t1: 32.05, dof: 0.002, maxblur: 0.006, keys: () => { const ks = []; for (let t = 29.6; t <= 32.05 + 1e-6; t += 0.4) ks.push(K(t, LW(-8.0, 1.6, 8.8), heliP(t).add(V3(0, 1.2, 0)), 46 - 4 * (t - 29.6) / 2.45, 'flow')); return ks; } },
     { kind: 'low', t0: 32.05, t1: 32.8, dof: 0.003, maxblur: 0.008, keys: [K(32.05, LW(-3.4, 0.45, 14.5), LW(2.0, 1.2, 22), 42, 'flow'), K(32.8, LW(-2.6, 0.45, 14.0), LW(1.2, 1.3, 22), 38, 'flow')] },
-    { kind: 'low', t0: 32.8, t1: 34.8, dof: 0.0035, maxblur: 0.009, keys: [K(32.8, LW(-0.2, 0.7, 12.5), LW(0.6, 1.2, 22), 40, 'flow'), K(33.9, LW(-0.9, 0.55, 8.2), LW(-0.5, 1.5, 17.5), 38, 'flow'), K(34.8, LW(-1.3, 0.5, 8.0), LW(-1.0, 1.35, 11.4), 34, 'flow')] },
+    { kind: 'low', t0: 32.8, t1: 34.8, dof: 0.0035, maxblur: 0.009, keys: [K(32.8, LW(-0.2, 0.7, 13.5), LW(0.6, 1.2, 22), 40, 'flow'), K(33.9, LW(-1.2, 0.6, 13.6), LW(0.7, 1.4, 18.6), 38, 'flow'), K(34.8, LW(-1.3, 0.55, 13.5), LW(0.4, 1.3, 17.4), 34, 'flow')] },
   ],
   perform(t) { actHeli(t); } });
 // ================= EP2 S10-S14 (34.80 - 49.05 s): Tuan Buas "Mana Ucup?" -> "Aku, Tuan?" -> "Kolaborasi sama gue. Gue kasih lima miliar. Tunai." -> Satria lupa napas =================
@@ -1037,7 +1084,7 @@ function act07(t) {
   const spr = E3(35.0, 35.7, t) * (1 - E3(36.8, 37.3, t)) + E3(37.5, 37.9, t) * (1 - E3(38.7, 39.1, t)); spread(tuan, Math.min(1, spr));
   const chest = E3(40.5, 40.9, t) * (1 - E3(41.8, 42.2, t)); if (chest > 0.01) handBlend(tuan, 'R_', at(tuan, 'Spine02', 0.2, -0.05, 0.02), chest, {});
   const kp = E3(42.35, 43.2, t) * (1 - E3(46.2, 46.9, t));
-  if (kp > 0.01) { tuan.root.updateMatrixWorld(true); const { f, l } = basis(tuan), c = wpos(tuan, 'Spine02').addScaledVector(f, 0.36).add(V3(0, 0.02, 0)); KOPER.group.visible = true; KOPER.setOpen(E3(42.9, 43.6, t)); KOPER.group.position.copy(c); KOPER.group.rotation.set(Math.PI / 2 * kp, Math.atan2(f.x, f.z), 0, 'YXZ'); KOPER.group.position.y += 0.05 - 0.1 * (1 - kp);
+  if (kp > 0.01) { tuan.root.updateMatrixWorld(true); const { f, l } = basis(tuan), c = wpos(tuan, 'Spine02').addScaledVector(f, 0.42).add(V3(0, -0.3, 0)); KOPER.group.visible = true; KOPER.setOpen(E3(42.9, 43.6, t)); KOPER.group.position.copy(c); KOPER.group.rotation.set(Math.PI / 2 * kp * 0.62, Math.atan2(f.x, f.z), 0, 'YXZ'); KOPER.group.position.y += 0.03 - 0.1 * (1 - kp);
     for (const P of ['L_', 'R_']) handBlend(tuan, P, c.clone().addScaledVector(l, P === 'L_' ? 0.3 : -0.3).add(V3(0, -0.12, 0)), kp, {}); }
   else if (t < 42.35) holdKoper(tuan, t, { open: 0 });
   // Ucup (kacamata hitam, ember di tangan)
@@ -1061,10 +1108,10 @@ scn({ id: 'tk2_s07', t0: 34.80, t1: 49.05, indoor: false, light: LIGHT_DAY,
   ],
   perform(t) { act07(t); } });
 // ---- teks uang: "Rp 5.000.000.000" + stempel "TUNAI"
-overlayP((t) => { if (t < 42.55 || t > 46.8) return; const k = E3(42.55, 42.95, t) * (1 - E3(46.3, 46.8, t)); if (k < 0.01) return; const fs = 76 * W / 720 * (0.92 + 0.08 * k);
-  og.save(); og.globalAlpha = k; og.translate(W / 2, H * 0.24); og.rotate(-0.05); og.font = `700 ${fs}px O`; og.textAlign = 'center'; og.textBaseline = 'middle'; og.lineJoin = 'round'; og.lineWidth = fs * 0.14; og.strokeStyle = '#3a0f06'; og.shadowColor = 'rgba(0,0,0,.5)'; og.shadowBlur = fs * 0.3;
+overlayP((t) => { if (t < 42.55 || t > 46.8) return; const k = E3(42.55, 42.95, t) * (1 - E3(45.2, 45.6, t)); if (k < 0.01) return; const fs = 76 * W / 720 * (0.92 + 0.08 * k);
+  og.save(); og.globalAlpha = k; og.translate(W / 2, H * 0.1); og.rotate(-0.05); og.font = `700 ${fs}px O`; og.textAlign = 'center'; og.textBaseline = 'middle'; og.lineJoin = 'round'; og.lineWidth = fs * 0.14; og.strokeStyle = '#3a0f06'; og.shadowColor = 'rgba(0,0,0,.5)'; og.shadowBlur = fs * 0.3;
   const txt = 'Rp 5.000.000.000'; og.strokeText(txt, 0, 0); const gr = og.createLinearGradient(0, -fs / 2, 0, fs / 2); gr.addColorStop(0, '#fff2a0'); gr.addColorStop(1, '#f2a21c'); og.fillStyle = gr; og.fillText(txt, 0, 0); og.restore();
-  const u = t - 44.37; if (u > 0) { const sc = 1 + 0.5 * Math.exp(-u * 9) * Math.cos(u * 14), a = E3(44.37, 44.5, t) * (1 - E3(46.3, 46.8, t)); og.save(); og.globalAlpha = a; og.translate(W / 2, H * 0.36); og.rotate(0.16); og.scale(sc, sc); og.font = `700 ${100 * W / 720}px O`; og.textAlign = 'center'; og.textBaseline = 'middle'; og.lineWidth = 9; og.strokeStyle = '#d63a2a'; og.strokeRect(-210 * W / 720, -78 * W / 720, 420 * W / 720, 156 * W / 720); og.fillStyle = '#d63a2a'; og.fillText('TUNAI', 0, 4); og.restore(); } });
+  const u = t - 44.37; if (u > 0) { const sc = 1 + 0.5 * Math.exp(-u * 9) * Math.cos(u * 14), a = E3(44.37, 44.5, t) * (1 - E3(45.0, 45.2, t)); og.save(); og.globalAlpha = a; og.translate(W / 2, H * 0.2); og.rotate(0.16); og.scale(sc, sc); og.font = `700 ${100 * W / 720}px O`; og.textAlign = 'center'; og.textBaseline = 'middle'; og.lineWidth = 9; og.strokeStyle = '#d63a2a'; og.strokeRect(-210 * W / 720, -78 * W / 720, 420 * W / 720, 156 * W / 720); og.fillStyle = '#d63a2a'; og.fillText('TUNAI', 0, 4); og.restore(); } });
 // ================= EP2 S15-S19 (49.05 - 66.30 s): bau menyengat -> Koh Wilim masak gorengan 1000 kg -> Ucup ngerekam -> Koh Wilim "Kolaborasi sama koh!" =================
 const WJC = LW(4.1, 0.9, -2.9), PK = LW(6.1, 0, -1.3), PU8 = LW(0.4, 0, 3.6), PS8 = LW(-1.6, 0, 3.2), PT8 = LW(-3.2, 0, 4.4);
 function act08(t) {
@@ -1073,7 +1120,7 @@ function act08(t) {
   const ang = t * 3.2, tip = WJC.clone().add(V3(Math.cos(ang) * 0.75, -0.05, Math.sin(ang) * 0.75)); const yK = yawFrom(PK, WJC) + (t > 60.2 ? 0.0 : 0);
   const turnU = E3(60.0, 60.5, t) * (1 - E3(64.5, 65.0, t));            // sempat menoleh ke Ucup saat bicara
   st('koh', PK, lerpYaw(yK, yawFrom(PK, PU8), turnU * 0.8), t, { expr: (t > 60.3 && t < 66.2) ? 'happy' : 'smug' }); lookAtPoint(koh, turnU > 0.3 ? fcp(ucup) : tip, 0.7);
-  { const hand = wpos(koh, 'R_Palm'); const grip = PK.clone().add(V3(-0.5, 1.05, 0)); stirStick(grip.clone().lerp(tip, -0.35).setY(1.05), tip); const fa = STIR.position; armPalm(koh, 'R_', grip.clone().add(V3(0, 0.0, 0)), 0.1, -0.3, -0.1); armPalm(koh, 'L_', grip.clone().lerp(tip, 0.3).add(V3(0, 0.05, 0)), 0.1, 0.3, -0.1); }
+  { const hand = wpos(koh, 'R_Palm'); const grip = PK.clone().add(V3(-0.45, 0.72, 0)); stirStick(grip.clone().lerp(tip, -0.35).setY(0.72), tip); const fa = STIR.position; armPalm(koh, 'R_', grip.clone().add(V3(0, 0.0, 0)), 0.1, -0.3, -0.1); armPalm(koh, 'L_', grip.clone().lerp(tip, 0.3).add(V3(0, 0.05, 0)), 0.1, 0.3, -0.1); }
   // Satria + Tuan Buas + Ucup menonton
   const ps = t < 52.7 ? PS8 : LW(-1.2, 0, 3.4); st('sat', ps, yawFrom(ps, WJC), t, { expr: t < 52.7 ? 'annoyed' : t < 56.5 ? 'surprised' : 'bored' }); if (t < 50.9) { handBlend(sat, 'R_', fcp(sat).add(V3(0.04, -0.1, 0.1)), E3(49.3, 49.7, t) * 0.8, {}); tiltHead(sat, 0.05 * Math.sin(t * 18), -0.12 * E3(49.2, 49.6, t) * (0.6 + 0.4 * Math.sin(t * 17)), 0); }
   const rec = t >= 56.5; st('ucup', PU8, yawFrom(PU8, WJC), t, { expr: rec ? 'senang' : 'sokkeren' }); sunglassesOn(ucup, 1);
@@ -1100,7 +1147,7 @@ overlayP((t) => { if (t < 55.3 || t > 56.7) return; const k = E3(55.3, 55.6, t) 
 // ================= EP2 S20-S23 (66.30 - 78.55 s): Ucup direbutin kayak pemain bola -> mau mikir dulu, sarapan gorengan -> "Bentar ya, Koh. Aku lagi makan." =================
 const PU9 = LW(1.3, 0, 0.6), PT9 = LW(-0.1, 0, 0.5), PK9 = LW(2.7, 0, 0.5);
 function act09(t) {
-  skyOn(0); extras(t, { focus: PU9 }); WAJAN.group.visible = true; WAJAN.setFire(1); WAJAN.setSteam(1); WAJAN.update(t); HELI.group.visible = true; HELI.group.position.copy(LW(2, 0, 22)); HELI.group.rotation.set(0, Math.PI, 0); HELI.setRotor(0.6); HELI.setGrounded(true); HELI.setLights(false); HELI.setDoor(1); HELI.update(t);
+  MEJA.group.visible = true; MEJA.group.position.copy(LW(1.55, 0, 2.6)); skyOn(0); extras(t, { focus: PU9 }); WAJAN.group.visible = true; WAJAN.setFire(1); WAJAN.setSteam(1); WAJAN.update(t); HELI.group.visible = true; HELI.group.position.copy(LW(2, 0, 22)); HELI.group.rotation.set(0, Math.PI, 0); HELI.setRotor(0.6); HELI.setGrounded(true); HELI.setLights(false); HELI.setDoor(1); HELI.update(t);
   warungLight(0);
   if (t < 71.6) {                                    // ---- rebutan: Tuan Buas tarik tangan kanan, Koh Wilim tarik tangan kiri, Ucup terseret kiri-kanan
     const sw = Math.sin(t * 2.4) * 0.28 + Math.sin(t * 1.1 + 1) * 0.12;
@@ -1114,7 +1161,7 @@ function act09(t) {
     armPalm(koh, 'L_', wpos(ucup, 'L_Hand').add(V3(0.0, 0.0, 0.03)), 0.2, 0.3, 0); armPalm(koh, 'R_', wpos(ucup, 'L_Hand').add(V3(0.0, 0.0, -0.03)), 0.2, -0.3, 0);
     st('sat', LW(-3.3, 0, 1.4), 0.5, t, { expr: 'sad' }); lookAtPoint(sat, fcp(ucup), 0.7); handsOnHips(sat);
   } else {                                           // ---- Ucup duduk di bangku meja, makan gorengan sambil "mikir"
-    const seat = V3(LW(-0.2).x, 0.47, 3.28); sitOn(ucup, seat, Math.PI, t); upright(ucup); sunglassesOn(ucup, 1);
+    const seat = V3(LW(-0.2).x, 0.47, 3.28); sitOn(ucup, seat, Math.PI, t); upright(ucup); /* kacamata dilepas */
     const chew = Math.abs(Math.sin(t * 5.5)); const eatU = 0.5 + 0.5 * Math.sin(t * 1.3); const eatK = E3(71.9, 72.4, t);
     const mouthP = fcp(ucup).add(V3(0, -0.04, 0)).addScaledVector(basis(ucup).f, 0.08);
     const hP = wpos(ucup, 'R_Palm'); armPalm(ucup, 'R_', mouthP.clone().lerp(mouthP.clone().add(V3(0.05, -0.18, 0.12)), 1 - eatK * (0.6 + 0.4 * eatU)), 0.1, -0.3, -0.1);
@@ -1131,8 +1178,8 @@ function act09(t) {
 scn({ id: 'tk2_s09', t0: 66.30, t1: 78.55, indoor: false, light: LIGHT_DAY,
   segs: [
     { kind: 'orbit', t0: 66.30, t1: 71.70, dof: 0.003, maxblur: 0.008, keys: [K(66.3, LW(1.3, 1.5, 7.2), LW(1.3, 1.1, 0.6), 46, 'flow'), K(68.6, LW(-2.4, 1.4, 6.4), LW(1.2, 1.1, 0.6), 46, 'flow'), K(71.7, LW(4.6, 1.4, 6.2), LW(1.4, 1.1, 0.6), 46, 'flow')] },
-    { kind: 'mcu', t0: 71.70, t1: 75.96, dof: 0.0035, maxblur: 0.009, keys: () => { POSEAT(73.0); const h = fcp(ucup); return [K(71.7, h.clone().add(V3(0.3, 0.1, -1.5)), h.clone().add(V3(0, -0.1, 0)), 38, 'flow'), K(75.96, h.clone().add(V3(0.5, 0.02, -1.0)), h.clone().add(V3(0, -0.05, 0)), 32, 'flow')]; } },
-    { kind: 'cu', t0: 75.96, t1: 78.55, dof: 0.003, maxblur: 0.009, keys: () => { POSEAT(77.0); const h = fcp(ucup); return [K(75.96, h.clone().add(V3(0.5, 0.02, -0.95)), h.clone().add(V3(0, -0.04, 0)), 30, 'flow'), K(78.55, h.clone().add(V3(0.38, 0.02, -0.75)), h.clone().add(V3(0, -0.04, 0)), 28, 'flow')]; } },
+    { kind: 'mcu', t0: 71.70, t1: 75.96, dof: 0.0035, maxblur: 0.009, keys: () => { POSEAT(73.0); const h = fcp(ucup), o = (dx, dy, dz) => h.clone().add(V3(dx, dy, dz)); return [K(71.7, o(-1.6, 0.9, -1.7), h.clone().add(V3(0, -0.15, 0)), 40, 'flow'), K(75.96, o(-1.4, 0.75, -1.45), h.clone().add(V3(0, -0.1, 0)), 38, 'flow')]; } },
+    { kind: 'cu', t0: 75.96, t1: 78.55, dof: 0.003, maxblur: 0.009, keys: () => { POSEAT(77.0); const h = fcp(ucup), o = (dx, dy, dz) => h.clone().add(V3(dx, dy, dz)); return [K(75.96, o(-1.0, 0.55, -1.1), h.clone().add(V3(0, -0.06, 0)), 34, 'flow'), K(78.55, o(-0.85, 0.45, -0.95), h.clone().add(V3(0, -0.06, 0)), 32, 'flow')]; } },
   ],
   perform(t) { act09(t); } });
 // ================= EP2 S24-S27 (78.55 - 88.96 s): Satria ke warung Bu Wati, pintu tak bisa dibuka lebar, ternyata Diamond Play Button mengganjal pintu =================
@@ -1150,13 +1197,13 @@ function act10(t) {
   st('wati', LW(-8.1, 0.14, -7.2), 0, t, { expr: 'happy' }); face(wati, t, { mouth: 'smile' }); st('adit', LW(-3.0, 0, -3.6), 0.2, t, { expr: 'bored' });
   // Tuan Buas bersandar di tiang, tak peduli; Ucup + Koh Wilim jauh di belakang
   st('tuan', LW(-1.9, 0, -5.2), -0.5, t, { expr: 'bored' }); if (t < 88.9) armsCrossed(tuan);
-  st('ucup', LW(1.3, 0, 0.5), 0.4, t, { expr: 'senang' }); sunglassesOn(ucup, 1); st('koh', LW(3.7, 0, 0.5), -0.5, t, { expr: 'happy' });
+  st('ucup', LW(1.3, 0, 0.5), 0.4, t, { expr: 'senang' }); /* kacamata dilepas */ st('koh', LW(3.7, 0, 0.5), -0.5, t, { expr: 'happy' });
 }
 scn({ id: 'tk2_s10', t0: 78.55, t1: 88.96, indoor: false, light: LIGHT_DAY,
   segs: [
-    { kind: 'track', t0: 78.55, t1: 81.25, dof: 0.0022, maxblur: 0.006, keys: () => { const ks = []; for (let t = 78.55; t <= 81.25 + 1e-6; t += 0.4) { const { P } = pathAt(P10, 78.69, 81.1, t), u = (t - 78.55) / 2.7; ks.push(K(t, P.clone().add(V3(1.7 - 0.5 * u, 1.35 - 0.1 * u, 2.2 - 0.6 * u)), P.clone().add(V3(0, 1.15, -0.6)), 40 - 4 * u, 'flow')); } return ks; } },
+    { kind: 'track', t0: 78.55, t1: 81.25, dof: 0.0022, maxblur: 0.006, keys: () => { const ks = []; for (let t = 78.55; t <= 81.25 + 1e-6; t += 0.4) { const { P } = pathAt(P10, 78.69, 81.1, t), u = (t - 78.55) / 2.7; ks.push(K(t, P.clone().add(V3(2.7 - 0.5 * u, 1.2 - 0.1 * u, 0.6 + 0.3 * u)), P.clone().add(V3(0, 1.0, 0.0)), 42 - 3 * u, 'flow')); } return ks; } },
     { kind: 'cu', t0: 81.25, t1: 82.45, dof: 0.003, maxblur: 0.009, keys: () => { const k = KNOB(0.0); return [K(81.25, k.clone().add(V3(0.5, 0.25, 0.9)), k.clone().add(V3(-0.1, 0.0, 0)), 34, 'flow'), K(82.45, k.clone().add(V3(0.7, 0.3, 1.1)), k.clone().add(V3(-0.15, -0.1, 0.1)), 36, 'flow')]; } },
-    { kind: 'low', t0: 82.45, t1: 83.51, dof: 0.003, maxblur: 0.009, keys: [K(82.45, LW(-3.1, 0.55, -4.9), LW(-3.9, 0.3, -7.0), 38, 'flow'), K(83.51, LW(-3.0, 0.45, -5.5), LW(-3.85, 0.25, -7.0), 32, 'flow')] },
+    { kind: 'low', t0: 82.45, t1: 83.51, dof: 0.003, maxblur: 0.009, keys: () => { const d = WBU.doorStop(0.52).add(V3(0.1, 0.0, 0.12)); return [K(82.45, d.clone().add(V3(1.7, 0.55, 1.0)), d.clone().add(V3(-0.5, 0.45, 0.2)), 40, 'flow'), K(83.51, d.clone().add(V3(1.35, 0.42, 0.8)), d.clone().add(V3(-0.2, 0.3, 0.05)), 34, 'flow')]; } },
     { kind: 'ins', t0: 83.51, t1: 85.97, dof: 0.0025, maxblur: 0.009, keys: () => { const d = WBU.doorStop(0.52).add(V3(0.1, 0.0, 0.12)); return [K(83.51, d.clone().add(V3(1.05, 0.34, 0.85)), d.clone().add(V3(-0.05, 0.2, 0)), 34, 'flow'), K(85.97, d.clone().add(V3(0.75, 0.3, 0.65)), d.clone().add(V3(-0.05, 0.2, 0)), 30, 'flow')]; } },
     CU(sat, 85.97, 87.10, { hf: 0.8, hf1: 0.62, fov: 30, ang: 0.25, push: true, dof: 0.0035, tm: 86.5 }),
     { kind: 'wide', t0: 87.10, t1: 88.96, dof: 0.003, maxblur: 0.008, keys: [K(87.1, LW(-1.0, 1.2, -2.6), LW(-3.8, 0.55, -7.0), 44, 'flow'), K(88.96, LW(-1.7, 1.25, -2.4), LW(-3.3, 0.7, -6.6), 42, 'flow')] },
@@ -1168,13 +1215,13 @@ function act11(t) {
   skyOn(0); extras(t, { focus: P11.tuan }); WAJAN.group.visible = true; WAJAN.setFire(1); WAJAN.setSteam(1); WAJAN.update(t); warungLight(0.8);
   WBU.setDoor(0.46 / 1.75); DIAM.group.visible = true; DIAM.group.position.copy(WBU.doorStop(0.52)).add(V3(0.1, 0, 0.12)); DIAM.group.rotation.set(0, Math.PI - 0.3, 0); DIAM.update(t);
   const yT = yawFrom(P11.tuan, P11.sat), yS = yawFrom(P11.sat, P11.tuan);
-  st('tuan', P11.tuan, yT, t, { expr: 'bored' }); const shr = E3(89.3, 89.8, t) * (1 - E3(91.0, 91.6, t)); shrug(tuan, shr); if (t > 89.7 && t < 90.5) { const k = E3(89.7, 90.0, t) * (1 - E3(90.2, 90.5, t)); face(tuan, t, { mouth: 'o', open: 0.6 * k }); }
+  st('tuan', P11.tuan, yT, t, { expr: 'bored' }); const shr = E3(89.3, 89.8, t) * (1 - E3(91.0, 91.6, t)); tiltHead(tuan, 0.08 * shr, 0, 0.06 * shr); if (t > 89.7 && t < 90.5) { const k = E3(89.7, 90.0, t) * (1 - E3(90.2, 90.5, t)); face(tuan, t, { mouth: 'o', open: 0.6 * k }); }
   holdKoper(tuan, t, { open: 0, side: 'L_' });
   st('sat', P11.sat, yS, t, { expr: t < 93.2 ? 'surprised' : t < 95.4 ? 'sad' : t < 97.5 ? 'sad' : t < 99.3 ? 'tired' : 'tired' }); lookAtPoint(sat, t < 93.2 ? fcp(tuan) : t < 97.0 ? DIAM.group.position.clone().add(V3(0, 0.2, 0)) : fcp(tuan), 0.8);
   if (t > 93.2) { const sl = E3(97.9, 98.4, t); if (sl > 0.01) rotWorld(B(sat, 'Spine02'), basis(sat).l, 0.12 * sl); const sh = E3(98.9, 99.3, t) * 0.0; handsOnHips(sat); }
   // air mata tipis (kilau) tidak digambar; napas panjang = bahu turun
   st('wati', LW(-8.1, 0.14, -7.2), 0, t, { expr: 'happy' }); face(wati, t, { mouth: 'smile' }); st('adit', LW(-3.0, 0, -3.6), 0.2, t, { expr: 'bored' });
-  st('ucup', LW(1.3, 0, 0.5), 0.4, t, { expr: 'senang' }); sunglassesOn(ucup, 1); st('koh', LW(3.7, 0, 0.5), -0.5, t, { expr: 'happy' });
+  st('ucup', LW(1.3, 0, 0.5), 0.4, t, { expr: 'senang' }); /* kacamata dilepas */ st('koh', LW(3.7, 0, 0.5), -0.5, t, { expr: 'happy' });
 }
 scn({ id: 'tk2_s11', t0: 88.96, t1: 99.45, indoor: false, light: LIGHT_DAY,
   segs: [
@@ -1193,7 +1240,7 @@ function act12(t) {
   st('sat', PS12.clone().add(V3(0.12 * lean, 0, 0)), Math.PI / 2, t, { expr: t < 100.9 ? 'bored' : t < 105.2 ? 'surprised' : t < 107.3 ? 'excited' : t < 112.4 ? 'shocked' : 'bored' }); if (lean > 0.01) leanSpine(sat, V3(1, 0, 0), 0.22 * lean);
   const cup = E3(101.0, 101.5, t) * (1 - E3(107.0, 107.4, t)); if (cup > 0.01) handBlend(sat, 'R_', fcp(sat).add(V3(0.08, -0.09, 0.0)).add(V3(0.1, 0, 0)), cup, {}); lookAtPoint(sat, fcp(adit), 0.8);
   st('adit', PA12, -Math.PI / 2, t, { expr: 'bored' }); face(adit, t, { mouth: 'flat' }); lookAtPoint(adit, fcp(sat), 0.7); if (t > 107.2 && t < 111.8) { const sh = E3(110.2, 110.7, t) * 0.0; } if (t > 101.6) tiltHead(adit, 0.06 * lean, 0, 0);
-  st('ucup', LW(1.2, 0, -1.6), yawFrom(LW(1.2, 0, -1.6), PS12), t, { expr: 'senang' }); sunglassesOn(ucup, 1); holdPhone(ucup, PS12, t, {});
+  st('ucup', LW(1.2, 0, -1.6), yawFrom(LW(1.2, 0, -1.6), PS12), t, { expr: 'senang' }); /* kacamata dilepas */ holdPhone(ucup, PS12, t, {});
   st('tuan', LW(2.6, 0, -3.6), -0.6, t, { expr: 'bored' }); st('koh', LW(3.7, 0, -1.2), -0.7, t, { expr: 'happy' }); st('wati', LW(-8.1, 0.14, -7.2), 0, t, { expr: 'happy' }); face(wati, t, { mouth: 'smile' });
 }
 scn({ id: 'tk2_s12', t0: 99.45, t1: 112.45, indoor: false, light: LIGHT_DAY,
@@ -1216,7 +1263,7 @@ function act13(t) {
     const cnt = E3(112.95, 113.3, t) * (1 - E3(114.7, 115.0, t)); if (cnt > 0.01) { const c = fcp(sat).add(basis(sat).f.clone().multiplyScalar(0.3)).add(V3(0, -0.2, 0)); armPalm(sat, 'R_', c.clone().add(V3(0, 0.02 * Math.sin(t * 8), 0)), 0.1, -0.3, -0.1); try { setHandMix(sat, 'R_', 'kepal', 'terbuka', 0.5 + 0.5 * Math.sin(t * 10)); } catch (e) {} lookAtPoint(sat, c, 0.8); }
     const sh = E3(116.4, 116.8, t) * (1 - E3(117.3, 117.7, t)); shrug(sat, sh); if (t > 117.7) { spread(sat, E3(117.7, 118.3, t) * 0.5, 0.35); }
     st('adit', PA12, -Math.PI / 2, t, { expr: 'bored' }); face(adit, t, { mouth: 'flat' });
-    st('ucup', LW(1.2, 0, -1.6), yawFrom(LW(1.2, 0, -1.6), PS12), t, { expr: 'senang' }); sunglassesOn(ucup, 1); holdPhone(ucup, PS12, t, {});
+    st('ucup', LW(1.2, 0, -1.6), yawFrom(LW(1.2, 0, -1.6), PS12), t, { expr: 'senang' }); /* kacamata dilepas */ holdPhone(ucup, PS12, t, {});
   } else { LV.update(t); LV.setFrontDoor(0.62); const kn = LV.anchors.frontKnob(); const w = LV.group.localToWorld(V3(3.1, 0, 2.55)); DIAM.group.visible = true; DIAM.group.position.set(w.x - 0.5, 0, w.z - 0.2); DIAM.group.rotation.set(0, -0.5, 0); DIAM.update(t); }
 }
 scn({ id: 'tk2_s13', t0: 112.45, t1: 122.20, indoor: false, light: LIGHT_DAY,
@@ -1240,7 +1287,7 @@ overlayP((t) => { if (t < 117.7 || t > 122.2) return; const k = E3(117.7, 118.5,
 const MC = LW(0.2, 0.76, 2.6), CR = { tuan: LW(-3.4, 0, 7.6), koh: LW(3.9, 0, 7.4), ucup: LW(0.7, 0, 8.6), adit: LW(-1.5, 0, 9.0), wati: LW(2.3, 0, 9.2) };
 function crowd(t, { wob = 1 } = {}) {
   for (const [k, C, ex] of [['tuan', tuan, 'serious'], ['koh', koh, 'serious'], ['ucup', ucup, 'senang'], ['adit', adit, 'bored'], ['wati', wati, 'surprised']]) { const P = CR[k]; st(k, P, yawFrom(P, MC), t, { expr: ex }); lookAtPoint(C, MC.clone().add(V3(0, 1.1, 0)), 0.8); }
-  armsCrossed(tuan); face(tuan, t, { expr: 'serious' }); if (t > 127.8) tiltHead(tuan, 0.05 * Math.sin(t * 3), 0, 0); armsCrossed(koh); sunglassesOn(ucup, 1); holdPhone(ucup, MC, t, {}); armsCrossed(adit); face(wati, t, { mouth: 'o' }); face(adit, t, { mouth: 'flat' });
+  armsCrossed(tuan); face(tuan, t, { expr: 'serious' }); if (t > 127.8) tiltHead(tuan, 0.05 * Math.sin(t * 3), 0, 0); armsCrossed(koh); /* kacamata dilepas */ holdPhone(ucup, MC, t, {}); armsCrossed(adit); face(wati, t, { mouth: 'o' }); face(adit, t, { mouth: 'flat' });
   EMBU.visible = true; EMBU.scale.setScalar(0.9); EMBU.position.copy(CR.ucup).add(V3(0.45, 0, 0.1)); EMBU.rotation.set(0, 0.3, 0);
   KOPER.group.visible = true; KOPER.setOpen(0); KOPER.group.position.copy(CR.tuan).add(V3(0.5, 0, -0.3)); KOPER.group.rotation.set(0, 0.7, 0);
 }
@@ -1250,7 +1297,7 @@ function act14(t) {
   crowd(t);
   // Satria: jalan ke meja (122.2-122.85), lompat naik (122.85-123.4), berdiri tegak. Setelah itu: bertolak pinggang -> berdehem (132.4) -> pengumuman
   const yS = lerpYaw(Math.PI, 0, E3(123.35, 123.9, t)); const ground = LW(0.2, 0, 4.3);
-  if (t < 122.85) { const w = pathWalk(sat, [LW(-1.6, 0, 6.0), ground], 122.2, 122.85, t, { yaw1: Math.PI }); upright(sat); face(sat, t, { expr: 'determined' }); }
+  if (t < 122.85) { const w = pathWalk(sat, [LW(-0.7, 0, 5.4), ground], 122.2, 122.85, t, { yaw1: Math.PI }); upright(sat); face(sat, t, { expr: 'determined' }); }
   else { const hop = E3(122.85, 123.4, t), arc = Math.sin(Math.PI * hop) * 0.35; st('sat', MC.clone().lerp(ground, 0), yS, t, { expr: t < 132.2 ? 'determined' : 'smug' }); sat.root.position.set(MC.x, hop * 0.76 + arc, MC.z + (1 - hop) * 1.7); sat.root.updateMatrixWorld(true); if (hop < 1) play(sat, 'jump', 0.2 + hop * 0.5, { weight: 0.9 * (1 - hop) }); sat.root.position.set(MC.x, hop * 0.76 + arc, MC.z + (1 - hop) * 1.7); sat.root.updateMatrixWorld(true);
     if (t > 123.5 && t < 132.2) { handsOnHips(sat); }
     const eh = E3(132.35, 132.7, t) * (1 - E3(133.1, 133.35, t)); if (eh > 0.01) { handBlend(sat, 'R_', fcp(sat).add(basis(sat).f.clone().multiplyScalar(0.12)).add(V3(0, -0.09, 0)), eh, {}); tiltHead(sat, 0, -0.1 * eh, 0); }
@@ -1268,7 +1315,7 @@ scn({ id: 'tk2_s14', t0: 122.20, t1: 139.30, indoor: false, light: LIGHT_DAY,
   perform(t) { act14(t); } });
 // ================= EP2 S45-S49 (139.30 - 155.70 s): gemuruh, langit cerah berubah biru pekat, hujan deras, zoom out kencang -> zoom in pelan ke wajah Satria -> "Kok... kok... basah banget?" -> BYUR -> BERSAMBUNG =================
 const stormK = (t) => E3(139.75, 141.7, t), rainK = (t) => E3(141.6, 144.2, t);
-const runTo = (C, from, to, t0, t1, t, o = {}) => { const lin = cl((t - t0) / (t1 - t0)), P = from.clone().lerp(to, lin), yw = yawFrom(from, to); if (t < t0) { st(C === tuan ? 'tuan' : C === koh ? 'koh' : C === adit ? 'adit' : C === wati ? 'wati' : 'ucup', from, yawFrom(from, MC), t, {}); return false; }
+const runTo = (C, from, to, t0, t1, t, o = {}) => { t1 = t0 + Math.max(1.2, from.distanceTo(to) / 4.3); const lin = cl((t - t0) / (t1 - t0)), P = from.clone().lerp(to, lin), yw = yawFrom(from, to); if (t < t0) { st(C === tuan ? 'tuan' : C === koh ? 'koh' : C === adit ? 'adit' : C === wati ? 'wati' : 'ucup', from, yawFrom(from, MC), t, {}); return false; }
   place(C, P, yw); if (lin < 1) { play(C, 'run', (t - t0) * 1.15); upright(C); } else play(C, 'standing_relax', t); return lin < 1; };
 function act15(t) {
   const sk = stormK(t), rk = rainK(t); skyOn(sk); extras(t, { focus: MC, look: t > 140.0 && t < 144.95 ? LW(0.2, 14, 10) : null, flee: 145.25, expr: 'shocked' }); WAJAN.group.visible = true; WAJAN.setFire(1 - 0.5 * rk); WAJAN.setSteam(1); WAJAN.update(t); warungLight(0.5 + 0.5 * sk); MEJA.group.visible = true; HELI.group.visible = true; HELI.group.position.copy(LW(2, 0, 22)); HELI.group.rotation.set(0, Math.PI, 0); HELI.setRotor(t < 146.0 ? 0 : 4 * ss(146.0, 148.6, t)); HELI.setGrounded(true); HELI.setDoor(1); HELI.setLights(false); HELI.update(t);
@@ -1286,11 +1333,11 @@ function act15(t) {
     runTo(koh, K0, LW(3.4, 0, -4.2), R0 + 0.1, R0 + 1.4, t); face(koh, t, { expr: 'surprised' }); if (t > R0 + 1.5) { spread(koh, 0.9, 0.5); }
     runTo(adit, A0, LW(-3.0, 0, -5.4), R0 + 0.15, R0 + 2.0, t); face(adit, t, { mouth: 'o' }); if (t > R0 + 0.15) { for (const P of ['L_', 'R_']) armPalm(adit, P, wpos(adit, 'Head').add(V3(0, 0.3, 0)).addScaledVector(basis(adit).l, S_(P) * 0.1), 0, 0, 0.1); }
     runTo(wati, W0, LW(-4.7, 0.0, -6.4), R0 + 0.2, R0 + 1.9, t); face(wati, t, { mouth: 'o' });
-    runTo(ucup, U0, LW(-1.0, 0, -5.0), R0 + 0.1, R0 + 2.4, t); sunglassesOn(ucup, 1); const bk = E3(R0 + 0.1, R0 + 0.4, t); EMBU.visible = true; EMBU.scale.setScalar(0.9); const hd = wpos(ucup, 'Head'); EMBU.position.copy(hd).add(V3(0, 0.22 - 0.0 * bk, 0)); EMBU.rotation.set(Math.PI, 0, 0.05 * Math.sin(t * 12)); EMBU.position.y -= 0.0; face(ucup, t, { expr: 'cemas' });
+    runTo(ucup, U0, LW(-1.0, 0, -5.0), R0 + 0.1, R0 + 2.4, t); /* kacamata dilepas */ const bk = E3(R0 + 0.1, R0 + 0.4, t); EMBU.visible = true; EMBU.scale.setScalar(0.9); const hd = wpos(ucup, 'Head'); EMBU.position.copy(hd).add(V3(0, 0.22 - 0.0 * bk, 0)); EMBU.rotation.set(Math.PI, 0, 0.05 * Math.sin(t * 12)); EMBU.position.y -= 0.0; face(ucup, t, { expr: 'cemas' });
     KOPER.group.visible = t < R0; if (t < R0) { KOPER.group.position.copy(T0).add(V3(0.5, 0, -0.3)); } }
 }
 function crowdIdle(t) { for (const [k, C, ex] of [['tuan', tuan, 'serious'], ['koh', koh, 'serious'], ['ucup', ucup, 'senang'], ['adit', adit, 'bored'], ['wati', wati, 'surprised']]) { const P = CR[k]; st(k, P, yawFrom(P, MC), t, { expr: t > 140.5 ? (k === 'ucup' ? 'kaget' : 'surprised') : ex }); lookAtPoint(C, t > 140.2 ? LW(0.2, 14, 10) : MC.clone().add(V3(0, 1.1, 0)), 0.8); }
-  sunglassesOn(ucup, 1); holdPhone(ucup, MC, t, {}); EMBU.visible = true; EMBU.scale.setScalar(0.9); EMBU.position.copy(CR.ucup).add(V3(0.45, 0, 0.1)); EMBU.rotation.set(0, 0.3, 0); KOPER.group.visible = true; KOPER.setOpen(0); KOPER.group.position.copy(CR.tuan).add(V3(0.5, 0, -0.3)); KOPER.group.rotation.set(0, 0.7, 0); armsCrossed(tuan); armsCrossed(koh); face(wati, t, { mouth: 'o' }); face(adit, t, { mouth: 'o' }); }
+  /* kacamata dilepas */ holdPhone(ucup, MC, t, {}); EMBU.visible = true; EMBU.scale.setScalar(0.9); EMBU.position.copy(CR.ucup).add(V3(0.45, 0, 0.1)); EMBU.rotation.set(0, 0.3, 0); KOPER.group.visible = true; KOPER.setOpen(0); KOPER.group.position.copy(CR.tuan).add(V3(0.5, 0, -0.3)); KOPER.group.rotation.set(0, 0.7, 0); armsCrossed(tuan); armsCrossed(koh); face(wati, t, { mouth: 'o' }); face(adit, t, { mouth: 'o' }); }
 scn({ id: 'tk2_s15', t0: 139.30, t1: 155.70, indoor: false, light: LIGHT_DAY,
   lightFn: (t) => { const k = stormK(t), r = rainK(t); return { sun: 1.7 - 1.55 * k, ex: 0.86 - 0.12 * k, hemi: 0.6 - 0.05 * k, hemiSky: k > 0.5 ? '#3c58c8' : '#b8c6ff', hemiGnd: k > 0.5 ? '#27305a' : '#a8927a', sunCol: k > 0.5 ? '#8fa8ff' : '#ffd9b0', fog: k > 0.3 ? '#2a3f8a' : '#dcd6d8', fogNear: 60 - 52 * k, fogFar: 260 - 200 * k, sat: 0.85 + 0.15 * k, rim: 0.5 + 1.0 * k, bloom: 0.07 + 0.05 * k, cool: 0.25 * k, shA: 0.05 + 0.04 * k }; },
   segs: [
@@ -1381,6 +1428,17 @@ window.qaScan = (t0, t1, step = 1 / 6) => {
       for (const bp of pts) { const d = bp.clone().sub(hc), L = d.length(), h = hit(hc, d.normalize(), L); if (h) { res.push({ t: +t.toFixed(2), id, kind: 'hat-through', who: 'mawar', obj: h.object.name || h.object.parent?.name || '?', at: [+bp.x.toFixed(2), +bp.y.toFixed(2), +bp.z.toFixed(2)] }); break; }
         for (const C of CAST) if (C !== mawar && C.root.visible) { const hd = wpos(C, 'Head'), sp = wpos(C, 'Spine02'); if (bp.distanceTo(hd) < 0.16 || bp.distanceTo(sp) < 0.16) { res.push({ t: +t.toFixed(2), id, kind: 'hat-in-char', who: C.name }); break; } } } } }
   return res; };
+// ---- pindai lonjakan gerak (popscan): per frame, sudut terbesar antar-frame tiap tulang tokoh yang terlihat + loncatan kamera. Waktu potongan (batas segmen) dilewati.
+window.popScan = (t0 = 0, t1 = 155.6, thr = 28) => {
+  const F = 24, ev = [], cuts = new Set(); for (const S of SCENES) { if (S.t0 >= 900) continue; for (const sg of S.segs) cuts.add(Math.round(sg.t0 * F)); }
+  let prev = null; const names = {}; CAST.forEach((C) => (names[C.name] = C));
+  for (let i = Math.round(t0 * F); i <= Math.round(t1 * F); i++) { const t = i / F; evalPose(t); scene.updateMatrixWorld(true); const cur = { cam: cam.position.clone(), fov: cam.fov, ch: {} };
+    for (const C of CAST) if (C.root.visible) { const q = {}; for (const k in C.bones) q[k] = C.bones[k].quaternion.clone(); cur.ch[C.name] = { q, p: C.root.position.clone(), yaw: C.root.rotation.y }; }
+    if (prev && !cuts.has(i)) { for (const n in cur.ch) { const a = prev.ch[n], b = cur.ch[n]; if (!a) continue; const dp = a.p.distanceTo(b.p); if (dp > 0.5) continue; let mx = 0, mb = '';
+        for (const k in b.q) { const ang = 2 * Math.acos(Math.min(1, Math.abs(a.q[k].dot(b.q[k])))) * 180 / Math.PI; if (ang > mx) { mx = ang; mb = k; } } if (mx > thr) ev.push({ t: +t.toFixed(3), who: n, bone: mb, deg: +mx.toFixed(1) }); if (dp > 0.22) ev.push({ t: +t.toFixed(3), who: n, move: +dp.toFixed(2) }); }
+      const dc = prev.cam.distanceTo(cur.cam); if (dc > 0.45) ev.push({ t: +t.toFixed(3), cam: +dc.toFixed(2) }); if (Math.abs(prev.fov - cur.fov) > 4) ev.push({ t: +t.toFixed(3), fov: +(cur.fov - prev.fov).toFixed(1) }); }
+    prev = cur; }
+  return ev; };
 window.frame(+(Q.get('t') || 0)); document.body.appendChild(out); renderer.domElement.style.display = 'none';
 window.DONE = true;
 </script></body></html>

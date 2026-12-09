@@ -6,7 +6,7 @@ function act08(t) {
   const ang = t * 3.2, tip = WJC.clone().add(V3(Math.cos(ang) * 0.75, -0.05, Math.sin(ang) * 0.75)); const yK = yawFrom(PK, WJC) + (t > 60.2 ? 0.0 : 0);
   const turnU = E3(60.0, 60.5, t) * (1 - E3(64.5, 65.0, t));            // sempat menoleh ke Ucup saat bicara
   st('koh', PK, lerpYaw(yK, yawFrom(PK, PU8), turnU * 0.8), t, { expr: (t > 60.3 && t < 66.2) ? 'happy' : 'smug' }); lookAtPoint(koh, turnU > 0.3 ? fcp(ucup) : tip, 0.7);
-  { const hand = wpos(koh, 'R_Palm'); const grip = PK.clone().add(V3(-0.5, 1.05, 0)); stirStick(grip.clone().lerp(tip, -0.35).setY(1.05), tip); const fa = STIR.position; armPalm(koh, 'R_', grip.clone().add(V3(0, 0.0, 0)), 0.1, -0.3, -0.1); armPalm(koh, 'L_', grip.clone().lerp(tip, 0.3).add(V3(0, 0.05, 0)), 0.1, 0.3, -0.1); }
+  { const hand = wpos(koh, 'R_Palm'); const grip = PK.clone().add(V3(-0.45, 0.72, 0)); stirStick(grip.clone().lerp(tip, -0.35).setY(0.72), tip); const fa = STIR.position; armPalm(koh, 'R_', grip.clone().add(V3(0, 0.0, 0)), 0.1, -0.3, -0.1); armPalm(koh, 'L_', grip.clone().lerp(tip, 0.3).add(V3(0, 0.05, 0)), 0.1, 0.3, -0.1); }
   // Satria + Tuan Buas + Ucup menonton
   const ps = t < 52.7 ? PS8 : LW(-1.2, 0, 3.4); st('sat', ps, yawFrom(ps, WJC), t, { expr: t < 52.7 ? 'annoyed' : t < 56.5 ? 'surprised' : 'bored' }); if (t < 50.9) { handBlend(sat, 'R_', fcp(sat).add(V3(0.04, -0.1, 0.1)), E3(49.3, 49.7, t) * 0.8, {}); tiltHead(sat, 0.05 * Math.sin(t * 18), -0.12 * E3(49.2, 49.6, t) * (0.6 + 0.4 * Math.sin(t * 17)), 0); }
   const rec = t >= 56.5; st('ucup', PU8, yawFrom(PU8, WJC), t, { expr: rec ? 'senang' : 'sokkeren' }); sunglassesOn(ucup, 1);

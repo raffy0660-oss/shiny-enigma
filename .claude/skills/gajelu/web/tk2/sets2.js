@@ -117,7 +117,7 @@ globalThis.CUW = CUW;
 globalThis.POV = []; const overlayP = (fn) => globalThis.POV.push(fn); globalThis.overlayP = overlayP;
 
 // ---- ekstra warga: Reyhan, Mawar, Budi, Pak RT, Pak Wowo berdiri di sekeliling lapangan (semua tokoh model Irav masuk frame)
-const EXP = { rey: LW(-12.3, 0, -3.6), mawar: LW(-10.8, 0, 5.0), budi: LW(9.6, 0, -3.4), pakrt: LW(8.2, 0, 5.8), wowo: LW(11.8, 0, 1.6) };
+const EXP = { rey: LW(-15.5, 0, -2.0), mawar: LW(-15.0, 0, 7.5), budi: LW(10.8, 0, -3.2), pakrt: LW(9.6, 0, 6.6), wowo: LW(12.8, 0, 1.0) };
 const EXC = { rey: rey, mawar: mawar, budi: budi, pakrt: pakrt, wowo: wowo }, SHELTER = { rey: LW(-8.6, 0.14, -6.7), mawar: LW(-7.0, 0.14, -6.7), pakrt: LW(-5.3, 0.14, -6.9), budi: LW(6.2, 0.14, -6.9), wowo: LW(4.7, 0.14, -6.9) };
 function extras(t, { focus = LW(0, 0, 3), look = null, wave = 0, flee = null, expr = 'surprised', only = null } = {}) {
   Object.keys(EXP).forEach((k, i) => { if (only && !only.includes(k)) return; const C = EXC[k], P = EXP[k]; const yawF = yawFrom(P, focus);

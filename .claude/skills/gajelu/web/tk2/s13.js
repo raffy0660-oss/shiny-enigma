@@ -7,7 +7,7 @@ function act13(t) {
     const cnt = E3(112.95, 113.3, t) * (1 - E3(114.7, 115.0, t)); if (cnt > 0.01) { const c = fcp(sat).add(basis(sat).f.clone().multiplyScalar(0.3)).add(V3(0, -0.2, 0)); armPalm(sat, 'R_', c.clone().add(V3(0, 0.02 * Math.sin(t * 8), 0)), 0.1, -0.3, -0.1); try { setHandMix(sat, 'R_', 'kepal', 'terbuka', 0.5 + 0.5 * Math.sin(t * 10)); } catch (e) {} lookAtPoint(sat, c, 0.8); }
     const sh = E3(116.4, 116.8, t) * (1 - E3(117.3, 117.7, t)); shrug(sat, sh); if (t > 117.7) { spread(sat, E3(117.7, 118.3, t) * 0.5, 0.35); }
     st('adit', PA12, -Math.PI / 2, t, { expr: 'bored' }); face(adit, t, { mouth: 'flat' });
-    st('ucup', LW(1.2, 0, -1.6), yawFrom(LW(1.2, 0, -1.6), PS12), t, { expr: 'senang' }); sunglassesOn(ucup, 1); holdPhone(ucup, PS12, t, {});
+    st('ucup', LW(1.2, 0, -1.6), yawFrom(LW(1.2, 0, -1.6), PS12), t, { expr: 'senang' }); /* kacamata dilepas */ holdPhone(ucup, PS12, t, {});
   } else { LV.update(t); LV.setFrontDoor(0.62); const kn = LV.anchors.frontKnob(); const w = LV.group.localToWorld(V3(3.1, 0, 2.55)); DIAM.group.visible = true; DIAM.group.position.set(w.x - 0.5, 0, w.z - 0.2); DIAM.group.rotation.set(0, -0.5, 0); DIAM.update(t); }
 }
 scn({ id: 'tk2_s13', t0: 112.45, t1: 122.20, indoor: false, light: LIGHT_DAY,

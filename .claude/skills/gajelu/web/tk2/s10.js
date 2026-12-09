@@ -13,13 +13,13 @@ function act10(t) {
   st('wati', LW(-8.1, 0.14, -7.2), 0, t, { expr: 'happy' }); face(wati, t, { mouth: 'smile' }); st('adit', LW(-3.0, 0, -3.6), 0.2, t, { expr: 'bored' });
   // Tuan Buas bersandar di tiang, tak peduli; Ucup + Koh Wilim jauh di belakang
   st('tuan', LW(-1.9, 0, -5.2), -0.5, t, { expr: 'bored' }); if (t < 88.9) armsCrossed(tuan);
-  st('ucup', LW(1.3, 0, 0.5), 0.4, t, { expr: 'senang' }); sunglassesOn(ucup, 1); st('koh', LW(3.7, 0, 0.5), -0.5, t, { expr: 'happy' });
+  st('ucup', LW(1.3, 0, 0.5), 0.4, t, { expr: 'senang' }); /* kacamata dilepas */ st('koh', LW(3.7, 0, 0.5), -0.5, t, { expr: 'happy' });
 }
 scn({ id: 'tk2_s10', t0: 78.55, t1: 88.96, indoor: false, light: LIGHT_DAY,
   segs: [
-    { kind: 'track', t0: 78.55, t1: 81.25, dof: 0.0022, maxblur: 0.006, keys: () => { const ks = []; for (let t = 78.55; t <= 81.25 + 1e-6; t += 0.4) { const { P } = pathAt(P10, 78.69, 81.1, t), u = (t - 78.55) / 2.7; ks.push(K(t, P.clone().add(V3(1.7 - 0.5 * u, 1.35 - 0.1 * u, 2.2 - 0.6 * u)), P.clone().add(V3(0, 1.15, -0.6)), 40 - 4 * u, 'flow')); } return ks; } },
+    { kind: 'track', t0: 78.55, t1: 81.25, dof: 0.0022, maxblur: 0.006, keys: () => { const ks = []; for (let t = 78.55; t <= 81.25 + 1e-6; t += 0.4) { const { P } = pathAt(P10, 78.69, 81.1, t), u = (t - 78.55) / 2.7; ks.push(K(t, P.clone().add(V3(2.7 - 0.5 * u, 1.2 - 0.1 * u, 0.6 + 0.3 * u)), P.clone().add(V3(0, 1.0, 0.0)), 42 - 3 * u, 'flow')); } return ks; } },
     { kind: 'cu', t0: 81.25, t1: 82.45, dof: 0.003, maxblur: 0.009, keys: () => { const k = KNOB(0.0); return [K(81.25, k.clone().add(V3(0.5, 0.25, 0.9)), k.clone().add(V3(-0.1, 0.0, 0)), 34, 'flow'), K(82.45, k.clone().add(V3(0.7, 0.3, 1.1)), k.clone().add(V3(-0.15, -0.1, 0.1)), 36, 'flow')]; } },
-    { kind: 'low', t0: 82.45, t1: 83.51, dof: 0.003, maxblur: 0.009, keys: [K(82.45, LW(-3.1, 0.55, -4.9), LW(-3.9, 0.3, -7.0), 38, 'flow'), K(83.51, LW(-3.0, 0.45, -5.5), LW(-3.85, 0.25, -7.0), 32, 'flow')] },
+    { kind: 'low', t0: 82.45, t1: 83.51, dof: 0.003, maxblur: 0.009, keys: () => { const d = WBU.doorStop(0.52).add(V3(0.1, 0.0, 0.12)); return [K(82.45, d.clone().add(V3(1.7, 0.55, 1.0)), d.clone().add(V3(-0.5, 0.45, 0.2)), 40, 'flow'), K(83.51, d.clone().add(V3(1.35, 0.42, 0.8)), d.clone().add(V3(-0.2, 0.3, 0.05)), 34, 'flow')]; } },
     { kind: 'ins', t0: 83.51, t1: 85.97, dof: 0.0025, maxblur: 0.009, keys: () => { const d = WBU.doorStop(0.52).add(V3(0.1, 0.0, 0.12)); return [K(83.51, d.clone().add(V3(1.05, 0.34, 0.85)), d.clone().add(V3(-0.05, 0.2, 0)), 34, 'flow'), K(85.97, d.clone().add(V3(0.75, 0.3, 0.65)), d.clone().add(V3(-0.05, 0.2, 0)), 30, 'flow')]; } },
     CU(sat, 85.97, 87.10, { hf: 0.8, hf1: 0.62, fov: 30, ang: 0.25, push: true, dof: 0.0035, tm: 86.5 }),
     { kind: 'wide', t0: 87.10, t1: 88.96, dof: 0.003, maxblur: 0.008, keys: [K(87.1, LW(-1.0, 1.2, -2.6), LW(-3.8, 0.55, -7.0), 44, 'flow'), K(88.96, LW(-1.7, 1.25, -2.4), LW(-3.3, 0.7, -6.6), 42, 'flow')] },

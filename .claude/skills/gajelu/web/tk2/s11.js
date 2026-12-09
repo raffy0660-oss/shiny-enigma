@@ -4,13 +4,13 @@ function act11(t) {
   skyOn(0); extras(t, { focus: P11.tuan }); WAJAN.group.visible = true; WAJAN.setFire(1); WAJAN.setSteam(1); WAJAN.update(t); warungLight(0.8);
   WBU.setDoor(0.46 / 1.75); DIAM.group.visible = true; DIAM.group.position.copy(WBU.doorStop(0.52)).add(V3(0.1, 0, 0.12)); DIAM.group.rotation.set(0, Math.PI - 0.3, 0); DIAM.update(t);
   const yT = yawFrom(P11.tuan, P11.sat), yS = yawFrom(P11.sat, P11.tuan);
-  st('tuan', P11.tuan, yT, t, { expr: 'bored' }); const shr = E3(89.3, 89.8, t) * (1 - E3(91.0, 91.6, t)); shrug(tuan, shr); if (t > 89.7 && t < 90.5) { const k = E3(89.7, 90.0, t) * (1 - E3(90.2, 90.5, t)); face(tuan, t, { mouth: 'o', open: 0.6 * k }); }
+  st('tuan', P11.tuan, yT, t, { expr: 'bored' }); const shr = E3(89.3, 89.8, t) * (1 - E3(91.0, 91.6, t)); tiltHead(tuan, 0.08 * shr, 0, 0.06 * shr); if (t > 89.7 && t < 90.5) { const k = E3(89.7, 90.0, t) * (1 - E3(90.2, 90.5, t)); face(tuan, t, { mouth: 'o', open: 0.6 * k }); }
   holdKoper(tuan, t, { open: 0, side: 'L_' });
   st('sat', P11.sat, yS, t, { expr: t < 93.2 ? 'surprised' : t < 95.4 ? 'sad' : t < 97.5 ? 'sad' : t < 99.3 ? 'tired' : 'tired' }); lookAtPoint(sat, t < 93.2 ? fcp(tuan) : t < 97.0 ? DIAM.group.position.clone().add(V3(0, 0.2, 0)) : fcp(tuan), 0.8);
   if (t > 93.2) { const sl = E3(97.9, 98.4, t); if (sl > 0.01) rotWorld(B(sat, 'Spine02'), basis(sat).l, 0.12 * sl); const sh = E3(98.9, 99.3, t) * 0.0; handsOnHips(sat); }
   // air mata tipis (kilau) tidak digambar; napas panjang = bahu turun
   st('wati', LW(-8.1, 0.14, -7.2), 0, t, { expr: 'happy' }); face(wati, t, { mouth: 'smile' }); st('adit', LW(-3.0, 0, -3.6), 0.2, t, { expr: 'bored' });
-  st('ucup', LW(1.3, 0, 0.5), 0.4, t, { expr: 'senang' }); sunglassesOn(ucup, 1); st('koh', LW(3.7, 0, 0.5), -0.5, t, { expr: 'happy' });
+  st('ucup', LW(1.3, 0, 0.5), 0.4, t, { expr: 'senang' }); /* kacamata dilepas */ st('koh', LW(3.7, 0, 0.5), -0.5, t, { expr: 'happy' });
 }
 scn({ id: 'tk2_s11', t0: 88.96, t1: 99.45, indoor: false, light: LIGHT_DAY,
   segs: [

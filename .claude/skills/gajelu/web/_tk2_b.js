@@ -27,10 +27,55 @@ const CAPS = (() => { const caps = []; let cur = null;
 globalThis.CAPS = CAPS;
 
 // ---- camera (keys: array or a function evaluated ONCE at the segment's first frame) ----
+
+// ================= KAMERA ANTI-TERTUTUP (revisi Irav 9 Des: "kebanyakan frame yang ketutupan") =================
+// Tiap segmen kamera dipindai SEKALI (pose tiap 0,25 s): sinar kamera -> pusat wajah subjek diuji terhadap bola-bola tokoh lain (kepala/badan/pinggul), kotak pembatas prop, dan dinding warung.
+// Bila tertutup, dicari offset TETAP per segmen (putar mengelilingi subjek, mendekat, naik) yang paling bebas; offset ini dipakai sepanjang segmen (murni fungsi t -> render paralel aman).
+// Subjek = sg.subj (tokoh / titik / fungsi) atau tokoh dengan wajah terdekat ke target kamera (<= 1,6 m). ?noavoid=1 mematikan.
+const AVOID_ON = Q.get('noavoid') !== '1', _rc = new THREE.Raycaster(), _ab = new Map();
+function occSnapshot(skip) {
+  const sp = []; for (const C of CAST) { if (!C.root.visible || C === skip) continue; const sc = C.root.scale.x || 1, hd = wpos(C, 'Head'), sp2 = wpos(C, 'Spine02'), hp = wpos(C, 'Hip');
+    sp.push([hd, 0.115 * sc], [sp2, 0.15 * sc], [hp, 0.15 * sc]); { const hat = { sat: [0.3, 0.2], ucup: [0.2, 0.17], tuan: [0.12, 0.34], koh: [0.16, 0.2], wati: [0.1, 0.2], adit: [0.1, 0.14], mawar: [0.22, 0.2], rey: [0.2, 0.2], budi: [0.14, 0.14], pakrt: [0.14, 0.18], wowo: [0.28, 0.24] }[C === sat ? 'sat' : C === ucup ? 'ucup' : C === tuan ? 'tuan' : C === koh ? 'koh' : C === wati ? 'wati' : C === adit ? 'adit' : C === mawar ? 'mawar' : C === rey ? 'rey' : C === budi ? 'budi' : C === pakrt ? 'pakrt' : 'wowo']; if (hat) sp.push([hd.clone().add(V3(0, hat[0] * sc / 1.6, 0)), hat[1] * sc / 1.2]); } if (C.bones.L_Foot) sp.push([wpos(C, 'L_Foot').add(V3(0, 0.25, 0)), 0.1 * sc]); }
+  const bx = []; for (const o of [globalThis.MEJA && MEJA.group, globalThis.WAJAN && WAJAN.group, globalThis.HELI && HELI.group, globalThis.KOPER && KOPER.group, globalThis.EMBU]) { if (!o || !o.visible) continue; o.updateMatrixWorld(true); bx.push(new THREE.Box3().setFromObject(o)); }
+  if (globalThis.STIR && STIR.visible) { STIR.updateMatrixWorld(true); const a = STIR.position.clone(), L = STIR.scale.z, d = V3(0, 0, 1).applyQuaternion(STIR.quaternion); for (let k = 0; k <= 4; k++) sp.push([a.clone().addScaledVector(d, L * k / 4), 0.07]); }
+  return { sp, bx }; }
+function segHit(a, b, snap, statics) {
+  const d = b.clone().sub(a), L = d.length(); if (L < 1e-4) return false; d.divideScalar(L);
+  for (const [c, r] of snap.sp) { const w = c.clone().sub(a), t = Math.max(0, Math.min(L - 0.04, w.dot(d))), q = a.clone().addScaledVector(d, t); if (q.distanceTo(c) < r && t < L - 0.05) return true; }
+  for (const B of snap.bx) { if (B.containsPoint(b)) continue; if (B.containsPoint(a)) return true; const ray = new THREE.Ray(a, d), hit = ray.intersectBox(B, new THREE.Vector3()); if (hit && a.distanceTo(hit) < L - 0.06) return true; }
+  _rc.set(a, d); _rc.far = L - 0.06; for (const g of statics) { const h = _rc.intersectObject(g, true).filter((x) => x.object.isMesh && !x.object.material.transparent && x.object.visible); if (h.length) return true; }
+  return false; }
+function cleanPose(S, t) { hideAll(); for (const f of RESETS) f(); S.perform(t, null); scene.updateMatrixWorld(true); }
+function computeAvoid(S, sg) {
+  const keys = typeof sg.keys === 'function' ? (sg._k = sg._k || sg.keys()) : sg.keys, N = Math.max(2, Math.min(48, Math.round((sg.t1 - sg.t0) / 0.25) + 1)), samples = [], statics = [globalThis.WBU && WBU.group, globalThis.WKW && WKW.group, S.indoor && globalThis.LV && LV.group].filter(Boolean);
+  for (let i = 0; i < N; i++) { const t = sg.t0 + (sg.t1 - sg.t0) * i / (N - 1); cleanPose(S, t); const st = cameraAt(keys, t); let subj = sg.subj, p = null, skipC = null;
+    if (typeof subj === 'function') p = subj(t); else if (subj && subj.isVector3) p = subj.clone(); else if (subj && subj.root) { skipC = subj; p = fcp(subj); }
+    else { let best = 1.6; for (const C of CAST) { if (!C.root.visible) continue; const f = fcp(C), dd = f.distanceTo(st.tgt); if (dd < best) { best = dd; skipC = C; p = f; } } }
+    if (!p) { samples.push({ t, none: true }); continue; }
+    samples.push({ t, cam: st.pos.clone(), tgt: st.tgt.clone(), p: p.clone(), snap: occSnapshot(skipC) }); }
+  hideAll(); for (const f of RESETS) f(); STATE.flash = STATE.black = STATE.whip = 0; STATE.full = null;
+  const ok = samples.filter((s) => !s.none); if (!ok.length) return { none: true, samples };
+  const cand = []; for (const dy of [0, 0.3, 0.6]) for (const s of [1, 0.8, 0.65]) for (const th of [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9, 1.3, -1.3, 1.8, -1.8, 2.4, -2.4, 3.14]) cand.push({ th, s, dy });
+  const xf = (smp, c) => { const rel = smp.cam.clone().sub(smp.p), h = V3(rel.x, 0, rel.z), ct = Math.cos(c.th), st2 = Math.sin(c.th), hx = (h.x * ct + h.z * st2) * c.s, hz = (-h.x * st2 + h.z * ct) * c.s; return smp.p.clone().add(V3(hx, rel.y + c.dy, hz)); };
+  let best = null, bestScore = -1; const rep = [];
+  for (const c of cand) { let free = 0; for (const smp of ok) { const cp = xf(smp, c); if (cp.y < 0.12) continue; if (!segHit(cp, smp.p, smp.snap, statics)) free++; } const sc = free / ok.length - 0.0001 * (Math.abs(c.th) + (1 - c.s) * 2 + c.dy);
+    if (c.th === 0 && c.s === 1 && c.dy === 0) rep.push(free / ok.length); if (sc > bestScore) { bestScore = sc; best = c; } if (free / ok.length >= 0.985) { best = c; bestScore = sc; break; } }
+  const free0 = rep[0] ?? 0; return { best, free0, freeBest: Math.round(bestScore * 100) / 100, samples: ok, xf };
+}
+globalThis.AVOID_LOG = [];
+function ensureAvoid(S, sg) { if (!sg._av) { sg._av = computeAvoid(S, sg); AVOID_LOG.push({ id: S.id, t0: sg.t0, t1: sg.t1, free0: sg._av.free0, best: sg._av.best, freeBest: sg._av.freeBest, none: !!sg._av.none }); } return sg._av; }
+globalThis.avoidAll = () => { for (const S of SCENES) { if (S.t0 >= 900) continue; for (const sg of S.segs) ensureAvoid(S, sg); } return AVOID_LOG; };
+function avoidCamera(S, sg, t, c) {
+  if (!AVOID_ON || sg._noav) return c; ensureAvoid(S, sg);
+  const av = sg._av; if (av.none || !av.best || (av.best.th === 0 && av.best.s === 1 && av.best.dy === 0)) return c;
+  const sm = av.samples; let i = 0; while (i < sm.length - 2 && sm[i + 1].t < t) i++; const a = sm[i], b = sm[Math.min(i + 1, sm.length - 1)], u = b.t > a.t ? Math.max(0, Math.min(1, (t - a.t) / (b.t - a.t))) : 0;
+  const p = a.p.clone().lerp(b.p, u), rel = c.pos.clone().sub(p), ct = Math.cos(av.best.th), st = Math.sin(av.best.th), hx = (rel.x * ct + rel.z * st) * av.best.s, hz = (-rel.x * st + rel.z * ct) * av.best.s;
+  const np = p.clone().add(V3(hx, rel.y + av.best.dy, hz)); cam.position.copy(np); cam.up.set(0, 1, 0); cam.lookAt(c.tgt); if (c.roll) cam.rotateZ(THREE.MathUtils.degToRad(c.roll)); cam.updateProjectionMatrix(); c.pos = np; return c; }
+
 const shk = (t, a, f = 1) => V3(Math.sin(t * 17 * f) * a + Math.sin(t * 29 * f + 1) * a * 0.5, Math.sin(t * 13 * f + 2) * a + Math.sin(t * 31 * f) * a * 0.4, 0);
 function camera(t, S) {
   const sg = segAt(S, t); const keys = typeof sg.keys === 'function' ? (sg._k = sg._k || sg.keys()) : sg.keys;
-  const c = applyCamera(cam, keys, t);
+  let c = applyCamera(cam, keys, t); if (c && !Q.get('cam') && !globalThis.CAMOVR) c = avoidCamera(S, sg, t, c);
   if (sg.fx && sg.fx.length) { let st = GC.state({ pos: cam.position.clone(), tgt: c.tgt.clone(), fov: cam.fov }); for (const L of sg.fx) st = L(st, t) || st; GC.apply(cam, st); }       // accents (gjcam.js): jolt / snap-zoom on emphatic words, pure functions of t
   if (Q.get('cam')) { const v = Q.get('cam').split(',').map(Number); cam.position.set(v[0], v[1], v[2]); cam.lookAt(v[3], v[4], v[5]); cam.fov = v[6] || 45; cam.updateProjectionMatrix(); }
   if (globalThis.CAMOVR) { const v = globalThis.CAMOVR; cam.position.set(v[0], v[1], v[2]); cam.lookAt(v[3], v[4], v[5]); cam.fov = v[6] || 40; cam.updateProjectionMatrix(); c.tgt = V3(v[3], v[4], v[5]); }      // debug: window.CAMOVR = [x,y,z,tx,ty,tz,fov]

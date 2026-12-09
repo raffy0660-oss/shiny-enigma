@@ -2,7 +2,7 @@
 const MC = LW(0.2, 0.76, 2.6), CR = { tuan: LW(-3.4, 0, 7.6), koh: LW(3.9, 0, 7.4), ucup: LW(0.7, 0, 8.6), adit: LW(-1.5, 0, 9.0), wati: LW(2.3, 0, 9.2) };
 function crowd(t, { wob = 1 } = {}) {
   for (const [k, C, ex] of [['tuan', tuan, 'serious'], ['koh', koh, 'serious'], ['ucup', ucup, 'senang'], ['adit', adit, 'bored'], ['wati', wati, 'surprised']]) { const P = CR[k]; st(k, P, yawFrom(P, MC), t, { expr: ex }); lookAtPoint(C, MC.clone().add(V3(0, 1.1, 0)), 0.8); }
-  armsCrossed(tuan); face(tuan, t, { expr: 'serious' }); if (t > 127.8) tiltHead(tuan, 0.05 * Math.sin(t * 3), 0, 0); armsCrossed(koh); sunglassesOn(ucup, 1); holdPhone(ucup, MC, t, {}); armsCrossed(adit); face(wati, t, { mouth: 'o' }); face(adit, t, { mouth: 'flat' });
+  armsCrossed(tuan); face(tuan, t, { expr: 'serious' }); if (t > 127.8) tiltHead(tuan, 0.05 * Math.sin(t * 3), 0, 0); armsCrossed(koh); /* kacamata dilepas */ holdPhone(ucup, MC, t, {}); armsCrossed(adit); face(wati, t, { mouth: 'o' }); face(adit, t, { mouth: 'flat' });
   EMBU.visible = true; EMBU.scale.setScalar(0.9); EMBU.position.copy(CR.ucup).add(V3(0.45, 0, 0.1)); EMBU.rotation.set(0, 0.3, 0);
   KOPER.group.visible = true; KOPER.setOpen(0); KOPER.group.position.copy(CR.tuan).add(V3(0.5, 0, -0.3)); KOPER.group.rotation.set(0, 0.7, 0);
 }
@@ -12,7 +12,7 @@ function act14(t) {
   crowd(t);
   // Satria: jalan ke meja (122.2-122.85), lompat naik (122.85-123.4), berdiri tegak. Setelah itu: bertolak pinggang -> berdehem (132.4) -> pengumuman
   const yS = lerpYaw(Math.PI, 0, E3(123.35, 123.9, t)); const ground = LW(0.2, 0, 4.3);
-  if (t < 122.85) { const w = pathWalk(sat, [LW(-1.6, 0, 6.0), ground], 122.2, 122.85, t, { yaw1: Math.PI }); upright(sat); face(sat, t, { expr: 'determined' }); }
+  if (t < 122.85) { const w = pathWalk(sat, [LW(-0.7, 0, 5.4), ground], 122.2, 122.85, t, { yaw1: Math.PI }); upright(sat); face(sat, t, { expr: 'determined' }); }
   else { const hop = E3(122.85, 123.4, t), arc = Math.sin(Math.PI * hop) * 0.35; st('sat', MC.clone().lerp(ground, 0), yS, t, { expr: t < 132.2 ? 'determined' : 'smug' }); sat.root.position.set(MC.x, hop * 0.76 + arc, MC.z + (1 - hop) * 1.7); sat.root.updateMatrixWorld(true); if (hop < 1) play(sat, 'jump', 0.2 + hop * 0.5, { weight: 0.9 * (1 - hop) }); sat.root.position.set(MC.x, hop * 0.76 + arc, MC.z + (1 - hop) * 1.7); sat.root.updateMatrixWorld(true);
     if (t > 123.5 && t < 132.2) { handsOnHips(sat); }
     const eh = E3(132.35, 132.7, t) * (1 - E3(133.1, 133.35, t)); if (eh > 0.01) { handBlend(sat, 'R_', fcp(sat).add(basis(sat).f.clone().multiplyScalar(0.12)).add(V3(0, -0.09, 0)), eh, {}); tiltHead(sat, 0, -0.1 * eh, 0); }
