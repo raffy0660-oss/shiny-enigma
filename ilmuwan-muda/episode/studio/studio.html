@@ -1754,7 +1754,7 @@ const JAR = [.6, 1.62, -1.58], CLK = [-.12, 1.84, -1.64], LCDP = [0, 1.45, -1.3]
 const tw = (s, f) => T(s, f);
 const SHOTS = [
   // 1  hook: lab habis meledak, kebakaran, Rafi penuh jelaga
-  { a: 0, b: 1.9, L: 'blaze', smoke: .25, ease: 'out', from: HEAD({ d: 4.4, yaw: -24, el: -26, fy: HEADY - 1.0, roll: 10 }), to: HEAD({ d: 3.3, yaw: -12, el: -3, fy: HEADY - .4, roll: 3 }), shake: [[.0, 1.4, .5], [1.5, .5, .25]] },
+  { a: 0, b: 1.9, L: 'blaze', smoke: .25, ease: 'out', from: HEAD({ d: 4.6, yaw: -22, el: -8, fy: HEADY - .55, roll: 9 }), to: HEAD({ d: 3.3, yaw: -12, el: -3, fy: HEADY - .4, roll: 3 }), shake: [[.0, 1.4, .5], [1.5, .5, .25]] },
   { a: 1.9, b: 3.96, L: 'blaze', smoke: .25, ease: 'io', from: w({ yaw: 24, d: 8.2, el: 15, fy: 1.45, roll: -3 }), to: w({ yaw: 2, d: 5.8, el: 7, fy: 1.5, roll: 0 }), shake: [[2.6, .6, .3]] },
   // 2  "Oke." -> punch-in wajah di "jelasin"
   { a: 3.96, b: 5.9, L: 'blaze', smoke: .25, ease: 'out', from: HEAD({ d: 2.5, yaw: 12, el: 0, roll: -3 }), to: HEAD({ d: 1.15, yaw: 8, el: 1, roll: -6 }), shake: [[3.98, .7, .6], [5.35, .3, .5]] },
@@ -1764,10 +1764,8 @@ const SHOTS = [
   // 4  cairan gak mau diem: insert tabung -> pull
   { a: 11.93, b: 14.57, L: 'bright', ease: 'in', from: HEAD({ fy: 1.95, fx: RAFI.x + .3, d: 1.7, yaw: 14, el: 4, roll: 5 }), to: HEAD({ fy: 1.9, fx: RAFI.x + .3, d: 1.05, yaw: 8, el: 3, roll: 10 }) },
   // 5  inserts meja
-  { a: 14.57, b: 16.3, L: 'warm', ease: 'out', R: [-1.7, .4], from: { fx: .45, fy: 1.1, fz: -1.5, d: 5.2, yaw: 8, el: 80, fov: 30, roll: 6 }, to: { fx: .5, fy: 1.2, fz: -1.5, d: 3.4, yaw: 20, el: 52, fov: 30, roll: -2 } },
-  { a: 16.3, b: 17.36, L: 'warm', ease: 'io', R: [-1.7, .4], from: { fx: .55, fy: 1.72, fz: -1.55, d: 1.9, yaw: -10, el: 20, fov: 30, roll: 3 }, to: { fx: .6, fy: 1.7, fz: -1.55, d: 1.55, yaw: -4, el: 12, fov: 30, roll: 0 } },
-  { a: 17.36, b: 17.96, L: 'warm', ease: 'out', R: [-1.7, .4], from: { fx: 1.0, fy: 1.44, fz: -1.6, d: 2.0, yaw: 40, el: 18, fov: 30, roll: -5 }, to: { fx: .95, fy: 1.44, fz: -1.6, d: 1.6, yaw: 28, el: 12, fov: 30, roll: -2 } },
-  { a: 17.96, b: 19.04, L: 'warm', ease: 'out', R: [-1.7, .4], from: { fx: -.1, fy: 1.84, fz: -1.64, d: 1.6, yaw: 15, el: 3, fov: 30, roll: 6 }, to: { fx: -.1, fy: 1.84, fz: -1.64, d: 1.2, yaw: 6, el: 0, fov: 30, roll: 0 } },
+  { a: 14.57, b: 16.9, L: 'warm', ease: 'out', R: [-1.7, .4], from: { fx: .45, fy: 1.1, fz: -1.5, d: 5.2, yaw: 8, el: 80, fov: 30, roll: 6 }, to: { fx: .5, fy: 1.2, fz: -1.5, d: 3.4, yaw: 20, el: 52, fov: 30, roll: -2 } },
+  { a: 16.9, b: 19.04, L: 'warm', ease: 'io', noslow: true, R: [-1.7, .4], from: { fx: 1.0, fy: 1.44, fz: -1.6, d: 2.1, yaw: 38, el: 16, fov: 30, roll: -3 }, to: { fx: -.1, fy: 1.8, fz: -1.64, d: 1.45, yaw: 8, el: 2, fov: 30, roll: 0 } },
   // 6  "Jangan tanya kenapa jam" punch-in wajah
   { a: 19.04, b: 20.5, L: 'bright', ease: 'out', from: HEAD({ d: 2.6, yaw: 0, el: 1, roll: 5 }), to: HEAD({ d: 1.15, yaw: 5, el: 2, roll: -5 }) },
   // 7  tuang cairan: lampu turun ke toska, push-in toples
@@ -1814,10 +1812,11 @@ ev.stop = T('berhenti') + .25; ev.rev0 = T('mulai', ev.stop);
 ev.blast = 29.0;
 ev.penOut = T('kuping') - .35; ev.penHit = T('pulpennya', 43.5);
 ev.lcd0 = T('layar', 50); ev.lcdN = T('minus');
-const REVEAL = { base: T('jadi') + .08, jar: T('wadah', 14.5) - .12, coil: T('tembaga') - .1, mag: T('magnet') - .05, clock: T('jam', 17.9) - .1, lcd: T('wadah', 14.5) + .2, gauge: T('wadah', 14.5) + .35, pipes: T('wadah', 14.5) + .3 };
+const REVEAL = { base: T('bikin') + .05, jar: T('wadah', 14.5) + .05, coil: T('tembaga') + .05, mag: T('magnet') + .03, clock: T('jam', 17.9) + .05, lcd: T('wadah', 14.5) + .5, gauge: T('tembaga') + .35, pipes: T('tembaga') + .3 };
 
 /* ---------- helpers: shots, camera ---------- */
 SHOTS.forEach(s => { if (!s.R && !s.track && s.from.fz < -.5) s.R = [-1.7, .4]; if (s.R === 'F') s.R = null; });
+SHOTS.forEach(s => { if (s.track || s.orbit || s.noslow) return; for (const k of KEYS) { if (k === 'fov') continue; const f = s.from[k], to = s.to[k]; s.to[k] = f + (to - f) * (k === 'roll' ? .5 : .72); } if (s.shake) s.shake = s.shake.map(([a, b, c]) => [a, b * 1.2, c * .5]); });
 function shotAt(t) { for (let i = SHOTS.length - 1; i >= 0; i--) if (t >= SHOTS[i].a) return [SHOTS[i], i]; return [SHOTS[0], 0]; }
 const penPos = new THREE.Vector3();
 function penPath(u) {           // 0..1 from ear to jar top, arcing
@@ -1872,7 +1871,7 @@ function setMouth(m) {
   else { mouthEl.setAttribute('d', mouthPath(m)); mouthEl.setAttribute('fill', '#4a1620'); mouthEl.setAttribute('stroke-linejoin', 'round');
          tongueEl.setAttribute('cx', 300); tongueEl.setAttribute('cy', (281 + 15 * m).toFixed(1)); tongueEl.setAttribute('rx', (m > .3 ? 8 : 0)); tongueEl.setAttribute('ry', (2 + 3 * m).toFixed(1)); }
 }
-const mouthAt = t => { const i = Math.floor(t * 100); const v = VOENV[i] ?? 0, v2 = VOENV[i + 1] ?? v; const e = lerp(v, v2, t * 100 - i) / 100; return clamp((e - .12) / .5) ** .8; };
+const mouthAt = t => { let s = 0; for (let k = -6; k <= 6; k++) s += VOENV[Math.max(0, Math.round(t * 100) + k * 2)] ?? 0; const e = s / 13 / 100; return clamp((e - .14) / .5) ** .9; };
 
 /* ---------- props animation ---------- */
 const popScale = (t, t0, dur = .45) => { const k = clamp((t - t0) / dur); return k <= 0 ? 0.0001 : EASE.back(k); };
@@ -1930,24 +1929,29 @@ function lcdAt(t) {
 }
 
 /* ---------- subtitles / overlays ---------- */
-const KEY = new Set(['mundur', 'ilang', 'pulpennya', 'pulpen', 'minus', 'sepuluh', 'seribu', 'tahun', 'gak', 'berhenti']);
-function wordAt(t) {
-  let cur = null;
-  for (let i = 0; i < WORDS.length; i++) {
-    const x = WORDS[i], nx = WORDS[i + 1];
-    const end = nx && nx.t0 - x.t1 < .5 && nx.line === x.line ? nx.t0 : x.t1 + .22;
-    if (t >= x.t0 - .02 && t < end) { cur = x; break; }
-  }
-  return cur;
-}
+const KEY = new Set(['mundur', 'ilang', 'pulpennya', 'pulpen', 'minus', 'sepuluh', 'seribu', 'tahun', 'berhenti']);
+const CHUNKS = (() => { const out = []; let cur = [];
+  for (let i = 0; i < WORDS.length; i++) { const x = WORDS[i]; cur.push(x); const last = i === WORDS.length - 1 || WORDS[i + 1].line !== x.line;
+    if (last || /[,.:?!…]$/.test(x.w) || cur.length >= 3) { out.push(cur); cur = []; } }
+  return out.map((ws, i) => ({ ws, a: ws[0].t0 - .03, b: ws[ws.length - 1].t1 + .3 })); })();
+CHUNKS.forEach((c, i) => { const n = CHUNKS[i + 1]; if (n && n.a - c.b < .5 && n.ws[0].line === c.ws[0].line) c.b = n.a; });
 function drawSubtitle(c, t) {
-  const x = wordAt(t); if (!x) return;
-  const txt = x.w.replace(/[….,:?!]+/g, '').toUpperCase(); if (!txt) return;
-  const k = clamp((t - x.t0) / .1), sc = 1 + .22 * (1 - EASE.out(k)), key = KEY.has(txt.toLowerCase()) || (x.line === 18 && /MESIN|WAKTU/.test(txt));
-  c.save(); c.translate(W / 2, H * .64); c.scale(sc, sc);
-  const fs = W * .112; c.font = `900 ${fs}px Inter, "DejaVu Sans", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.miterLimit = 2;
-  c.lineWidth = fs * .26; c.strokeStyle = '#000'; c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = fs * .2; c.shadowOffsetY = fs * .07; c.strokeText(txt, 0, 0);
-  c.shadowColor = 'transparent'; c.fillStyle = key ? '#ffd23f' : '#fff'; c.fillText(txt, 0, 0);
+  const ch = CHUNKS.find(x => t >= x.a && t < x.b); if (!ch) return;
+  const words = ch.ws.map(x => ({ x, s: x.w.replace(/[….,:?!]+/g, '').toUpperCase() })).filter(o => o.s);
+  const fs = W * .088; c.save(); c.font = `900 ${fs}px Inter, "DejaVu Sans", sans-serif`; c.textAlign = 'left'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.miterLimit = 2;
+  const sp = fs * .28, widths = words.map(o => c.measureText(o.s).width);
+  const total = widths.reduce((a, b) => a + b, 0) + sp * (words.length - 1);
+  let lines = [words.map((o, i) => i)]; if (total > W * .9) { const h = Math.ceil(words.length / 2); lines = [words.slice(0, h).map((o, i) => i), words.slice(h).map((o, i) => i + h)]; }
+  const k = clamp((t - ch.a) / .18), sc = 1 + .1 * (1 - EASE.out(k)); const y0 = H * .64 - (lines.length - 1) * fs * .55;
+  c.translate(W / 2, y0); c.scale(sc, sc);
+  lines.forEach((idxs, li) => {
+    const lw = idxs.reduce((a, i) => a + widths[i], 0) + sp * (idxs.length - 1); let x = -lw / 2; const y = li * fs * 1.1;
+    idxs.forEach(i => { const o = words[i]; const spoken = t >= o.x.t0 - .02, cur = spoken && (i === words.length - 1 || t < words[i + 1].x.t0 - .02);
+      const key = KEY.has(o.s.toLowerCase()) || (o.x.line === 18 && /MESIN|WAKTU/.test(o.s));
+      c.globalAlpha = spoken ? 1 : .42; c.lineWidth = fs * .24; c.strokeStyle = '#000'; c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = fs * .18; c.shadowOffsetY = fs * .06;
+      const cs = cur ? 1.07 : 1; c.save(); c.translate(x + widths[i] / 2, y); c.scale(cs, cs); c.strokeText(o.s, -widths[i] / 2, 0); c.shadowColor = 'transparent'; c.fillStyle = key ? '#ffd23f' : '#fff'; c.fillText(o.s, -widths[i] / 2, 0); c.restore();
+      x += widths[i] + sp; });
+  });
   c.restore();
 }
 function drawTitle(c, t) {
@@ -2000,20 +2004,20 @@ function lightsAt(t) {
   return s;
 }
 const BEATS = WORDS.filter(x => x.w.replace(/[^a-zA-Z]/g, '').length >= 4).map(x => x.t0);
-function beat(t, decay = .26) { let b = 0; for (const t0 of BEATS) { const u = t - t0; if (u >= 0 && u < 1) b = Math.max(b, Math.exp(-u / decay) * Math.min(1, u / .05)); } return b; }
+function beat(t, decay = .4) { let b = 0; for (const t0 of BEATS) { const u = t - t0; if (u >= 0 && u < 1) b = Math.max(b, Math.exp(-u / decay) * Math.min(1, u / .05)); } return b; }
 const pulse = (t, t0, d = .3) => { const u = t - t0; return u < 0 || u > 1.5 ? 0 : Math.exp(-u / d) * Math.min(1, u / .04); };
 const bump = (t, a, b, c, d) => sstep(a, b, t) * (1 - sstep(c, d, t));   // 0 -> 1 -> 0
 // acting: tiap segmen memberi {lean, sq, tilt, arm, dx, dz, hop, soot}
 const ACT = [
   [0, 3.5, t => ({ lean: -5 + 3 * Math.sin(t * 1.3) + 2 * Math.sin(t * 3.1), sq: 1 - .05 * (pulse(t, 1.6, .18) + pulse(t, 2.55, .18) + pulse(t, 3.2, .15)), tilt: 6 + 4 * Math.sin(t * 1.7) + 9 * (pulse(t, 1.6) + pulse(t, 2.55) + pulse(t, 3.2)), arm: 40 + 3 * Math.sin(t * 2), hop: .03 * pulse(t, 1.6, .12), dx: .06 * Math.sin(t * .8), soot: 1 })],
   [3.5, 3.96, t => ({ lean: -2, sq: 1, tilt: 4, arm: lerp(40, -28, EASE.out(clamp((t - 3.5) / .3))), dx: 0, hop: 0, soot: 1 })],
-  [3.96, 5.9, t => ({ lean: 3 + 2 * Math.sin(t * 4), sq: 1 + .02 * Math.sin(t * 9), tilt: 7 + 3 * Math.sin(t * 3), arm: -8 - 20 * pulse(t, 5.54, .4) + 3 * Math.sin(t * 5), hop: .02 * Math.abs(Math.sin(t * 7)), dx: 0, soot: 1 })],
+  [3.96, 5.9, t => ({ lean: 3 + 2 * Math.sin(t * 3), sq: 1 + .015 * Math.sin(t * 6), tilt: 7 + 3 * Math.sin(t * 3), arm: -8 - 20 * pulse(t, 5.54, .4) + 3 * Math.sin(t * 5), hop: .02 * Math.abs(Math.sin(t * 7)), dx: 0, soot: 1 })],
   [5.9, 11.93, t => ({ lean: 1.5 * Math.sin(t * 1.4), sq: 1, tilt: 2 * Math.sin(t * 1.1), arm: -6 - 26 * bump(t, 8.9, 9.1, 10.9, 11.6) + 3 * Math.sin(t * 2), hop: 0, dx: 0, soot: 0 })],
-  [11.93, 14.57, t => ({ lean: 2 + 1.5 * Math.sin(t * 5), sq: 1, tilt: 4 + 2 * Math.sin(t * 7), arm: -10 + 9 * Math.sin(t * 28), hop: 0, dx: 0, soot: 0 })],
+  [11.93, 14.57, t => ({ lean: 2 + 1.5 * Math.sin(t * 5), sq: 1, tilt: 4 + 2 * Math.sin(t * 7), arm: -10 + 8 * Math.sin(t * 14), hop: 0, dx: 0, soot: 0 })],
   [14.57, 19.04, t => ({ lean: 0, sq: 1, tilt: 0, arm: -6, hop: 0, dx: 0, soot: 0 })],
   [19.04, 20.5, t => ({ lean: 4 * bump(t, 19.1, 19.5, 20.2, 20.5), sq: 1 - .04 * pulse(t, 19.9, .2), tilt: -9 * bump(t, 19.1, 19.6, 20.2, 20.5), arm: -4 + 10 * bump(t, 19.5, 19.9, 20.2, 20.5), hop: .03 * pulse(t, 19.9, .15), dx: 0, soot: 0 })],
   [20.5, 27.3, t => ({ lean: 0, sq: 1, tilt: 0, arm: -6, hop: 0, dx: 0, soot: 0 })],
-  [27.3, 29.0, t => ({ lean: -7 - 4 * Math.sin(t * 24), sq: 1 + .015 * Math.sin(t * 31), tilt: 5 * Math.sin(t * 17), arm: -34 + 6 * Math.sin(t * 22), hop: 0, dx: .1 * (t - 27.3) / 1.7, soot: 0 })],
+  [27.3, 29.0, t => ({ lean: -7 - 3 * Math.sin(t * 11), sq: 1 + .012 * Math.sin(t * 13), tilt: 4 * Math.sin(t * 8), arm: -34 + 5 * Math.sin(t * 10), hop: 0, dx: .1 * (t - 27.3) / 1.7, soot: 0 })],
   [29.0, 38.0, t => { const u = t - 29.0, up = sstep(31.2, 33.6, t); const crouch = 1 - .38 * (1 - up);
     return { lean: lerp(-24, 0, up) + (up < 1 ? 3 * Math.sin(t * 6) * (1 - up) : 0), sq: crouch, tilt: lerp(12, 0, up), arm: lerp(48, 6, up), hop: 0, dx: .1, soot: sstep(29, 29.2, t) * (1 - sstep(34, 38, t) * .7) }; }],
   [38.0, 41.4, t => ({ lean: 2, sq: 1, tilt: -9 + 3 * Math.sin(t * 1.5), arm: 10 + 3 * Math.sin(t * 1.9), hop: 0, dx: .1, soot: .3 })],
@@ -2021,7 +2025,7 @@ const ACT = [
   [50.0, 54.34, t => ({ lean: 0, sq: 1, tilt: 0, arm: 6, hop: 0, dx: .1, soot: 0 })],
   [54.34, 55.52, t => ({ lean: -7 * sstep(54.4, 55.2, t), sq: 1, tilt: -6 * sstep(54.4, 55.2, t), arm: 10, hop: 0, dx: .1, soot: 0 })],
   [55.52, 62.69, t => ({ lean: 6 * Math.sin(t * 2.6), sq: 1 - .03 * Math.abs(Math.sin(t * 3)), tilt: 4 * Math.sin(t * 1.7), arm: -34 + 7 * Math.sin(t * 3.1), hop: .06 * Math.abs(Math.sin(t * 3)) + .1 * pulse(t, 55.52, .15), dx: .1, soot: 0 })],
-  [62.69, 67.18, t => ({ lean: 2 * Math.sin(t * 19), sq: 1, tilt: 3 * Math.sin(t * 13), arm: -10 + 5 * Math.sin(t * 17), hop: 0, dx: .1, soot: 0 })],
+  [62.69, 67.18, t => ({ lean: 2 * Math.sin(t * 9), sq: 1, tilt: 3 * Math.sin(t * 7), arm: -10 + 5 * Math.sin(t * 9), hop: 0, dx: .1, soot: 0 })],
   [67.18, 80, t => ({ lean: 3 * sstep(67.2, 68.3, t), sq: 1, tilt: 7 * sstep(67.2, 68.3, t), arm: lerp(0, -34, sstep(67.3, 68.2, t)), hop: 0, dx: .1, soot: 0 })],
 ];
 function actAt(t) {
@@ -2030,7 +2034,7 @@ function actAt(t) {
   if (i > 0 && t - ACT[i][0] < .3) { const q = ACT[i - 1][2](ACT[i][0]), k = EASE.io((t - ACT[i][0]) / .3); const o = {}; for (const key in p) o[key] = lerp(q[key] ?? 0, p[key], k); p = o; }
   const bt = beat(t), nz = noise1(t * .9) * .6;
   const sit = t > 29 && t < 33.6 ? 0 : 1;
-  return { lean: p.lean + nz, sq: (p.sq) * (1 + .008 * Math.sin(t * 2.3)), tilt: p.tilt + 3 * bt * sit, arm: p.arm - 7 * bt * sit, hop: p.hop, dx: p.dx ?? 0, soot: p.soot };
+  return { lean: p.lean + nz, sq: (p.sq) * (1 + .008 * Math.sin(t * 2.3)), tilt: p.tilt + 2 * bt * sit, arm: p.arm - 5 * bt * sit, hop: p.hop, dx: p.dx ?? 0, soot: p.soot };
 }
 let ACTV = null;
 function charAt(t, o) {

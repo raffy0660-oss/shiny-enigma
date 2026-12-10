@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+<!-- Rafi — tampak bawah (views/make_topbottom.py). Depan = bawah gambar. -->
+<defs><radialGradient id="glowB" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#8ff7ea" stop-opacity=".85"/><stop offset="1" stop-color="#8ff7ea" stop-opacity="0"/></radialGradient>
+<clipPath id="cHem"><ellipse cx="300" cy="300" rx="148" ry="82"/></clipPath></defs>
+<g stroke="#0a0508" stroke-linejoin="round" stroke-linecap="round" stroke-width="5">
+  <g id="bBody">
+  <!-- lengan -->
+  <ellipse cx="152" cy="300" rx="42" ry="68" fill="#e9e4f1"/><ellipse cx="148" cy="372" rx="21" ry="17" fill="#c08259"/>
+  <ellipse cx="450" cy="300" rx="42" ry="68" fill="#e9e4f1"/>
+  <circle cx="470" cy="352" r="38" fill="url(#glowB)" stroke="none"/>
+  <ellipse cx="470" cy="356" rx="28" ry="24" fill="#c08259"/><circle cx="470" cy="356" r="17" fill="#e6f6ff" fill-opacity=".85"/><circle cx="470" cy="356" r="10" fill="#8ff7ea" stroke="none"/>
+  <!-- bagian bawah jas lab -->
+  <ellipse cx="300" cy="300" rx="148" ry="82" fill="#e9e4f1"/>
+  <g clip-path="url(#cHem)" stroke="none"><path d="M152 300 C170 372 250 384 300 384 L152 384Z" fill="#c9bfdb"/><ellipse cx="300" cy="296" rx="116" ry="58" fill="#f8f6fb" opacity=".6"/></g>
+  <path d="M300 220 L300 380" stroke="#9e92b6" stroke-width="4" fill="none"/>
+  <!-- dagu / leher dari bawah -->
+  <ellipse cx="300" cy="238" rx="58" ry="26" fill="#c08259"/><path d="M262 244 Q300 266 338 244" fill="none" stroke="#8e5236" stroke-width="4"/>
+  <!-- kaki celana -->
+  <ellipse cx="250" cy="322" rx="46" ry="44" fill="#34314a"/><ellipse cx="350" cy="322" rx="46" ry="44" fill="#34314a"/>
+  <ellipse cx="250" cy="322" rx="30" ry="28" fill="#1d1a2a" stroke="none"/><ellipse cx="350" cy="322" rx="30" ry="28" fill="#1d1a2a" stroke="none"/>
+  </g>
+  <g id="bSole">
+  <!-- sol sepatu -->
+  <g>
+    <path d="M212 352 C206 332 234 318 262 322 C288 328 296 350 292 392 C288 440 270 468 244 468 C220 466 214 420 212 352Z" fill="#f6f6fa"/>
+    <path d="M222 354 C220 340 238 332 258 335 C278 340 284 356 280 392 C276 432 262 456 246 456 C230 454 224 416 222 354Z" fill="#2a2630" stroke-width="3.5"/>
+    <path d="M226 372 L276 372 M226 392 L278 392 M228 412 L274 412 M232 432 L268 432" stroke="#4a4662" stroke-width="4" fill="none"/>
+    <path d="M224 340 C238 330 266 330 278 342 L278 354 C262 344 240 344 224 354Z" fill="#e04556" stroke-width="3"/>
+  </g>
+  <g>
+    <path d="M308 392 C304 350 312 328 338 322 C366 318 394 332 388 352 C386 420 380 466 356 468 C330 468 312 440 308 392Z" fill="#f6f6fa"/>
+    <path d="M320 392 C316 356 322 340 342 335 C362 332 378 342 378 354 C376 420 370 454 354 456 C336 456 322 430 320 392Z" fill="#2a2630" stroke-width="3.5"/>
+    <path d="M324 372 L374 372 M322 392 L376 392 M326 412 L372 412 M330 432 L366 432" stroke="#4a4662" stroke-width="4" fill="none"/>
+    <path d="M322 342 C336 332 366 332 378 344 L378 356 C360 346 338 346 322 356Z" fill="#e04556" stroke-width="3"/>
+  </g>
+  </g>
+</g>
+</svg>
