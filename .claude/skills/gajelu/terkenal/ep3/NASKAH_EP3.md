@@ -44,6 +44,22 @@ Satria "gw", Ucup memanggil "Kak". Sengatan listrik terjadi di luar layar; Ucup 
 
 **SATRIA (N):** [warm, amused] Komentarnya: tim paling nggak meyakinkan, tapi paling bikin betah. [realization] Pantesan dia selalu pegang HP.
 
+**SATRIA (N):** [slowing down, uneasy] Terus jempol gw berhenti. Ada satu video. Thumbnail-nya: helikopter. [whispers] Judulnya: Ucup Diperebutin Tuan Buas sama Koh Wilim.
+
+**SATRIA (N):** [confused, dazed] Gw tekan play. Lapangan. Gorengan sekilo. Hujan tiba-tiba. [stunned] Dan gw, berdiri di atas meja. Basah kuyup. Sepuluh juta penonton.
+
+**SATRIA:** [whispers, shaking] Cup... itu kan... gw mimpi.
+
+**UCUP:** [casual, shrugging] Hah? Itu kemarin, Kak. Aku rekam.
+
+**SATRIA:** [high-pitched, panicked] Kapan?! Gw nggak pernah ngundang helikopter!
+
+**SATRIA (N):** [deadpan, flat] Gw baca komentar teratas. Akun centang biru, namanya Tuan Buas. [slow] Isinya: kolabnya jadi kan?
+
+**SATRIA (N):** [whispers] Gw nutup HP. Gw buka lagi. Komentarnya masih ada.
+
+*(jeda beat. Satria menatap kamera. Tidak ada penjelasan.)*
+
 **SATRIA:** [quiet, voice cracking] Cup... kenapa nggak bilang?
 
 **UCUP:** [warm, simple] Kak kan pengen jadi YouTuber. [pause] Aku mau bantuin dari belakang. [softly] Aku kan penonton pertama Kakak.
@@ -79,5 +95,6 @@ Satria "gw", Ucup memanggil "Kak". Sengatan listrik terjadi di luar layar; Ucup 
 ## Aset yang perlu dibuat
 1. Ibu Satria (model baru) + ember biru yang sama.
 2. Kamar rumah sakit sederhana (kasur, infus, jendela) — tanpa adegan listrik.
-3. Layar YouTube channel Ucup: 100K subscriber, thumbnail kompilasi (puisi, mi gosong, kerupuk, joget Mawar, ember).
+3. Layar YouTube channel Ucup: 100K subscriber, thumbnail kompilasi (puisi, mi gosong, kerupuk, joget Mawar, ember) + satu video "mimpi": thumbnail helikopter, judul "Ucup Diperebutin Tuan Buas sama Koh Wilim", cuplikan diambil dari adegan Ep2 (lapangan, gorengan, hujan, Satria di atas meja, 10 juta penonton), komentar teratas centang biru "Tuan Buas: kolabnya jadi kan?".
+5. Sengaja TIDAK dijelaskan apakah Ep2 mimpi atau nyata: penonton dibiarkan bingung (permintaan Irav). Jangan ada narasi yang menyelesaikannya.
 4. Jeruk untuk Budi; Ucup merekam dengan HP di Ep1/Ep2 sebagai petunjuk (sudah ada di S1, S9, S10 Ep2).
