@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Peneliti di lab – kamera berputar</title>
+<meta name="claude:search" content="Animasi peneliti muda 2D di lab 3D; kamera berputar otomatis kiri-kanan dan bisa direkam jadi video MP4/WebM langsung dari HP.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--
+VOICE: singkat, bahasa Indonesia santai, label tombol satu-dua kata.
+IDEA: panggung film kecil: karakter 2D berdiri di lab 3D, kamera mengayun, satu tombol rekam.
+PICTURE: kanvas 9:16 memenuhi layar, cahaya jendela hangat dan tabung toska jadi satu-satunya warna terang.
+COLOUR and TYPE: latar ungu gelap #120c12, tinta #f2ece6, toska #5fe8d8 untuk aksi, jingga #e8925a untuk rekam; system-ui.
+LAYOUT: kanvas di tengah, bilah kontrol melayang di bawah dengan target sentuh 44px.
+-->
+<style>
+  :root { --bg:#120c12; --ink:#f2ece6; --dim:#a89aa6; --teal:#5fe8d8; --warm:#e8925a; --panel:rgba(26,18,28,.82); }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--ink); font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; overflow:hidden; }
+  #stage { position:fixed; inset:0; display:grid; place-items:center; padding-bottom:var(--barh,150px); }
+  #out { display:block; max-width:100vw; max-height:calc(100dvh - var(--barh,150px)); width:auto; height:auto; aspect-ratio:9/16; background:#000; }
+  #bar { position:fixed; left:0; right:0; bottom:0; padding:10px 12px calc(10px + env(safe-area-inset-bottom)); background:var(--panel); backdrop-filter:blur(10px); display:flex; flex-direction:column; gap:8px; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  button, select { font:inherit; color:var(--ink); background:#2a1f2c; border:1px solid #3d2f40; border-radius:10px; min-height:44px; padding:0 14px; }
+  button:active { transform:translateY(1px); }
+  button:disabled { opacity:.45; }
+  #rec { background:var(--warm); border-color:var(--warm); color:#1b0f0a; font-weight:700; flex:1; }
+  #rec.on { background:#c0392b; border-color:#c0392b; color:#fff; }
+  #play { min-width:84px; }
+  label { display:flex; align-items:center; gap:6px; color:var(--dim); font-size:13px; }
+  input[type=range] { width:110px; accent-color:var(--teal); height:44px; }
+  #ang { color:var(--ink); min-width:30px; font-variant-numeric:tabular-nums; }
+  #status { font-size:13px; color:var(--dim); min-height:18px; font-variant-numeric:tabular-nums; }
+  #status b { color:var(--teal); font-weight:600; }
+  #prog { height:4px; background:#2a1f2c; border-radius:2px; overflow:hidden; display:none; }
+  #prog i { display:block; height:100%; width:0; background:var(--warm); }
+  #sheet { position:fixed; inset:0; background:rgba(8,5,9,.86); display:none; place-items:center; padding:16px; z-index:9; }
+  #sheet.show { display:grid; }
+  #sheet .box { width:min(420px,100%); background:#1d1520; border:1px solid #3d2f40; border-radius:16px; padding:14px; display:flex; flex-direction:column; gap:10px; }
+  #sheet video { width:100%; max-height:58dvh; border-radius:10px; background:#000; }
+  #save { background:var(--teal); border-color:var(--teal); color:#062521; font-weight:700; }
+  #msg { font-size:13px; color:var(--dim); min-height:18px; }
+  #loading { position:fixed; inset:0; display:grid; place-items:center; color:var(--dim); z-index:8; background:var(--bg); }
+</style>
+<script type="importmap">__IMPORTMAP__</script>
+</head>
+<body>
+<div id="loading">Menyiapkan lab…</div>
+<div id="stage"><canvas id="out" width="720" height="1280"></canvas></div>
+<div id="bar">
+  <div class="row">
+    <button id="play">Jeda</button>
+    <button id="rec">● Rekam 1 putaran</button>
+  </div>
+  <div class="row">
+    <label>Sudut <input id="angIn" type="range" min="10" max="30" step="1" value="25"><span id="ang">25°</span></label>
+    <label>Durasi <select id="dur"><option value="4">4 dtk</option><option value="6" selected>6 dtk</option><option value="8">8 dtk</option></select></label>
+    <label>Resolusi <select id="res"><option value="720">720p</option><option value="1080">1080p</option></select></label>
+  </div>
+  <div id="prog"><i></i></div>
+  <div id="status"></div>
+</div>
+<div id="sheet"><div class="box">
+  <video id="vid" playsinline loop muted controls></video>
+  <div class="row"><button id="save">Simpan video</button><button id="close">Tutup</button></div>
+  <div id="msg"></div>
+</div></div>
+<script type="text/plain" id="charsvg">__SVG__</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+const $ = id => document.getElementById(id);
+const status = (html) => { $('status').innerHTML = html; };
+
+// seeded random so the lab is the same every time
+const rnd0 = Math.random;
+{ let t = 1234567; Math.random = () => { t += 0x6D2B79F5; let r = Math.imul(t ^ t >>> 15, 1 | t); r ^= r + Math.imul(r ^ r >>> 7, 61 | r); return ((r ^ r >>> 14) >>> 0) / 4294967296; }; }
+
+/* ================= 3D lab ================= */
+let W = 720, H = 1280, S = W / 1080;
+const glCanvas = document.createElement('canvas');
+const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.95;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
+renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; // nothing moves except the camera
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x2a1f2a, 0.018);
+scene.background = new THREE.Color(0x1a1420);
+const camera = new THREE.PerspectiveCamera(30, 9 / 16, 0.1, 100);
+
+__SCENE__
+
+Math.random = rnd0;
+const dust = scene.children.find(o => o.isPoints);
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.22, 0.75, 0.55);
+composer.addPass(bloom);
+
+const P = new THREE.Vector3(0.35, 0, 2.3), Y = new THREE.Vector3(0, 1, 0);
+const POS0 = new THREE.Vector3(0.9, 1.6, 6.4), TGT0 = new THREE.Vector3(0.1, 1.5, 0);
+const _p = new THREE.Vector3(), _t = new THREE.Vector3();
+function setCamera(ang) {
+  _p.copy(POS0).sub(P).applyAxisAngle(Y, ang).add(P);
+  _t.copy(TGT0).sub(P).applyAxisAngle(Y, ang).add(P);
+  camera.position.copy(_p); camera.lookAt(_t);
+}
+
+/* ================= 2D layers (design space 1080x1920, scaled by S) ================= */
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+let lightC, vigC, grainC;
+function buildLayers() {
+  lightC = mk(W, H); vigC = mk(W, H); grainC = mk(W + 96, H + 96);
+  { const c = lightC.getContext('2d'); c.scale(S, S);
+    c.filter = `blur(${90 * S}px)`;
+    const lg = c.createLinearGradient(0, 0, 700, 1700);
+    lg.addColorStop(0, 'rgba(255,190,120,.55)'); lg.addColorStop(.6, 'rgba(255,160,90,.22)'); lg.addColorStop(1, 'rgba(255,150,80,0)');
+    c.fillStyle = lg; c.beginPath(); c.moveTo(-200, -100); c.lineTo(420, -100); c.lineTo(980, 1750); c.lineTo(260, 1850); c.closePath(); c.fill();
+    c.filter = `blur(${70 * S}px)`; c.fillStyle = 'rgba(255,170,100,.35)';
+    c.beginPath(); c.ellipse(470, 1740, 380, 110, -0.1, 0, Math.PI * 2); c.fill();
+    c.fillStyle = 'rgba(90,232,216,.28)'; c.beginPath(); c.ellipse(760, 900, 260, 360, 0, 0, Math.PI * 2); c.fill();
+    c.filter = `blur(${50 * S}px)`; c.fillStyle = 'rgba(90,232,216,.22)'; c.beginPath(); c.ellipse(700, 1800, 220, 60, 0, 0, Math.PI * 2); c.fill();
+  }
+  { const c = vigC.getContext('2d'); c.scale(S, S);
+    const v = c.createRadialGradient(540, 900, 380, 540, 960, 1250);
+    v.addColorStop(0, 'rgba(10,6,14,0)'); v.addColorStop(1, 'rgba(10,6,14,.7)');
+    c.fillStyle = v; c.fillRect(0, 0, 1080, 1920);
+  }
+  { const c = grainC.getContext('2d'); const im = c.createImageData(grainC.width, grainC.height);
+    for (let i = 0; i < im.data.length; i += 4) { const n = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = n; im.data[i + 3] = 255; }
+    c.putImageData(im, 0, 0);
+  }
+}
+
+/* ================= character: 2.5D turn rig ================= */
+const D = Math.PI / 180;
+const SPH = { featL: [262, Math.asin(-38 / 100), 100], featR: [338, Math.asin(38 / 100), 100], featC: [300, 0, 108],
+              earL: [202, -90 * D, 98], earR: [398, 90 * D, 98] };
+const SHIFT = { face: 30, hair: 8, headback: -30 };
+const BODY = {
+  hood: [[218, -40], [382, -40]], collar: [[252, 30], [348, 30]], neck: [[268, 25], [332, 25]],
+  coatL: [[150, 0], [264, 85]], coatR: [[336, 85], [450, 0]],
+  hoodie: [[250, 80], [350, 80]], lanyard: [[272, 95], [328, 95]], hips: [[242, 60], [358, 60]],
+  armL: [[130, -10], [250, 45]], armR: [[400, 0], [530, 60]], hand: [[447, 95], [495, 95]] };
+const LEG = { legL: 272, legR: 368, shoeL: 272, shoeR: 368 };
+const SHOE = { shoeL: [212, 318], shoeR: [342, 448] };
+const rot = (x, z, a) => 300 + (x - 300) * Math.cos(a) + z * Math.sin(a);
+const f3 = v => v.toFixed(3);
+function xf(p, h, b) {
+  const NECK = 25 * Math.sin(b);
+  if (p in SPH) {
+    const [x0, a0, R] = SPH[p], a1 = a0 + h, isEar = p.startsWith('ear');
+    const k = isEar ? 1 : Math.max(0.05, Math.cos(a1) / Math.cos(a0));
+    const xn = 300 + R * Math.sin(a1) + NECK;
+    const op = isEar ? Math.min(1, Math.max(0, (100 * D - Math.abs(a1)) / (15 * D))) : 1;
+    return [`matrix(${f3(k)} 0 0 1 ${f3(xn - k * x0)} 0)`, op];
+  }
+  if (p in SHIFT) return [`matrix(1 0 0 1 ${f3(SHIFT[p] * Math.sin(h) + NECK)} 0)`, 1];
+  if (p in LEG) {
+    const dx = (LEG[p] - 300) * (Math.cos(b) - 1) + 10 * Math.sin(b);
+    if (!(p in SHOE)) return [`matrix(1 0 0 1 ${f3(dx)} 0)`, 1];
+    const [l0, r0] = SHOE[p], k = Math.cos(b) + 0.55 * Math.abs(Math.sin(b));
+    const anchor = Math.sin(b) >= 0 ? l0 : r0;
+    return [`matrix(${f3(k)} 0 0 1 ${f3(anchor - k * anchor + dx)} 0)`, 1];
+  }
+  const [[xa, za], [xb, zb]] = BODY[p];
+  const A = rot(xa, za, b), B = rot(xb, zb, b), k = (B - A) / (xb - xa);
+  return [`matrix(${f3(k)} 0 0 1 ${f3(A - k * xa)} 0)`, 1];
+}
+
+const svgDoc = new DOMParser().parseFromString($('charsvg').textContent.trim(), 'image/svg+xml');
+const svgRoot = svgDoc.documentElement;
+const parts = [...svgDoc.querySelectorAll('[data-p]')];
+const legsWrap = svgDoc.getElementById('legsWrap') || svgDoc.querySelector('#legsWrap');
+const legsOrig = legsWrap ? [...legsWrap.childNodes] : [];
+const legL = legsWrap && legsWrap.querySelector('[data-p="legL"]');
+const shoeL = legsWrap && legsWrap.querySelector('[data-p="shoeL"]');
+const ser = new XMLSerializer();
+let HW, HH; // hero box in output pixels
+let heroC, heroX, shadowC, shadowX;
+
+async function characterImage(ang) {
+  const h = -ang, b = h * 0.85;
+  if (legsWrap) {
+    for (const n of legsOrig) legsWrap.appendChild(n);
+    if (Math.sin(b) > 0) { legsWrap.appendChild(legL); legsWrap.appendChild(shoeL); }
+  }
+  for (const n of parts) {
+    const [t, op] = xf(n.getAttribute('data-p'), h, b);
+    n.setAttribute('transform', t);
+    if (op < 1) n.setAttribute('opacity', op.toFixed(3)); else n.removeAttribute('opacity');
+  }
+  svgRoot.setAttribute('width', HW); svgRoot.setAttribute('height', HH);
+  const url = URL.createObjectURL(new Blob([ser.serializeToString(svgDoc)], { type: 'image/svg+xml' }));
+  const img = new Image(); img.src = url;
+  try { await img.decode(); } finally { URL.revokeObjectURL(url); }
+  return img;
+}
+
+/* ================= output compositor ================= */
+const out = $('out'); const ctx = out.getContext('2d', { alpha: false });
+const SKEW = Math.tan(-36 * D);
+function setResolution(w) {
+  W = w; H = Math.round(w * 16 / 9); S = W / 1080;
+  out.width = W; out.height = H;
+  renderer.setSize(W, H, false); composer.setSize(W, H); bloom.setSize(W, H);
+  HW = Math.round(660 * S); HH = Math.round(1430 * S);
+  heroC = mk(HW, HH); heroX = heroC.getContext('2d');
+  shadowC = mk(HW, HH); shadowX = shadowC.getContext('2d');
+  buildLayers();
+  dirty = true;
+}
+function composite(img) {
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none';
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(glCanvas, 0, 0, W, H);
+  ctx.globalCompositeOperation = 'screen'; ctx.drawImage(lightC, 0, 0);
+  ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(vigC, 0, 0);
+  ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = .06;
+  ctx.drawImage(grainC, -Math.floor(Math.random() * 96), -Math.floor(Math.random() * 96));
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  // cast shadow: silhouette, skewed away from the window, lying on the floor
+  shadowX.globalCompositeOperation = 'copy'; shadowX.drawImage(img, 0, 0, HW, HH);
+  shadowX.globalCompositeOperation = 'source-in'; shadowX.fillStyle = '#000'; shadowX.fillRect(0, 0, HW, HH);
+  const ox = (200 + 330) * S, oy = (445 + 1430 * .974) * S;
+  ctx.save(); ctx.globalAlpha = .62; ctx.filter = `blur(${Math.max(1, 2 * S)}px)`;
+  ctx.translate(ox, oy); ctx.transform(1, 0, SKEW, 1, 0, 0); ctx.scale(1, .3);
+  ctx.drawImage(shadowC, -330 * S, -1430 * .974 * S, HW, HH);
+  ctx.restore();
+  ctx.drawImage(img, 200 * S, 445 * S, HW, HH);
+}
+
+/* ================= loop ================= */
+let playing = true, dirty = true, phase = 0, last = performance.now(), lastAng = NaN;
+let maxAng = 25, loopSec = 6;
+let rec = null, recEnd = 0, fpsN = 0, fpsT = performance.now(), fps = 0;
+const angAt = ph => -maxAng * D * Math.cos(2 * Math.PI * ph);
+const raf = () => new Promise(r => requestAnimationFrame(r));
+
+async function frame() {
+  const now = performance.now(); const dt = Math.min(100, now - last); last = now;
+  if (playing) phase += dt / (loopSec * 1000);
+  let done = false;
+  if (rec && phase >= recEnd) { phase = recEnd; done = true; }
+  const ang = angAt(phase);
+  if (ang !== lastAng || dirty) {
+    const img = await characterImage(ang);
+    setCamera(ang);
+    if (dust) dust.position.y = 0.06 * Math.sin(2 * Math.PI * phase);
+    composer.render();
+    composite(img);
+    lastAng = ang; dirty = false;
+    fpsN++;
+  }
+  if (now - fpsT > 500) { fps = fpsN * 1000 / (now - fpsT); fpsN = 0; fpsT = now; showStatus(); }
+  if (rec) { $('prog').firstElementChild.style.width = `${Math.min(100, 100 * (1 - (recEnd - phase)))}%`; }
+  if (done) stopRec();
+}
+function showStatus() {
+  if (rec) status(`<b>Merekam…</b> ${fps.toFixed(0)} fps · ${W}×${H}`);
+  else status(`${playing ? fps.toFixed(0) + ' fps' : 'dijeda'} · ${W}×${H} · kamera ±${maxAng}° · ${loopSec} dtk/putaran`);
+}
+
+/* ================= recording ================= */
+function pickMime() {
+  const c = ['video/mp4;codecs=avc1.640028', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+  return c.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
+}
+let chunks = [], videoBlob = null, videoExt = 'webm';
+function startRec() {
+  if (!window.MediaRecorder || !out.captureStream) { status('Browser ini tidak bisa merekam kanvas. Coba Chrome terbaru.'); return; }
+  const mime = pickMime();
+  const stream = out.captureStream(30);
+  let r;
+  try { r = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: W >= 1080 ? 16e6 : 10e6 } : {}); }
+  catch (e) { status('Gagal mulai merekam: ' + e.message); return; }
+  videoExt = (r.mimeType || mime).includes('mp4') ? 'mp4' : 'webm';
+  chunks = [];
+  r.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  r.onstop = () => {
+    videoBlob = new Blob(chunks, { type: r.mimeType || mime || 'video/webm' });
+    stream.getTracks().forEach(t => t.stop());
+    openSheet();
+  };
+  // start the loop from the far left so the clip loops seamlessly
+  phase = 0; recEnd = 1; playing = true; dirty = true; last = performance.now();
+  $('play').textContent = 'Jeda';
+  rec = r; r.start(250);
+  $('rec').textContent = '■ Berhenti'; $('rec').classList.add('on');
+  for (const id of ['play', 'angIn', 'dur', 'res']) $(id).disabled = true;
+  $('prog').style.display = 'block'; showStatus();
+}
+function stopRec() {
+  if (!rec) return;
+  const r = rec; rec = null;
+  // let the last frame reach the encoder
+  setTimeout(() => { if (r.state !== 'inactive') r.stop(); }, 120);
+  $('rec').textContent = '● Rekam 1 putaran'; $('rec').classList.remove('on');
+  for (const id of ['play', 'angIn', 'dur', 'res']) $(id).disabled = false;
+  $('prog').style.display = 'none'; phase = 0; showStatus();
+}
+
+/* ================= saving (Claude downloads capability) ================= */
+let downloads; // undefined = still asking, null = not available here
+if (window.claude && typeof window.claude.use === 'function') {
+  window.claude.use('downloads').then(d => { downloads = d; }).catch(() => { downloads = null; });
+} else downloads = null;
+let vidURL = null;
+function openSheet() {
+  if (vidURL) URL.revokeObjectURL(vidURL);
+  vidURL = URL.createObjectURL(videoBlob);
+  const v = $('vid'); v.src = vidURL; v.play().catch(() => {});
+  const mb = (videoBlob.size / 1048576).toFixed(1);
+  $('msg').textContent = `${videoExt.toUpperCase()} · ${W}×${H} · ${mb} MB`;
+  $('save').disabled = false; $('save').hidden = false;
+  if (downloads === null) {
+    $('save').hidden = true;
+    $('msg').textContent += ' · Penyimpanan tidak tersedia di tampilan ini. Buka halaman ini di browser (Chrome) untuk menyimpan.';
+  }
+  $('sheet').classList.add('show');
+}
+$('save').onclick = async () => {
+  if (!downloads) { $('msg').textContent = 'Penyimpanan belum siap. Tunggu sebentar lalu coba lagi.'; return; }
+  const name = `peneliti-putar-${W === 1080 ? '1080p' : '720p'}.${videoExt}`;
+  $('save').disabled = true; $('msg').textContent = 'Menunggu konfirmasi…';
+  try {
+    await downloads.save({ filename: name, data: videoBlob });
+    $('msg').textContent = `Tersimpan: ${name}`;
+  } catch (e) {
+    const code = e && e.code;
+    const M = {
+      declined: 'Dibatalkan. Tekan Simpan lagi kalau mau.',
+      rate_limited: 'Masih ada permintaan simpan yang terbuka. Tunggu sebentar lalu coba lagi.',
+      host_unavailable: 'Aplikasi Claude di HP ini tidak bisa menyimpan file. Buka halaman ini di browser (Chrome) lalu rekam lagi.',
+      too_large: 'File terlalu besar. Pilih 720p lalu rekam lagi.',
+    };
+    $('msg').textContent = M[code] || 'Tidak bisa menyimpan di tampilan ini. Buka halaman ini di browser (Chrome).';
+    $('save').disabled = code === 'host_unavailable' || !(code in M);
+    if ($('save').disabled && code !== 'declined' && code !== 'rate_limited') $('save').hidden = true;
+  }
+};
+$('close').onclick = () => { $('sheet').classList.remove('show'); $('vid').pause(); };
+
+/* ================= controls ================= */
+$('play').onclick = () => { playing = !playing; $('play').textContent = playing ? 'Jeda' : 'Putar'; showStatus(); };
+$('rec').onclick = () => rec ? stopRec() : startRec();
+$('angIn').oninput = e => { maxAng = +e.target.value; $('ang').textContent = maxAng + '°'; dirty = true; showStatus(); };
+$('dur').onchange = e => { loopSec = +e.target.value; showStatus(); };
+$('res').onchange = e => setResolution(+e.target.value);
+const fitBar = () => document.documentElement.style.setProperty('--barh', $('bar').offsetHeight + 'px');
+addEventListener('resize', fitBar); fitBar();
+document.addEventListener('visibilitychange', () => { last = performance.now(); });
+
+setResolution(+new URLSearchParams(location.search).get('r') || 720);
+const q = new URLSearchParams(location.search);
+if (q.has('a')) { playing = false; maxAng = Math.abs(+q.get('a')) || 25; const a = +q.get('a'); phase = a < 0 ? 0 : a > 0 ? 0.5 : 0.25; }
+try { await frame(); } catch (e) { $('loading').textContent = 'Gagal memuat: ' + e.message; throw e; }
+$('loading').remove(); showStatus();
+window.__ready = true;
+(async () => { for (;;) { await raf(); try { await frame(); } catch (e) { status('Error: ' + e.message); await new Promise(r => setTimeout(r, 500)); } } })();
+</script>
+</body>
+</html>
