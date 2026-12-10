@@ -62,7 +62,7 @@ Satria "gw", Ucup memanggil "Kak". Sengatan listrik terjadi di luar layar; Ucup 
 
 **BUDI:** [deadpan] Kalau Play Button-nya dijual, bagi hasilnya gimana?
 
-**UCUP:** [laughs weakly] Aduh, Kak, jangan bikin aku ketawa. Jahitannya... eh, infusnya goyang.
+**UCUP:** [laughs weakly] Aduh, Kak, jangan bikin aku ketawa. Infusnya goyang.
 
 **SATRIA:** [warm, calm] Nanti kalau lu udah sembuh, kita bikin video bareng ya.
 
