@@ -35,6 +35,15 @@ export default async function (ctx) {
     for (const [p, t, f] of [[[3.0, 1.8, 3.4], [0, 0.6, 0], 38], [[-1.2, 1.5, 2.2], [0, 0.8, 0], 38], [[0.0, 2.6, 2.4], [0, 0.8, 0], 40], [[0.2, 1.0, 1.6], [0.2, 0.85, 0], 34]]) addCam([p[0] + o, p[1], p[2]], [t[0] + o, t[1], t[2]], f);
     ctx.cols = 2;
   }
+  if (S === 'rs') {      // Ep3: kamar rumah sakit (tampilan produksi Ep2)
+    const { buildRumahSakit } = await import('./gjtk_ep3_rs.js'); const RS = buildRumahSakit({}); scene.add(RS.group); ctx.RS = RS; window.__RS = RS; L.ground.visible = false; scene.fog = null; L.setMood({ ex: +(Q.get('ex') || 0.66), sun: 0.0, hemi: 0.0 }); RS.setState({ lamp: 1, phone: +(Q.get('ph') || 0), door: +(Q.get('door') || 0) });
+    INFO.rs = RS.counts(); const V = [[[0.4, 1.55, 6.8], [-0.4, 1.0, -0.6], 44], [[3.2, 1.9, 3.8], [-0.7, 0.8, -1.0], 42], [[-1.7, 1.35, 1.2], [-0.75, 0.85, -1.2], 40], [[0.8, 1.6, 0.8], [-1.9, 1.7, -2.1], 38], [[-3.4, 1.4, 1.0], [-1.5, 1.0, 0.7], 50], [[1.2, 1.1, -0.2], [0.3, 0.85, -1.85], 30]];
+    for (const [p, t, f] of V) addCam(p, t, f).setup = () => { RS.update(2.3); }; ctx.cols = 3;
+  }
+  if (S === 'rs2') {      // Ep3: lorong + fasad rumah sakit
+    const m2 = await import('./gjtk_ep3_rs2.js'); const LO = m2.buildRSLorong({}); const FA = m2.buildRSFasad({}); FA.group.position.set(0, 0, 0); LO.group.position.set(40, 0, 0); scene.add(LO.group, FA.group); ctx.LO = LO; ctx.FA = FA; L.ground.visible = false; scene.fog = null; L.setMood({ ex: +(Q.get('ex') || 0.66), sun: 0.0, hemi: 0.0 }); FA.setState({ siren: +(Q.get('siren') || 1), doors: 0.6 }); INFO.lo = LO.counts(); INFO.fa = FA.counts();
+    const o = 40; for (const [p, t, f] of [[[0, 2.0, 15.5], [0, 2.4, 0], 52], [[-9, 1.5, 11], [-4.5, 1.5, 3.5], 46], [[5, 1.6, 7], [0, 1.6, 0], 40], [[o + 0.0, 1.5, 0.6], [o + 0, 1.3, -10], 55], [[o + 0.9, 1.4, -4], [o - 0.4, 1.0, -10], 46], [[o - 0.6, 1.3, -7.5], [o + 1.0, 1.0, -9.5], 44]]) addCam(p, t, f).setup = () => { LO.update(2); FA.update(1.3); }; ctx.cols = 3;
+  }
   if (S === 'hujan') {
     const Hj = TK.buildHujan({}); scene.add(Hj.group); ctx.Hj = Hj; const M = TK.buildMejaWarung({}); scene.add(M.group); L.setMood({ ex: 0.62, sun: 0.3, hemi: 0.8, fog: '#9aa6c4' }); scene.fog.near = 8; scene.fog.far = 55; L.sky.material.uniforms.top.value.set('#4c5b86'); L.sky.material.uniforms.mid.value.set('#7e8aae'); L.sky.material.uniforms.low.value.set('#9aa4bf'); L.ground.material.color.set('#7d8095');
     for (const [p, t, f] of [[[4, 2.2, 6], [0, 0.9, 0], 40], [[1.2, 1.5, 3.0], [0, 0.9, 0], 38], [[0, 1.4, 2.4], [0, 1.1, 0], 30]]) addCam(p, t, f).setup = () => { Hj.setIntensity(1); Hj.update(3.3); };
