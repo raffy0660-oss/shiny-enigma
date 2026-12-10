@@ -1,0 +1,1029 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:M;src:url(Montserrat-900.ttf)}@font-face{font-family:O;src:url(Oswald.ttf)}html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { loadChar, loadMotor, resetPose, aim, ik, wpos, makeSource, clipPose } from './jrig.js';
+import { buildGajeLu } from './gajelu.js';
+import { upgradeTripo } from './gjtripo.js';
+import { makeCuller } from './cull.js';
+import { buildHeroHouse, buildBudiHouse } from './gjhouse.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+
+// ===== P3 FLAGS (animator, 4 Des 2026): paket anti-bug DEFAULT ON hanya untuk halaman Part 3 (Irav setuju). Part 1-2 TIDAK berubah. =====
+// scripts/build_ep4.sh 3 menyisipkan berkas ini SEBELUM `const Q = new URLSearchParams(...)` di halaman, jadi semua modul (gjarms/gjhand/gjfeet/gjsolid/gjoutline, _head5 fastaux) yang
+// membaca location.search / Q melihat nilai default ini. Parameter yang SUDAH ada di URL menang (mis. ?arms=0&feet=0 untuk A/B). history.replaceState tidak memuat ulang halaman.
+{ const D = { arms: 'rigid', hands: 'round', feet: '1', solid: '1', outline: '1', fastaux: '1', ow: '4.5', owk: '2.5', owc: '2.5', owkc: '1.2', oid: '1', ofoliage: '1' };
+  const u = new URLSearchParams(location.search); let ch = false; for (const [k, v] of Object.entries(D)) if (!u.has(k)) { u.set(k, v); ch = true; }
+  if (ch) history.replaceState(null, '', location.pathname + '?' + u.toString()); globalThis.P3_FLAGS = D; }
+
+const Q = new URLSearchParams(location.search); globalThis.EP4 = true; globalThis.PART = 1; globalThis.TK = true; globalThis.EXTRA_CLEAR = [[-6.0, -18.0, 4.5], [-3.5, -16.5, 3.5], [-4.2, -15.6, 3.0], [8, -17, 5]];
+const W = +(Q.get('w') || 720), H = +(Q.get('h') || 1280);
+await document.fonts.load('900 40px M').catch(() => {}); await document.fonts.load('700 40px O').catch(() => {});
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.92;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(new THREE.Color('#f0c79f'), 22, 95);       // warm afternoon haze
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.03, 150);
+const WORLD = buildGajeLu(scene, renderer); window.WORLD = WORLD; window.SWAPPED = await upgradeTripo(WORLD);
+window.__R = { renderer, scene, get composer() { return composer; } };
+const HERO = {};
+if (globalThis.HERO_SLOTS && globalThis.HERO_SLOTS.satria) { const g = globalThis.HERO_SLOTS.satria; for (const c of g.children) c.visible = false; g.visible = true;
+  const H = buildHeroHouse({ w: 9.8, d: 8, h: 2.9, wall: '#f2c766', roof: '#b64a28', trim: '#c8582a', pillar: '#f0b93a' }); g.add(H.group); g.updateMatrixWorld(true); HERO.satria = H; }
+if (globalThis.HERO_SLOTS && globalThis.HERO_SLOTS.budi) { const g = globalThis.HERO_SLOTS.budi; for (const c of g.children) c.visible = false; g.visible = true;
+  const H = buildBudiHouse(); H.group.scale.setScalar(1.1); H.group.position.set(-0.3, 0, 0.4); g.add(H.group); g.updateMatrixWorld(true); HERO.budi = H; }   // same plot as the Tripo version, door at a human scale
+window.HERO = HERO;
+const STATIC_ROOTS = scene.children.slice();   // the kampung itself; anything added later (cast, bikes, props) is dynamic
+// ================= POST: bloom + whip blur + grade/vignette/grain =================
+const composer = new EffectComposer(renderer);
+composer.setSize(W, H);
+composer.addPass(new RenderPass(scene, cam));
+const ao = new GTAOPass(scene, cam, W, H); ao.blendIntensity = 0.9; ao.updateGtaoMaterial({ radius: 0.3, distanceExponent: 1.5, thickness: 1.0, scale: 1.0, samples: 16 }); ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 8, rings: 2, samples: 16 }); if (Q.get('ao') !== '0') composer.addPass(ao);
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), 0.2, 0.5, 0.88));
+const whip = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, amt: { value: 0 }, dir: { value: new THREE.Vector2(1, 0) } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float amt; uniform vec2 dir; varying vec2 vUv;
+    void main(){ if (amt < 0.001) { gl_FragColor = texture2D(tDiffuse, vUv); return; }
+      vec4 c = vec4(0.); for (int i = 0; i < 16; i++) { float f = float(i) / 15. - .5; c += texture2D(tDiffuse, vUv + dir * f * amt); } gl_FragColor = c / 16.; }`,
+});
+const dof = new BokehPass(scene, cam, { focus: 3.0, aperture: 0.0, maxblur: 0.008 }); composer.addPass(dof);
+composer.addPass(whip);
+const grade = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, time: { value: 0 }, flash: { value: 0 }, bw: { value: 0 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float time, flash, bw; varying vec2 vUv;
+    float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
+    void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb;
+      float l = dot(c, vec3(.299,.587,.114));
+      c = mix(c, c * vec3(.9,.9,1.12), smoothstep(.5, 0., l) * .5);        // lavender shadows
+      c = mix(c, c * vec3(1.05,1.0,.92), smoothstep(.35, 1., l) * .4);     // creamy highlights
+      c *= vec3(1.06, 1.0, .9);                                            // warm golden-hour overall
+      c = mix(vec3(l), c, 1.25);                                           // livelier colour (reference saturation)
+      c = vec3(.065, .055, .07) + c * (vec3(.95) - vec3(.065, .055, .07));  // lifted blacks, soft whites (still matte, a bit more punch)
+      vec2 q = vUv - .5; q.x *= .75; c *= 1. - smoothstep(.38, .85, length(q)) * .42;   // vignette
+      { float g = dot(c, vec3(.3,.59,.11)); vec3 m = vec3(g) * vec3(1.02, 1.0, .96); m = (m - .5) * 1.12 + .5;   // flashback: warm-neutral black & white, a touch more contrast
+        vec2 q2 = vUv - .5; q2.x *= .75; m *= 1. - smoothstep(.3, .8, length(q2)) * .35; c = mix(c, m, bw); }
+      c += flash;
+      gl_FragColor = vec4(c, 1.); }`,
+});
+composer.addPass(grade);
+composer.addPass(new OutputPass());
+if (Q.get('outline') === '1') { const { installOutline } = await import('./gjoutline.js'); window.OUTLINE = installOutline({ renderer, scene, cam, composer, ao, dof, W, H, Q }); }   // outline hitam (default MATI; lihat gjoutline.js)
+if (Q.get('fastaux') === '1') for (const q of [ao, dof]) { const o = q.render.bind(q); q.render = (r, ...a) => { const sa = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; o(r, ...a); r.shadowMap.autoUpdate = sa; }; }   // opsional: pass bantu GTAO/Bokeh tidak merender ulang shadow map (piksel identik, -0,6 s/frame di 1080x1920 p1)
+// ===== EP2 "VIRAL BANGET" (fork _tk_a.js, 8 Des 2026): + Tuan Buas + Koh Wilim =====
+// ===== (asal) EP1 "DUA PENONTON" (Kampung GajeLu - Misi Jadi Terkenal): stage = cast + TUNE + grade (fork _ep4_a.js; set ep4 dibuang, set ep1 di tk/sets.js) =====
+
+
+// ================= EPISODE 4 "BERBURU HARTA KARUN" - stage: cast, sets, props, TUNE (calm Kacaurus light) =================
+// Build: scripts/build_ep4.sh <part> [NN]  =  _head5.js (+EP4 globals) + _ep4_a.js + acting helpers (_main20_a.js) + _ep4_b.js + ep4/pN_sNN.js + _ep4_z.js
+// Irav 2 Des: the ep3 light is TOO bright and not calm enough -> ep4 does NOT start from ep3's TUNE. Reference = Kacaurus itself: shadows are BLUE LIGHT (not grey/black),
+// warm orange bright-but-calm. Everything tunable lives in ONE object, TUNE (query ?ex=0.7&shA=0.6 ... overrides any number, window.TUNE can be edited live):
+// the cinematographer re-tunes it from docs/BRIEF_ANALIS/resep-cahaya-ep4.md when that exists. Scenes may give a preset: scn({ light: { ex: 0.6 } }).
+// Places: interior Satria (buildLiving) at x=300; beringin diorama at x=-300 (own ground + sky); the rest is the real kampung (Gang Mawar z=-16.8, Jl. Jagang Raya x=0).
+const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const PART = globalThis.PART || 1;
+const B = (C, n) => C.bones[n];
+const donor = { donor: 'satria', srcRotY: -Math.PI / 2 };
+const EP2 = false;
+ao.blendIntensity = 0.6; ao.updateGtaoMaterial({ radius: 0.18, distanceExponent: 1.5, thickness: 0.6, scale: 1.0, samples: 24 }); ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 12, rings: 3, samples: 24 });
+ao._overrideVisibility = function () { const cache = this._visibilityCache; this.scene.traverse((o) => { const m = o.material, tr = o.isSprite || o.isPoints || o.isLine || (m && !Array.isArray(m) && m.transparent && m.depthWrite === false); if (tr && o.visible) { o.visible = false; cache.push(o); } }); };      // EP2: uap/debu/api/hujan tidak masuk G-buffer AO (kotak gelap)
+dof.uniforms.maxblur.value = 0.0045;
+globalThis.AO_REF = ao; globalThis.DOF_REF = dof;      // dipakai gjforest.applyForestGrade untuk ?look=k2 (kepekatan AO lebih ringan); default tidak mengubah apa pun
+
+// ---------------- TUNE: the whole light + grade recipe of ep4 (defaults = calm Kacaurus; analyst recipe overrides these numbers) ----------------
+const TD = {   // defaults = "ep4 awal" table of docs/BRIEF_ANALIS/resep-cahaya-ep4.md (analyst, 2 Des): untested guesses, tune with stills + scripts/ukur_cahaya.py
+  ex: 0.74,                       // exposure
+  sun: 0.85, sunCol: '#ffd9b0',   // outdoor sun: intensity x (WORLD.sun 3.5) and colour (soft orange)
+  hemi: 1.15, hemiSky: '#c6d0f2', hemiGnd: '#a8927a',   // sky fill blue-lavender = the "blue light" that fills the shadows (key:fill ~ 1:0.5)
+  fog: '#dcd6d8', fogNear: 24, fogFar: 110,
+  rim: 0.5, rimCol: '#a9b4ff',    // cool rim directional behind the subject (accent only)
+  rk: 0.15, rimBody: '#c9d4ff', cb: 1.2, cr: 0.5,   // body shader: thin cool fresnel rim (rk), bluish underside (cb) and edge (cr)
+  clothRough: 0.75, clothEnv: 0.5,                  // matte cloth (Kacaurus is matte; ep3's glossy shirts blew out)
+  shA: 0.035, shR: 0.45, shG: 0.52, shB: 0.7,       // small additive neutral-cool fill in the darkest parts (the hemisphere does the real work)
+  shMulR: 0.97, shMulG: 1.0, shMulB: 1.04, shMulW: 0.22,   // shadow tint multiply: green is NOT lowered (that made ep3 magenta)
+  sat: 0.6, satHi: 0.8,          // mid-tone/shadow saturation boost, reduced in the highlights by satHi (so orange highlights do not glare)
+  knee: 0.72, kneeS: 0.8,         // soft shoulder for highlights
+  cream: 0.4,
+  liftR: 0.01, liftG: 0.012, liftB: 0.024, gainR: 0.94, gainG: 0.93, gainB: 0.9,   // blacks lifted only a little (floor p2 ~0.21), soft whites
+  warmR: 1.03, warmG: 1.0, warmB: 0.95, coolR: 0.94, coolG: 0.98, coolB: 1.06,
+  vig: 0.1,
+  bloom: 0.07, bloomR: 0.3, bloomT: 1.0,            // narrow glow (<= 16 px)
+  inSat: 0.62, inWarmR: 1.0, inWarmG: 1.0, inWarmB: 1.0, inSun: 2.0, inSunCol: '#ffd9a8', inHemi: 0.55, inLamp: 1.0,   // interior: sun through the window, ambient, lamps multiplier
+};
+// FOG (Irav 6 Des: 'bagusan ada fog'): default = grade berkabut lama (lift/gain/bayangan lavender); ?fog=0 = grade bersih
+const FOGMODE = globalThis.FOGMODE = Q.get('fog') !== '0';
+if (FOGMODE) Object.assign(TD, { liftR: 0.012, liftG: 0.015, liftB: 0.027, gainR: 0.90, gainG: 0.89, gainB: 0.87, shA: 0.05, shR: 0.45, shG: 0.52, shB: 0.75, shMulR: 0.95, shMulG: 1.0, shMulB: 1.07, shMulW: 0.35, sat: 0.55, vig: 0.14, inSat: 0.28, hemiSky: '#b8c6ff' });
+const TUNE = globalThis.TUNE = TD; for (const k of Object.keys(TD)) if (typeof TD[k] === 'number' && Q.get(k) !== null) TD[k] = +Q.get(k);
+for (const k of ['sunCol', 'hemiSky', 'hemiGnd', 'fog', 'rimCol', 'rimBody', 'inSunCol']) if (Q.get(k)) TD[k] = '#' + Q.get(k).replace('#', '');
+const TUNE0 = { ...TD };
+
+const { applyCamera, cameraAt } = await import('./camtrack.js');
+const { loadMotions } = await import('./jrig.js');
+const { buildLiving } = await import('./gjrooms.js');
+const { prop: tripoProp } = await import('./gjtripo.js');
+const { buildBeringin } = await import('./gjberingin.js');
+const { cv: cvH, tex: texH, std: stdH, planks: planksH, mk: mkH, rbox: rboxH } = await import('./gjhouse.js');
+const { reachPalm, reachWeighted, resetStretch, buildCollider, placeInPalm, gripCurl } = await import('./gjinteract.js');
+
+// ---------------- cast ----------------
+const sat = await loadChar('satria'), ucup = await loadChar('ucup', { ...donor, scale: 1.38 }), rey = await loadChar('reyhan', { rotY: -Math.PI / 2 }), adit = await loadChar('adit'), budi = await loadChar('budi', donor);
+const mawar = await loadChar('mawar', { scale: 1.65 }), wati = await loadChar('wati', { ...donor, scale: 1.68 }), amba = wati;      // wati = IBU REYHAN (penanda penonton, S23); amba = alias (kode ep4)
+globalThis.ARM_CUSTOM = { tuan_buas: { R: 0.088, sleeve: [0.40, 0.15, 0.58], skin: [0.91, 0.64, 0.49] }, koh_wilim: { R: 0.092, long: true, sleeve: [0.09, 0.09, 0.12] } };
+const tuan = await loadChar('tuan_buas', { ...donor, scale: 1.92 }), koh = await loadChar('koh_wilim', { ...donor, scale: 1.66 });
+const pakrt = await loadChar('pakrt', { ...donor, scale: 1.8 }), wowo = await loadChar('wowo', { scale: 1.95 });      // ekstra warga: seluruh tokoh model Irav ikut masuk frame
+const CAST = [sat, ucup, rey, adit, budi, mawar, wati, tuan, koh, pakrt, wowo]; globalThis.CAST_REF = CAST;
+const { installHands, setHand, setHandMix, handAnim, pinchPoint, tipWorld } = await import('./gjhand.js'); { globalThis.HAND_ANY = true; installHands(tuan); installHands(koh); globalThis.HAND_ANY = false; }      // revisi Irav 8 Des: tangan Tuan Buas + Koh Wilim = tangan BULAT gaya animasi kita (buatan sendiri); sisa segitiga lengan/tangan model asli dibuang total (HAND_ANY)
+for (const C of CAST) installHands(C);      // tangan voxel berjari (3 Des, gjhand.js); ?nohands=1 mematikan
+{ const { installFeet } = await import('./gjfeet.js'); for (const C of CAST) installFeet(C); }      // kaki/sepatu voxel buatan sendiri (4 Des, gjfeet.js): default MATI, ?feet=1 menyalakan, ?nofeet=1 mematikan
+{ const { installArms } = await import('./gjarms.js'); for (const C of CAST) installArms(C); }      // lengan kaku (4 Des, gjarms.js): default MATI, ?arms=rigid menyalakan (juga membatasi jangkauan = panjang asli), ?noarms=1 mematikan
+if (/[?&]solid=1/.test(location.search)) { const { SOLID } = await import('./gjsolid.js'); globalThis.SOLID = SOLID; }      // ?solid=1: proksi tabrakan per frame (gjsolid.js), default MATI
+
+for (const C of CAST) { scene.add(C.root); scene.add(C.blob); C.root.visible = C.blob.visible = false; }
+const SRC = makeSource(sat);
+const RIMU = [];          // live-tunable uniforms of the body shader
+for (const C of CAST) C.root.traverse((o) => { if (!o.isMesh || !o.material) return; for (const m of (Array.isArray(o.material) ? o.material : [o.material])) { if (!m.isMeshStandardMaterial) continue;
+  const shiny = C !== budi && C !== amba && C !== mawar; m.roughness = TUNE.clothRough; m.envMap = scene.environment; m.envMapIntensity = TUNE.clothEnv; (globalThis.ENVM = globalThis.ENVM || []).push(m);
+  m.onBeforeCompile = (sh) => { const u = { rimColor: { value: new THREE.Color(TUNE.rimBody) }, rimK: { value: TUNE.rk }, rimP: { value: 2.3 }, coolB: { value: TUNE.cb }, coolR: { value: TUNE.cr } }; Object.assign(sh.uniforms, u); RIMU.push({ u, shiny });
+    sh.fragmentShader = 'uniform vec3 rimColor; uniform float rimK; uniform float rimP; uniform float coolB; uniform float coolR;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>',
+      '#include <emissivemap_fragment>\n float rimF = pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), rimP);\n totalEmissiveRadiance += rimColor * rimF * rimK;\n vec3 nW = inverseTransformDirection(normalize(normal), viewMatrix); float dn = clamp(-nW.y * 0.8 + 0.2, 0.0, 1.0); float up = clamp(nW.y, 0.0, 1.0);\n totalEmissiveRadiance += diffuseColor.rgb * vec3(0.70, 0.80, 1.0) * (dn * dn * coolB + rimF * coolR) * (1.0 - 0.6 * up);'); };
+  m.customProgramCacheKey = () => 'gajelu-rim3'; m.needsUpdate = true; } });
+const MOTIONS = await loadMotions();
+
+// ---------------- the grade (own copy: every number from TUNE; blue light in the shadows) ----------------
+grade.uniforms.cool = { value: 0 };
+Object.assign(grade.uniforms, { uSh: { value: new THREE.Vector3() }, uShA: { value: 0 }, uSat: { value: 0.5 }, uSatHi: { value: 0.8 }, uShMul: { value: new THREE.Vector4(.95,1,1.07,.35) }, uKnee: { value: 0.5 }, uKS: { value: 1 }, uCream: { value: 0.4 }, uLift: { value: new THREE.Vector3() }, uGain: { value: new THREE.Vector3() }, uWarm: { value: new THREE.Vector3() }, uCoolC: { value: new THREE.Vector3() }, uVig: { value: 0.16 } });
+grade.material.fragmentShader = `uniform sampler2D tDiffuse; uniform float time, flash, bw, cool; uniform vec4 uShMul; uniform vec3 uSh, uLift, uGain, uWarm, uCoolC; uniform float uShA, uSat, uSatHi, uKnee, uKS, uCream, uVig; varying vec2 vUv;
+  void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb;
+    float l = dot(c, vec3(.299,.587,.114));
+    float sh = 1. - smoothstep(0., .55, l);
+    c = mix(c, c * uShMul.rgb, sh * uShMul.w * 2.);                  // shadows cool down ...
+    c += uSh * sh * sh * uShA;                                    // ... and are filled with BLUE-LAVENDER LIGHT (Kacaurus: shadow = coloured light, not grey)
+    float wm = clamp((c.r - c.b) / max(max(c.r, c.g), .001), 0., 1.);
+    c = mix(vec3(l), c, 1. + (mix(2.5, 1.3, wm) - 1.) * uSat * (1. - smoothstep(.5, .85, l) * uSatHi));   // pastel colour, warm/orange boosted least (not too orange)
+    { vec3 hi = max(c - uKnee, 0.); c = min(c, vec3(uKnee)) + hi / (1. + hi * uKS); }   // soft knee: highlights never harsh
+    c = mix(c, c * vec3(1.03,1.0,.96), smoothstep(.35, 1., l) * uCream);
+    c *= mix(uWarm, uCoolC, cool); c *= 1. - cool * .12;
+    c = uLift + c * (uGain - uLift);                              // lifted blacks, soft whites (matte pastel)
+    vec2 q = vUv - .5; q.x *= .75; c *= 1. - smoothstep(.45, .95, length(q)) * uVig;
+    { float g = dot(c, vec3(.3,.59,.11)); vec3 m = vec3(g) * vec3(1.02, 1.0, .96); m = (m - .5) * 1.12 + .5; vec2 q2 = vUv - .5; q2.x *= .75; m *= 1. - smoothstep(.3, .8, length(q2)) * .35; c = mix(c, m, bw); }
+    c += flash;
+    gl_FragColor = vec4(c, 1.); }`;
+grade.material.needsUpdate = true;
+const BLOOM = composer.passes.find((p) => p.constructor.name === 'UnrealBloomPass');
+// the world: calmer sky, creamier sun (same idea as ep3 but paler), the fixed world rim is replaced by a camera-following one
+scene.traverse((o) => { const m = o.material; if (m && m.isShaderMaterial && m.fragmentShader && m.fragmentShader.includes('vec3 top = vec3(.42,.52,.78)')) { m.fragmentShader = m.fragmentShader.replace('mid = vec3(.96,.74,.54), low = vec3(1.,.82,.62)', 'mid = vec3(.88,.78,.7), low = vec3(.93,.85,.77)').replace('vec3(1.,.8,.6) * (pow(s, 6.)', 'vec3(1.,.88,.74) * (pow(s, 6.)'); m.needsUpdate = true; globalThis.SKYMESH = o; } });
+scene.traverse((o) => { if (o.isDirectionalLight && o.color.getHex() === 0xa9b4ff) o.intensity = 0.2; });
+const RIM = new THREE.DirectionalLight(TUNE.rimCol, TUNE.rim); RIM.castShadow = false; scene.add(RIM, RIM.target);
+const HEMI = []; scene.traverse((o) => { if (o.isHemisphereLight) HEMI.push(o); });
+const SUN0 = WORLD.sun.intensity;
+const FOGC = new THREE.Color();
+
+// ---------------- audio-driven data ----------------
+const VO = await (await fetch('terkenal/ep2_env.json')).json();
+const env = (t) => { const i = Math.max(0, Math.min(VO.env.length - 1, t * VO.fps)), a = Math.floor(i), f = i - a; return VO.env[a] * (1 - f) + (VO.env[Math.min(a + 1, VO.env.length - 1)] || 0) * f; };
+function restInfo(C) { const p = C.root.parent; scene.attach(C.root); C.root.position.set(0, 0, 0); C.root.rotation.set(0, 0, 0); resetPose(C); C.root.updateMatrixWorld(true);
+  const hip = wpos(C, 'Hip'), sh = wpos(C, 'L_Upperarm'), el = wpos(C, 'L_Forearm'), ha = wpos(C, 'L_Hand'), th = wpos(C, 'L_Thigh'), kn = wpos(C, 'L_Calf'), ft = wpos(C, 'L_Foot');
+  C.hipY = hip.y; C.armL = sh.distanceTo(el) + el.distanceTo(ha); C.legL = th.distanceTo(kn) + kn.distanceTo(ft); C.footY = ft.y; if (p !== scene) p.attach(C.root); }
+CAST.forEach(restInfo);
+for (const C of CAST) { resetPose(C); C.root.position.set(0, 0, 0); C.root.rotation.set(0, 0, 0); C.root.updateMatrixWorld(true); buildCollider(C); }
+
+// ---- the kampung around the yellow house: pole pair in the middle of the meeting spot, the laundry banner on Gang Mawar and the front fence block the wide shots -> hidden for ep4 ----
+WORLD.env.updateMatrixWorld(true); WORLD.env.children.forEach((ch) => { const b = new THREE.Box3().setFromObject(ch), c = b.getCenter(V3()), s = b.getSize(V3());
+  if (c.x > -4.2 && c.x < -2 && c.z > -19.5 && c.z < -15.5 && s.y > 0.8 && s.x < 6 && s.z < 8) ch.visible = false; });
+if (HERO.satria && HERO.satria.fence) for (const o of HERO.satria.fence) o.visible = false;
+const PORCH_Y = (() => { const r = new THREE.Raycaster(V3(-6.3, 0.9, -14.3), V3(0, -1, 0), 0, 1.2), h = HERO.satria ? r.intersectObject(HERO.satria.group, true)[0] : null; return h && h.point.y < 0.6 ? h.point.y : 0; })();
+// ---- shared by scenes: the stand-in "ground under a point" (teras of the yellow house is raised), props visible only when a scene shows them ----
+// ---- acting helpers (from the Bang Jagang Bang test) ----
+const cl = (x) => Math.min(1, Math.max(0, x));
+const ss = (a, b, t) => { const x = cl((t - a) / (b - a)); return x * x * (3 - 2 * x); };
+const outBack = (a, b, t) => { const x = cl((t - a) / (b - a)) - 1; return 1 + 2.4 * x * x * x + 1.4 * x * x; };
+function armsDown(C, swing = 0, out = 0.12) {
+  const f = C.root.getWorldDirection(V3()), side = V3().crossVectors(V3(0, 1, 0), f).normalize();
+  for (const [s, P] of [[1, 'L_'], [-1, 'R_']]) { const sh = wpos(C, P + 'Upperarm');
+    const tgt = sh.clone().add(V3(0, -C.armL * 0.93, 0)).addScaledVector(side, s * out * C.armL).addScaledVector(f, 0.05 + swing * s);
+    ik(B(C, P + 'Upperarm'), B(C, P + 'Forearm'), B(C, P + 'Hand'), tgt, sh.clone().addScaledVector(f, -0.3).addScaledVector(side, s * 0.2).add(V3(0, -0.3, 0))); }
+}
+function legsPlant(C, feet) { const f = C.root.getWorldDirection(V3());
+  for (const [P, tgt] of [['L_', feet[0]], ['R_', feet[1]]]) { const th = wpos(C, P + 'Thigh'); ik(B(C, P + 'Thigh'), B(C, P + 'Calf'), B(C, P + 'Foot'), tgt, th.clone().addScaledVector(f, 0.6).add(V3(0, -0.2, 0))); } }
+function lean(C, fwd = 0, side = 0) { const f = C.root.getWorldDirection(V3()), s = V3().crossVectors(V3(0, 1, 0), f);
+  const sp = wpos(C, 'Spine01'); aim(B(C, 'Spine01'), B(C, 'Spine02'), sp.clone().add(V3(0, 1, 0)).addScaledVector(f, fwd).addScaledVector(s, side)); }
+function look(C, dir, w = 1) { const n = wpos(C, 'NeckTwist01'); aim(B(C, 'NeckTwist01'), B(C, 'Head'), n.clone().add(V3(0, 1, 0).add(dir.clone().multiplyScalar(w)))); }
+function cheer(C, t0, t, k = 1) {
+  const u = t - t0; if (u < -0.25) return 0;
+  const crouch = u < 0 ? ss(-0.25, 0, u) : 1 - ss(0, 0.08, u), air = u > 0 && u < 0.42 ? Math.sin(Math.PI * u / 0.42) : 0, up = air * 0.22 * k - 0.07 * crouch;
+  const f = C.root.getWorldDirection(V3()), side = V3().crossVectors(V3(0, 1, 0), f).normalize(), arms = ss(-0.15, 0.08, u) * (1 - ss(1.2, 1.6, u));
+  for (const [s, P] of [[1, 'L_'], [-1, 'R_']]) { const sh = wpos(C, P + 'Upperarm');
+    const tgt = sh.clone().add(V3(0, C.armL * 0.85 * arms - C.armL * 0.93 * (1 - arms), 0)).addScaledVector(side, s * C.armL * (0.12 + 0.3 * arms)).addScaledVector(f, 0.08 + 0.05 * Math.sin(u * 18) * arms);
+    ik(B(C, P + 'Upperarm'), B(C, P + 'Forearm'), B(C, P + 'Hand'), tgt, sh.clone().addScaledVector(f, -0.3).addScaledVector(side, s * 0.3).add(V3(0, -0.2, 0))); }
+  return up;
+}
+// stand a character at P facing yaw, optional cheer at tc; returns the hop height
+function stand(C, P, yaw, t, { tc = null, k = 1, idle = 0, sway = 0 } = {}) {
+  resetPose(C); C.root.position.copy(P); C.root.rotation.set(0, yaw, 0); C.root.updateMatrixWorld(true);
+  const f = C.root.getWorldDirection(V3()), s = V3().crossVectors(V3(0, 1, 0), f).normalize();
+  let u = 0; if (tc !== null && t > tc - 0.3) u = cheer(C, tc, t, k); else armsDown(C, 0.02 * Math.sin(t * 1.7 + idle), 0.12);
+  C.root.position.y += u; C.root.updateMatrixWorld(true);
+  if (tc !== null && t > tc - 0.3) cheer(C, tc, t, k);
+  lean(C, 0.06 + sway, 0);
+  legsPlant(C, [P.clone().addScaledVector(s, 0.12).add(V3(0, C.footY + Math.max(0, u - 0.02), 0)), P.clone().addScaledVector(s, -0.12).add(V3(0, C.footY + Math.max(0, u - 0.02), 0))]);
+  return u;
+}
+// ---- hand interaction helpers: basis (forward f, character-left l), point relative to a bone, arm IK with an elbow pole offset ----
+function basis(C) { const f = C.root.getWorldDirection(V3()); f.y = 0; f.normalize(); return { f, l: V3().crossVectors(V3(0, 1, 0), f).normalize() }; }
+function at(C, bone, df, dl, du) { const { f, l } = basis(C); return wpos(C, bone).addScaledVector(f, df).addScaledVector(l, dl).add(V3(0, du, 0)); }
+function arm(C, P, target, pf, pl, pu) { const { f, l } = basis(C), sh = wpos(C, P + 'Upperarm'); ik(B(C, P + 'Upperarm'), B(C, P + 'Forearm'), B(C, P + 'Hand'), target, sh.clone().addScaledVector(f, pf).addScaledVector(l, pl).add(V3(0, pu, 0))); }
+// palm IK (30 Nov): the PALM reaches the target, not the wrist joint (big cartoon hands: Pak RT's palm is 9 cm past his wrist)
+function armPalm(C, P, target, pf, pl, pu) { const palm = C.bones[P + 'Palm']; if (!palm) return arm(C, P, target, pf, pl, pu);
+  for (let k = 0; k < 3; k++) { C.root.updateMatrixWorld(true); const off = wpos(C, P + 'Palm').sub(wpos(C, P + 'Hand')); arm(C, P, target.clone().sub(off), pf, pl, pu); } }
+const S_ = (P) => (P === 'L_' ? 1 : -1);
+function handsOnHips(C) { const hw = wpos(C, 'L_Thigh').distanceTo(wpos(C, 'R_Thigh')) / 2 + 0.08; for (const P of ['L_', 'R_']) arm(C, P, at(C, 'Hip', 0.0, S_(P) * hw, 0.06), -0.15, S_(P) * 0.6, 0); }
+function pointAt(C, P, tgt) { const sh = wpos(C, P + 'Upperarm'); arm(C, P, sh.clone().add(tgt.clone().sub(sh).setLength(C.armL * 0.97)), 0, S_(P) * 0.2, -0.5); }
+function armsCrossed(C) { arm(C, 'L_', at(C, 'Spine02', 0.17, -0.09, -0.1), 0.3, 0.5, -0.2); arm(C, 'R_', at(C, 'Spine02', 0.2, 0.09, -0.07), 0.3, -0.5, -0.2); }
+function clap(C, t, rate = 13) { const g = 0.015 + 0.07 * Math.abs(Math.sin(t * rate)); for (const P of ['L_', 'R_']) arm(C, P, at(C, 'Spine02', 0.24, S_(P) * g, 0.02), 0.1, S_(P) * 0.5, -0.3); }
+function rubHands(C, t) { const c = Math.sin(t * 9) * 0.03; for (const P of ['L_', 'R_']) arm(C, P, at(C, 'Spine01', 0.2, S_(P) * 0.025 + c * S_(P) * 0.4, 0.04 + c * S_(P)), 0.1, S_(P) * 0.5, -0.3); }
+// ---- talking head: small nods / tilts / turns driven by the voice (Irav: "kalau ngomong kepalanya gerak dikit, jangan diam") ----
+function rotWorld(bone, axis, ang) { if (Math.abs(ang) < 1e-5) return; bone.updateWorldMatrix(true, false);
+  const qb = bone.getWorldQuaternion(new THREE.Quaternion()), qp = bone.parent.getWorldQuaternion(new THREE.Quaternion());
+  bone.quaternion.copy(qp.invert().multiply(new THREE.Quaternion().setFromAxisAngle(axis, ang).multiply(qb))); bone.updateWorldMatrix(false, true); }
+// word onsets: transcript words (audio/vo_words.json) + loudness rises the transcript missed (shouts like HIHUU)
+const VW = await (await fetch('terkenal/ep2_words.json')).json();
+const ONSETS = (() => { const o = VW.map((w) => w[0]); const e = VO.env, F = VO.fps;
+  for (let k = 2; k < e.length; k++) if (e[k] > 0.25 && e[k] - e[k - 2] > 0.18 && !o.some((x) => Math.abs(x - k / F) < 0.16)) o.push(k / F);
+  return o.sort((a, b) => a - b); })();
+// syllables inside each word: count vowel groups (Indonesian ~ 1 syllable per vowel group), spread over the word's duration
+const SYL = VW.flatMap(([a, b, txt]) => { const n = Math.max(1, (txt.toLowerCase().match(/[aiueo]+/g) || []).length), d = Math.max(0.08, b - a); return Array.from({ length: n }, (_, i) => a + d * i / n); });
+const hsh = (x) => { const v = Math.sin(x * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+function speakHead(C, t, amt = 1, seed = 0) {     // 1 word = 1 micro head move (nod / tilt / turn, different every word)
+  const { f, l } = basis(C); let nod = 0, tilt = 0, turn = 0;
+  for (let k = 0; k < ONSETS.length; k++) { const u = t - ONSETS[k]; if (u < 0) break; if (u > 0.6) continue;
+    const p = Math.sin(Math.min(1, u / 0.12) * Math.PI / 2) * Math.exp(-u / 0.25), r1 = hsh(k + seed * 7.3), r2 = hsh(k * 3.1 + seed), r3 = hsh(k * 5.7 + seed * 2.1);
+    nod += p * (0.03 + 0.06 * r1); tilt += p * (r2 - 0.5) * 0.12; turn += p * (r3 - 0.5) * 0.1; }
+  for (let k = 0; k < SYL.length; k++) { const u = t - SYL[k]; if (u < 0) break; if (u > 0.45) continue;       // syllable sub-pulses (~1/3 of a word move)
+    const p = Math.sin(Math.min(1, u / 0.1) * Math.PI / 2) * Math.exp(-u / 0.14); nod += p * 0.022; tilt += p * (hsh(k * 2.3 + seed) - 0.5) * 0.03; }
+  const e = Math.min(1, env(t) * 1.3);
+  if (!VW.some(([a, b]) => t >= a && t <= b + 0.05)) nod += 0.02 * e * Math.abs(Math.sin(Math.PI * 3.1 * t));   // shouts without transcript: chatter on the loudness
+  tilt += amt * 0.015 * Math.sin(t * 0.9 + seed); turn += 0.01 * e * Math.sin(t * 1.3 + seed);   // slow living drift
+  rotWorld(B(C, 'Head'), l, amt * nod); rotWorld(B(C, 'Head'), f, amt * tilt); rotWorld(B(C, 'Head'), V3(0, 1, 0), amt * turn);
+  rotWorld(B(C, 'Spine02'), l, amt * nod * 0.25);
+}
+const talk = (t, k = 1.25) => Math.min(1, env(t) * k) * (0.35 + 0.65 * Math.abs(Math.sin(Math.PI * 6.2 * t)));   // loudness x syllable chatter (~6 syllables/s) so the mouth visibly opens and closes
+function blobUnder(C, base = 0.006, k = 0.55) { C.root.updateMatrixWorld(true); const a = wpos(C, 'L_Foot'), b = wpos(C, 'R_Foot'), h = Math.max(0, (a.y + b.y) / 2 - base - 0.08);
+  C.blob.position.set((a.x + b.x) / 2, base, (a.z + b.z) / 2 + 0.02); const s = k * (1 - Math.min(0.6, h * 2.5)); C.blob.scale.set(s * 1.1, s * 0.75, 1); C.blob.material.opacity = 1 - Math.min(0.7, h * 3); }
+// ===== EP1 'Dua Penonton' shared (fork _ep4_b.js): scene registry, speakers (terkenal/ep1_*.json), captions 58*W/720 y 0.70, camera, mood (TUNE), overlay, actor helpers =====
+
+// ================= EP4 shared: scene registry, speakers (data from audio4), captions (narration white, dialogue = clothes colour), camera, mood (TUNE), overlay, ending, actor helpers =================
+const GC = await import('./gjcam.js');
+const SCENES = [];
+const scn = (o) => { SCENES.push(o); return o; };
+const sceneAt = (t) => { let s = SCENES[0]; for (const x of SCENES) if (x.t0 <= t + 1e-6) s = x; return s; };
+const segAt = (S, t) => { let s = S.segs[0]; for (const x of S.segs) if (x.t0 <= t + 1e-6) s = x; return s; };
+// per part: VO length (s) and the silent tail after the last word (BERSAMBUNG... held 3 s in P1/P2, the final photo 4 s in P3; Irav 2 Des)
+const PARTS = { 1: { vo: 150.674, tail: 5.0, end: 'BERSAMBUNG...' } };      // EP1 'Dua Penonton': durasi video = VO 141.48 + 10 jeda (14.458) = 155.938 s = 3743 frame (terkenal/audio/peta_waktu.json)
+const DURATION = globalThis.DURATION = PARTS[PART].vo + PARTS[PART].tail;
+
+// ---- who speaks when: audio4/partN_spk.json [[start, end, label]] (NARASI = Satria's voice-over: nobody's mouth moves, caption white, no name label) ----
+const SPK = await (await fetch('terkenal/ep2_spk.json')).json();
+const spkSpan = (t) => { let s = SPK[0]; for (const x of SPK) if (t >= x[0] - 1e-6) s = x; return s; };
+const spkAt = (t) => spkSpan(t)[2];
+// dialogue caption colour = the speaker's clothes (Satria blue, Ucup purple, Mawar pink: Irav 2 Des); narration stays white; the owner is only a ROLE label
+const COL = { 'TUAN BUAS': '#e9b64c', 'KOH WILIM': '#ff9a52', 'BU WATI': '#e8d0b0', SATRIA: '#8fc6ff', ADIT: '#c3c6cc', REYHAN: '#f2c14e', BUDI: '#d2a47c', UCUP: '#b58cff', MAWAR: '#ff9ccf', 'PEMILIK RUMAH': '#d9c79a', IBU: '#e8d0b0', SEMUA: '#ffffff' };
+const NOCAP = [];                                                  // (an insert may add its own window, e.g. a full-screen map: [[t0, t1]])
+// ---- captions: 3 words per line, break on punctuation / pause / speaker change; label locked to the caption's own start ----
+const CAPS = (() => { const caps = []; let cur = null;
+  for (let i = 0; i < VW.length; i++) { const [a, b, tx] = VW[i]; const prevEnd = i ? VW[i - 1][1] : 0;
+    if (!cur || cur.n >= 3 || a - prevEnd > 0.6 || /[.?!,]$/.test(cur.words[cur.words.length - 1]) || spkAt(a + 0.02) !== spkAt(cur.t0 + 0.02)) { cur = { t0: a, words: [], n: 0, end: b }; caps.push(cur); }
+    cur.words.push(tx); cur.n++; cur.end = b; }
+  for (let i = 0; i < caps.length; i++) { const nx = caps[i + 1]; caps[i].text = caps[i].words.join(' ').toUpperCase().replace(/[,]$/, ''); caps[i].t1 = nx && nx.t0 - caps[i].end < 0.5 ? nx.t0 : caps[i].end + 0.35; }
+  return caps; })();
+globalThis.CAPS = CAPS;
+
+// ---- camera (keys: array or a function evaluated ONCE at the segment's first frame) ----
+
+// ================= KAMERA ANTI-TERTUTUP (revisi Irav 9 Des: "kebanyakan frame yang ketutupan") =================
+// Tiap segmen kamera dipindai SEKALI (pose tiap 0,25 s): sinar kamera -> pusat wajah subjek diuji terhadap bola-bola tokoh lain (kepala/badan/pinggul), kotak pembatas prop, dan dinding warung.
+// Bila tertutup, dicari offset TETAP per segmen (putar mengelilingi subjek, mendekat, naik) yang paling bebas; offset ini dipakai sepanjang segmen (murni fungsi t -> render paralel aman).
+// Subjek = sg.subj (tokoh / titik / fungsi) atau tokoh dengan wajah terdekat ke target kamera (<= 1,6 m). ?noavoid=1 mematikan.
+const AVOID_ON = Q.get('noavoid') !== '1', _rc = new THREE.Raycaster(), _ab = new Map();
+function occSnapshot(skip) {
+  const sp = []; for (const C of CAST) { if (!C.root.visible || C === skip) continue; const sc = C.root.scale.x || 1, hd = wpos(C, 'Head'), sp2 = wpos(C, 'Spine02'), hp = wpos(C, 'Hip');
+    sp.push([hd, 0.115 * sc], [sp2, 0.15 * sc], [hp, 0.15 * sc]); { const hat = { sat: [0.3, 0.2], ucup: [0.2, 0.17], tuan: [0.12, 0.34], koh: [0.16, 0.2], wati: [0.1, 0.2], adit: [0.1, 0.14], mawar: [0.22, 0.2], rey: [0.2, 0.2], budi: [0.14, 0.14], pakrt: [0.14, 0.18], wowo: [0.28, 0.24] }[C === sat ? 'sat' : C === ucup ? 'ucup' : C === tuan ? 'tuan' : C === koh ? 'koh' : C === wati ? 'wati' : C === adit ? 'adit' : C === mawar ? 'mawar' : C === rey ? 'rey' : C === budi ? 'budi' : C === pakrt ? 'pakrt' : 'wowo']; if (hat) sp.push([hd.clone().add(V3(0, hat[0] * sc / 1.6, 0)), hat[1] * sc / 1.2]); } if (C.bones.L_Foot) sp.push([wpos(C, 'L_Foot').add(V3(0, 0.25, 0)), 0.1 * sc]); }
+  const bx = []; for (const o of [globalThis.MEJA && MEJA.group, globalThis.WAJAN && WAJAN.group, globalThis.HELI && HELI.group, globalThis.KOPER && KOPER.group, globalThis.EMBU]) { if (!o || !o.visible) continue; o.updateMatrixWorld(true); bx.push(new THREE.Box3().setFromObject(o)); }
+  if (globalThis.STIR && STIR.visible) { STIR.updateMatrixWorld(true); const a = STIR.position.clone(), L = STIR.scale.z, d = V3(0, 0, 1).applyQuaternion(STIR.quaternion); for (let k = 0; k <= 4; k++) sp.push([a.clone().addScaledVector(d, L * k / 4), 0.07]); }
+  return { sp, bx }; }
+function segHit(a, b, snap, statics) {
+  const d = b.clone().sub(a), L = d.length(); if (L < 1e-4) return false; d.divideScalar(L);
+  for (const [c, r] of snap.sp) { const w = c.clone().sub(a), t = Math.max(0, Math.min(L - 0.04, w.dot(d))), q = a.clone().addScaledVector(d, t); if (q.distanceTo(c) < r && t < L - 0.05) return true; }
+  for (const B of snap.bx) { if (B.containsPoint(b)) continue; if (B.containsPoint(a)) return true; const ray = new THREE.Ray(a, d), hit = ray.intersectBox(B, new THREE.Vector3()); if (hit && a.distanceTo(hit) < L - 0.06) return true; }
+  _rc.set(a, d); _rc.far = L - 0.06; for (const g of statics) { const h = _rc.intersectObject(g, true).filter((x) => x.object.isMesh && !x.object.material.transparent && x.object.visible); if (h.length) return true; }
+  return false; }
+function cleanPose(S, t) { hideAll(); for (const f of RESETS) f(); S.perform(t, null); scene.updateMatrixWorld(true); }
+function computeAvoid(S, sg) {
+  const keys = typeof sg.keys === 'function' ? (sg._k = sg._k || sg.keys()) : sg.keys, N = Math.max(2, Math.min(48, Math.round((sg.t1 - sg.t0) / 0.25) + 1)), samples = [], statics = [globalThis.WBU && WBU.group, globalThis.WKW && WKW.group, S.indoor && globalThis.LV && LV.group].filter(Boolean);
+  for (let i = 0; i < N; i++) { const t = sg.t0 + (sg.t1 - sg.t0) * i / (N - 1); cleanPose(S, t); const st = cameraAt(keys, t); let subj = sg.subj, p = null, skipC = null;
+    if (typeof subj === 'function') p = subj(t); else if (subj && subj.isVector3) p = subj.clone(); else if (subj && subj.root) { skipC = subj; p = fcp(subj); }
+    else { let best = 1.6; for (const C of CAST) { if (!C.root.visible) continue; const f = fcp(C), dd = f.distanceTo(st.tgt); if (dd < best) { best = dd; skipC = C; p = f; } } }
+    if (!p) { samples.push({ t, none: true }); continue; }
+    samples.push({ t, cam: st.pos.clone(), tgt: st.tgt.clone(), p: p.clone(), snap: occSnapshot(skipC) }); }
+  hideAll(); for (const f of RESETS) f(); STATE.flash = STATE.black = STATE.whip = 0; STATE.full = null;
+  const ok = samples.filter((s) => !s.none); if (!ok.length) return { none: true, samples };
+  const cand = []; for (const dy of [0, 0.3, 0.6]) for (const s of [1, 0.8, 0.65]) for (const th of [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9, 1.3, -1.3, 1.8, -1.8, 2.4, -2.4, 3.14]) cand.push({ th, s, dy });
+  const xf = (smp, c) => { const rel = smp.cam.clone().sub(smp.p), h = V3(rel.x, 0, rel.z), ct = Math.cos(c.th), st2 = Math.sin(c.th), hx = (h.x * ct + h.z * st2) * c.s, hz = (-h.x * st2 + h.z * ct) * c.s; return smp.p.clone().add(V3(hx, rel.y + c.dy, hz)); };
+  let best = null, bestScore = -1; const rep = [];
+  for (const c of cand) { let free = 0; for (const smp of ok) { const cp = xf(smp, c); if (cp.y < 0.12) continue; if (!segHit(cp, smp.p, smp.snap, statics)) free++; } const sc = free / ok.length - 0.0001 * (Math.abs(c.th) + (1 - c.s) * 2 + c.dy);
+    if (c.th === 0 && c.s === 1 && c.dy === 0) rep.push(free / ok.length); if (sc > bestScore) { bestScore = sc; best = c; } if (free / ok.length >= 0.985) { best = c; bestScore = sc; break; } }
+  const free0 = rep[0] ?? 0; return { best, free0, freeBest: Math.round(bestScore * 100) / 100, samples: ok, xf };
+}
+globalThis.AVOID_LOG = [];
+function ensureAvoid(S, sg) { if (!sg._av) { sg._av = computeAvoid(S, sg); AVOID_LOG.push({ id: S.id, t0: sg.t0, t1: sg.t1, free0: sg._av.free0, best: sg._av.best, freeBest: sg._av.freeBest, none: !!sg._av.none }); } return sg._av; }
+globalThis.avoidAll = () => { for (const S of SCENES) { if (S.t0 >= 900) continue; for (const sg of S.segs) ensureAvoid(S, sg); } return AVOID_LOG; };
+function avoidCamera(S, sg, t, c) {
+  if (!AVOID_ON || sg._noav) return c; ensureAvoid(S, sg);
+  const av = sg._av; if (av.none || !av.best || (av.best.th === 0 && av.best.s === 1 && av.best.dy === 0)) return c;
+  const sm = av.samples; let i = 0; while (i < sm.length - 2 && sm[i + 1].t < t) i++; const a = sm[i], b = sm[Math.min(i + 1, sm.length - 1)], u = b.t > a.t ? Math.max(0, Math.min(1, (t - a.t) / (b.t - a.t))) : 0;
+  const p = a.p.clone().lerp(b.p, u), rel = c.pos.clone().sub(p), ct = Math.cos(av.best.th), st = Math.sin(av.best.th), hx = (rel.x * ct + rel.z * st) * av.best.s, hz = (-rel.x * st + rel.z * ct) * av.best.s;
+  const np = p.clone().add(V3(hx, rel.y + av.best.dy, hz)); cam.position.copy(np); cam.up.set(0, 1, 0); cam.lookAt(c.tgt); if (c.roll) cam.rotateZ(THREE.MathUtils.degToRad(c.roll)); cam.updateProjectionMatrix(); c.pos = np; return c; }
+
+const shk = (t, a, f = 1) => V3(Math.sin(t * 17 * f) * a + Math.sin(t * 29 * f + 1) * a * 0.5, Math.sin(t * 13 * f + 2) * a + Math.sin(t * 31 * f) * a * 0.4, 0);
+function camera(t, S) {
+  const sg = segAt(S, t); const keys = typeof sg.keys === 'function' ? (sg._k = sg._k || sg.keys()) : sg.keys;
+  cam.near = (t > 1.95 && t < 4.3) ? 0.24 : 0.03; cam.updateProjectionMatrix();      // POV HP: kepala/topi Satria tepat di depan lensa -> potong dekat
+  let c = applyCamera(cam, keys, t); if (c && !Q.get('cam') && !globalThis.CAMOVR) c = avoidCamera(S, sg, t, c);
+  if (sg.fx && sg.fx.length) { let st = GC.state({ pos: cam.position.clone(), tgt: c.tgt.clone(), fov: cam.fov }); for (const L of sg.fx) st = L(st, t) || st; GC.apply(cam, st); }       // accents (gjcam.js): jolt / snap-zoom on emphatic words, pure functions of t
+  if (Q.get('cam')) { const v = Q.get('cam').split(',').map(Number); cam.position.set(v[0], v[1], v[2]); cam.lookAt(v[3], v[4], v[5]); cam.fov = v[6] || 45; cam.updateProjectionMatrix(); }
+  if (globalThis.CAMOVR) { const v = globalThis.CAMOVR; cam.position.set(v[0], v[1], v[2]); cam.lookAt(v[3], v[4], v[5]); cam.fov = v[6] || 40; cam.updateProjectionMatrix(); c.tgt = V3(v[3], v[4], v[5]); }      // debug: window.CAMOVR = [x,y,z,tx,ty,tz,fov]
+  const sa = sg.shake ? sg.shake(t) : 0; if (sa) { const o = shk(t, sa); cam.position.add(o); cam.rotateZ(o.y * 0.6); }
+  const d = cam.position.distanceTo(c.tgt);
+  WORLD.focus(c.tgt.x, c.tgt.z, 9);
+  { const dir = c.tgt.clone().sub(cam.position).setY(0).normalize(), sd = V3(-dir.z, 0, dir.x); RIM.position.copy(c.tgt).addScaledVector(dir, 7).addScaledVector(sd, 2.2).add(V3(0, 4.5, 0)); RIM.target.position.copy(c.tgt); RIM.target.updateMatrixWorld(); }   // cool rim from behind the subject
+  dof.uniforms.focus.value = d; const dv = typeof sg.dof === 'function' ? sg.dof(t) : sg.dof; dof.uniforms.maxblur.value = sg.maxblur ?? 0.0045; dof.uniforms.aperture.value = Q.get('cam') ? 0 : Math.min(sg.dof !== undefined ? 0.012 : 0.003, dv ?? (d < 3.2 ? 0.0025 : 0.001)); if (sg.focus) dof.uniforms.focus.value = sg.focus(t, d);
+  return c;
+}
+// ---- mood = TUNE (+ the scene's own preset S.light / S.lightFn(t)) -> lights, fog, bloom, grade. Called after camera(): interior sun is aimed at the camera target ----
+const HEMI0 = HEMI.map((h) => h.intensity);
+const SUNC = new THREE.Color(), _hs = new THREE.Color(), _hg = new THREE.Color();
+const SUNDIR_IN = V3(1.0, 0.5, 0.3).normalize();               // interior: low warm sun enters through the right-hand window / front door of the living room (x > 0)
+function mood(t, S, c) {
+  const E = { ...TUNE, cool: 0, ...(S.light || {}), ...(S.lightFn ? S.lightFn(t) : {}) }, indoor = !!S.indoor;
+  if (indoor) { if (!S.light || S.light.sat === undefined) E.sat = E.inSat; if (!S.light || S.light.warmR === undefined) { E.warmR = E.inWarmR; E.warmG = E.inWarmG; E.warmB = E.inWarmB; } }
+  renderer.toneMappingExposure = E.ex;
+  { const ek = E.env ?? 1; scene.environmentIntensity = ek; for (const m of globalThis.ENVM || []) m.envMapIntensity = TUNE.clothEnv * ek; }      // EP1: env map redup untuk adegan malam (S.light.env)
+  if (BLOOM) { BLOOM.strength = E.bloom; BLOOM.radius = E.bloomR; BLOOM.threshold = E.bloomT; }
+  const u = grade.uniforms; u.uSh.value.set(E.shR, E.shG, E.shB); u.uShA.value = E.shA; u.uSat.value = E.sat; u.uSatHi.value = E.satHi; u.uShMul.value.set(E.shMulR, E.shMulG, E.shMulB, E.shMulW); u.uKnee.value = E.knee; u.uKS.value = E.kneeS; u.uCream.value = E.cream; u.uVig.value = E.vig;
+  u.uLift.value.set(E.liftR, E.liftG, E.liftB); u.uGain.value.set(E.gainR, E.gainG, E.gainB); u.uWarm.value.set(E.warmR, E.warmG, E.warmB); u.uCoolC.value.set(E.coolR, E.coolG, E.coolB); u.cool.value = E.cool;
+  if (indoor) { WORLD.sun.intensity = E.inSun; SUNC.set(E.inSunCol); WORLD.sun.color.copy(SUNC);
+    const tg = c ? c.tgt : V3(300, 0.5, 0); WORLD.sun.target.position.set(tg.x, 0, tg.z); WORLD.sun.position.copy(WORLD.sun.target.position).addScaledVector(SUNDIR_IN, 30); Object.assign(WORLD.sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 80 }); WORLD.sun.shadow.camera.updateProjectionMatrix(); WORLD.sun.target.updateMatrixWorld(); }
+  else { WORLD.sun.intensity = SUN0 * E.sun; WORLD.sun.color.set(E.sunCol); if (E.sunDir) { const dd = V3(...E.sunDir).normalize(); WORLD.sun.position.copy(WORLD.sun.target.position).addScaledVector(dd, 40); WORLD.sun.target.updateMatrixWorld(); } }
+  _hs.set(E.hemiSky); _hg.set(E.hemiGnd); HEMI.forEach((h, i) => { h.intensity = HEMI0[i] * (indoor ? E.inHemi : E.hemi); h.color.copy(_hs); h.groundColor.copy(_hg); });
+  scene.fog.color.set(E.fog); scene.fog.near = E.fogNear; scene.fog.far = E.fogFar;
+  RIM.intensity = indoor ? E.rim * 0.5 : E.rim; RIM.color.set(E.rimCol);
+  for (const { u: uu, shiny } of RIMU) { uu.rimK.value = E.rk; uu.coolB.value = E.cb; uu.coolR.value = E.cr; }
+  for (const [l, i0] of LV_LIGHTS) l.intensity = indoor ? i0 * E.inLamp : 0;
+}
+
+// ---- small utils ----
+const lerp = (a, b, u) => a + (b - a) * u;
+const pulse = (a, b, t) => ss(a, a + 0.12, t) * (1 - ss(b - 0.12, b, t));
+const blinkAt = (t, seed = 0) => { const p = 2.6 + 1.5 * hsh(Math.floor((t + seed * 1.7) / 3) + seed * 3.3), ph = (t + seed * 1.7) % p; return ph < 0.14 ? 1 : 0; };   // blink interval 2.6-4.1 s, varied per character (analyst brief)
+const yawFrom = (from, to) => Math.atan2(to.x - from.x, to.z - from.z);
+const PROPS = []; const prop = (m, parent = scene) => { parent.add(m); m.visible = false; PROPS.push(m); return m; };
+const STAGE_PROPS = []; const LV_LIGHTS = [];
+const hideAll = () => { for (const m of PROPS) m.visible = false; for (const m of STAGE_PROPS) m.visible = false; for (const C of CAST) { resetStretch(C); C.root.visible = C.blob.visible = false; } };
+// ground under a point: the porch of the yellow house is raised (HERO.satria); the dioramas (x = +-300) are flat
+const GY = new Map(), _gr = new THREE.Raycaster();
+function gY(x, z) { const k = Math.round(x * 20) + ',' + Math.round(z * 20); if (GY.has(k)) return GY.get(k);
+  _gr.set(V3(x, 0.9, z), V3(0, -1, 0)); _gr.far = 1.2; _gr.camera = cam; const hs = HERO.satria ? _gr.intersectObjects([HERO.satria.group], true).filter((h) => !h.object.isSprite) : []; const y = hs.length && hs[0].point.y < 0.6 ? hs[0].point.y : 0; GY.set(k, y); return y; }
+const gYs = (x, z) => (gY(x, z) * 2 + gY(x + 0.15, z) + gY(x - 0.15, z) + gY(x, z + 0.15) + gY(x, z - 0.15)) / 6;
+function place(C, P, yaw = 0) { resetPose(C); C.root.visible = C.blob.visible = true; C.root.position.copy(P); if (P.y === 0 && P.x < 100 && P.x > -100) C.root.position.y = gYs(P.x, P.z); C.root.rotation.set(0, yaw, 0); C.root.updateMatrixWorld(true);
+  C.blob.position.set(P.x, C.root.position.y + 0.006, P.z); C.blob.scale.setScalar(0.55); }
+const play = (C, name, t, o = {}) => { clipPose(C, MOTIONS, name, t, o); if (name !== 'sit' || !(o.loop === false)) groundFix(C, !AIRCLIP.has(name)); };       // soles on the ground right after the clip (before hands/props are placed)
+// mouth: only while THIS character's own line runs (never during NARASI, never a mumble)
+const talking = (t, who) => { const s = spkSpan(t); return s[2] === who && t >= s[0] - 0.03 && t <= s[1] + 0.08 && (VW.some(([a, b]) => t >= a - 0.02 && t <= b + 0.08) || env(t) > 0.15); };
+const WHO = new Map([[sat, 'SATRIA'], [ucup, 'UCUP'], [rey, 'REYHAN'], [adit, 'ADIT'], [budi, 'BUDI'], [mawar, 'MAWAR'], [wati, 'BU WATI'], [tuan, 'TUAN BUAS'], [koh, 'KOH WILIM']]);
+// face for anyone on screen: mouth moves only with THEIR lines, blink (random interval), micro head move per word while they speak
+function face(C, t, o = {}) { const who = WHO.get(C), on = who && talking(t, who); C.setFace({ ...o, open: on ? Math.min(0.95, talk(t, 1.2)) : (o.open || 0), blink: o.blink ?? blinkAt(t, o.seed ?? CAST.indexOf(C) * 0.7) });
+  if (on) speakHead(C, t, o.headAmt ?? 1, o.seed || 0); return on; }
+// sit on a seat: the sit clip, then shift the root so the hips land on the cushion (per character, measured once)
+const SITD = new Map();
+function sitOn(C, seat, yaw, t, { k = 1 } = {}) { place(C, V3(seat.x, 0, seat.z), yaw); C.root.position.y = 0; play(C, 'sit', 99, { loop: false, weight: k }); C.root.updateMatrixWorld(true);
+  if (!SITD.has(C)) { const h = wpos(C, 'Hip'), base = C.root.position.clone(); SITD.set(C, { dy: h.y - base.y, dx: h.x - base.x, dz: h.z - base.z, yaw }); }
+  const d = SITD.get(C), rot = yaw - d.yaw, cx = Math.cos(rot), sx = Math.sin(rot), ox = d.dx * cx + d.dz * sx, oz = -d.dx * sx + d.dz * cx;
+  C.root.position.set(seat.x - ox * k, (seat.y + 0.07 - d.dy) * k, seat.z - oz * k); C.root.updateMatrixWorld(true); C.blob.visible = false; }
+
+// ================= OVERLAY (2D over the 3D frame) =================
+const out = document.createElement('canvas'); out.width = W; out.height = H; const og = out.getContext('2d');
+const toScreen = (v) => { const p = v.clone().project(cam); return [(p.x * 0.5 + 0.5) * W, (-p.y * 0.5 + 0.5) * H, p.z]; };
+const OVER = []; const overlay = (fn) => OVER.push(fn);
+function fadeBlack(a) { if (a <= 0) return; og.save(); og.fillStyle = `rgba(0,0,0,${cl(a)})`; og.fillRect(0, 0, W, H); og.restore(); }
+// a 2D insert: a canvas drawn as a card floating over the frame (map, note), eased in/out, area-safe (above the caption)
+function insertCard(cvs, t, t0, t1, { cy = 0.4, w = 0.78, rot = 0, a = 1 } = {}) { const k = ss(t0, t0 + 0.4, t) * (1 - ss(t1 - 0.35, t1, t)); if (k < 0.01) return;
+  const cw = W * w, ch = cw * cvs.height / cvs.width, s = 0.94 + 0.06 * k; og.save(); og.globalAlpha = k * a; og.translate(W / 2, H * cy); og.rotate(rot); og.scale(s, s); og.shadowColor = 'rgba(0,0,0,.5)'; og.shadowBlur = 36; og.shadowOffsetY = 12; og.drawImage(cvs, -cw / 2, -ch / 2, cw, ch); og.restore(); }
+// ---- ending: black 50 % + "BERSAMBUNG..." (P1 and P2, held 3 s after the last word; Irav 2 Des) ----
+const END = { alpha: 0.5, fade: 3.0, textIn: 0.7, textDur: 0.8 };      // black fades in over `fade` s starting at the last word; text appears `textIn` s after the VO ends and fades/scales in over `textDur`
+function ending(t) { if (t >= 900) return; const P = PARTS[PART]; if (!P.end) return; const t0 = P.vo - 0.24, u = t - t0; if (u <= 0) return;
+  og.save(); og.fillStyle = `rgba(0,0,0,${END.alpha * ss(0, END.fade, u)})`; og.fillRect(0, 0, W, H);
+  const k = ss(P.vo + END.textIn - 0.0, P.vo + END.textIn + END.textDur, t); if (k > 0.001) { const fs = 96 * W / 720 * (0.94 + 0.06 * k); og.globalAlpha = k; og.font = `700 ${fs}px O`; og.textAlign = 'center'; og.textBaseline = 'middle'; og.shadowColor = 'rgba(0,0,0,.6)'; og.shadowBlur = fs * 0.2; og.fillStyle = '#fff'; og.fillText(P.end, W / 2, H * 0.47); }
+  og.restore(); }
+
+// ================= captions + watermark =================
+function watermark() { const fs = 30 * W / 720, x = 24 * W / 720, y = 50 * W / 720;
+  og.save(); og.font = `900 ${fs}px M`; og.textAlign = 'left'; og.textBaseline = 'alphabetic'; og.shadowColor = 'rgba(0,0,0,.45)'; og.shadowBlur = fs * 0.25; og.shadowOffsetY = fs * 0.05;
+  og.fillStyle = 'rgba(255,255,255,.92)'; og.fillText('Gaje', x, y); const wG = og.measureText('Gaje').width; og.fillStyle = '#ffa630'; og.fillText('Lu', x + wG, y); og.restore(); }
+function nameTag(cx, cy, text, fs, col = '#fff') { og.save(); og.font = `700 ${fs}px O`; const tw = og.measureText(text).width, h = fs * 1.45, w = tw + fs * 1.1;
+  og.fillStyle = 'rgba(0,0,0,.38)'; og.beginPath(); og.roundRect(cx - w / 2, cy - h / 2, w, h, h / 2); og.fill(); og.strokeStyle = col; og.lineWidth = fs * 0.1; og.stroke();
+  og.fillStyle = col; og.textAlign = 'center'; og.textBaseline = 'middle'; og.fillText(text, cx, cy + fs * 0.04); og.restore(); }
+function caption(t) { if (t >= 900) return; watermark(); if (t > 150.7) return;      /* ending 5 s: tanpa caption */ if (Q.get('captions') === '0') return; if (NOCAP.some(([a, b]) => t >= a && t < b)) return; if (t > PARTS[PART].vo + 0.05 && PARTS[PART].end) return;
+  const c = [...CAPS].reverse().find((x) => t >= x.t0 && t < x.t1); if (!c || !c.text) return;
+  const who = spkAt(c.t0 + 0.05), u = t - c.t0;
+  const size = 58 * (W / 720) * (1 + 0.1 * Math.max(0, 1 - u / 0.1)), cy = H * 0.70;      // EP1: 58*W/720 px, y 0.70 (permintaan produser)
+  og.save(); og.translate(W / 2, cy); og.font = `700 ${size}px O`; og.textAlign = 'center'; og.textBaseline = 'middle'; og.shadowColor = 'rgba(0,0,0,.6)'; og.shadowBlur = size * 0.25; og.shadowOffsetY = size * 0.06;
+  if (globalThis.HY && (globalThis.LOOK_HY !== undefined ? globalThis.LOOK_HY : /[?&]look=hybrid/.test(location.search))) { og.shadowColor = 'rgba(0,0,0,.85)'; og.shadowBlur = size * 0.3; og.lineJoin = 'round'; og.lineWidth = size * HY.capStroke; og.strokeStyle = 'rgba(12,8,16,.92)'; og.strokeText(c.text, 0, 0); og.shadowColor = 'rgba(0,0,0,0)'; }      // ?look=hybrid: outline gelap + shadow lebih kuat (posisi, ukuran, font, isi sama)
+  og.fillStyle = who === 'NARASI' ? '#ffffff' : COL[who] || '#ffffff'; og.fillText(c.text, 0, 0); og.restore();
+  if (who !== 'NARASI') { const fs = 22 * W / 720; nameTag(W / 2, cy - size * 0.62 - fs * 1.25, who, fs, COL[who] || '#fff'); } }
+
+// ---- shared acting bits ----
+const upV = V3(0, 1, 0);
+function tiltHead(C, roll = 0, nod = 0, turn = 0) { const { f, l } = basis(C); rotWorld(B(C, 'Head'), f, roll); rotWorld(B(C, 'Head'), l, nod); rotWorld(B(C, 'Head'), upV, turn); }
+function scratchHead(C, P, t, k = 1) { if (k <= 0.001) return; const tgt = at(C, 'Head', 0.0, S_(P) * 0.07 + Math.sin(t * 7) * 0.03, 0.13); const cur = wpos(C, P + 'Hand'); armPalm(C, P, cur.lerp(tgt, k), -0.1, S_(P) * 0.7, -0.1); }
+function shrug(C, k) { if (k <= 0.001) return; for (const P of ['L_', 'R_']) armPalm(C, P, at(C, P + 'Upperarm', 0.1, S_(P) * C.armL * 0.55, -C.armL * (0.75 - 0.25 * k) + 0.18 * k), 0.0, S_(P) * 0.5, -0.4); rotWorld(B(C, 'Spine02'), basis(C).l, -0.05 * k); }
+const RESETS = [];
+const lerpYaw = (a, b, u) => { const d = ((b - a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; return a + d * u; };
+// walk with easing (eased start/stop, never sliding: the clip's 'walk' phase follows distance)
+function walkTo(C, from, to, t0, t1, t, { yaw0 = null, yaw1 = null, rate = 1.15, idle = 'standing_relax' } = {}) {
+  const lin = cl((t - t0) / (t1 - t0)), u = lin * lin * (3 - 2 * lin) * 0.3 + lin * 0.7, P = from.clone().lerp(to, u), travel = yawFrom(from, to);
+  let yaw = yaw0 === null ? travel : lerpYaw(yaw0, travel, ss(t0, t0 + 0.3, t)); if (yaw1 !== null) yaw = lerpYaw(yaw, yaw1, ss(t1 - 0.35, t1, t));
+  place(C, P, yaw); const moving = t > t0 && t < t1;
+  if (moving) play(C, 'walk', walkPhase(C, u * from.distanceTo(to) + 0.4)); else play(C, idle, t * 0.8 + CAST.indexOf(C));
+  return { u, moving, P, yaw }; }
+function pathWalk(C, pts, t0, t1, t, { yaw1 = null, rate = 1.15, idle = 'standing_relax' } = {}) {
+  const L = []; let tot = 0; for (let i = 1; i < pts.length; i++) { const d = pts[i].distanceTo(pts[i - 1]); L.push(d); tot += d; }
+  const lin = cl((t - t0) / (t1 - t0)), u = (lin * lin * (3 - 2 * lin) * 0.3 + lin * 0.7) * tot; let s = u, i = 0; while (i < L.length - 1 && s > L[i]) { s -= L[i]; i++; }
+  const P = pts[i].clone().lerp(pts[i + 1], Math.min(1, s / L[i])), dir = pts[i + 1].clone().sub(pts[i]); let yaw = Math.atan2(dir.x, dir.z);
+  const nx = pts[Math.min(pts.length - 1, i + 2)].clone().sub(pts[i + 1]); if (nx.lengthSq() > 1e-6) yaw = lerpYaw(yaw, Math.atan2(nx.x, nx.z), ss(L[i] - 0.35, L[i], s));
+  if (yaw1 !== null) yaw = lerpYaw(yaw, yaw1, ss(t1 - 0.35, t1, t));
+  place(C, P, yaw); const moving = t > t0 && t < t1; if (moving) { play(C, 'walk', walkPhase(C, u + 0.4)); const kb = Math.max(ss(t1 - 0.3, t1, t), 1 - ss(t0, t0 + 0.25, t)); if (kb > 0.01) play(C, idle, t * 0.8 + CAST.indexOf(C), { weight: kb }); } else play(C, idle, t * 0.8 + CAST.indexOf(C)); return { P, moving, yaw }; }       // stride phase = distance walked / planted-foot speed of the clip: no foot sliding
+// idle standing with life: relax clip, offset per character, optional look-at
+function idle(C, P, yaw, t, { lookAt = null, clip = 'standing_relax', w = 0.7 } = {}) { place(C, P, yaw); play(C, clip, t * 0.8 + CAST.indexOf(C) * 1.3); if (lookAt) lookAtPoint(C, lookAt, w); }
+const { lookAtPoint, leanSpine } = await import('./gjinteract.js');
+const headOf = (C) => wpos(C, 'Head');
+const faceCam = (C, w = 0.6) => lookAtPoint(C, cam.position, w);          // turn the head toward the lens (faces must be seen)
+// camera helpers
+const sideV = (from, to) => V3().crossVectors(upV, to.clone().sub(from).setY(0).normalize()).normalize();
+const camKey = (t, tgt, from, dist, { ang = 0, dy = 0.3, fov = 34, ease = 'flow', ty = 0 } = {}) => { const d = from.clone().sub(tgt).setY(0).normalize().applyAxisAngle(upV, ang), p = tgt.clone().addScaledVector(d, dist); return { t, pos: [p.x, tgt.y + dy, p.z], tgt: [tgt.x, tgt.y + ty, tgt.z], fov, ease }; };
+const camOTS = (t, spk, lis, { back = 1.2, side = 0.6, dy = 0.3, fov = 34, ease = 'flow', ty = -0.04 } = {}) => { const d = lis.clone().sub(spk).setY(0).normalize(), sd = sideV(lis, spk), p = lis.clone().addScaledVector(d, back).addScaledVector(sd, side).add(V3(0, dy, 0)); return { t, pos: p.toArray(), tgt: [spk.x, spk.y + ty, spk.z], fov, ease }; };
+const K = (t, pos, tgt, fov = 34, ease = 'flow') => ({ t, pos: pos.toArray ? pos.toArray() : pos, tgt: tgt.toArray ? tgt.toArray() : tgt, fov, ease });
+// a slow push-in key pair: from distance d0 to d1 (m) along the line to the target (4-10 %/s is the Irav/Kacaurus default); returns two keys
+const pushKeys = (t0, t1, tgt, from, d0, d1, { dy = 0.25, fov = 34, ty = 0, ang = 0 } = {}) => [camKey(t0, tgt, from, d0, { dy, fov, ty, ang, ease: 'inout' }), camKey(t1, tgt, from, d1, { dy, fov, ty, ang, ease: 'inout' })];
+const S_P = (P) => (P === 'L_' ? 1 : -1);
+// ---- ready for a WhatsApp group screen in ep4 (Irav 2 Des, no. 15): Mawar's contact name there is "Mawar My Bini" + two love emoji. No WA screen exists in the P1-P3 script, nothing is drawn now. ----
+const WA_NAMES = { MAWAR: 'Mawar My Bini \u{1F495}\u{1F495}' };                        // emoji = U+1F495 x2
+const emojiFont = (px, w = 700) => `${w} ${px}px O, "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;   // canvas font that can show the emoji (Oswald has none -> falls back)
+globalThis.WA_NAMES = WA_NAMES; globalThis.emojiFont = emojiFont;
+
+// ---- locomotion (Irav 3 Des, F): the soles stand ON the ground under them every frame; the walk clip phase follows the distance walked ----
+const VFW = new Map(), WALKK = +(Q.get('wk') || 0.6);
+function walkVf(C) { if (VFW.has(C)) return VFW.get(C);       // planted-foot backward speed of the 'walk' clip in the root frame (m per clip second): moving the root at this speed cancels foot sliding
+  const rp = C.root.position.clone(), rr = C.root.rotation.clone(); C.root.position.set(0, 0, 0); C.root.rotation.set(0, 0, 0); const dt = 1 / 24; let prev = null, sum = 0, n = 0;
+  for (let k = 0; k <= 36; k++) { resetPose(C); clipPose(C, MOTIONS, 'walk', k * dt, {}); C.root.updateMatrixWorld(true); const Lp = wpos(C, 'L_Sole'), Rp = wpos(C, 'R_Sole'), low = Math.min(Lp.y, Rp.y);
+    if (prev) for (const [cur, pv] of [[Lp, prev.L], [Rp, prev.R]]) if (cur.y < low + 0.012 && pv.y < prev.low + 0.015) { sum += -(cur.z - pv.z) / dt; n++; } prev = { L: Lp, R: Rp, low }; }
+  resetPose(C); C.root.position.copy(rp); C.root.rotation.copy(rr); C.root.updateMatrixWorld(true); const v = n > 4 ? Math.max(0.3, sum / n) : 1.0; VFW.set(C, v); return v; }
+// lowest point of the feet = the lowest of ~400 skinned vertices in the foot region (measured at rest); the sole sockets of Adit/Mawar sit 10-25 cm above their meshes, so they are NOT used for the height
+const FOOTV = new Map(CAST.map((C) => { C.root.updateMatrixWorld(true); const sk = C.skinned, v = V3(), idx = []; const n = sk.geometry.attributes.position.count; let minY = 9;
+  for (let i = 0; i < n; i += 3) { sk.getVertexPosition(i, v); v.applyMatrix4(sk.matrixWorld); if (v.y < minY) minY = v.y; }
+  for (let i = 0; i < n; i += 3) { sk.getVertexPosition(i, v); v.applyMatrix4(sk.matrixWorld); if (v.y < minY + 0.09) idx.push(i); }
+  const step = Math.max(1, Math.floor(idx.length / 400)); return [C, idx.filter((_, k) => k % step === 0)]; }));
+const _fv = V3();
+function soleLow(C) { if (C.feet) return C.feet.soleLow(); const sk = C.skinned; sk.skeleton.update(); let m = 9; for (const i of FOOTV.get(C)) { sk.getVertexPosition(i, _fv); _fv.applyMatrix4(sk.matrixWorld); if (_fv.y < m) m = _fv.y; } return m; }
+globalThis.soleLow = soleLow; globalThis.walkVf = (C) => walkVf(C);
+const GROUNDH = (x, z) => (globalThis.GROUND_OVR ? globalThis.GROUND_OVR(x, z) : Math.abs(x) > 200 ? (globalThis.GROUND_FLOOR ? globalThis.GROUND_FLOOR(x, z) : 0) : gYs(x, z));      // Part 2: the forest floor of the route (p2_common.js)
+const AIRCLIP = new Set(['cheer', 'jump', 'jump_down', 'fall', 'flip', 'dive', 'climb', 'run_upstairs']);
+function groundFix(C, full = true) { if (!C.root.visible || (C.blob && !C.blob.visible)) return; C.root.updateMatrixWorld(true);
+  const g = GROUNDH(C.root.position.x, C.root.position.z), low = soleLow(C) - g; let dy = 0;
+  if (low < 0) dy = Math.min(0.3, -low); else if (full) dy = -Math.min(0.35, low); else if (low < 0.06) dy = -low * (1 - ss(0.015, 0.06, low));           // sunk: lift; floating a little: set down; a real jump (> 6 cm) is left alone
+  if (Math.abs(dy) > 1e-4) { C.root.position.y += dy; C.root.updateMatrixWorld(true); if (C.blob) C.blob.position.y = C.root.position.y + 0.006; } }
+
+// foot-locked stride: for each character a table of "ground distance covered by the planted foot" over one walk cycle (measured from the clip, root frame, the lower sole of every step).
+// walkPhase(C, S) = clip time at which the planted foot has moved back exactly S metres: root distance S and the stance foot stay locked, in every frame (no sliding by construction)
+const WTAB = new Map();
+function walkTab(C) { if (WTAB.has(C)) return WTAB.get(C);
+  const clip = MOTIONS.clips.walk, D = clip.duration, N = Math.max(48, Math.round(D * 60)), dt = D / N, rp = C.root.position.clone(), rr = C.root.rotation.clone(); C.root.position.set(0, 0, 0); C.root.rotation.set(0, 0, 0);
+  const cum = [0]; let pL = null, pR = null, pLow = null;
+  for (let k = 0; k <= N; k++) { resetPose(C); clipPose(C, MOTIONS, 'walk', k * dt, {}); C.root.updateMatrixWorld(true); const L = wpos(C, 'L_Sole'), R = wpos(C, 'R_Sole'), low = L.y <= R.y ? 'L' : 'R';
+    if (k > 0) { const cur = low === 'L' ? L : R, prev = low === 'L' ? pL : pR, d = pLow === low ? -(cur.z - prev.z) : 0; cum.push(cum[k - 1] + Math.max(0, d)); } pL = L.clone(); pR = R.clone(); pLow = low; }
+  resetPose(C); C.root.position.copy(rp); C.root.rotation.copy(rr); C.root.updateMatrixWorld(true);
+  const WS = globalThis.WALK_SMOOTH, len = Math.max(0.25, cum[N]), W = Math.round(N / (WS ? 5 : 10)), ext = (k) => { const m = Math.floor(k / N); return cum[k - m * N] + m * len; }, sm = [];
+  for (let k = 0; k <= N; k++) { let a = 0; for (let j = -W; j <= W; j++) a += ext(k + j); sm.push(WS ? 0.6 * (a / (2 * W + 1)) + 0.4 * cum[k] : 0.12 * (a / (2 * W + 1)) + 0.88 * cum[k]); }       // smoothed + a bit of constant rate: the exact table has flat stretches (phase would jump)
+  const mn = WS ? 0.4 * len / N : 1e-5; for (let k = 1; k <= N; k++) sm[k] = Math.max(sm[k], sm[k - 1] + mn);       // WALK_SMOOTH (Part 3): laju fase minimal 40% rata-rata -> klip tidak melompati ayunan kaki dalam 1 frame const off = sm[0]; for (let k = 0; k <= N; k++) sm[k] -= off; const sc = len / sm[N]; for (let k = 0; k <= N; k++) sm[k] *= sc;
+  const T = { cum: sm, D, N, dt, len }; WTAB.set(C, T); return T; }
+function walkPhase(C, S) { const T = walkTab(C), q = Math.max(0, S) / T.len, n = Math.floor(q), r = (q - n) * T.len; let lo = 0, hi = T.N; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (T.cum[m] <= r) lo = m; else hi = m; }
+  const span = Math.max(1e-6, T.cum[lo + 1] - T.cum[lo]); return n * T.D + (lo + Math.min(1, (r - T.cum[lo]) / span)) * T.dt; }
+globalThis.walkPhase = walkPhase; globalThis.walkTab = walkTab;
+// ===== EP1: paket pose halus (salinan ep4/p3_common.js baris 7-11, 16-28, 231-277 + ep4/p1_common.js 61-86; fungsi murni dari t) =====
+const PHI = Math.PI;
+globalThis.IK_ITER = 32; globalThis.IK_G0 = 0.5; globalThis.IK_DESC = 0;          // gjinteract.reachPalm: iterasi IK lebih banyak + redaman 0,4 (telapak tak meleset acak dari pose klip yang jauh)
+globalThis.ARMS_NOLIMIT = 1;        // gjinteract.limitArm: batas puntir bahu +-80 menjepit lalu MELOMPAT tanda di +-180 (Upperarm 157 derajat dalam 1 frame: Mawar 96.96/97.33/98.21/99.92 s, Adit, Satria): dimatikan
+globalThis.WALK_SMOOTH = 1;       // _ep4_b.walkTab: laju fase klip jalan minimal 40% rata-rata (tabel kaki lama punya plato -> kaki melompat 0,3-0,5 m dalam 1 frame)
+globalThis.SOFT_LOOK = 1;         // gjinteract.lookAtPoint: batas yaw/pitch lunak (tanh) + memudar saat target di belakang (dulu +70 <-> -70 dalam 1 frame)
+globalThis.P3_POSEFILTER = 1;     // _ep4_z: pose akhir = rata-rata berbobot 1-4-6-4-1 dari t-2/24..t+2/24 (?pf=0 mematikan untuk A/B)
+const e01 = (x) => { const k = cl(x); return k * k * (3 - 2 * k); };
+const pls = (a, b, t, r = 0.4) => (globalThis.__gk = ss(a, a + r, t) * (1 - ss(b - r, b, t)));      // ramp halus (0,4 s) naik-turun; nilai terakhir disimpan di __gk = bobot gestur yang sedang dipanggil
+// ANTI-LONCAT LENGAN (6 Des 2026, popscan): gestur IK (pointAt/shrug/armsCrossed/handsOnHips/clap/hand) dulu menimpa pose klip PENUH begitu k > 0.01 -> lengan meloncat 200-900 px dalam 1 frame
+// di awal/akhir tiap jendela gestur. Sekarang rotasi tulang lengan di-slerp dari pose klip ke hasil IK dengan bobot halus gw(k) = ss(0, 0.8, k) (blend ~0,25-0,45 s mengikuti ramp pls), seperti handBlend.
+const gw3 = (k) => ss(0.0, 0.8, k), ARMB3 = (C) => ['L_', 'R_'].flatMap((P) => ['Upperarm', 'Forearm', 'Hand'].map((x) => C.bones[P + x]).filter(Boolean));
+function blended3(fn) { return function (C, ...a) { const w = gw3(globalThis.__gk ?? 1); if (w >= 0.999) return fn(C, ...a); const bs = ARMB3(C), q0 = bs.map((b) => b.quaternion.clone()); const r = fn(C, ...a);
+  if (w > 0.002) { for (let i = 0; i < bs.length; i++) { const qi = bs[i].quaternion.clone(); bs[i].quaternion.copy(q0[i]).slerp(qi, w); } } else for (let i = 0; i < bs.length; i++) bs[i].quaternion.copy(q0[i]); C.root.updateMatrixWorld(true); return r; }; }
+// POLE SEJAJAR (popscan): pole siku yang hampir sejajar dengan arah target membalik siku 100+ derajat per frame (Satria shrug 2.9/3.1/3.4 s, Mawar 98.7 s, Adit 30-32 s, dst).
+// Diperbaiki di sumber: jrig.ik mencampur pole ke arah 'siku ke belakang' (globalThis.__IK_F = depan badan) bila sudut < 30 derajat; arm() (acting helper) dan reachPalm mengisi __IK_F.
+arm = function (C, P, target, pf, pl, pu) { const { f, l } = basis(C), sh = wpos(C, P + 'Upperarm'); globalThis.__IK_F = f;
+  ik(B(C, P + 'Upperarm'), B(C, P + 'Forearm'), B(C, P + 'Hand'), target, sh.clone().addScaledVector(f, pf).addScaledVector(l, pl).add(V3(0, pu, 0))); globalThis.__IK_F = null; if (globalThis.IK_DBG) globalThis.IK_DBG.push([C.name, P, 0, 0, false, globalThis.IK_STK ? new Error().stack.split('\n').slice(2, 7).join('|') : '', B(C, P + 'Upperarm').quaternion.toArray(), 'arm']); };
+pointAt = blended3(pointAt); shrug = blended3(shrug); armsCrossed = blended3(armsCrossed); handsOnHips = blended3(handsOnHips); clap = blended3(clap);
+const exOf = (list, t) => { for (const [u, v] of list) if (t < u) return v; return list[list.length - 1][1]; };      // [[sampai, nilai], ...]
+const PF_CACHE = new Map();
+function p3Snap(cast) { return cast.map((C) => { const q = []; for (const k in C.bones) q.push(C.bones[k].quaternion.clone()); return { vis: !!C.root.visible, p: C.root.position.clone(), r: C.root.quaternion.clone(), q, hip: C.bones.Hip ? C.bones.Hip.position.clone() : null }; }); }
+// PENSTABIL LANGKAH LENGAN (popscan 6 Des): sisa diskontinuitas IK (lengan loncat > 50 derajat antar dua frame di zona dekat bahu, cabang solusi berpindah) tidak bisa dibuang tanpa blend.
+// Murni fungsi dari t (jendela t +- 6 frame dari pose mentah, tanpa state): bila satu lengan punya langkah > 50 derajat antara dua sampel berurutan, lengan di-crossfade (smoothstep) dari pose sebelum-langkah
+// ke pose sesudah-langkah selama +-5 frame (0,42 s) berpusat di langkah itu; pose sebelum/sesudah ditahan di sisi masing-masing. Lebih dari satu langkah -> rata-rata Gauss jendela penuh.
+const ARM_STEP_DEG = 32, ARM_BONES = ['Upperarm', 'Forearm', 'Hand'];
+function armDestep3(C, ci, nm, cur, wide) {
+  for (const P of ['L_', 'R_']) { const ids = ARM_BONES.map((b) => nm.indexOf(P + b)); if (ids.some((i) => i < 0)) continue;
+    const seq = []; let ok = true; for (let k = -6; k <= 6; k++) { if (k === 0) { seq.push(cur); continue; } const w = wide.find((x) => x.k === k); if (!w || !w.s || !w.s[ci].vis) { seq.push(null); } else seq.push(w.s[ci]); }
+    if (!cur.vis) continue; const at0 = 6; const get = (j) => { const x = seq[j]; return x ? ids.map((i) => x.q[i]) : null; };
+    const ang = (a, b) => { let m = 0; for (let i = 0; i < a.length; i++) m = Math.max(m, 2 * Math.acos(Math.min(1, Math.abs(a[i].dot(b[i]))))); return m * 180 / Math.PI; };
+    const steps = []; for (let j = 0; j < 12; j++) { const a = get(j), b = get(j + 1); if (a && b && ang(a, b) > ARM_STEP_DEG) steps.push(j); }
+    if (!steps.length) continue; const bs = ids.map((i) => C.bones[nm[i]]); let out;
+    if (steps.length === 1) { const j = steps[0] - at0, H = 5, u = (0 - (j + 0.5) + H) / (2 * H), w = Math.min(1, Math.max(0, u)), ws = w * w * (3 - 2 * w), A = get(at0 + Math.min(0, j)), B = get(at0 + Math.max(0, j + 1)); if (!A || !B) continue; out = A.map((q, i) => q.clone().slerp(B[i], ws)); }
+    else { out = ARM_BONES.map((_, bi) => { let x = 0, y = 0, z = 0, w = 0, ref = null; for (let j = 0; j < 13; j++) { const g = get(j); if (!g) continue; const q = g[bi], wt = Math.exp(-0.5 * Math.pow((j - at0) / 2.5, 2)); if (!ref) ref = q; const sg = q.dot(ref) < 0 ? -1 : 1; x += sg * q.x * wt; y += sg * q.y * wt; z += sg * q.z * wt; w += sg * q.w * wt; } return new THREE.Quaternion(x, y, z, w).normalize(); }); }
+    bs.forEach((b, i) => b.quaternion.copy(out[i])); }
+}
+globalThis.P3_FILTER = (t, evalAt, cast) => {
+  const W = (Q.get('pfw') || globalThis.P3_PF_W || '1,4,6,4,1').toString().split(',').map(Number), WC = W[2], samp = [], FR = 24, key = (x) => Math.round(x * FR * 1000);
+  const RW = 6, wide = [];       // jendela lebar untuk penstabil langkah lengan (lihat armDestep3)
+  for (let k = -RW; k <= RW; k++) { if (k === 0) continue; const tk = t + k / FR; if (tk < 0 || tk > (t <= 155.9384 ? 155.9384 : DURATION)) { wide.push({ k, s: null }); continue; } const ky = key(tk); let sn = PF_CACHE.get(ky); if (!sn) { evalAt(tk); sn = p3Snap(cast); PF_CACHE.set(ky, sn); if (PF_CACHE.size > 60) PF_CACHE.delete(PF_CACHE.keys().next().value); } wide.push({ k, s: sn }); }
+  for (let k = -2; k <= 2; k++) { if (k === 0) continue; const tk = t + k / FR; if (tk < 0 || tk > (t <= 155.9384 ? 155.9384 : DURATION)) continue; const ky = key(tk); let sn = PF_CACHE.get(ky); if (!sn) { evalAt(tk); sn = p3Snap(cast); PF_CACHE.set(ky, sn); if (PF_CACHE.size > 60) PF_CACHE.delete(PF_CACHE.keys().next().value); } samp.push({ w: W[k + 2], s: sn }); }
+  const res = evalAt(t), cur = p3Snap(cast), names = (C) => Object.keys(C.bones);
+  cast.forEach((C, ci) => { const c = cur[ci]; if (!c.vis) return; const use = samp.filter((x) => x.s[ci].vis && x.s[ci].p.distanceTo(c.p) < 0.5); if (!use.length) return;
+    const wsum = WC + use.reduce((a, x) => a + x.w, 0), P = c.p.clone().multiplyScalar(WC / wsum); for (const x of use) P.addScaledVector(x.s[ci].p, x.w / wsum);
+    const avgQ = (get) => { const all = [{ q: get(c), w: WC }, ...use.map((u) => ({ q: get(u.s[ci]), w: u.w }))], ad = (a, b) => 1 - Math.abs(a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w);
+      let m = all[0], best = 1e9; for (const x of all) { let sd = 0; for (const y of all) sd += ad(x.q, y.q); if (sd < best) { best = sd; m = x; } }          // medoid: buang sampel pencilan (> 70 deg dari medoid) = lonjakan/flip 1-2 frame (IK, twist, pole) tidak ikut dirata-rata
+      let x = 0, y = 0, z = 0, w = 0; for (const u of all) { if (ad(u.q, m.q) > 0.181) continue; const sg = (u.q.x * m.q.x + u.q.y * m.q.y + u.q.z * m.q.z + u.q.w * m.q.w) < 0 ? -1 : 1; x += sg * u.q.x * u.w; y += sg * u.q.y * u.w; z += sg * u.q.z * u.w; w += sg * u.q.w * u.w; }
+      return new THREE.Quaternion(x, y, z, w).normalize(); };
+    C.root.position.copy(P); C.root.quaternion.copy(avgQ((s) => s.r)); names(C).forEach((k, bi) => C.bones[k].quaternion.copy(avgQ((s) => s.q[bi])));
+    if (C.bones.Hip && c.hip) { const h = c.hip.clone().multiplyScalar(WC / wsum); for (const u of use) h.addScaledVector(u.s[ci].hip, u.w / wsum); C.bones.Hip.position.copy(h); }
+    armDestep3(C, ci, names(C), c, wide);
+    C.root.updateMatrixWorld(true); if (C.blob && C.blob.visible && C.bones.L_Foot) { const a = wpos(C, 'L_Foot'), b = wpos(C, 'R_Foot'); C.blob.position.x = (a.x + b.x) / 2; C.blob.position.z = (a.z + b.z) / 2 + 0.02; } });
+  return res; };
+// ---------------- 7. aktor per frame ----------------
+const REST3 = (C, P) => at(C, 'Hip', 0.15, S_P(P) * 0.28, 0.12);
+// handBlend: IK tangan lalu rotasi tulang lengan di-slerp dari pose klip (bobot w): tanpa ini lengan 'menjepret' dari pose klip ke solusi IK (siku berbalik > 100 derajat dalam 1 frame)
+const handBlend = (C, P, tgt, w, o = {}) => { if (w < 0.005) return; const bs = ['Upperarm', 'Forearm', 'Hand'].map((x) => C.bones[P + x]), q0 = bs.map((b) => b.quaternion.clone()); hand(C, P, tgt, o);
+  if (w < 0.999) { for (let i = 0; i < 3; i++) { const qi = bs[i].quaternion.clone(); bs[i].quaternion.copy(q0[i]).slerp(qi, w); } C.root.updateMatrixWorld(true); } };
+globalThis.handBlend = handBlend;
+const reachK = (C, P, tgt, k, n = V3(0, 1, 0)) => { if (k > 0.01) { handBlend(C, P, REST3(C, P).lerp(tgt, k), ss(0.02, 0.45, k), { n }); } };
+const chest3 = (C, f = 0.32, l = 0, u = 0.0) => at(C, 'Spine02', f, l, u);
+const pinchOf3 = (C, P) => (pinchPoint(C, P) || wpos(C, P + 'Palm')), upQ3 = (yaw) => new THREE.Quaternion().setFromAxisAngle(upV, yaw);
+const hop3 = (C, a, b, h, n = 1) => { const t = globalThis.__t3; if (t > a && t < b) { C.root.position.y += Math.abs(Math.sin((t - a) / (b - a) * PHI * n)) * h; C.root.updateMatrixWorld(true); } };
+function crouch3(C, d) { C.root.updateMatrixWorld(true); const Ps = ['L_', 'R_'], fp = Ps.map((P) => wpos(C, P + 'Foot')), fq = Ps.map((P) => B(C, P + 'Foot').getWorldQuaternion(new THREE.Quaternion()));
+  C.root.position.y -= d; C.root.updateMatrixWorld(true); legsPlant(C, fp);
+  Ps.forEach((P, i) => { const fb = B(C, P + 'Foot'); fb.parent.updateMatrixWorld(true); const pq = fb.parent.getWorldQuaternion(new THREE.Quaternion()); fb.quaternion.copy(pq.invert().multiply(fq[i])); }); C.root.updateMatrixWorld(true); }      // telapak tetap rata
+// ---- p1_common: dialog, orientasi, tangan ----
+const FACEOFF = new Map([[sat, 0.10], [ucup, 0.03], [rey, 0.08], [adit, 0.10], [budi, 0.03], [mawar, 0.06], [wati, 0.10]]);
+// ---- who talks to whom (data: audio4/partN_spk.json): the addressee of a line = previous speaker (<=1.2 s) else next speaker; everybody else listens to the speaker ----
+function dlgSpan(j) { const s = SPK[j]; if (!s || s[2] === 'NARASI') return null; const p = SPK[j - 1], n = SPK[j + 1]; let lis = null;
+  if (p && p[2] !== 'NARASI' && p[2] !== s[2] && s[0] - p[1] < 1.2) lis = p[2]; else if (n && n[2] !== 'NARASI' && n[2] !== s[2] && n[0] - s[1] < 1.2) lis = n[2];
+  return { spk: s[2], lis }; }
+function cinYaw(name, j, posOf, base, bias) { const d = dlgSpan(j); if (!d) return base; let tgt = null;
+  if (d.spk === name) tgt = d.lis; else if (d.lis === name) tgt = d.spk; else tgt = d.spk;                   // speaker -> addressee, addressee -> speaker, bystanders -> speaker
+  if (!tgt || tgt === name) return base; const a = posOf(name), b = posOf(tgt); if (!a || !b) return base; return lerpYaw(yawFrom(a, b), base, name === 'BUDI' || name === 'UCUP' ? Math.max(bias, 0.8) : bias); }       // hair hides Budi's / Ucup's face from the side: they stay mostly frontal
+// body yaw of `name` at time t: faces the other person of the current line (body + head), blended back toward `base` (the camera side) by `bias`; changes smoothly around each line start
+function orientAt(name, t, posOf, base, bias = 0.2) { let j = 0; while (j + 1 < SPK.length && SPK[j + 1][0] - 0.25 <= t) j++;
+  const k = ss(SPK[j][0] - 0.25, SPK[j][0] + 0.3, t), y1 = cinYaw(name, j, posOf, base, bias), y0 = j > 0 ? cinYaw(name, j - 1, posOf, base, bias) : base; return lerpYaw(y0, y1, k); }
+globalThis.UPRIGHT_LOOK = true; const upright = (C) => leanSpine(C, V3(1, 0, 0), 0); globalThis.upright = upright;      // upright(C): Spine01->Spine02 exactly vertical (removes the clip's own 5-9 deg slouch); call right after play(), before the hands      // Irav 3 Des butir 20: gaze = head yaw only (gjinteract lookAtPoint), body turns by yaw, never by lean/tilt
+// torso YAW toward a world point while the legs keep walking (upright: only rotation about the vertical axis). Difference < ~40 deg: head only (no twist); > ~55 deg: the whole upper body turns to full (smooth ramp). Call BEFORE lookAtPoint (the head sits on the twisted chest).
+function twistTo(C, p, k = 1, max = 0.7) { const { f } = basis(C), d = p.clone().sub(wpos(C, 'Hip')).setY(0).normalize(); let a = Math.atan2(d.x, d.z) - Math.atan2(f.x, f.z); a = Math.atan2(Math.sin(a), Math.cos(a)); a = Math.max(-1.3, Math.min(1.3, a)) * ss(0.7, 0.95, Math.abs(a)) * k;
+  rotWorld(B(C, 'Spine01'), upV, a * 0.5); rotWorld(B(C, 'Spine02'), upV, a * 0.5); }
+
+// during a line the speaker and the addressee twist their torso toward each other (walking scenes: the legs keep going); `who` = map NAME -> character
+function dlgNow(t) { let j = 0; while (j + 1 < SPK.length && SPK[j + 1][0] - 0.05 <= t) j++; return dlgSpan(j); }
+function twistPairs(t, who, k = 1) { let j = 0; while (j + 1 < SPK.length && SPK[j + 1][0] - 0.2 <= t) j++; const d = dlgSpan(j), s = SPK[j]; if (!d || !d.lis) return; const w = k * ss(s[0] - 0.2, s[0] + 0.4, t) * (1 - ss(s[1] - 0.2, s[1] + 0.1, t)), A = who[d.spk], Bc = who[d.lis]; if (!A || !Bc || w < 0.01) return;
+  A.root.updateMatrixWorld(true); twistTo(A, headOf(Bc), w); twistTo(Bc, headOf(A), w * 0.8); }
+
+// ================= P1 common: the living room (S1-S3, 0-38.9 s) is ONE continuous choreography, living(t) poses Satria + Ucup + bottle + map for any t =================
+// Irav (2 Des): no gudang. Satria is already at home, puzzled, lifts the bottle with the map and looks at it, then opens it. Ucup is in the frame from the first second (on a stool, bored),
+// walks over while the map is on the table, and is at Satria's side at 14.1 ("Kak, itu apa, Kak?").
+// Coordinates: living room local (x -3.5..3.5, z -2.5..2.5, camera side +z). Satria stands BEHIND the table (z = -0.62) facing +z (the lens); +x = his left = the right of the frame.
+const hand = (C, P, target, o = {}) => reachPalm(C, P, target, { stretch: true, ...o }); globalThis.hand = hand;
+const handMap = (C, P, target, o = {}) => { const e = hand(C, P, target, o); setHand(C, P, 'pinch', 1); return e; };      // tangan menjepit tepi peta/kertas: ibu jari + telunjuk, jari lain menekuk (3 Des) globalThis.gripCurl = gripCurl;// ================= EP1 sets (sementara: kamar + laptop + HP) =================
+const TKM = await import('./gjterkenal.js'); globalThis.TKAPI = TKM;
+const KP = V3(300, 0, 0);      // kamar Satria (bingkai lokal: lantai y=0, x -2.2..2.2, z -1.9..1.9; sisi kamera +z)
+const KM = TKM.buildKamar({ night: true, lampOn: false, closed: false }); KM.group.position.copy(KP); scene.add(KM.group); KM.setCutaway(true);
+const LAP = TKM.buildLaptop({ open: 1.85 }); LAP.group.position.copy(KM.anchors.laptop); KM.group.add(LAP.group); LAP.showCharger(true);
+const PH = TKM.buildPhone({}); await PH.ready(); scene.add(PH.group);
+const KW = (x = 0, y = 0, z = 0) => V3(300 + x, y, z);
+globalThis.TKUPDATE = (t) => { KM.update(t); };
+Object.assign(globalThis, { KM, LAP, PH });
+
+// ================= POSE REBAHAN MIRING (koreksi Irav 6 Des: bukan telentang; miring, kepala di bantal, satu tangan memegang HP di depan wajah) =================
+// Karakter berbaring di sisi kirinya: kepala ke dinding belakang (-z), wajah ke +x (sisi kasur / kamera), lutut menekuk (campuran klip 'sit'), batang tubuh melengkung (curl),
+// tangan kanan (sisi atas) memegang HP lewat IK + tangan bulat, tangan kiri menumpu di bawah bantal. Semua fungsi murni dari t.
+const mkBasis = (x, y, z) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
+const SIDEQ = mkBasis(V3(0, -1, 0), V3(0, 0, -1), V3(1, 0, 0));      // lokal x(kiri) -> bawah, y(atas) -> -z (kepala), z(depan) -> +x
+const LIE = { head: KW(-1.36, 0.745, -1.43), curl: 0.55, knees: 0.5, phoneOff: V3(0.32, -0.1, 0.06) };
+function lieSide(C, t, o = {}) {
+  const L = { ...LIE, ...o }; resetPose(C); C.root.visible = true; C.blob.visible = false;
+  clipPose(C, MOTIONS, 'idle', t * 0.5, {}); clipPose(C, MOTIONS, 'sit', 99, { weight: L.knees, loop: false });
+  C.root.quaternion.copy(SIDEQ); C.root.position.set(0, 0, 0); C.root.updateMatrixWorld(true);
+  const br = Math.sin(t * 1.6) * 0.012;                                  // napas halus (<= 0,3 Hz): dada naik-turun
+  rotWorld(B(C, 'Spine01'), V3(0, 1, 0), L.curl * 0.5); rotWorld(B(C, 'Spine02'), V3(0, 1, 0), L.curl * 0.5 + br); C.root.updateMatrixWorld(true);
+  const h = wpos(C, 'Head'); C.root.position.add(L.head.clone().sub(h)); C.root.updateMatrixWorld(true);
+  return L;
+}
+// kepala diputar pada SUMBU ATAS KEPALA (sumbu Y lokal tulang Head, di dunia = sumbu atas tubuh yang berbaring) sampai wajah (+Z lokal Head) menghadap titik target
+const HEADAX = new Map(); function headAxes(C) { if (HEADAX.has(C)) return HEADAX.get(C); const p = C.root.position.clone(), r = C.root.rotation.clone(); resetPose(C); C.root.position.set(0, 0, 0); C.root.rotation.set(0, 0, 0); C.root.updateMatrixWorld(true); const q0 = C.bones.Head.getWorldQuaternion(new THREE.Quaternion()).invert();
+  const ax = { f: V3(0, 0, 1).applyQuaternion(q0), u: V3(0, 1, 0).applyQuaternion(q0) }; C.root.position.copy(p); C.root.rotation.copy(r); C.root.updateMatrixWorld(true); HEADAX.set(C, ax); return ax; }
+headAxes(sat);
+function faceToward(C, target, w = 1) { C.root.updateMatrixWorld(true); const hb = C.bones.Head, ax = headAxes(C), q = hb.getWorldQuaternion(new THREE.Quaternion()), A = ax.u.clone().applyQuaternion(q).normalize(), cur = ax.f.clone().applyQuaternion(q), hp = wpos(C, 'Head'), tg = target.clone().sub(hp).normalize();
+  const pc = cur.clone().addScaledVector(A, -cur.dot(A)).normalize(), pt = tg.clone().addScaledVector(A, -tg.dot(A)).normalize(), ang = Math.atan2(A.dot(V3().crossVectors(pc, pt)), pc.dot(pt)); rotWorld(hb, A, ang * w); C.root.updateMatrixWorld(true); }
+globalThis.faceToward = faceToward;
+function lieHold(C, t, L, { phone = true, thumbOn = true, rest = false } = {}) {
+  if (Q.get('ft') === '1') faceToward(C, wpos(C, 'Head').add(L.phoneOff), 1);      // wajah menghadap HP/kamera (bukan ke langit-langit)
+  const face = wpos(C, 'Head').add(V3(0, 0, -0.10)), phoneP = face.clone().add(L.phoneOff), n = face.clone().sub(phoneP).normalize();
+  // tangan kiri (di bawah): menumpu di bawah bantal, di depan dada
+  const lk2 = t < 2.6 ? 1 - E3(1.9, 2.6, t) : 0, lt = wpos(C, 'Head').add(V3(0.1, -0.13, 0.12).lerp(V3(-0.12, -0.38, -0.08), lk2)); hand(C, 'L_', lt, { n: V3(0, 1, 0) });      // hook: tangan kiri di bawah bantal (di luar frame), bukan kepalan di bawah dagu
+  const rk = rest === 'hook' ? (t < 1.9 ? 1 - E3(1.1, 1.9, t) : 0) : rest ? 1 : 0, restT = wpos(C, 'Head').add(V3(0.0, -0.28, 0.3)), phT = phoneP.clone().addScaledVector(n, -0.03), palmT = restT.clone().lerp(phT, 1 - rk);      // rk: 1 = tangan istirahat (HP belum ada), 0 = memegang HP; 'hook' = HP terangkat halus 1.1-1.9 s
+  hand(C, 'R_', palmT, { n: V3(0, 1, 0).lerp(n, 1 - rk).normalize() });
+  if (rk < 0.5) try { setHand(C, 'R_', 'genggam-botol', 1, { r: 0.05 }); } catch (e) {}
+  C.root.updateMatrixWorld(true);
+  PH.group.visible = phone; globalThis.__rk = rk; if (phone) { PH.group.scale.setScalar(2.2); const pp = wpos(C, 'R_Palm').addScaledVector(n, 0.06), up = V3(0, 0, -1).addScaledVector(n, 0.0), zx = n.clone(), yx = up.clone().sub(zx.clone().multiplyScalar(up.dot(zx))).normalize(), xx = V3().crossVectors(yx, zx);
+    PH.group.position.copy(pp); PH.group.quaternion.copy(mkBasis(xx, yx, zx)); PH.group.updateMatrixWorld(true); PH.update(t); const bk = 0.45 + 1.1 * PH.light.intensity; PH.light.intensity = 0; phoneBeams(pp.clone().addScaledVector(n, 0.03), n, face, t, bk); KM.setPhoneLight(t < 2.0 ? face.clone().add(V3(0.4, -0.12, 0.06)) : pp.clone().addScaledVector(n, 0.12), t < 2.0 ? 1.4 + 1.2 * E3(1.3, 2.0, t) : PHS_ON ? 2.8 : 9.0);
+    if (PHS_ON) { PHS.visible = true; PHS.position.copy(t < 2.0 ? face.clone().add(V3(0.46, 0.0, 0.02)) : pp.clone().addScaledVector(n, 0.05)); PHP.visible = true; PHP.position.copy(PHS.position); PHP.intensity = 0.5; PHS.target.position.copy(face).add(V3(0, 0.0, 0.04)); PHS.target.updateMatrixWorld(); PHS.intensity = t < 2.0 ? 1.2 + 0.5 * E3(1.3, 2.0, t) : 1.7; } }
+  return { face, phoneP, n };
+}
+Object.assign(globalThis, { lieSide, lieHold, LIE, SIDEQ });
+// cahaya kamar: state (fungsi t dari scene) + peredam malam (k) untuk bulan/hemi jendela; phone = kekuatan sorot HP
+function kamarLight({ lamp = 0, phone = 0, k = 0.3, morning = 0, nightLamp = 0, deskLamp = 0, monitor = 0 } = {}) {
+  KM.setState({ lamp, phone, morning, nightLamp, deskLamp, monitor }); const dim = 1 - (1 - k) * (1 - Math.max(lamp, morning)); KM.lights.moon.intensity *= dim; KM.lights.hemi.intensity *= dim; }
+globalThis.kamarLight = kamarLight;
+
+// ================= BERKAS SINAR HP (volumetrik palsu, ala Kacaurus): 8 kerucut tipis aditif dari layar ke wajah/pipi/bantal + debu =================
+// Gradien alpha memudar menjauhi layar; tebal/terang bervariasi; kedip halus = fungsi t x kecerahan layar (tanpa acak per frame). ?beam=0 mematikan. Arah ke pipi/dahi/dagu/bantal (tidak menutup mata).
+const BEAM_ON = Q.get('beam') === '1';      // kerucut 3D dimatikan (default); berkas sekarang = overlay 2D (raysOverlay di s01.js)
+const BEAMG = new THREE.Group(); BEAMG.visible = false; scene.add(BEAMG);
+const BEAM_TEX = (() => { const c = document.createElement('canvas'); c.width = 4; c.height = 128; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.35, '#8a96a8'); gr.addColorStop(1, '#000000'); g.fillStyle = gr; g.fillRect(0, 0, 4, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const BEAM_TH = [0.05, 0.02, 0.032, 0.016, 0.048, 0.02, 0.03, 0.016], BEAM_OP = [1.0, 0.8, 1.0, 0.6, 1.0, 0.7, 0.8, 0.55], BEAM_L = [0.7, 0.7, 0.85, 0.8, 0.95, 0.75, 0.9, 0.6];
+const BEAMS = BEAM_TH.map((r, i) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.003, r, BEAM_L[i], 12, 1, true), new THREE.MeshBasicMaterial({ color: '#cfe0ff', map: BEAM_TEX, transparent: true, opacity: BEAM_OP[i], blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false })); m.frustumCulled = false; m.renderOrder = 6; BEAMG.add(m); return m; });
+const DUST_N = 40, DUST_G = new THREE.BufferGeometry(); DUST_G.setAttribute('position', new THREE.BufferAttribute(new Float32Array(DUST_N * 3), 3));
+const DUST_TEX = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'), gr = g.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })();
+const DUST = new THREE.Points(DUST_G, new THREE.PointsMaterial({ color: '#dfeaff', size: 0.012, map: DUST_TEX, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true, fog: false, toneMapped: false })); DUST.frustumCulled = false; BEAMG.add(DUST);
+RESETS.push(() => { BEAMG.visible = false; });
+const hsh1 = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+function phoneBeams(pp, n, face, t, k = 1) {
+  if (!BEAM_ON) return; BEAMG.visible = true; const side = V3().crossVectors(V3(0, 1, 0), n).normalize(), up = V3().crossVectors(n, side).normalize();
+  const DS = [[0, -0.15], [0.7, 0.15], [-0.7, 0.2], [0.3, -0.7], [-0.4, -0.7], [1.5, -0.3], [-1.5, -0.2], [0.1, 0.9]], dirs = [];
+  BEAMS.forEach((m, i) => { const d = n.clone().addScaledVector(side, DS[i][0]).addScaledVector(up, DS[i][1]).normalize(); dirs.push(d);
+    m.position.copy(pp).addScaledVector(d, BEAM_L[i] / 2); m.quaternion.setFromUnitVectors(V3(0, 1, 0), d.clone().negate());
+    const fl = 0.8 + 0.2 * Math.sin(t * 2.3 + i * 1.7) * Math.cos(t * 1.1 + i); m.material.opacity = BEAM_OP[i] * Math.min(1.4, k) * fl; });
+  const a = DUST_G.attributes.position;
+  for (let i = 0; i < DUST_N; i++) { const b = i % 8, d = dirs[b], s = (0.1 + 0.9 * ((hsh1(i) + t * 0.05 * (0.5 + hsh1(i + 9))) % 1)) * BEAM_L[b], lat = (hsh1(i + 3) - 0.5) * BEAM_TH[b] * 1.6 * (s / BEAM_L[b]), dr = Math.sin(t * 0.9 + i) * 0.006;
+    a.setXYZ(i, pp.x + d.x * s + side.x * lat + up.x * dr, pp.y + d.y * s + side.y * lat + up.y * dr + dr, pp.z + d.z * s + side.z * lat + up.z * dr); }
+  a.needsUpdate = true; DUST.material.opacity = 0.7 * Math.min(1.2, k); }
+Object.assign(globalThis, { phoneBeams });
+
+// ---- pengukuran langsung bidang wajah: mesh wajah (PlaneGeometry di bawah tulang Head, tekstur = C.face.t); normal = +Z lokal mesh, keluar dari kepala ----
+const FACEMESH = new Map();
+function faceFrame(C) { if (!FACEMESH.has(C)) { let m = null; C.bones.Head.traverse((o) => { if (o.isMesh && o.material && o.material.map && C.face && o.material.map === C.face.t) m = o; }); FACEMESH.set(C, m); }
+  const m = FACEMESH.get(C); m.updateWorldMatrix(true, false); const q = m.getWorldQuaternion(new THREE.Quaternion()); return { c: m.getWorldPosition(V3()), n: V3(0, 0, 1).applyQuaternion(q), r: V3(1, 0, 0).applyQuaternion(q), u: V3(0, 1, 0).applyQuaternion(q) }; }
+const HOOKD = V3(0.85, 0.3, 0.4).normalize();      // arah dari wajah ke kamera hook (sisi dagu/kaki, di atas): HP di +x tampak di tepi frame
+// memutar kepala dengan quaternion tujuan: normal wajah -> arah ke kamera hook (blend w)
+function hookTurn(C, w) { const ff = faceFrame(C), Q = new THREE.Quaternion().setFromUnitVectors(ff.n, HOOKD), Qw = new THREE.Quaternion().slerp(Q, w), hb = C.bones.Head, qw = hb.getWorldQuaternion(new THREE.Quaternion()), pq = hb.parent.getWorldQuaternion(new THREE.Quaternion());
+  hb.quaternion.copy(pq.invert().multiply(Qw.multiply(qw))); C.root.updateMatrixWorld(true); }
+Object.assign(globalThis, { faceFrame, hookTurn, HOOKD });
+
+// ================= LOKASI LAIN =================
+const mkL = (geo, mat, par, p = [0, 0, 0], r = null) => { const m = new THREE.Mesh(geo, mat); m.position.set(...p); if (r) m.rotation.set(...r); m.castShadow = m.receiveShadow = true; par.add(m); return m; };
+const stdM = (c, r = 0.8) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
+function diorama(cx, cz, groundCol, { sky = true } = {}) {
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(160, 120), new THREE.MeshStandardMaterial({ color: groundCol, roughness: 1 })); g.rotation.x = -Math.PI / 2; g.position.set(cx, -0.0, cz); g.receiveShadow = true; scene.add(g);
+  if (sky && globalThis.SKYMESH) { const sk = new THREE.Mesh(globalThis.SKYMESH.geometry, globalThis.SKYMESH.material); sk.position.set(cx, 0, cz); sk.renderOrder = -10; scene.add(sk); } return g; }
+const _G = (list) => list; globalThis.GROUND_FLOOR = (x, z) => 0;
+// ---- portal laptop -> teras ----
+const TKP = await import('./gjtk_portal.js');
+const RIG = TKP.makePortalRig(renderer, { W, H }); LAP.setTerasTexture(RIG.texture, { toneMapped: true });
+const PORTAL = { roomCam: { pos: KW(0.62, 1.42, -0.12).toArray(), tgt: KW(1.25, 0.98, -1.4).toArray(), fov: 46 }, terasCam: { pos: [-9.2, 1.75, -23.3], tgt: [-9.2, 0.95, -14.65], fov: 62 }, zPost: 0.4 };
+PORTAL.cfg = { laptop: LAP, roomCam: PORTAL.roomCam, terasCam: PORTAL.terasCam, zPost: PORTAL.zPost };
+// ---- teras: tokoh berdiri di teras kuning (rumah hero; pagar disembunyikan di _tk_a) ----
+{ const EP = await import('./gjep4props.js'); await EP.ensureEp4Fonts(); const D = EP.dressTeras(HERO.satria, { w: 9.8, d: 8 }); globalThis.TDRESS = D.group; }
+const TSP = { sat: [-9.2, -14.45], ucup: [-10.0, -14.95], rey: [-10.95, -14.5], adit: [-8.4, -14.95], budi: [-7.55, -14.5], mawar: [-6.55, -14.95] };
+const TPOS = (n) => V3(TSP[n][0], 0, TSP[n][1]);
+// ---- kebun pisang (puisi) di (-300,0,0) ----
+const PSG = V3(-300, 0, 0); diorama(-300, 0, '#8fae62');
+const BANANAS = []; for (const [x, z, s, r] of [[-2.2, -3.0, 0.62, 0.3], [0.0, -3.7, 0.7, 1.4], [2.3, -3.1, 0.6, 2.2], [-4.2, -4.6, 0.7, 0.8], [4.0, -4.7, 0.66, 3.0], [-1.2, -6.5, 0.7, 2.0], [1.6, -6.8, 0.66, 4.0]]) { const B = TKM.buildBananaTree({}); B.group.position.set(-300 + x, 0, z); B.group.rotation.y = r; B.group.scale.setScalar(s); scene.add(B.group); BANANAS.push(B); }
+{ const jobs = []; for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2 + 0.4, r = 22 + (i * 7) % 9; jobs.push(tripoProp(scene, i % 3 ? 'pohon_gede' : 'pohon_kelapa', [-300 + Math.cos(a) * r, 0, Math.sin(a) * r], a * 2, i % 3 ? 6 : 8)); } await Promise.all(jobs); }
+const STOOLS = [0, 1].map((i) => { const s = new THREE.Group(); const c = ['#d96f5a', '#5f93b8'][i]; mkL(new THREE.CylinderGeometry(0.2, 0.2, 0.04, 20), stdM(c, 0.5), s, [0, 0.43, 0]); for (let k = 0; k < 4; k++) mkL(new THREE.CylinderGeometry(0.02, 0.016, 0.42, 6), stdM(c, 0.5), s, [Math.cos(k * 1.57 + 0.78) * 0.13, 0.21, Math.sin(k * 1.57 + 0.78) * 0.13]); scene.add(s); s.visible = false; return s; });
+// kamera perekam di tripod: ponsel gelap + LED REC (fisik), dipakai puisi / mi / halaman malam
+function buildRecCam() { const g = new THREE.Group(), m = stdM('#2d3036', 0.6); for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.5; mkL(new THREE.CylinderGeometry(0.012, 0.016, 0.95, 6), m, g, [Math.cos(a) * 0.12, 0.47, Math.sin(a) * 0.12], null).quaternion.setFromUnitVectors(V3(0, 1, 0), V3(-Math.cos(a) * 0.2, 0.95, -Math.sin(a) * 0.2).normalize()); }
+  mkL(new THREE.CylinderGeometry(0.035, 0.035, 0.05, 10), m, g, [0, 0.96, 0]); const ph = new THREE.Group(); ph.position.set(0, 1.12, 0); g.add(ph); mkL(new RoundedBoxGeometry(0.17, 0.34, 0.03, 2, 0.02), stdM('#15161c', 0.3), ph);
+  const scr = mkL(new THREE.PlaneGeometry(0.15, 0.32), new THREE.MeshBasicMaterial({ color: '#0a0b10', toneMapped: false }), ph, [0, 0, -0.0165]); scr.rotation.y = Math.PI;
+  const led = mkL(new THREE.SphereGeometry(0.03, 10, 8), new THREE.MeshBasicMaterial({ color: '#ff2a22', toneMapped: false }), ph, [0.05, 0.14, -0.022]); const lens = mkL(new THREE.CylinderGeometry(0.03, 0.03, 0.02, 14), stdM('#101018', 0.2), ph, [0, 0.1, 0.02], [Math.PI / 2, 0, 0]); lens.visible = true;
+  const ll = new THREE.PointLight('#ff3a2a', 0, 1.2, 2); ll.position.set(0.05, 0.14, -0.06); ph.add(ll); g.userData = { led, ll, ph }; g.visible = false; scene.add(g); return g; }
+const { RoundedBoxGeometry } = await import('three/addons/geometries/RoundedBoxGeometry.js');
+const RECS = [buildRecCam(), buildRecCam()]; RECS.forEach((r) => PROPS.push(r));
+// ---- dapur (mi) di (300,0,-90) ----
+const { buildKitchen } = await import('./gjrooms.js');
+const KTP = V3(300, 0, -90), KTW = (x = 0, y = 0, z = 0) => V3(300 + x, y, -90 + z);
+const KIT = buildKitchen(); KIT.group.position.copy(KTP); scene.add(KIT.group);
+const KOM = TKM.buildKompor({}); KOM.group.position.copy(KTW(0.35, 0, 0.05)); scene.add(KOM.group);
+const FIRE = new THREE.PointLight('#ff8a2a', 0, 7, 1.6); FIRE.castShadow = true; FIRE.shadow.mapSize.set(1024, 1024); FIRE.shadow.bias = -0.0008; FIRE.shadow.radius = 4; scene.add(FIRE);
+const FIRE2 = new THREE.PointLight('#ffb15a', 0, 4, 2); scene.add(FIRE2);       // pengisi hangat kecil dari sisi (rim oranye di pipi/rambut)
+const flick = (t) => 1 + 0.07 * Math.sin(t * 25.8) + 0.05 * Math.sin(t * 39.7 + 1.3) + 0.04 * Math.sin(t * 13.9 + 2.1);      // 4,1 / 6,3 / 2,2 Hz: jumlah sinus tak periodik (deterministik)
+function fireAt(t, k) { const p = KOM.group.localToWorld(V3(-0.1, 0.99, 0.0)); FIRE.position.copy(p); FIRE.position.y += 0.1 * k; FIRE.intensity = k > 0.02 ? (3.5 + 12.0 * k) * flick(t) : 0; FIRE2.position.copy(p).add(V3(0.5, 0.05, 0.45)); FIRE2.intensity = k * 4.5 * flick(t + 0.37); }
+// ---- teori kerupuk: ruang gelap di (300,0,90), papan investigasi + sorot ----
+const TRP = V3(300, 0, 90), TRW = (x = 0, y = 0, z = 0) => V3(300 + x, y, 90 + z);
+const TRG = new THREE.Group(); TRG.position.copy(TRP); scene.add(TRG);
+{ const wall = stdM('#2a2f4a', 0.95); mkL(new THREE.BoxGeometry(8, 3.2, 0.1), wall, TRG, [0, 1.6, -2.2]); mkL(new THREE.BoxGeometry(0.1, 3.2, 6), wall, TRG, [-4, 1.6, 0.8]); mkL(new THREE.BoxGeometry(0.1, 3.2, 6), wall, TRG, [4, 1.6, 0.8]); mkL(new THREE.BoxGeometry(8, 0.08, 6), stdM('#4a3b34', 0.9), TRG, [0, -0.04, 0.8]); mkL(new THREE.BoxGeometry(8, 0.1, 6), stdM('#20233a', 1), TRG, [0, 3.2, 0.8]); }
+const BOARD = TKM.buildTheoryBoard({}); BOARD.group.position.set(0, 0, -1.9); TRG.add(BOARD.group);
+const KRP = [TKM.buildKerupuk({ r: 0.11 }), TKM.buildKerupuk({ r: 0.1, seed: 5 })]; KRP.forEach((k) => { k.visible = false; scene.add(k); PROPS.push(k); });
+const TSPOT = new THREE.SpotLight('#ffe2b0', 0, 12, 0.55, 0.6, 1.2); TSPOT.position.copy(TRW(1.5, 3.0, 2.2)); TSPOT.target.position.copy(TRW(0, 1.1, -1.0)); scene.add(TSPOT, TSPOT.target); TSPOT.castShadow = true; TSPOT.shadow.mapSize.set(1024, 1024);
+const TSPOT2 = new THREE.SpotLight('#ffd9a0', 0, 10, 0.5, 0.7, 1.2); TSPOT2.position.copy(TRW(-1.2, 3.0, 2.0)); TSPOT2.target.position.copy(TRW(-0.6, 1.0, 0.2)); scene.add(TSPOT2, TSPOT2.target);
+// ---- halaman malam: ember + kabel di depan teras ----
+const EMB = TKM.buildEmberKabel({}); EMB.group.position.set(-8.2, 0, -17.2); scene.add(EMB.group); PROPS.push(EMB.group);
+const YARDL = new THREE.PointLight('#ffcf90', 0, 9, 1.6); YARDL.position.set(-9.0, 2.6, -15.2); scene.add(YARDL);      // lampu teras (hangat) di malam hari
+const YARDB = new THREE.SpotLight('#9fb4ff', 0, 14, 0.7, 0.8, 1.2); YARDB.position.set(-12.5, 6, -22); YARDB.target.position.set(-8.4, 0, -16.9); scene.add(YARDB, YARDB.target);
+const PHS_ON = Q.get('phs') !== '0';
+const PHS = new THREE.SpotLight('#d6e6ff', 0, 4.0, 1.15, 1.0, 1.7); PHS.castShadow = true; PHS.shadow.mapSize.set(1024, 1024); PHS.shadow.bias = -0.0006; PHS.shadow.radius = 5; scene.add(PHS, PHS.target);       // sorot layar HP ke wajah: terang dekat sumber, meredup menjauh, bayangan hidung/alis/dagu
+const PHP = new THREE.PointLight('#bcd4ff', 0, 5.0, 1.2); scene.add(PHP);      // fill dingin lebar dari layar: dinding/headboard/rak/bantal di belakang kepala ikut tersiram (lebih redup dari wajah)
+const LVL = [FIRE, FIRE2, YARDL, YARDB, TSPOT, TSPOT2, PHS, PHP]; globalThis.TKLIGHTS = LVL;
+const hideSets = () => { for (const s of STOOLS) s.visible = false; };
+Object.assign(globalThis, { TKP, RIG, PORTAL, TSP, TPOS, KOM, FIRE, EMB, BOARD, RECS, STOOLS, KIT });
+const _tku = globalThis.TKUPDATE; globalThis.TKUPDATE = (t) => { _tku(t); };
+
+// ================= lampu per-lokasi: dimatikan tiap frame (RESETS), dinyalakan oleh scene =================
+const KML = []; KM.group.traverse((o) => { if (o.isLight) KML.push(o); }); const KITL = []; KIT.group.traverse((o) => { if (o.isLight) KITL.push([o, o.intensity]); });
+RESETS.push(() => { for (const l of KML) l.visible = false; for (const [l] of KITL) l.visible = false; for (const l of LVL) l.visible = false; PH.group.visible = false; LAP.group.visible = true; });
+const kamarOn = () => { for (const l of KML) l.visible = true; };
+const _kl = globalThis.kamarLight; globalThis.kamarLight = (o) => { kamarOn(); _kl(o); };
+const kitchenLight = (k) => { for (const [l, i0] of KITL) { l.visible = true; l.intensity = i0 * k; } };
+// ================= AKTING umum =================
+const CK = { sat, ucup, rey, adit, budi, mawar, wati, tuan, koh, pakrt, wowo }, CNM = { SATRIA: sat, UCUP: ucup, REYHAN: rey, ADIT: adit, BUDI: budi, MAWAR: mawar, 'BU WATI': wati, 'TUAN BUAS': tuan, 'KOH WILIM': koh }, IDLEC = { pakrt: 'standing_relax', wowo: 'idle', tuan: 'standing_relax', koh: 'idle', sat: 'standing_relax', ucup: 'idle', rey: 'standing_relax', adit: 'idle', budi: 'fold_arms', mawar: 'idle', wati: 'idle' };
+globalThis.POSMAP = () => null;
+// berdiri hidup: klip idle per watak, tegak, kepala menoleh ke lawan bicara (orientAt: badan menghadap lawan bicara pada kalimatnya), wajah/mulut hanya milik sendiri
+function standAt(key, P, yawBase, t, o = {}) { const C = CK[key], nm = Object.keys(CNM).find((k) => CNM[k] === C);
+  const yaw = o.fixYaw !== undefined ? o.fixYaw : orientAt(nm, t, (n) => globalThis.POSMAP(n), yawBase, o.bias ?? 0.5);
+  place(C, P, yaw); play(C, o.clip || IDLEC[key], t * 0.8 + CAST.indexOf(C) * 1.3, o.cw ? { weight: o.cw } : {}); upright(C);
+  if (o.look) lookAtPoint(C, o.look, o.lw ?? 0.6);
+  face(C, t, { expr: o.expr, mouth: o.mouth, brows: o.brows, seed: CAST.indexOf(C) * 0.7 }); return C; }
+// pose per-tulang: blending dua pose penuh (rebahan -> duduk -> berdiri)
+const snapC = (C) => p3Snap([C])[0];
+function applySnap(C, a, b, u) { const nm = Object.keys(C.bones); C.root.position.copy(a.p).lerp(b.p, u); C.root.quaternion.copy(a.r).slerp(b.r, u); nm.forEach((k, i) => C.bones[k].quaternion.copy(a.q[i]).slerp(b.q[i], u)); if (C.bones.Hip && a.hip) C.bones.Hip.position.copy(a.hip).lerp(b.hip, u); C.root.updateMatrixWorld(true); }
+const E3 = (a, b, t) => { const k = cl((t - a) / (b - a)); return k * k * (3 - 2 * k); };
+const zk = (t0, t1, pos, tg, f0, f1 = f0) => (Math.abs(f0 - f1) < 0.01 && pos.distanceTo(pos) === 0 ? [K(t0, pos, tg, f0, 'hold'), K(t1, pos, tg, f0, 'hold')] : [K(t0, pos, tg, f0, 'flow'), K(t1, pos, tg, f1, 'flow')]);
+const POSEAT = (t) => { const S = sceneAt(t); S.perform(t, null); scene.updateMatrixWorld(true); };
+const fcp = (C) => { try { return faceFrame(C).c.clone(); } catch (e) { return wpos(C, 'Head').add(V3(0, FACEOFF.get(C) ?? 0.08, 0)); } };
+// close-up pada wajah C: kamera di depan wajah (arah hadap badan + ang), tinggi bingkai hf -> hf1 (zoom pelan = fov), lensa diam. Dihitung sekali di frame pertama segmen.
+const HFK = 1.7;      // revisi Irav 8 Des: 'kurang atas dan kebesaran' -> bingkai CU 1,7x lebih lebar, wajah lebih ke bawah (ruang untuk topi/rambut)
+function CU(C, t0, t1, { hf = 0.9, hf1 = null, fov = 30, ang = 0.4, dy = 0.0, fy = 0.36, tm = null, kind = 'cu', push = false, dof = 0.0045 } = {}) {
+  hf *= HFK; if (hf1 !== null) hf1 *= HFK; hf1 = push ? (hf1 ?? hf) : hf; /* lensa DIAM kecuali push:true */ return { kind, t0, t1, dof, maxblur: 0.009, keys: () => { POSEAT(tm ?? (t0 + t1) / 2); const fc = fcp(C), f = basis(C).f, a = Math.atan2(f.x, f.z) + ang, dist = Math.max(hf, hf1) / (2 * Math.tan(fov * Math.PI / 360)), pos = fc.clone().add(V3(Math.sin(a) * dist, dy, Math.cos(a) * dist)), tg = V3(fc.x, fc.y - (0.5 - fy) * Math.max(hf, hf1), fc.z);
+    const f0 = 2 * Math.atan(hf / (2 * dist)) * 180 / Math.PI, f1 = 2 * Math.atan(hf1 / (2 * dist)) * 180 / Math.PI; return Math.abs(f0 - f1) < 0.01 ? [K(t0, pos, tg, f0, 'hold'), K(t1, pos, tg, f0, 'hold')] : [K(t0, pos, tg, f0, 'flow'), K(t1, pos, tg, f1, 'flow')]; } }; }
+// OTS: kamera di belakang bahu pendengar (lis) menghadap pembicara (spk)
+function OTSH(spk, lis, t0, t1, { back = 1.0, side = 0.45, dy = 0.25, fov = 32, hf1 = 1, ty = -0.05, kind = 'ots', tm = null } = {}) { back *= 1.5; side *= 1.85; dy += 0.14; ty -= 0.1; return { kind, t0, t1, dof: 0.0035, maxblur: 0.009, keys: () => { POSEAT(tm ?? (t0 + t1) / 2); const s = fcp(spk), l = fcp(lis); const k0 = camOTS(t0, s, l, { back, side, dy, fov, ty }); const k1 = camOTS(t1, s, l, { back: back * hf1, side, dy, fov, ty }); return hf1 === 1 ? [{ ...k0, ease: 'hold' }, { ...k0, t: t1, ease: 'hold' }] : [k0, k1]; } }; }
+// two-shot / wide statis atau gerak pelan: titik + target + fov (konstanta world)
+const WIDE = (t0, t1, p0, g0, f0, p1 = p0, g1 = g0, f1 = f0, kind = 'wide') => ({ kind, t0, t1, dof: 0.0025, maxblur: 0.007, keys: [K(t0, p0, g0, f0, p0 === p1 && g0 === g1 && f0 === f1 ? 'hold' : 'inout'), K(t1, p1, g1, f1, p0 === p1 && g0 === g1 && f0 === f1 ? 'hold' : 'inout')] });
+Object.assign(globalThis, { standAt, CK, CNM, snapC, applySnap, E3, POSEAT, fcp, CU, OTSH, WIDE, kitchenLight, fireAt, flick });
+
+// ---- kubah langit malam (halaman malam): digambar di belakang semua benda, mengikuti kamera ----
+const NDOME = (() => { const c = document.createElement('canvas'); c.width = 8; c.height = 256; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#1c2350'); gr.addColorStop(0.55, '#3a3f78'); gr.addColorStop(1, '#6a6a96'); g.fillStyle = gr; g.fillRect(0, 0, 8, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.SphereGeometry(120, 24, 16), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: false, depthTest: false, depthWrite: false })); m.renderOrder = -9; m.frustumCulled = false; m.visible = false; scene.add(m); return m; })();
+RESETS.push(() => { NDOME.visible = false; });
+const nightOn = () => { NDOME.visible = true; NDOME.position.copy(cam.position); };
+const FOGK = ['liftR', 'liftG', 'liftB', 'gainR', 'gainG', 'gainB', 'shA', 'shMulR', 'shMulG', 'shMulB', 'shMulW', 'sat', 'satHi', 'knee', 'vig', 'fog', 'fogNear', 'fogFar', 'hemiSky', 'cream'];
+const fogify = (L, old = {}) => { if (!FOGMODE) return L; const o = { ...L }; for (const k of FOGK) delete o[k]; const r = { ...o, ...old }; const K = 0.6; for (const k of ['liftR', 'liftG', 'liftB', 'shA']) if (r[k] != null) r[k] *= K; for (const k of ['gainR', 'gainG', 'gainB']) if (r[k] != null) r[k] = 1 - (1 - r[k]) * K; if (r.sat != null) r.sat = r.sat + (1 - r.sat) * 0.2; return r; };   // kabut dikurangi ~40% (Irav)      // FOGMODE (default) = grade/kabut lama; arah key, rim, bounce, bayangan tegas tetap
+globalThis.fogify = fogify;
+const LT_MALAM = fogify({ sun: 0.12, sunCol: '#8fa8ff', sunDir: [-0.5, 0.7, -0.3], hemi: 0.5, hemiSky: '#5f78d0', hemiGnd: '#4a3d58', ex: 0.92, fog: '#2c3050', rim: 1.0, rimCol: '#a9b4ff', sat: 0.7, shA: 0.0, shMulB: 1.1, shMulW: 0.4, liftR: 0.0, liftG: 0.004, liftB: 0.012, gainR: 1.0, gainG: 0.97, gainB: 0.93 }, { hemiSky: '#7388dc', fog: '#33365a', sat: 0.45 });
+Object.assign(globalThis, { nightOn, LT_MALAM, NDOME });
+// slot overlay Remotion (kosong; hanya waktu): T1-T3 judul + BYUR! opsional (peta_waktu.json)
+globalThis.TK_SLOTS = [{ id: 'T1', teks: 'VIDEO 1: PUISI DI DEPAN POHON PISANG', t0: 91.76, t1: 94.16 }, { id: 'T2', teks: 'VIDEO 2: TUTORIAL MASAK MI', t0: 102.86, t1: 105.26 }, { id: 'T3', teks: 'VIDEO 3: TEORI KONSPIRASI KERUPUK', t0: 111.64, t1: 114.04 }, { id: 'BYUR', teks: 'BYUR!', t0: 144.74, t1: 145.24, opsional: true }];
+
+// objek emas kecil di kasur (bagian grup 'kasur', di bawah dagu pada kamera hook): disembunyikan 0-1.9 s
+const GOLD = []; KM.group.updateMatrixWorld(true); KM.props.filter((p) => p.userData && p.userData.prop === 'kasur').forEach((p) => p.traverse((o) => { if (o.isMesh) { const b = new THREE.Box3().setFromObject(o), c = b.getCenter(V3()), sz = b.getSize(V3()); if (c.distanceTo(V3(298.89, 0.5, -1.54)) < 0.25 && sz.length() < 0.6) GOLD.push(o); } }));
+RESETS.push(() => { for (const o of GOLD) o.visible = true; }); globalThis.GOLD = GOLD;
+// ================= EP2 sets2: lapangan kampung (diorama x=600) + 2 warung + langit siang/badai + helikopter + wajan + hujan + prop =================
+// Bingkai: LW(x,y,z) = dunia (600+x, y, z). Warung Bu Wati x=-5.6, Warung Koh Wilim x=+2.8 (dinding depan di z=-8, menghadap +z), lapangan ke arah +z, helipad di LW(2,0,22).
+const E2 = await import('./gjterkenal2.js'); const WRG = await import('./gjtk_ep2_warung.js'); const { studioEnv } = await import('./gjtk_ep2_look.js'); const GK = await import('./gjtk_core.js');
+const LW = (x = 0, y = 0, z = 0) => V3(600 + x, y, z); globalThis.LW = LW;
+// ---- tanah: rumput + tanah lapangan + helipad
+const GR = (() => { const R = GK.rng(9); return GK.cvs(512, 512, (g, w, h) => { g.fillStyle = '#7fb24f'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${R() > 0.5 ? '96,150,60' : '150,196,88'},${0.16 + R() * 0.2})`; g.beginPath(); g.ellipse(R() * w, R() * h, 6 + R() * 26, 3 + R() * 12, R() * 3, 0, 7); g.fill(); }
+  for (let i = 0; i < 1400; i++) { g.strokeStyle = `rgba(${R() > 0.5 ? '70,120,40' : '190,225,120'},${0.25 + R() * 0.3})`; g.lineWidth = 1.2; const x = R() * w, y = R() * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (R() - 0.5) * 4, y - 4 - R() * 7); g.stroke(); } }); })();
+const groundMesh = new THREE.Mesh(new THREE.PlaneGeometry(300, 240), new THREE.MeshStandardMaterial({ map: GK.ctex(GR, { rx: 70, ry: 56 }), roughness: 1, envMapIntensity: 0.4 })); groundMesh.rotation.x = -Math.PI / 2; groundMesh.position.set(600, -0.01, 20); groundMesh.receiveShadow = true; scene.add(groundMesh);
+const DIRT = (() => { const R = GK.rng(4); return GK.cvs(512, 512, (g, w, h) => { g.fillStyle = '#b9a478'; g.fillRect(0, 0, w, h); for (let i = 0; i < 700; i++) { g.fillStyle = `rgba(${R() > 0.5 ? '150,115,70' : '225,200,150'},${0.12 + R() * 0.2})`; g.beginPath(); g.arc(R() * w, R() * h, 2 + R() * 14, 0, 7); g.fill(); } }); })();
+const dirtM = new THREE.MeshStandardMaterial({ map: GK.ctex(DIRT, { rx: 6, ry: 6 }), roughness: 1, envMapIntensity: 0.3, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+{ const d = new THREE.Mesh(new THREE.CircleGeometry(9, 40), dirtM); d.rotation.x = -Math.PI / 2; d.scale.set(1.0, 0.6, 1); d.position.set(601, 0.004, 4.5); d.receiveShadow = true; scene.add(d);
+  const st = new THREE.Mesh(new THREE.PlaneGeometry(22, 3.2), dirtM); st.rotation.x = -Math.PI / 2; st.position.set(597.5, 0.005, -5.0); st.receiveShadow = true; scene.add(st);
+  const padT = GK.cvs(512, 512, (g, w, h) => { g.fillStyle = '#d4cfc2'; g.fillRect(0, 0, w, h); const R = GK.rng(2); for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(120,115,100,${0.04 + R() * 0.08})`; g.beginPath(); g.arc(R() * w, R() * h, 3 + R() * 18, 0, 7); g.fill(); }
+    g.strokeStyle = '#f2c230'; g.lineWidth = 16; g.beginPath(); g.arc(256, 256, 236, 0, 7); g.stroke(); g.fillStyle = '#f2c230'; g.font = '900 250px Oswald, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('H', 256, 262); });
+  const pad = new THREE.Mesh(new THREE.CircleGeometry(5.8, 48), new THREE.MeshStandardMaterial({ map: GK.ctex(padT, { wrap: false }), roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); pad.rotation.x = -Math.PI / 2; pad.position.set(602, 0.012, 22); pad.receiveShadow = true; scene.add(pad); }
+// ---- langit: siang cerah (day) + badai biru pekat (storm), digambar di belakang semua benda, mengikuti kamera
+const mkTex = (draw) => { const t = new THREE.CanvasTexture(GK.cvs(1024, 512, draw)); t.colorSpace = THREE.SRGBColorSpace; return t; };
+const DAYT = mkTex((g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#2f86e6'); gr.addColorStop(0.42, '#6fb6f4'); gr.addColorStop(0.5, '#cfe9fb'); gr.addColorStop(0.58, '#e8f2f4'); gr.addColorStop(1, '#dfe9df'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  const R = GK.rng(31); for (let i = 0; i < 34; i++) { const x = R() * w, y = h * (0.18 + R() * 0.3), s = 40 + R() * 90; for (let k = 0; k < 7; k++) { const gg = g.createRadialGradient(x + (k - 3) * s * 0.35, y + Math.sin(k) * s * 0.1, 0, x + (k - 3) * s * 0.35, y, s * 0.55); gg.addColorStop(0, 'rgba(255,255,255,.85)'); gg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gg; g.beginPath(); g.arc(x + (k - 3) * s * 0.35, y, s * 0.55, 0, 7); g.fill(); } } });
+const STORMT = mkTex((g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#07123a'); gr.addColorStop(0.4, '#14286a'); gr.addColorStop(0.52, '#2a4a98'); gr.addColorStop(0.6, '#33559c'); gr.addColorStop(1, '#223a70'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  const R = GK.rng(77); for (let i = 0; i < 60; i++) { const x = R() * w, y = h * (0.08 + R() * 0.5), s = 50 + R() * 120, gg = g.createRadialGradient(x, y, 0, x, y, s); gg.addColorStop(0, `rgba(${R() > 0.5 ? '10,20,60' : '70,95,160'},${0.25 + R() * 0.25})`); gg.addColorStop(1, 'rgba(10,20,60,0)'); g.fillStyle = gg; g.beginPath(); g.ellipse(x, y, s * 1.6, s * 0.55, 0, 0, 7); g.fill(); } });
+const SKYU = { tDay: { value: DAYT }, tStorm: { value: STORMT }, k: { value: 0 }, dim: { value: 1 } };
+const SKYD = new THREE.Mesh(new THREE.SphereGeometry(120, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false, uniforms: SKYU,
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'uniform sampler2D tDay, tStorm; uniform float k, dim; varying vec2 vUv; void main(){ vec3 c = mix(texture2D(tDay, vUv).rgb, texture2D(tStorm, vUv).rgb, k) * dim; gl_FragColor = vec4(c, 1.); }' }));
+SKYD.renderOrder = -9; SKYD.frustumCulled = false; SKYD.visible = false; scene.add(SKYD);
+RESETS.push(() => { SKYD.visible = false; });
+globalThis.SKYD = SKYD; globalThis.skyOn = (storm = 0, dim = 1) => { SKYD.visible = true; SKYD.position.copy(cam.position); SKYU.k.value = Math.min(1, Math.max(0, storm)); SKYU.dim.value = dim; };
+// ---- latar: PERMUKIMAN PADAT mengelilingi lapangan + warung (rumah Tripo berlapis, tiang listrik, pohon)
+{ const jobs = [], H = (n, x, z, ry, h) => jobs.push(tripoProp(scene, n, [600 + x, 0, z], ry, h)), K_ = 4.4, T_ = 7.0;
+  // baris 1: tepat di belakang warung (z -14.5), saling berdempetan, menghadap lapangan
+  for (const [x, n, h] of [[-19.5, 'rumah_kecil', K_], [-13.8, 'rumah_tingkat_npc', T_], [-8.4, 'rumah_kecil', K_ + 0.4], [-2.8, 'rumah_tingkat_npc', T_ + 0.4], [2.6, 'rumah_kecil', K_], [7.8, 'rumah_tingkat_npc', T_], [13.4, 'rumah_kecil', K_ + 0.3], [19.0, 'rumah_tingkat_npc', T_ + 0.3]]) H(n, x, -14.8, ((x * 3) % 5) * 0.03, h);
+  // baris 2: lebih belakang (z -21.5), selang-seling dengan baris 1
+  for (const [x, n, h] of [[-22, 'rumah_tingkat_npc', T_], [-16.5, 'rumah_kecil', K_], [-10.8, 'rumah_tingkat_npc', T_ + 0.5], [-5.4, 'rumah_kecil', K_ + 0.3], [0.2, 'rumah_tingkat_npc', T_], [5.6, 'rumah_kecil', K_], [11, 'rumah_tingkat_npc', T_ + 0.6], [16.5, 'rumah_kecil', K_ + 0.4], [22, 'rumah_tingkat_npc', T_]]) H(n, x, -21.8, 0, h);
+  // baris 3: jauh (z -29) supaya cakrawala penuh atap
+  for (const [x, n, h] of [[-20, 'rumah_kecil', K_], [-12, 'rumah_tingkat_npc', T_], [-4, 'rumah_kecil', K_], [4, 'rumah_tingkat_npc', T_], [12, 'rumah_kecil', K_], [20, 'rumah_tingkat_npc', T_]]) H(n, x, -29.5, 0, h);
+  // sisi kiri (x -19) dan kanan (x +20): menghadap ke tengah, rapat dari z -8 sampai 46
+  for (let z = -8, i = 0; z <= 46; z += 7.4, i++) { H(i % 2 ? 'rumah_kecil' : 'rumah_tingkat_npc', -19.5, z, Math.PI / 2, i % 2 ? K_ : T_); H(i % 2 ? 'rumah_tingkat_npc' : 'rumah_kecil', 20.5, z, -Math.PI / 2, i % 2 ? T_ : K_); }
+  for (let z = -4, i = 0; z <= 46; z += 9.2, i++) { H(i % 2 ? 'rumah_tingkat_npc' : 'rumah_kecil', -27.5, z, Math.PI / 2, i % 2 ? T_ : K_); H(i % 2 ? 'rumah_kecil' : 'rumah_tingkat_npc', 28.5, z, -Math.PI / 2, i % 2 ? K_ : T_); }
+  // ujung lapangan (z +54) dan belakangnya
+  for (const [x, n, h] of [[-22, 'rumah_tingkat_npc', T_], [-15, 'rumah_kecil', K_], [-8, 'rumah_tingkat_npc', T_], [-1, 'rumah_kecil', K_], [6, 'rumah_tingkat_npc', T_], [13, 'rumah_kecil', K_], [20, 'rumah_tingkat_npc', T_]]) H(n, x, 55, Math.PI, h);
+  // tiang listrik + pohon sebagai sela
+  for (const [x, z] of [[-14.5, -4], [15.5, -3.5], [-15, 17], [16, 19], [-15.5, 36], [16, 37]]) H('tiang_listrik_01', x, z, x < 0 ? 0.3 : -0.3, 7.6);
+  for (const [n, x, z, h] of [['pohon_gede', -16.5, 2, 9.5], ['pohon_kelapa', -17.2, 24, 12], ['pohon_gede', 17.6, 8, 9], ['pohon_kelapa', 17.8, 28, 12], ['pohon_gede', -11, 47, 9], ['pohon_kelapa', 11, 48, 12], ['pohon_gede', -10.8, -11, 9.5], ['pohon_kelapa', 11.2, -11.5, 12], ['pohon_pisang', -15.4, 10, 3.2], ['pohon_pisang', 16.4, 13, 3.2], ['pohon_pisang', -13, -9.6, 3.4], ['pohon_pisang', 14.2, -9.8, 3.4], ['pohon_gede', 24, 14, 9.5], ['pohon_kelapa', -24, 12, 12]]) H(n, x, z, (x * 7 + z * 3) % 6, h);
+  globalThis.LAPJOBS = Promise.all(jobs); await globalThis.LAPJOBS; }
+// ---- warung
+const WBU = WRG.buildWarung({ w: 6.4, d: 4.2, title: 'WARUNG BU WATI', sub: 'GORENGAN - KOPI - ES TEH', wall: '#f2d58e', roof: '#c0583a', trim: '#8a4a2a', door: true, awnA: '#d9473a', awnB: '#fbf1de', seed: 3 }); WBU.group.position.copy(LW(-5.6, 0, -8)); scene.add(WBU.group);
+const WKW = WRG.buildWarung({ w: 7.4, d: 4.6, title: 'WARUNG KOH WILIM', sub: 'GORENGAN SERIBU KILO', wall: '#5fb8b0', roof: '#8a3a2a', trim: '#3a5a58', door: false, awnA: '#f2c230', awnB: '#fff7e0', seed: 9 }); WKW.group.position.copy(LW(2.9, 0, -8)); scene.add(WKW.group);
+const WPOR = [[LW(-5.6).x, -8, 6.4, 4.2], [LW(2.9).x, -8, 7.4, 4.6]];
+globalThis.GROUND_FLOOR = (x, z) => { for (const [cx, cz, w, d] of WPOR) if (Math.abs(x - cx) < w / 2 + 0.2 && z > cz - d && z < cz + 1.65) return 0.14; return 0; };
+const WARLIGHT = [WBU.light, WKW.light]; RESETS.push(() => { for (const l of WARLIGHT) l.visible = false; });
+globalThis.warungLight = (k) => { for (const l of WARLIGHT) { l.visible = true; l.intensity = 9 * k; } };
+// ---- prop besar
+const MEJA = E2.buildMejaWarung(); MEJA.group.position.copy(LW(0.2, 0, 2.6)); prop(MEJA.group);
+const WAJAN = E2.buildWajanRaksasa({}); WAJAN.group.position.copy(LW(4.1, 0, -2.9)); prop(WAJAN.group);
+const HELI = E2.buildHelikopter({ scale: 1 }); prop(HELI.group); HELI.group.position.copy(LW(2, 0, 22));
+const DIAM = E2.buildDiamondPlayButton({ size: 0.7, envMap: studioEnv(renderer) }); prop(DIAM.group);
+const KOPER = E2.buildKoperUang({ open: 1 }); prop(KOPER.group);
+const RAIN = E2.buildHujan({ w: 34, d: 34, h: 16, count: 14000 }); prop(RAIN.group);
+const EMBU = EMB.group.children[0].clone(true); EMBU.position.set(0, 0, 0); prop(EMBU);
+Object.assign(globalThis, { WBU, WKW, MEJA, WAJAN, HELI, DIAM, KOPER, RAIN, EMBU, E2 });
+// ---- kacamata hitam Ucup (dipasang di bidang wajah terukur; fungsi murni dari pose)
+const SGL = (() => { const g = new THREE.Group(), blackM = new THREE.MeshStandardMaterial({ color: '#0d0e12', roughness: 0.18, metalness: 0.2, envMapIntensity: 1.6 }), frameM = new THREE.MeshStandardMaterial({ color: '#17181d', roughness: 0.4 });
+  for (const s of [-1, 1]) { const l = new THREE.Mesh(new RoundedBoxGeometry(0.115, 0.078, 0.02, 3, 0.02), blackM); l.position.set(s * 0.064, 0, 0.01); g.add(l); const fr = new THREE.Mesh(new RoundedBoxGeometry(0.125, 0.088, 0.012, 3, 0.02), frameM); fr.position.set(s * 0.064, 0, 0.0); g.add(fr);
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, 0.16), frameM); arm.position.set(s * 0.128, 0.01, -0.07); g.add(arm); }
+  const br = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.014, 0.012), frameM); br.position.set(0, 0.012, 0.004); g.add(br); g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); return g; })();
+prop(SGL);
+globalThis.sunglassesOn = (C, on = 1) => { if (on < 0.5) return; const ff = faceFrame(C), sc = C === ucup ? 1.0 : 1.1; SGL.visible = true; SGL.scale.setScalar(sc); SGL.position.copy(ff.c).addScaledVector(ff.u, 0.034 * sc).addScaledVector(ff.n, 0.022);
+  SGL.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(ff.r, ff.u, ff.n)); };
+// ---- debu turun (downwash helikopter): titik cokelat muda yang melebar di tanah, murni dari t
+const DUSTN = 260, DUSTG = new THREE.BufferGeometry(); DUSTG.setAttribute('position', new THREE.BufferAttribute(new Float32Array(DUSTN * 3), 3));
+const DUSTP = new THREE.Points(DUSTG, new THREE.PointsMaterial({ color: '#d8c49a', size: 0.55, map: DUST_TEX, transparent: true, opacity: 0.5, depthWrite: false, sizeAttenuation: true, fog: true })); DUSTP.frustumCulled = false; prop(DUSTP);
+globalThis.heliDust = (t, c, k) => { if (k < 0.01) return; DUSTP.visible = true; const a = DUSTG.attributes.position; for (let i = 0; i < DUSTN; i++) { const ang = hsh1(i) * 6.283 + t * (0.4 + hsh1(i + 5) * 0.8), u = ((t * (0.35 + hsh1(i + 9) * 0.5) + hsh1(i + 2)) % 1), r = 1.2 + u * (7 + 6 * hsh1(i + 7)) * k, y = 0.1 + 0.9 * u * hsh1(i + 11) * 1.4;
+    a.setXYZ(i, c.x + Math.cos(ang) * r, c.y + y, c.z + Math.sin(ang) * r); } a.needsUpdate = true; DUSTP.material.opacity = 0.55 * k; };
+
+// ================= EP2 helper akting =================
+const LVP = V3(300, 0, 200), LVW = (x = 0, y = 0, z = 0) => V3(300 + x, y, 200 + z); globalThis.LVW = LVW;
+const LV = buildLiving(); LV.group.position.copy(LVP); scene.add(LV.group); LV.group.traverse((o) => { if (o.isPointLight || o.isSpotLight) LV_LIGHTS.push([o, o.intensity]); }); globalThis.LV = LV;
+// posisi + arah jalan di sepanjang jalur (salinan rumus pathWalk, tanpa menaruh tokoh): dipakai kamera pelacak
+function pathAt(pts, t0, t1, t) { const L = []; let tot = 0; for (let i = 1; i < pts.length; i++) { const d = pts[i].distanceTo(pts[i - 1]); L.push(d); tot += d; }
+  const lin = cl((t - t0) / (t1 - t0)), u = (lin * lin * (3 - 2 * lin) * 0.3 + lin * 0.7) * tot; let s = u, i = 0; while (i < L.length - 1 && s > L[i]) { s -= L[i]; i++; }
+  const P = pts[i].clone().lerp(pts[i + 1], Math.min(1, s / L[i])), dir = pts[i + 1].clone().sub(pts[i]).setY(0).normalize(); return { P, dir }; }
+globalThis.pathAt = pathAt;
+const st = (key, P, yaw, t, o = {}) => standAt(key, P, yaw, t, { fixYaw: yaw, ...o }); globalThis.st = st;
+// ember dijinjing tangan kanan Ucup (bergoyang pelan, <= 2 Hz)
+function holdBucket(C, t, { k = 1, sway = 1 } = {}) { C.root.updateMatrixWorld(true); const p = wpos(C, 'R_Palm'); EMBU.visible = true; EMBU.scale.setScalar(0.9); const hang = 0.58;
+  EMBU.position.set(p.x, Math.max(0.02 + (C.root.position.y > 0.05 ? C.root.position.y : 0), p.y - hang), p.z); EMBU.rotation.set(0.05 * Math.sin(t * 6.0) * sway, 0, 0.07 * Math.sin(t * 4.3 + 1) * sway); EMBU.updateMatrixWorld(true); }
+globalThis.holdBucket = holdBucket;
+// HP dipegang kedua tangan di depan dada, layar menghadap kepala pemegang, kamera belakang menghadap target
+function holdPhone(C, target, t, { up = 0.0, dist = 0.34, off = 0, k = 1 } = {}) { C.root.updateMatrixWorld(true); const { f, l } = basis(C), hd = wpos(C, 'Head'), c = hd.clone().addScaledVector(f, dist).add(V3(0, -0.2 + up, 0)).addScaledVector(l, off);
+  for (const P of ['L_', 'R_']) armPalm(C, P, c.clone().addScaledVector(l, P === 'L_' ? 0.075 : -0.075), 0.0, S_(P) * 0.5, -0.2);
+  const tg = target.clone().sub(c).setY(0).normalize(); PH.group.visible = true; PH.setMode('off'); PH.group.scale.setScalar(2.2); PH.group.position.copy(c).addScaledVector(f, 0.04);
+  const nrm = f.clone().negate(), uu = V3(0, 1, 0), xx = V3().crossVectors(uu, nrm).normalize(); PH.group.quaternion.copy(mkBasis(xx, V3().crossVectors(nrm, xx).normalize(), nrm)); PH.group.updateMatrixWorld(true); PH.update(t); }
+globalThis.holdPhone = holdPhone;
+// gestur umum (tanpa klip): tangan terbuka lebar ke samping, tunjuk ke titik, koper dijinjing
+function spread(C, k, up = 0.12) { if (k <= 0.001) return; for (const P of ['L_', 'R_']) armPalm(C, P, at(C, P + 'Upperarm', 0.18, S_(P) * C.armL * 0.92, C.armL * up), 0.1, S_(P) * 0.6, -0.1); }
+globalThis.spread = spread;
+function holdKoper(C, t, { open = 0, side = 'R_' } = {}) { C.root.updateMatrixWorld(true); const p = wpos(C, side + 'Palm'), { f } = basis(C), an = KOPER.anchors; KOPER.group.visible = true; KOPER.setOpen(open); KOPER.group.rotation.set(0, Math.atan2(f.x, f.z), 0); KOPER.group.updateMatrixWorld(true);
+  const hl = an.handle.clone().applyQuaternion(KOPER.group.quaternion); KOPER.group.position.copy(p).sub(hl); KOPER.group.position.y = Math.max(KOPER.group.position.y, C.root.position.y + 0.02); KOPER.group.updateMatrixWorld(true); }
+globalThis.holdKoper = holdKoper;
+// tongkat pengaduk raksasa (Koh Wilim): silinder kayu + daun pengaduk, dari titik pegang ke ujung di dalam wajan
+const STIR = (() => { const g = new THREE.Group(), wd = new THREE.MeshStandardMaterial({ color: '#8a5a32', roughness: 0.7 }); const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, 1, 10), wd); rod.rotation.x = Math.PI / 2; rod.position.z = 0.5; rod.castShadow = true; g.add(rod);
+  const pad = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.05, 0.42), wd); pad.position.set(0, 0, 1.0); pad.castShadow = true; g.add(pad); return g; })(); prop(STIR);
+function stirStick(a, b) { STIR.visible = true; const d = b.clone().sub(a), L = d.length(); STIR.position.copy(a); STIR.lookAt(b); STIR.scale.set(1, 1, L); STIR.children[1].scale.set(1, 1, 1 / L); STIR.updateMatrixWorld(true); }
+globalThis.stirStick = stirStick;
+const GOR = [0, 1].map((i) => { const m = new THREE.Mesh(rbox2(0.13, 0.045, 0.085, 0.015), new THREE.MeshStandardMaterial({ color: i ? '#c98a3a' : '#e0b04a', roughness: 0.6 })); m.castShadow = true; prop(m); return m; });
+function rbox2(w, h, d, r) { return new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2 - 1e-4, h / 2 - 1e-4, d / 2 - 1e-4)); }
+globalThis.GOR = GOR;
+
+// CU dengan arah kamera ABSOLUT (az = sudut dunia dari wajah ke kamera, atan2(x, z)); untuk adegan padat di mana "depan wajah" terhalang lawan bicara
+function CUW(C, t0, t1, { az = 0, hf = 0.9, hf1 = null, fov = 30, dy = 0.0, fy = 0.36, tm = null, kind = 'cu', push = false, dof = 0.0045 } = {}) {
+  hf *= HFK; if (hf1 !== null) hf1 *= HFK; hf1 = push ? (hf1 ?? hf) : hf; return { kind, t0, t1, dof, maxblur: 0.009, keys: () => { POSEAT(tm ?? (t0 + t1) / 2); const fc = fcp(C), dist = Math.max(hf, hf1) / (2 * Math.tan(fov * Math.PI / 360)), pos = fc.clone().add(V3(Math.sin(az) * dist, dy, Math.cos(az) * dist)), tg = V3(fc.x, fc.y - (0.5 - fy) * Math.max(hf, hf1), fc.z);
+    const f0 = 2 * Math.atan(hf / (2 * dist)) * 180 / Math.PI, f1 = 2 * Math.atan(hf1 / (2 * dist)) * 180 / Math.PI; return Math.abs(f0 - f1) < 0.01 ? [K(t0, pos, tg, f0, 'hold'), K(t1, pos, tg, f0, 'hold')] : [K(t0, pos, tg, f0, 'flow'), K(t1, pos, tg, f1, 'flow')]; } }; }
+globalThis.CUW = CUW;
+
+// overlay PERMANEN (stage() mengosongkan OVER tiap frame, jadi overlay level-berkas harus lewat sini; digambar di _tk2_z sesudah OVER)
+globalThis.POV = []; const overlayP = (fn) => globalThis.POV.push(fn); globalThis.overlayP = overlayP;
+
+// ---- ekstra warga: Reyhan, Mawar, Budi, Pak RT, Pak Wowo berdiri di sekeliling lapangan (semua tokoh model Irav masuk frame)
+const EXP = { rey: LW(-15.5, 0, -2.0), mawar: LW(-15.0, 0, 7.5), budi: LW(10.8, 0, -3.2), pakrt: LW(9.6, 0, 6.6), wowo: LW(12.8, 0, 1.0) };
+const EXC = { rey: rey, mawar: mawar, budi: budi, pakrt: pakrt, wowo: wowo }, SHELTER = { rey: LW(-8.6, 0.14, -6.7), mawar: LW(-7.0, 0.14, -6.7), pakrt: LW(-5.3, 0.14, -6.9), budi: LW(6.2, 0.14, -6.9), wowo: LW(4.7, 0.14, -6.9) };
+function extras(t, { focus = LW(0, 0, 3), look = null, wave = 0, flee = null, expr = 'surprised', only = null } = {}) {
+  Object.keys(EXP).forEach((k, i) => { if (only && !only.includes(k)) return; const C = EXC[k], P = EXP[k]; const yawF = yawFrom(P, focus);
+    if (flee !== null && t >= flee + 0.1 * i) { const t0 = flee + 0.1 * i, to = SHELTER[k], d = to.distanceTo(P), t1 = t0 + Math.max(1.3, d / 4.2); const lin = cl((t - t0) / (t1 - t0)), Q = P.clone().lerp(to, lin);
+      place(C, Q, yawFrom(P, to)); if (lin < 1) { play(C, 'run', (t - t0) * 1.15); upright(C); } else { play(C, 'standing_relax', t); upright(C); } if (k === 'budi') C.setFace({ expr: 'surprised', open: 0.6, blink: 0 }); return; }
+    st(k, P, yawF, t, { expr: k === 'budi' ? expr : undefined });
+    if (wave > 0.01) { play(C, ['wave_goodbye_01', 'wave_goodbye_02', 'greet_01', 'greet_02', 'greet_03'][i % 5], ((t - 6.5) * (0.9 + 0.1 * i) + i * 0.7) % 3, { weight: wave * 0.9 }); upright(C); }
+    else if (look) lookAtPoint(C, look, 0.85);
+    else lookAtPoint(C, focus.clone().add(V3(0, 1.0, 0)), 0.7); }); }
+globalThis.extras = extras;
+
+// cahaya siang (revisi Irav 8 Des: "bagusin kualitas cahaya"): kunci hangat lebih kuat dari kiri-depan (bayangan jelas), fill biru lebih rendah (kontras), kabut tipis, hitam tidak terlalu terangkat
+globalThis.LIGHT_DAY = { sun: 1.7, ex: 0.86, hemi: 0.6, sunDir: [-0.5, 0.6, 0.6], liftR: 0.004, liftG: 0.005, liftB: 0.012, gainR: 0.98, gainG: 0.97, gainB: 0.95, sat: 0.85, satHi: 0.6, fogNear: 60, fogFar: 260, vig: 0.2, cream: 0.2, shA: 0.05 };
+const LIGHT_DAY = globalThis.LIGHT_DAY;
+// ================= EP3 uji efek BASAH (Satria disiram ember oleh Bu Wati): kamar Satria pagi. Hanya untuk uji, tidak masuk render Ep2 (build: bash scripts/build_tk2.sh 96) =================
+const { installWet } = await import('./gjtk_wet.js');
+const WET = installWet(sat, { scene, floorY: 0.0 }); globalThis.WET = WET;
+const SEAT96 = KW(-1.16, 0.52, -0.62), SYAW96 = Math.PI / 2, T_HIT = 1.0;
+scn({ id: 'tk2_wet', t0: 0, t1: 9, indoor: true, light: { inSun: 0.0, inHemi: 0.35, ex: 0.9, env: 0.2, bloom: 0.08, rim: 1.0 },
+  segs: [
+    { kind: 'mcu', t0: 0, t1: 2.6, dof: 0.0, maxblur: 0.002, keys: () => [K(0, KW(-0.15, 1.3, 3.4), KW(-0.7, 0.95, -0.62), 44, 'hold'), K(2.6, KW(-0.3, 1.25, 3.0), KW(-0.8, 0.95, -0.62), 40, 'inout')] },
+    { kind: 'cu', t0: 2.6, t1: 9, dof: 0.0, maxblur: 0.002, keys: () => { POSEAT(5.0); const fc = faceFrame(sat).c.clone(), s = (d, a, b) => fc.clone().add(V3(d, a, b)); return [K(2.6, s(1.15, 0.05, 1.9), s(0.0, -0.3, 0.0), 40, 'inout'), K(6.0, s(0.95, 0.0, 1.6), s(0.0, -0.3, 0.0), 36, 'inout'), K(9, s(0.9, 0.0, 1.5), s(0.0, -0.3, 0.0), 34, 'inout')]; } },
+  ],
+  perform(t, c) {
+    kamarLight({ morning: 1, lamp: 0, k: 0.5 }); const hit = t >= T_HIT, k = E3(T_HIT, T_HIT + 0.35, t);
+    sitOn(sat, SEAT96, SYAW96, t); leanSpine(sat, V3(1, 0, 0), hit ? -0.05 - 0.04 * E3(T_HIT, T_HIT + 0.3, t) : 0.12); sat.root.updateMatrixWorld(true);
+    sat.setFace({ expr: !hit ? 'sleep' : t < T_HIT + 1.6 ? 'shocked' : 'annoyed', blink: hit && t > T_HIT + 0.7 ? blinkAt(t, 0.5) : 0 }); if (hit) tiltHead(sat, 0.05 * Math.sin(t * 5) * Math.exp(-(t - T_HIT) * 0.7), -0.12 * E3(T_HIT, T_HIT + 0.3, t), 0);
+    const hd = wpos(sat, 'Head'); const up = E3(0.2, 0.9, t) * (1 - E3(T_HIT + 0.55, T_HIT + 1.1, t)), out = E3(T_HIT + 0.55, T_HIT + 1.2, t);
+    const bpos = hd.clone().add(V3(0.5 + 0.35 * out, 0.62 * up - 0.3 * out + 0.0, 0)); const WP = KW(-0.2, 0, -0.62); st('wati', WP, -Math.PI / 2, t, { expr: 'angry' });
+    armPalm(wati, 'R_', bpos.clone().add(V3(0.0, -0.18, 0.12)), 0, 0, 0); armPalm(wati, 'L_', bpos.clone().add(V3(0.0, -0.18, -0.12)), 0, 0, 0);
+    const tilt = E3(0.5, T_HIT, t) * (1 - 0.9 * out); EMBU.visible = true; EMBU.scale.setScalar(0.9); EMBU.position.copy(bpos); EMBU.rotation.set(0, 0, 1.25 * tilt);
+    { WET.splash(T_HIT, hd.clone().add(V3(0.2, 0.62, 0)), hd.clone().add(V3(0.0, 0.34, 0)), 0.75); }
+    WET.set(k); WET.update(t, { t0: T_HIT, puddleAt: KW(-1.3, 0, -0.62) });
+  } });
+
+// ================= EP1 frame loop + QA (fork _ep4_z.js) =================
+let CUR = null; const STATE = { flash: 0, black: 0, whip: 0, full: null };
+window.EP4_SCENES = SCENES; Object.assign(globalThis, { dof, sat, ucup, rey, adit, budi, mawar, wati, tuan, koh, pakrt, wowo, amba: wati, GROUNDS: GROUNDH, GROUNDB: GROUNDH, cam, wpos, THREE_: THREE, TUNE, PARTS, PROPS_REF: [...PROPS, ...STAGE_PROPS], TK: globalThis.TKAPI });
+window.DURATION = DURATION;
+function stage(t) { hideAll(); OVER.length = 0; for (const f of RESETS) f(); STATE.flash = STATE.black = STATE.whip = 0; STATE.full = null;
+  const S = sceneAt(t); if (S !== CUR) { CUR = S; if (S.setup) S.setup(); } const c = camera(t, S); mood(t, S, c); return { S, c }; }
+const evalAt = (t) => { const r = stage(t); r.S.perform(t, r.c); if (globalThis.SOLID) globalThis.SOLID.solve(CAST.filter((C) => C.root.visible)); globalThis.TKUPDATE && globalThis.TKUPDATE(t); return r; };
+const evalPose = (t) => (globalThis.P3_POSEFILTER && Q.get('pf') !== '0' ? globalThis.P3_FILTER(t, evalAt, CAST) : evalAt(t));       // Part 3: pose terfilter (tanpa state antar frame)
+window.frame = async (t) => {
+  const { S, c } = evalPose(t);
+  grade.uniforms.flash.value = STATE.flash; whip.uniforms.amt.value = STATE.whip;
+  if (STATE.full) { og.clearRect(0, 0, W, H); STATE.full(og, t); }
+  else { if (Q.get('raw') === '1') renderer.render(scene, cam); else composer.render(); og.clearRect(0, 0, W, H); og.drawImage(renderer.domElement, 0, 0); }
+  for (const fn of OVER) fn(t); for (const fn of globalThis.POV || []) fn(t); caption(t); ending(t); fadeBlack(STATE.black);
+  return out.toDataURL('image/jpeg', 0.92);
+};
+// ---- QA (no rendering): pose a time, scan for camera inside geometry / in a head / actors walking through walls / Mawar's hat brim through things ----
+window.pose = (t) => { const { S, c } = evalPose(t); scene.updateMatrixWorld(true); cam.updateMatrixWorld(true); return S.id; };
+// Mawar's hat brim: 8 outermost hat vertices expressed in the Head bone frame (measured once at the bind pose)
+const HAT = (() => { restInfo(mawar); mawar.root.position.set(0, 0, 0); mawar.root.rotation.set(0, 0, 0); resetPose(mawar); mawar.root.updateMatrixWorld(true); mawar.skinned.skeleton.update();
+  const sk = mawar.skinned, p = sk.geometry.attributes.position, head = mawar.bones.Head, v = V3(), pts = [], hy = wpos(mawar, 'Head').y + 0.05; let best = new Array(8).fill(null), br = new Array(8).fill(0);
+  for (let i = 0; i < p.count; i++) { sk.getVertexPosition(i, v); if (v.y < hy) continue; const l = head.worldToLocal(v.clone()), a = Math.atan2(l.z, l.x), k = ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8, r = Math.hypot(l.x, l.z); if (r > br[k]) { br[k] = r; best[k] = l; } }
+  return best.filter(Boolean); })();
+window.hatBrim = () => HAT.map((l) => mawar.bones.Head.localToWorld(l.clone()));
+window.qaScan = (t0, t1, step = 1 / 6) => {
+  const skip = new Set(), mark = (o) => o && o.traverse((c) => skip.add(c));
+  for (const C of CAST) { mark(C.root); skip.add(C.blob); } PROPS.forEach(mark); STAGE_PROPS.forEach(mark);
+  const obs = []; scene.traverse((o) => { if (o.isMesh && !o.isSkinnedMesh && !o.isSprite && !skip.has(o) && !(o.material && o.material.side === THREE.BackSide) && !(o.geometry && o.geometry.type === 'PlaneGeometry' && o.geometry.parameters.width > 40) && !(o.geometry && o.geometry.type === 'CircleGeometry' && o.geometry.parameters.radius > 40)) obs.push(o); });
+  const rc = new THREE.Raycaster(), dirs = [V3(1, 0, 0), V3(-1, 0, 0), V3(0, 1, 0), V3(0, -1, 0), V3(0, 0, 1), V3(0, 0, -1)], res = [], prev = {};
+  const vis = (o) => { for (let p = o; p; p = p.parent) if (p.visible === false) return false; return true; };
+  const hit = (o, d, far) => { rc.set(o, d); rc.far = far; for (const h of rc.intersectObjects(obs, false)) if (vis(h.object)) return h; return null; };
+  for (let t = t0; t <= t1 + 1e-6; t += step) { const id = window.pose(t), p = cam.position.clone(); let inside = 0, near = 9;
+    for (const d of dirs) { const h = hit(p, d, 8); if (h) { near = Math.min(near, h.distance); if (h.face && h.face.normal.clone().transformDirection(h.object.matrixWorld).dot(d) > 0.05) inside++; } }
+    if (inside >= 4) res.push({ t: +t.toFixed(2), id, kind: 'cam-inside', n: inside }); else if (near < 0.1) res.push({ t: +t.toFixed(2), id, kind: 'cam-touching', d: +near.toFixed(2) });
+    for (const C of CAST) if (C.root.visible) { const dd = wpos(C, 'Head').distanceTo(p); if (dd < 0.38) res.push({ t: +t.toFixed(2), id, kind: 'cam-in-head', who: C.name, d: +dd.toFixed(2) }); }
+    const seen = new Set(); for (const C of CAST) { if (!C.root.visible) continue; const k = C.name, q = wpos(C, 'Hip'); seen.add(k); const a = prev[k];
+      if (a && a.distanceTo(q) > 0.004 && a.distanceTo(q) < 1.2) { const d = q.clone().sub(a), L = d.length(); const h = hit(a, d.normalize(), L + 0.15); if (h) res.push({ t: +t.toFixed(2), id, kind: 'walk-through', who: k, obj: h.object.name || h.object.parent?.name || '?' }); }
+      prev[k] = q; }
+    for (const k of Object.keys(prev)) if (!seen.has(k)) prev[k] = null;
+    if (mawar.root.visible) { const hc = wpos(mawar, 'Head'), pts = window.hatBrim();                          // hat brim through a wall/prop, or into another character
+      for (const bp of pts) { const d = bp.clone().sub(hc), L = d.length(), h = hit(hc, d.normalize(), L); if (h) { res.push({ t: +t.toFixed(2), id, kind: 'hat-through', who: 'mawar', obj: h.object.name || h.object.parent?.name || '?', at: [+bp.x.toFixed(2), +bp.y.toFixed(2), +bp.z.toFixed(2)] }); break; }
+        for (const C of CAST) if (C !== mawar && C.root.visible) { const hd = wpos(C, 'Head'), sp = wpos(C, 'Spine02'); if (bp.distanceTo(hd) < 0.16 || bp.distanceTo(sp) < 0.16) { res.push({ t: +t.toFixed(2), id, kind: 'hat-in-char', who: C.name }); break; } } } } }
+  return res; };
+// ---- pindai lonjakan gerak (popscan): per frame, sudut terbesar antar-frame tiap tulang tokoh yang terlihat + loncatan kamera. Waktu potongan (batas segmen) dilewati.
+window.popScan = (t0 = 0, t1 = 155.6, thr = 28) => {
+  const F = 24, ev = [], cuts = new Set(); for (const S of SCENES) { if (S.t0 >= 900) continue; for (const sg of S.segs) cuts.add(Math.round(sg.t0 * F)); }
+  let prev = null; const names = {}; CAST.forEach((C) => (names[C.name] = C));
+  for (let i = Math.round(t0 * F); i <= Math.round(t1 * F); i++) { const t = i / F; evalPose(t); scene.updateMatrixWorld(true); const cur = { cam: cam.position.clone(), fov: cam.fov, ch: {} };
+    for (const C of CAST) if (C.root.visible) { const q = {}; for (const k in C.bones) q[k] = C.bones[k].quaternion.clone(); cur.ch[C.name] = { q, p: C.root.position.clone(), yaw: C.root.rotation.y }; }
+    if (prev && !cuts.has(i)) { for (const n in cur.ch) { const a = prev.ch[n], b = cur.ch[n]; if (!a) continue; const dp = a.p.distanceTo(b.p); if (dp > 0.5) continue; let mx = 0, mb = '';
+        for (const k in b.q) { const ang = 2 * Math.acos(Math.min(1, Math.abs(a.q[k].dot(b.q[k])))) * 180 / Math.PI; if (ang > mx) { mx = ang; mb = k; } } if (mx > thr) ev.push({ t: +t.toFixed(3), who: n, bone: mb, deg: +mx.toFixed(1) }); if (dp > 0.22) ev.push({ t: +t.toFixed(3), who: n, move: +dp.toFixed(2) }); }
+      const dc = prev.cam.distanceTo(cur.cam); if (dc > 0.45) ev.push({ t: +t.toFixed(3), cam: +dc.toFixed(2) }); if (Math.abs(prev.fov - cur.fov) > 4) ev.push({ t: +t.toFixed(3), fov: +(cur.fov - prev.fov).toFixed(1) }); }
+    prev = cur; }
+  return ev; };
+window.frame(+(Q.get('t') || 0)); document.body.appendChild(out); renderer.domElement.style.display = 'none';
+window.DONE = true;
+</script></body></html>
