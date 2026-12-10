@@ -28,9 +28,25 @@ Satria "gw", Ucup memanggil "Kak". Sengatan listrik terjadi di luar layar; Ucup 
 
 **SATRIA:** [scolding, voice shaking] Nggak apa-apa gimana! Gw kira... [stops, exhales] Gw kira...
 
-**UCUP:** [casual] Kak, ambilin HP aku dong.
+*(HP Ucup di meja samping kasur: layar menyala, bunyi notifikasi ting... ting... ting... terus-menerus)*
 
-**SATRIA (N):** [curious] Gw kira dia mau main gim. [slow] Ternyata dia buka YouTube.
+**SATRIA (N):** [puzzled] Dari tadi ada yang bunyi. Ting. Ting. Ting. Nggak berhenti.
+
+**SATRIA:** [curious] Cup, HP lu kenapa? Rame banget.
+
+**UCUP:** [flustered, fast] Eh! Nggak, Kak. Spam. [grabs the phone, turns the screen face-down]
+
+**SATRIA (N):** [deadpan] Orang sakit biasanya ditelepon keluarga. Bukan notifikasi tiap lima detik.
+
+**SATRIA:** [suspicious] Lu nyembunyiin apa?
+
+**UCUP:** [hesitant, nervous] Kak... duduk dulu. [small pause] Tarik napas.
+
+**SATRIA:** [worried again] Lu sakit apa lagi?!
+
+**UCUP:** [quickly] Bukan! Bukan itu. [shy] Ini... lebih parah.
+
+**SATRIA (N):** [uneasy] Gw duduk. Jantung gw lebih kenceng dari pas tadi lari.
 
 **UCUP:** [shy, proud] Kak. Aku punya channel. [short pause] Seratus ribu subscriber.
 
