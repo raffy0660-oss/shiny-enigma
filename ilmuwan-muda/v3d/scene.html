@@ -1,0 +1,245 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const W = 900, H = 1600;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Number(new URLSearchParams(location.search).get('s') || 1));
+renderer.setSize(W, H);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const pm = new THREE.PMREMGenerator(renderer);
+scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.45;
+
+const camera = new THREE.PerspectiveCamera(30, W / H, 0.1, 100);
+camera.position.set(0, 1.05, 6.6); camera.lookAt(0, 1.05, 0);
+
+/* ---------- background (canvas texture) ---------- */
+{
+  const c = document.createElement('canvas'); c.width = 900; c.height = 1600;
+  const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, 1600);
+  gr.addColorStop(0, '#e6daf1'); gr.addColorStop(0.55, '#cdbae1'); gr.addColorStop(1, '#a893c6');
+  g.fillStyle = gr; g.fillRect(0, 0, 900, 1600);
+  const rg = g.createRadialGradient(450, 650, 20, 450, 650, 600);
+  rg.addColorStop(0, 'rgba(255,255,255,.7)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = rg; g.fillRect(0, 0, 900, 1600);
+  g.filter = 'blur(10px)'; g.globalAlpha = .6;
+  g.fillStyle = '#6f6490'; g.fillRect(20, 700, 280, 24); g.fillRect(600, 700, 280, 24);
+  g.fillStyle = '#d4eaef'; g.fillRect(60, 600, 70, 100); g.beginPath(); g.arc(95, 590, 35, 0, 7); g.fill();
+  g.fillStyle = '#e8cdf0'; g.beginPath(); g.moveTo(200, 700); g.lineTo(235, 610); g.lineTo(270, 700); g.fill();
+  g.fillStyle = '#cdeae5'; g.fillRect(650, 590, 26, 110); g.fillRect(690, 610, 26, 90); g.fillRect(730, 570, 26, 130);
+  g.fillStyle = '#ead6f4'; g.beginPath(); g.arc(820, 650, 42, 0, 7); g.fill();
+  g.globalAlpha = .35; g.filter = 'blur(14px)'; g.fillStyle = '#fff';
+  [[120,300,40],[760,420,55],[200,1100,50],[780,1200,45],[650,200,30]].forEach(([x,y,r])=>{g.beginPath();g.arc(x,y,r,0,7);g.fill();});
+  g.filter = 'none'; g.globalAlpha = .9; g.fillStyle = '#fff';
+  [[90,470,4],[780,560,3],[160,300,3],[720,360,5],[830,900,3],[60,980,4],[610,250,3],[300,200,3]].forEach(([x,y,r])=>{g.beginPath();g.arc(x,y,r,0,7);g.fill();});
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const bg = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 7.47), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+  bg.position.set(0, 1.05, -3.2); bg.scale.setScalar(1.28); scene.add(bg);
+}
+
+/* ---------- lights ---------- */
+scene.add(new THREE.HemisphereLight(0xfff2ff, 0x9a86bd, 1.0));
+const key = new THREE.DirectionalLight(0xfff0e6, 2.6); key.position.set(-2.5, 4.5, 5);
+key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 5; key.shadow.bias = -0.0004;
+Object.assign(key.shadow.camera, { left: -2, right: 2, top: 3.5, bottom: -1.5, near: 1, far: 14 });
+scene.add(key);
+const rim = new THREE.DirectionalLight(0xc9a8ff, 2.2); rim.position.set(3, 2.5, -3); scene.add(rim);
+const fill = new THREE.DirectionalLight(0xbfd8ff, 0.7); fill.position.set(3, 0.5, 4); scene.add(fill);
+
+/* ---------- materials ---------- */
+const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .55, metalness: 0, ...o });
+const skin = std(0xc08f70, { roughness: .6 }), skinDark = std(0x9d6e55);
+const hairM = std(0x2a1b22, { roughness: .42 });
+const coatM = std(0xf6f2fa, { roughness: .8 }), coatShade = std(0xdcd3ea, { roughness: .9 });
+const sweaterM = std(0x7b8dba, { roughness: .9 });
+const dark = new THREE.MeshStandardMaterial({ color: 0x140b10, roughness: .4 });
+const add = (parent, mesh, x = 0, y = 0, z = 0) => { mesh.position.set(x, y, z); mesh.castShadow = true; mesh.receiveShadow = true; parent.add(mesh); return mesh; };
+
+const root = new THREE.Group(); scene.add(root);
+
+/* ---------- body ---------- */
+const body = new THREE.Group(); root.add(body);
+{
+  const sw = add(body, new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.66, 2.1, 56), sweaterM), 0, 0.0, 0); sw.scale.z = 0.62;
+  const coat = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.74, 2.1, 64, 1, true, 0.42, Math.PI * 2 - 0.84), new THREE.MeshStandardMaterial({ color: 0xf6f2fa, roughness: .8, side: THREE.DoubleSide }));
+  add(body, coat, 0, 0, 0).scale.z = 0.62;
+  // coat front edges
+  for (const s of [-1, 1]) {
+    const edge = add(body, new THREE.Mesh(new THREE.CapsuleGeometry(0.035, 2.05, 8, 16), coatM), s * 0.27, -0.0, 0.405); edge.rotation.z = 0;
+    // lapels
+    const lap = add(body, new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.62, 0.035), coatM), s * 0.22, 0.75, 0.36);
+    lap.rotation.set(-0.08, 0, s * 0.38);
+  }
+  // shoulders
+  for (const s of [-1, 1]) add(body, new THREE.Mesh(new THREE.SphereGeometry(0.2, 32, 24), coatM), s * 0.68, 0.9, 0.0).scale.set(1, 0.95, 1);
+  // neck
+  const neck = add(body, new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.2, 0.4, 32), skinDark), 0, 1.12, 0.02);
+  // sweater collar
+  const col = add(body, new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.05, 16, 40), sweaterM), 0, 1.02, 0.04); col.rotation.x = Math.PI / 2; col.scale.set(1, 1, 1);
+  // pocket + badge + pens
+  const badge = add(body, new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.15, 0.02), std(0xffffff)), 0.4, 0.28, 0.38); badge.rotation.y = 0.35;
+  const photo = add(body, new THREE.Mesh(new THREE.CircleGeometry(0.05, 20), std(0xc9a07f)), 0.36, 0.28, 0.395); photo.rotation.y = 0.35;
+  for (const [x, c] of [[0.35, 0xe0607e], [0.41, 0x4aa8d8]]) { const p = add(body, new THREE.Mesh(new THREE.CapsuleGeometry(0.014, 0.1, 4, 8), std(c)), x, 0.4, 0.37); p.rotation.y = 0.35; }
+}
+
+/* ---------- head ---------- */
+const head = new THREE.Group(); root.add(head); head.position.set(0, 0, 0);
+const HY = 1.62; // head centre y
+const headGeo = new THREE.SphereGeometry(0.6, 96, 72);
+{
+  const p = headGeo.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    if (y < 0) { const t = Math.pow(-y / 0.6, 1.35); const n = 1 - 0.40 * t; x *= n; z *= n * 0.98; y *= 1.12; }
+    else { x *= 1.0; y *= 1.04; }
+    p.setXYZ(i, x, y, z);
+  }
+  headGeo.computeVertexNormals();
+}
+const headMesh = add(head, new THREE.Mesh(headGeo, skin), 0, HY, 0);
+head.updateMatrixWorld(true);
+const ray = new THREE.Raycaster();
+function surf(x, y) { ray.set(new THREE.Vector3(x, y, 5), new THREE.Vector3(0, 0, -1)); const h = ray.intersectObject(headMesh)[0]; return h ? h.point.z : 0; }
+
+// ears
+for (const s of [-1, 1]) {
+  const e = add(head, new THREE.Mesh(new THREE.SphereGeometry(0.1, 24, 18), skin), s * 0.585, HY - 0.04, -0.02); e.scale.set(0.45, 1.15, 0.8);
+}
+
+// eyes
+const EY = HY - 0.03, EX = 0.215;
+const irisM = new THREE.MeshStandardMaterial({ color: 0x7a4a30, roughness: .25, emissive: 0x3a1c10, emissiveIntensity: .35 });
+const whiteM = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .25 });
+const glow = new THREE.MeshBasicMaterial({ color: 0xffffff });
+for (const s of [-1, 1]) {
+  const ex = s * EX, z = surf(ex, EY);
+  const g = new THREE.Group(); g.position.set(ex, EY, z - 0.005); g.rotation.y = s * 0.08; head.add(g);
+  const ew = new THREE.Mesh(new THREE.SphereGeometry(0.15, 40, 32), whiteM); ew.scale.set(1, 1.18, 0.3); g.add(ew);
+  const ir = new THREE.Mesh(new THREE.SphereGeometry(0.118, 40, 32), irisM); ir.scale.set(1, 1.2, 0.3); ir.position.set(s * 0.004, -0.012, 0.03); g.add(ir);
+  const pu = new THREE.Mesh(new THREE.SphereGeometry(0.058, 28, 20), dark); pu.scale.set(1, 1.25, 0.3); pu.position.set(s * 0.004, -0.018, 0.053); g.add(pu);
+  const hl = new THREE.Mesh(new THREE.SphereGeometry(0.04, 20, 14), glow); hl.scale.set(1, 1.2, 0.3); hl.position.set(-0.04, 0.05, 0.062); g.add(hl);
+  const hl2 = new THREE.Mesh(new THREE.SphereGeometry(0.018, 16, 12), glow); hl2.position.set(0.045, -0.07, 0.062); g.add(hl2);
+  // upper lid / lash line
+  const lid = new THREE.Mesh(new THREE.TorusGeometry(0.152, 0.02, 12, 40, Math.PI * 0.95), dark); lid.scale.set(1, 1.18, 0.5);
+  lid.rotation.z = Math.PI * 0.025; lid.position.z = 0.012; g.add(lid);
+  for (const a of [0.25, 0.5]) { // lash flicks on outer side
+    const fl = new THREE.Mesh(new THREE.CapsuleGeometry(0.009, 0.05, 4, 8), dark);
+    const ang = s > 0 ? a * 0.5 : Math.PI - a * 0.5; // outer corner
+    fl.position.set(Math.cos(ang) * 0.17, Math.sin(ang) * 0.17 * 1.18 + 0.01, 0.012); fl.rotation.z = ang - Math.PI / 2 + (s > 0 ? -0.4 : 0.4); g.add(fl);
+  }
+  // lower soft line
+  const low = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.006, 8, 32, Math.PI * 0.55), std(0x6a4030)); low.scale.set(1, 1.18, 0.5); low.rotation.z = Math.PI * 1.22; low.position.z = 0.01; g.add(low);
+  // eyebrow
+  const bz = surf(ex, HY + 0.2);
+  const br = add(head, new THREE.Mesh(new THREE.CapsuleGeometry(0.016, 0.15, 6, 12), hairM), ex + s * 0.01, HY + 0.2, bz + 0.005); br.rotation.z = Math.PI / 2 - s * 0.14; br.rotation.y = s * 0.35; br.rotation.x = 0.0;
+  // blush
+  const cz = surf(s * 0.33, HY - 0.2);
+  const bl = new THREE.Mesh(new THREE.CircleGeometry(0.11, 32), new THREE.MeshBasicMaterial({ color: 0xe0607e, transparent: true, opacity: .45, depthWrite: false, toneMapped: false }));
+  bl.scale.set(1.25, 0.75, 1); bl.position.set(s * 0.33, HY - 0.2, cz + 0.004); bl.rotation.y = s * 0.62; bl.rotation.x = -0.1; head.add(bl);
+}
+// glasses
+{
+  const gm = new THREE.MeshStandardMaterial({ color: 0xd1925f, metalness: .7, roughness: .25 });
+  for (const s of [-1, 1]) {
+    const ex = s * EX, z = surf(ex, EY) + 0.045;
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.205, 0.0125, 14, 64), gm); ring.position.set(ex, EY, z); ring.castShadow = true; head.add(ring);
+    const lens = new THREE.Mesh(new THREE.CircleGeometry(0.2, 48), new THREE.MeshPhysicalMaterial({ color: 0xcfe9ff, transparent: true, opacity: .14, roughness: .02, metalness: 0, clearcoat: 1 })); lens.position.set(ex, EY, z); head.add(lens);
+    const tp = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.62, 8), gm); tp.rotation.x = Math.PI / 2; tp.position.set(s * 0.43, EY + 0.06, z - 0.31); head.add(tp);
+  }
+  const br = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.01, 8, 20, Math.PI), gm); br.position.set(0, EY + 0.04, surf(0, EY) + 0.05); head.add(br);
+}
+// nose + mouth
+{
+  const nz = surf(0, HY - 0.16);
+  const nose = add(head, new THREE.Mesh(new THREE.SphereGeometry(0.03, 20, 16), std(0xa87a60)), 0, HY - 0.16, nz + 0.005); nose.scale.set(1.1, 0.8, 0.8);
+  const mz = surf(0, HY - 0.32);
+  const m = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.013, 10, 32, Math.PI * 0.8), new THREE.MeshStandardMaterial({ color: 0xb8385c, roughness: .4 }));
+  m.position.set(0, HY - 0.29, mz + 0.012); m.rotation.z = Math.PI + Math.PI * 0.1; m.scale.set(1, 0.7, 1); head.add(m);
+}
+
+/* ---------- hair (short, swept quiff) ---------- */
+{
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.645, 72, 56, 0, Math.PI * 2, 0, 1.98), hairM);
+  cap.position.set(0, HY + 0.01, -0.04); cap.rotation.x = -0.56; cap.castShadow = true; cap.scale.set(1.03, 1.02, 1.04); head.add(cap);
+  // back / nape fill
+  const back = add(head, new THREE.Mesh(new THREE.SphereGeometry(0.6, 48, 36), hairM), 0, HY - 0.12, -0.12); back.scale.set(1.0, 0.95, 0.95);
+  // quiff volume
+  const q = add(head, new THREE.Mesh(new THREE.SphereGeometry(0.34, 40, 30), hairM), 0, HY + 0.58, 0.2); q.scale.set(1.25, 0.6, 1.0); q.rotation.x = 0.35;
+  // fringe spikes (swept)
+  const cone = new THREE.ConeGeometry(0.1, 0.34, 20);
+  const fr = [[-0.46,0.35,-0.5,0.5],[-0.33,0.4,-0.35,0.62],[-0.18,0.43,-0.2,0.7],[-0.02,0.44,0.0,0.72],[0.13,0.43,0.15,0.7],[0.28,0.4,0.3,0.6],[0.42,0.34,0.45,0.48]];
+  for (const [x, lenY, rz, sc] of fr) {
+    const c = new THREE.Mesh(cone, hairM); c.castShadow = true;
+    const hy = HY + 0.34 + (0.0), z = surf(x, hy) + 0.02;
+    c.position.set(x, hy - 0.1, Math.max(z, 0.2) - 0.0);
+    c.rotation.set(Math.PI - 0.55, 0, rz * 0.5 + 0); c.scale.set(1.0, lenY / 0.34 * 1.2, 0.8);
+    head.add(c);
+  }
+  // sideburns
+  for (const s of [-1, 1]) { const sb = add(head, new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.2, 6, 12), hairM), s * 0.545, HY + 0.02, 0.1); sb.rotation.z = s * 0.06; }
+  // top tufts
+  for (const [x, z, r] of [[-0.22, 0.1, 0.4], [0.05, 0.22, -0.15], [0.26, 0.05, -0.45], [-0.05, -0.15, 0.1]]) {
+    const t = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.3, 16), hairM); t.position.set(x, HY + 0.78, z); t.rotation.set(0.3, 0, r); t.castShadow = true; head.add(t);
+  }
+}
+
+/* ---------- flask ---------- */
+const flask = new THREE.Group(); root.add(flask); flask.position.set(0, -0.22, 0.88);
+{
+  const prof = [[0, 0], [0.30, 0], [0.34, 0.035], [0.33, 0.09], [0.14, 0.62], [0.11, 0.66], [0.105, 0.82], [0.125, 0.85], [0.125, 0.88], [0.1, 0.88]].map(([r, y]) => new THREE.Vector2(r, y));
+  const glass = new THREE.MeshPhysicalMaterial({ color: 0xeaf6ff, transparent: true, opacity: .22, roughness: .03, metalness: 0, clearcoat: 1, envMapIntensity: 1.6, side: THREE.DoubleSide, depthWrite: false });
+  const fl = new THREE.Mesh(new THREE.LatheGeometry(prof, 72), glass); fl.renderOrder = 2; flask.add(fl);
+  // liquid with vertical gradient
+  const lp = [[0, 0.012], [0.285, 0.012], [0.32, 0.04], [0.31, 0.085], [0.255, 0.22], [0, 0.22]].map(([r, y]) => new THREE.Vector2(r, y));
+  const lg = new THREE.LatheGeometry(lp, 64); const cols = []; const c1 = new THREE.Color(0xb57bff), c2 = new THREE.Color(0x7ff3e6);
+  for (let i = 0; i < lg.attributes.position.count; i++) { const t = THREE.MathUtils.clamp(lg.attributes.position.getY(i) / 0.22, 0, 1); const c = c1.clone().lerp(c2, t); cols.push(c.r, c.g, c.b); }
+  lg.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+  const liq = new THREE.Mesh(lg, new THREE.MeshStandardMaterial({ vertexColors: true, emissive: 0xffffff, emissiveIntensity: .55, roughness: .15, transparent: true, opacity: .96 })); flask.add(liq);
+  const lt = new THREE.Mesh(new THREE.CircleGeometry(0.256, 48), new THREE.MeshBasicMaterial({ color: 0xcffff7 })); lt.rotation.x = -Math.PI / 2; lt.position.y = 0.221; flask.add(lt);
+  for (const [x, y, z, r] of [[-0.1, 0.1, 0.12, 0.028], [0.08, 0.15, 0.05, 0.018], [0.15, 0.07, 0.1, 0.034], [0.02, 0.19, -0.1, 0.014]]) {
+    const b = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .75 })); b.position.set(x, y, z); flask.add(b);
+  }
+  // cork
+  const cork = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.07, 0.12, 24), std(0xc89a6a)); cork.position.y = 0.9; flask.add(cork);
+  // floating bubbles above
+  for (const [x, y, r] of [[0.03, 1.1, 0.04], [-0.08, 1.32, 0.026], [0.07, 1.5, 0.018]]) {
+    const b = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 16), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: .35, roughness: 0, clearcoat: 1 })); b.position.set(x, y, 0); flask.add(b);
+  }
+  const lamp = new THREE.PointLight(0x9ff5ea, 1.6, 2.2, 1.6); lamp.position.set(0, 0.2, 0.15); flask.add(lamp);
+}
+
+/* ---------- arms + hands ---------- */
+for (const s of [-1, 1]) {
+  const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(s * 0.7, 0.88, 0.0), new THREE.Vector3(s * 0.86, 0.45, 0.1), new THREE.Vector3(s * 0.8, 0.05, 0.4), new THREE.Vector3(s * 0.46, -0.05, 0.86)]);
+  const sleeve = new THREE.Mesh(new THREE.TubeGeometry(curve, 40, 0.14, 24, false), coatM); sleeve.castShadow = sleeve.receiveShadow = true; root.add(sleeve);
+  const end = curve.getPoint(1), tan = curve.getTangent(1);
+  const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.125, 0.12, 28), sweaterM); cuff.position.copy(end).addScaledVector(tan, 0.0);
+  cuff.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tan); cuff.castShadow = true; root.add(cuff);
+  const hand = new THREE.Mesh(new THREE.SphereGeometry(0.115, 32, 24), skin); hand.scale.set(0.9, 1.0, 1.05); hand.position.copy(end).addScaledVector(tan, 0.13).add(new THREE.Vector3(-s * 0.02, 0.02, 0)); hand.castShadow = true; root.add(hand);
+  for (let i = 0; i < 3; i++) { // fingers wrapping the flask
+    const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.03, 0.06, 6, 10), skin); f.castShadow = true;
+    f.position.set(s * 0.33, -0.03 + (i - 1) * 0.0, 0.88 + 0.085 * (i - 1) * 2.0 - 0.0); f.position.y = -0.06 + 0.0; f.rotation.set(Math.PI / 2, 0, s * 0.3); root.add(f);
+  }
+  const th = new THREE.Mesh(new THREE.CapsuleGeometry(0.035, 0.07, 6, 10), skin); th.position.set(s * 0.34, 0.04, 1.05); th.rotation.set(0.5, 0, s * 0.5); th.castShadow = true; root.add(th);
+}
+
+/* ---------- sparkles ---------- */
+for (const [x, y, z, r] of [[-1.0, 2.2, -1, .02], [1.0, 2.6, -1, .03], [0.85, 1.55, -.5, .018], [-.95, 0.9, -.4, .022], [-.7, 2.7, -1, .014]]) {
+  const sp = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false })); sp.position.set(x, y, z); scene.add(sp);
+}
+
+// pose
+head.rotation.set(0.02, 0.1, 0.045); head.position.y = 0;
+root.rotation.y = -0.04;
+renderer.render(scene, camera);
+window.__ready = true;
+</script></body></html>
