@@ -6,13 +6,13 @@ Satria "gw", Ucup memanggil "Kak". Sengatan listrik terjadi di luar layar; Ucup 
 
 **SATRIA (N):** [gasping, shocked] Gw kebangun. Basah beneran. [deadpan] Di depan gw, Ibu. Megang ember biru. Ember yang sama.
 
-**IBU:** [urgent, worried] Kak! Bangun! Ucup kesetrum. Sekarang di rumah sakit!
+**IBU (Bu Wati):** [urgent, worried] Kak! Bangun! Ucup kesetrum. Sekarang di rumah sakit!
 
 **SATRIA (N):** [dazed, slow] Otak gw masih di helikopter.
 
 **SATRIA:** [confused, half-asleep] Tuan Buas... kolabnya... gimana?
 
-**IBU:** [firm] Kak!
+**IBU (Bu Wati):** [firm] Kak!
 
 **SATRIA (N):** [snapping awake] Mimpi. Semuanya cuma mimpi. [heart sinking, quiet] Dan adek gw di rumah sakit.
 
@@ -101,7 +101,7 @@ Satria "gw", Ucup memanggil "Kak". Sengatan listrik terjadi di luar layar; Ucup 
 *(layar menghitam di komentar itu. Tidak ada kalimat lagi. Tamat / musik berhenti)*
 
 ## Aset yang perlu dibuat
-1. Ibu Satria (model baru) + ember biru yang sama.
+1. Ibu Satria = model Bu Wati yang sudah ada (keputusan Irav: Bu Wati adalah ibu Satria). Tidak perlu model baru. Pakai ember biru yang sama. Catatan kontinuitas: di Ep2 Bu Wati dipanggil "Mas Ember!" dan berjualan di warung; tidak bertentangan, tapi di Ep3 dia tampil sebagai ibu di rumah (baju rumah / tanpa celemek warung).
 2. Kamar rumah sakit sederhana (kasur, infus, jendela) — tanpa adegan listrik.
 3. Layar YouTube channel Ucup: 100K subscriber, thumbnail kompilasi (puisi, mi gosong, kerupuk, joget Mawar, ember) + satu video "mimpi": thumbnail helikopter, judul "Ucup Diperebutin Tuan Buas sama Koh Wilim", cuplikan diambil dari adegan Ep2 (lapangan, gorengan, hujan, Satria di atas meja, 10 juta penonton), komentar teratas centang biru "Tuan Buas: kolabnya jadi kan?".
 5. Episode berakhir tepat di komentar Tuan Buas (permintaan Irav): tidak ada pertanyaan atau jawaban sesudahnya, tidak dijelaskan apakah Ep2 mimpi atau nyata.
