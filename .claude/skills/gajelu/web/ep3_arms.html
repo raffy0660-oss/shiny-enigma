@@ -1,0 +1,22 @@
+<!doctype html><html><body style="margin:0;background:#222">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Uji lengan + tangan buatan sendiri untuk dokter/perawat. ?arms=rigid&feet=1  -> tile: seluruh badan (pose idle), bahu kiri, bahu kanan, tangan
+import * as THREE from 'three'; import { loadChar, loadMotions, clipPose, resetPose } from './jrig.js';
+const Q = new URLSearchParams(location.search), FK = +(Q.get('fk') || 1.04), FY = +(Q.get('fy') || 0.14), FL = +(Q.get('fl') || 0.3);
+globalThis.ARM_CUSTOM = { dr_trito: { R: 0.09, long: true, sleeve: [0.88, 0.90, 0.94], skin: [0.93, 0.72, 0.58], farK: FK, farY: FY, farLo: FL, cap: +(Q.get('cap') || 1.05) }, perawat: { R: 0.075, sleeve: [0.95, 0.86, 0.90], skin: [0.96, 0.78, 0.66], farK: +(Q.get('nk') || FK), farY: +(Q.get('ny') || FY), farLo: FL, cap: +(Q.get('cap') || 1.05) } };
+const names = (Q.get('n') || 'dr_trito,perawat').split(','), S = 420, scales = { dr_trito: 1.85, perawat: 1.62 };
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(S, S); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.9;
+const out = document.createElement('canvas'); out.width = S * 4; out.height = S * names.length; const g = out.getContext('2d'); const M = await loadMotions();
+const { installHands } = await import('./gjhand.js'), { installArms } = await import('./gjarms.js'), { installFeet } = await import('./gjfeet.js');
+for (let ci = 0; ci < names.length; ci++) { const n = names[ci];
+  const C = await loadChar(n, { donor: 'satria', srcRotY: -Math.PI / 2, scale: scales[n] }); globalThis.HAND_ANY = true; installHands(C); globalThis.HAND_ANY = false; installFeet(C); installArms(C); resetPose(C);
+  const sc = new THREE.Scene(); sc.background = new THREE.Color('#cfd6dc'); sc.add(new THREE.HemisphereLight('#ffffff', '#8a8070', 1.4)); const d = new THREE.DirectionalLight('#fff', 2); d.position.set(2, 4, 5); sc.add(d); sc.add(C.root);
+  clipPose(C, M, Q.get('clip') || 'idle', +(Q.get('u') || 0.6), { weight: 1 }); C.root.updateMatrixWorld(true);
+  const bb = new THREE.Box3().setFromObject(C.root), H = bb.max.y - bb.min.y, wp = (nm) => { const v = new THREE.Vector3(); C.bones[nm].getWorldPosition(v); return v; };
+  const sl = wp('L_Upperarm'), sr = wp('R_Upperarm'), hl = wp('L_Hand');
+  const views = [[new THREE.Vector3(0, H * 0.55, H * 2.0), new THREE.Vector3(0, H * 0.5, 0), 30], [sl.clone().add(new THREE.Vector3(0.0, 0.05, 0.7)), sl, 26], [sr.clone().add(new THREE.Vector3(0.0, 0.05, 0.7)), sr, 26], [hl.clone().add(new THREE.Vector3(0.3, 0.1, 0.55)), hl, 24]];
+  views.forEach(([p, t, f], i) => { const cam = new THREE.PerspectiveCamera(f, 1, 0.05, 50); cam.position.copy(p); cam.lookAt(t); r.render(sc, cam); g.drawImage(r.domElement, i * S, ci * S); });
+  sc.remove(C.root); }
+window.OUT = out.toDataURL('image/jpeg', 0.9); window.DONE = true;
+</script></body></html>

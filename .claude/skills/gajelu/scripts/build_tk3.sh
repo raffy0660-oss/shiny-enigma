@@ -13,4 +13,4 @@ build() { out="$1"; shift
   { echo "$HEAD"; cat _tk3_a.js; echo "$HELP"; cat _tk3_b.js tk/p3core.js tk2/sets.js tk2/sets2.js tk3/sets3.js; for f in "$@"; do cat "$f"; done; cat _tk3_z.js; } > "$out"
   python3 -I -c "import sys;s=open(sys.argv[1]).read();open(sys.argv[2],'w').write(s[s.index('<script type=\"module\">')+22:s.rindex('</script>')])" "$out" "/tmp/tkchk/$out.mjs" && node --check "/tmp/tkchk/$out.mjs" || { echo "SYNTAX ERROR in $out"; return 1; }
   echo "web/$out built from $*"; }
-if [ $# -eq 0 ]; then build terkenal_ep3.html $(ls tk3/s[0-9]*.js); else for n in "$@"; do build "terkenal_ep3_s$n.html" "tk3/s$n.js"; done; fi
+if [ $# -eq 0 ]; then build terkenal_ep3.html $(ls tk3/s[01]*.js); else for n in "$@"; do build "terkenal_ep3_s$n.html" "tk3/s$n.js"; done; fi

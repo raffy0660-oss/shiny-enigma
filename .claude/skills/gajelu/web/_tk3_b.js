@@ -7,7 +7,7 @@ const scn = (o) => { SCENES.push(o); return o; };
 const sceneAt = (t) => { let s = SCENES[0]; for (const x of SCENES) if (x.t0 <= t + 1e-6) s = x; return s; };
 const segAt = (S, t) => { let s = S.segs[0]; for (const x of S.segs) if (x.t0 <= t + 1e-6) s = x; return s; };
 // per part: VO length (s) and the silent tail after the last word (BERSAMBUNG... held 3 s in P1/P2, the final photo 4 s in P3; Irav 2 Des)
-const PARTS = { 1: { vo: 150.674, tail: 5.0, end: 'BERSAMBUNG...' } };      // EP1 'Dua Penonton': durasi video = VO 141.48 + 10 jeda (14.458) = 155.938 s = 3743 frame (terkenal/audio/peta_waktu.json)
+const PARTS = { 1: { vo: 166.9, tail: 2.0, end: 'TAMAT' } };      // EP1 'Dua Penonton': durasi video = VO 141.48 + 10 jeda (14.458) = 155.938 s = 3743 frame (terkenal/audio/peta_waktu.json)
 const DURATION = globalThis.DURATION = PARTS[PART].vo + PARTS[PART].tail;
 
 // ---- who speaks when: audio4/partN_spk.json [[start, end, label]] (NARASI = Satria's voice-over: nobody's mouth moves, caption white, no name label) ----
@@ -58,7 +58,7 @@ function computeAvoid(S, sg) {
   const cand = []; for (const dy of [0, 0.3, 0.6]) for (const s of [1, 0.8, 0.65]) for (const th of [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9, 1.3, -1.3, 1.8, -1.8, 2.4, -2.4, 3.14]) cand.push({ th, s, dy });
   const xf = (smp, c) => { const rel = smp.cam.clone().sub(smp.p), h = V3(rel.x, 0, rel.z), ct = Math.cos(c.th), st2 = Math.sin(c.th), hx = (h.x * ct + h.z * st2) * c.s, hz = (-h.x * st2 + h.z * ct) * c.s; return smp.p.clone().add(V3(hx, rel.y + c.dy, hz)); };
   let best = null, bestScore = -1; const rep = [];
-  for (const c of cand) { let free = 0; for (const smp of ok) { const cp = xf(smp, c); if (cp.y < 0.12) continue; if (!segHit(cp, smp.p, smp.snap, statics)) free++; } const sc = free / ok.length - 0.0001 * (Math.abs(c.th) + (1 - c.s) * 2 + c.dy);
+  for (const c of cand) { let free = 0; for (const smp of ok) { const cp = xf(smp, c); if (cp.y < 0.12) continue; if (S.bounds && (cp.x < S.bounds[0] || cp.x > S.bounds[1] || cp.z < S.bounds[2] || cp.z > S.bounds[3])) continue; if (!segHit(cp, smp.p, smp.snap, statics)) free++; } const sc = free / ok.length - 0.0001 * (Math.abs(c.th) + (1 - c.s) * 2 + c.dy);
     if (c.th === 0 && c.s === 1 && c.dy === 0) rep.push(free / ok.length); if (sc > bestScore) { bestScore = sc; best = c; } if (free / ok.length >= 0.985) { best = c; bestScore = sc; break; } }
   const free0 = rep[0] ?? 0; return { best, free0, freeBest: Math.round(bestScore * 100) / 100, samples: ok, xf };
 }
@@ -77,6 +77,7 @@ function camera(t, S) {
   const sg = segAt(S, t); const keys = typeof sg.keys === 'function' ? (sg._k = sg._k || sg.keys()) : sg.keys;
   cam.near = (t > 1.95 && t < 4.3) ? 0.24 : 0.03; cam.updateProjectionMatrix();      // POV HP: kepala/topi Satria tepat di depan lensa -> potong dekat
   let c = applyCamera(cam, keys, t); if (c && !Q.get('cam') && !globalThis.CAMOVR) c = avoidCamera(S, sg, t, c);
+  if (c && S.bounds && !Q.get('cam') && !globalThis.CAMOVR) { const B = S.bounds, px = cam.position.x, pz = cam.position.z; cam.position.x = Math.min(B[1], Math.max(B[0], px)); cam.position.z = Math.min(B[3], Math.max(B[2], pz)); if (cam.position.x !== px || cam.position.z !== pz) cam.lookAt(c.tgt); }      // adegan dalam ruangan: kamera tidak boleh keluar dinding
   if (sg.fx && sg.fx.length) { let st = GC.state({ pos: cam.position.clone(), tgt: c.tgt.clone(), fov: cam.fov }); for (const L of sg.fx) st = L(st, t) || st; GC.apply(cam, st); }       // accents (gjcam.js): jolt / snap-zoom on emphatic words, pure functions of t
   if (Q.get('cam')) { const v = Q.get('cam').split(',').map(Number); cam.position.set(v[0], v[1], v[2]); cam.lookAt(v[3], v[4], v[5]); cam.fov = v[6] || 45; cam.updateProjectionMatrix(); }
   if (globalThis.CAMOVR) { const v = globalThis.CAMOVR; cam.position.set(v[0], v[1], v[2]); cam.lookAt(v[3], v[4], v[5]); cam.fov = v[6] || 40; cam.updateProjectionMatrix(); c.tgt = V3(v[3], v[4], v[5]); }      // debug: window.CAMOVR = [x,y,z,tx,ty,tz,fov]
@@ -148,7 +149,7 @@ function insertCard(cvs, t, t0, t1, { cy = 0.4, w = 0.78, rot = 0, a = 1 } = {})
   const cw = W * w, ch = cw * cvs.height / cvs.width, s = 0.94 + 0.06 * k; og.save(); og.globalAlpha = k * a; og.translate(W / 2, H * cy); og.rotate(rot); og.scale(s, s); og.shadowColor = 'rgba(0,0,0,.5)'; og.shadowBlur = 36; og.shadowOffsetY = 12; og.drawImage(cvs, -cw / 2, -ch / 2, cw, ch); og.restore(); }
 // ---- ending: black 50 % + "BERSAMBUNG..." (P1 and P2, held 3 s after the last word; Irav 2 Des) ----
 const END = { alpha: 0.5, fade: 3.0, textIn: 0.7, textDur: 0.8 };      // black fades in over `fade` s starting at the last word; text appears `textIn` s after the VO ends and fades/scales in over `textDur`
-function ending(t) { if (t >= 900) return; const P = PARTS[PART]; if (!P.end) return; const t0 = P.vo - 0.24, u = t - t0; if (u <= 0) return;
+function ending(t) { return; /* Ep3: tanpa overlay BERSAMBUNG */ if (t >= 900) return; const P = PARTS[PART]; if (!P.end) return; const t0 = P.vo - 0.24, u = t - t0; if (u <= 0) return;
   og.save(); og.fillStyle = `rgba(0,0,0,${END.alpha * ss(0, END.fade, u)})`; og.fillRect(0, 0, W, H);
   const k = ss(P.vo + END.textIn - 0.0, P.vo + END.textIn + END.textDur, t); if (k > 0.001) { const fs = 96 * W / 720 * (0.94 + 0.06 * k); og.globalAlpha = k; og.font = `700 ${fs}px O`; og.textAlign = 'center'; og.textBaseline = 'middle'; og.shadowColor = 'rgba(0,0,0,.6)'; og.shadowBlur = fs * 0.2; og.fillStyle = '#fff'; og.fillText(P.end, W / 2, H * 0.47); }
   og.restore(); }
@@ -160,7 +161,7 @@ function watermark() { const fs = 30 * W / 720, x = 24 * W / 720, y = 50 * W / 7
 function nameTag(cx, cy, text, fs, col = '#fff') { og.save(); og.font = `700 ${fs}px O`; const tw = og.measureText(text).width, h = fs * 1.45, w = tw + fs * 1.1;
   og.fillStyle = 'rgba(0,0,0,.38)'; og.beginPath(); og.roundRect(cx - w / 2, cy - h / 2, w, h, h / 2); og.fill(); og.strokeStyle = col; og.lineWidth = fs * 0.1; og.stroke();
   og.fillStyle = col; og.textAlign = 'center'; og.textBaseline = 'middle'; og.fillText(text, cx, cy + fs * 0.04); og.restore(); }
-function caption(t) { if (t >= 900) return; watermark(); if (t > 150.7) return;      /* ending 5 s: tanpa caption */ if (Q.get('captions') === '0') return; if (NOCAP.some(([a, b]) => t >= a && t < b)) return; if (t > PARTS[PART].vo + 0.05 && PARTS[PART].end) return;
+function caption(t) { if (t >= 900) return; watermark(); if (t > 999) return; if (Q.get('captions') === '0') return; if (NOCAP.some(([a, b]) => t >= a && t < b)) return; if (t > PARTS[PART].vo + 0.05 && PARTS[PART].end) return;
   const c = [...CAPS].reverse().find((x) => t >= x.t0 && t < x.t1); if (!c || !c.text) return;
   const who = spkAt(c.t0 + 0.05), u = t - c.t0;
   const size = 58 * (W / 720) * (1 + 0.1 * Math.max(0, 1 - u / 0.1)), cy = H * 0.70;      // EP1: 58*W/720 px, y 0.70 (permintaan produser)

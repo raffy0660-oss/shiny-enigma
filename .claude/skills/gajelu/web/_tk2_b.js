@@ -160,7 +160,7 @@ function watermark() { const fs = 30 * W / 720, x = 24 * W / 720, y = 50 * W / 7
 function nameTag(cx, cy, text, fs, col = '#fff') { og.save(); og.font = `700 ${fs}px O`; const tw = og.measureText(text).width, h = fs * 1.45, w = tw + fs * 1.1;
   og.fillStyle = 'rgba(0,0,0,.38)'; og.beginPath(); og.roundRect(cx - w / 2, cy - h / 2, w, h, h / 2); og.fill(); og.strokeStyle = col; og.lineWidth = fs * 0.1; og.stroke();
   og.fillStyle = col; og.textAlign = 'center'; og.textBaseline = 'middle'; og.fillText(text, cx, cy + fs * 0.04); og.restore(); }
-function caption(t) { if (t >= 900) return; watermark(); if (t > 150.7) return;      /* ending 5 s: tanpa caption */ if (Q.get('captions') === '0') return; if (NOCAP.some(([a, b]) => t >= a && t < b)) return; if (t > PARTS[PART].vo + 0.05 && PARTS[PART].end) return;
+function caption(t) { if (globalThis.NOCAP || t >= 900) return; watermark(); if (t > 150.7) return;      /* ending 5 s: tanpa caption */ if (Q.get('captions') === '0') return; if (NOCAP.some(([a, b]) => t >= a && t < b)) return; if (t > PARTS[PART].vo + 0.05 && PARTS[PART].end) return;
   const c = [...CAPS].reverse().find((x) => t >= x.t0 && t < x.t1); if (!c || !c.text) return;
   const who = spkAt(c.t0 + 0.05), u = t - c.t0;
   const size = 58 * (W / 720) * (1 + 0.1 * Math.max(0, 1 - u / 0.1)), cy = H * 0.70;      // EP1: 58*W/720 px, y 0.70 (permintaan produser)

@@ -139,12 +139,13 @@ const { reachPalm, reachWeighted, resetStretch, buildCollider, placeInPalm, grip
 // ---------------- cast ----------------
 const sat = await loadChar('satria'), ucup = await loadChar('ucup', { ...donor, scale: 1.38 }), rey = await loadChar('reyhan', { rotY: -Math.PI / 2 }), adit = await loadChar('adit'), budi = await loadChar('budi', donor);
 const mawar = await loadChar('mawar', { scale: 1.65 }), wati = await loadChar('wati', { ...donor, scale: 1.68 }), amba = wati;      // wati = IBU REYHAN (penanda penonton, S23); amba = alias (kode ep4)
-globalThis.ARM_CUSTOM = { tuan_buas: { R: 0.088, sleeve: [0.40, 0.15, 0.58], skin: [0.91, 0.64, 0.49] }, koh_wilim: { R: 0.092, long: true, sleeve: [0.09, 0.09, 0.12] } };
+globalThis.ARM_CUSTOM = { tuan_buas: { R: 0.088, sleeve: [0.40, 0.15, 0.58], skin: [0.91, 0.64, 0.49] }, koh_wilim: { R: 0.092, long: true, sleeve: [0.09, 0.09, 0.12] }, dr_trito: { R: 0.09, long: true, sleeve: [0.88, 0.90, 0.94], skin: [0.93, 0.72, 0.58], farK: 0.72, farY: 0.3, farLo: 0.5, cap: 1.12 }, perawat: { R: 0.075, sleeve: [0.95, 0.86, 0.90], skin: [0.96, 0.78, 0.66], farK: 0.8, farY: 0.2, farLo: 0.45, cap: 1.12 } };
 const tuan = await loadChar('tuan_buas', { ...donor, scale: 1.92 }), koh = await loadChar('koh_wilim', { ...donor, scale: 1.66 });
 const pakrt = await loadChar('pakrt', { ...donor, scale: 1.8 }), wowo = await loadChar('wowo', { scale: 1.95 });      // ekstra warga: seluruh tokoh model Irav ikut masuk frame
 const dr = await loadChar('dr_trito', { ...donor, scale: 1.85 }), nurse = await loadChar('perawat', { ...donor, scale: 1.62 });      // Ep3: dokter + perawat (model smooth dari Irav, 10 Des)
+{ const { addMouth } = await import('./gjtk_mouth.js'); addMouth(dr, { dy: 0.038 }); addMouth(nurse, { dy: 0.03 }); dr.noFace = nurse.noFace = true; }      // mulut bicara (elips + lidah) di tulang Head      // wajah sudah ada di tekstur model (smooth), tanpa kanvas wajah
 const CAST = [sat, ucup, rey, adit, budi, mawar, wati, tuan, koh, pakrt, wowo, dr, nurse]; globalThis.CAST_REF = CAST;
-const { installHands, setHand, setHandMix, handAnim, pinchPoint, tipWorld } = await import('./gjhand.js'); { globalThis.HAND_ANY = true; installHands(tuan); installHands(koh); globalThis.HAND_ANY = false; }      // revisi Irav 8 Des: tangan Tuan Buas + Koh Wilim = tangan BULAT gaya animasi kita (buatan sendiri); sisa segitiga lengan/tangan model asli dibuang total (HAND_ANY)
+const { installHands, setHand, setHandMix, handAnim, pinchPoint, tipWorld } = await import('./gjhand.js'); { globalThis.HAND_ANY = true; installHands(tuan); installHands(koh); installHands(dr); installHands(nurse); globalThis.HAND_ANY = false; }      // revisi Irav 8 Des: tangan Tuan Buas + Koh Wilim = tangan BULAT gaya animasi kita (buatan sendiri); sisa segitiga lengan/tangan model asli dibuang total (HAND_ANY)
 for (const C of CAST) installHands(C);      // tangan voxel berjari (3 Des, gjhand.js); ?nohands=1 mematikan
 { const { installFeet } = await import('./gjfeet.js'); for (const C of CAST) installFeet(C); }      // kaki/sepatu voxel buatan sendiri (4 Des, gjfeet.js): default MATI, ?feet=1 menyalakan, ?nofeet=1 mematikan
 { const { installArms } = await import('./gjarms.js'); for (const C of CAST) installArms(C); }      // lengan kaku (4 Des, gjarms.js): default MATI, ?arms=rigid menyalakan (juga membatasi jangkauan = panjang asli), ?noarms=1 mematikan
@@ -290,7 +291,7 @@ const scn = (o) => { SCENES.push(o); return o; };
 const sceneAt = (t) => { let s = SCENES[0]; for (const x of SCENES) if (x.t0 <= t + 1e-6) s = x; return s; };
 const segAt = (S, t) => { let s = S.segs[0]; for (const x of S.segs) if (x.t0 <= t + 1e-6) s = x; return s; };
 // per part: VO length (s) and the silent tail after the last word (BERSAMBUNG... held 3 s in P1/P2, the final photo 4 s in P3; Irav 2 Des)
-const PARTS = { 1: { vo: 150.674, tail: 5.0, end: 'BERSAMBUNG...' } };      // EP1 'Dua Penonton': durasi video = VO 141.48 + 10 jeda (14.458) = 155.938 s = 3743 frame (terkenal/audio/peta_waktu.json)
+const PARTS = { 1: { vo: 166.9, tail: 2.0, end: 'TAMAT' } };      // EP1 'Dua Penonton': durasi video = VO 141.48 + 10 jeda (14.458) = 155.938 s = 3743 frame (terkenal/audio/peta_waktu.json)
 const DURATION = globalThis.DURATION = PARTS[PART].vo + PARTS[PART].tail;
 
 // ---- who speaks when: audio4/partN_spk.json [[start, end, label]] (NARASI = Satria's voice-over: nobody's mouth moves, caption white, no name label) ----
@@ -341,7 +342,7 @@ function computeAvoid(S, sg) {
   const cand = []; for (const dy of [0, 0.3, 0.6]) for (const s of [1, 0.8, 0.65]) for (const th of [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9, 1.3, -1.3, 1.8, -1.8, 2.4, -2.4, 3.14]) cand.push({ th, s, dy });
   const xf = (smp, c) => { const rel = smp.cam.clone().sub(smp.p), h = V3(rel.x, 0, rel.z), ct = Math.cos(c.th), st2 = Math.sin(c.th), hx = (h.x * ct + h.z * st2) * c.s, hz = (-h.x * st2 + h.z * ct) * c.s; return smp.p.clone().add(V3(hx, rel.y + c.dy, hz)); };
   let best = null, bestScore = -1; const rep = [];
-  for (const c of cand) { let free = 0; for (const smp of ok) { const cp = xf(smp, c); if (cp.y < 0.12) continue; if (!segHit(cp, smp.p, smp.snap, statics)) free++; } const sc = free / ok.length - 0.0001 * (Math.abs(c.th) + (1 - c.s) * 2 + c.dy);
+  for (const c of cand) { let free = 0; for (const smp of ok) { const cp = xf(smp, c); if (cp.y < 0.12) continue; if (S.bounds && (cp.x < S.bounds[0] || cp.x > S.bounds[1] || cp.z < S.bounds[2] || cp.z > S.bounds[3])) continue; if (!segHit(cp, smp.p, smp.snap, statics)) free++; } const sc = free / ok.length - 0.0001 * (Math.abs(c.th) + (1 - c.s) * 2 + c.dy);
     if (c.th === 0 && c.s === 1 && c.dy === 0) rep.push(free / ok.length); if (sc > bestScore) { bestScore = sc; best = c; } if (free / ok.length >= 0.985) { best = c; bestScore = sc; break; } }
   const free0 = rep[0] ?? 0; return { best, free0, freeBest: Math.round(bestScore * 100) / 100, samples: ok, xf };
 }
@@ -360,6 +361,7 @@ function camera(t, S) {
   const sg = segAt(S, t); const keys = typeof sg.keys === 'function' ? (sg._k = sg._k || sg.keys()) : sg.keys;
   cam.near = (t > 1.95 && t < 4.3) ? 0.24 : 0.03; cam.updateProjectionMatrix();      // POV HP: kepala/topi Satria tepat di depan lensa -> potong dekat
   let c = applyCamera(cam, keys, t); if (c && !Q.get('cam') && !globalThis.CAMOVR) c = avoidCamera(S, sg, t, c);
+  if (c && S.bounds && !Q.get('cam') && !globalThis.CAMOVR) { const B = S.bounds, px = cam.position.x, pz = cam.position.z; cam.position.x = Math.min(B[1], Math.max(B[0], px)); cam.position.z = Math.min(B[3], Math.max(B[2], pz)); if (cam.position.x !== px || cam.position.z !== pz) cam.lookAt(c.tgt); }      // adegan dalam ruangan: kamera tidak boleh keluar dinding
   if (sg.fx && sg.fx.length) { let st = GC.state({ pos: cam.position.clone(), tgt: c.tgt.clone(), fov: cam.fov }); for (const L of sg.fx) st = L(st, t) || st; GC.apply(cam, st); }       // accents (gjcam.js): jolt / snap-zoom on emphatic words, pure functions of t
   if (Q.get('cam')) { const v = Q.get('cam').split(',').map(Number); cam.position.set(v[0], v[1], v[2]); cam.lookAt(v[3], v[4], v[5]); cam.fov = v[6] || 45; cam.updateProjectionMatrix(); }
   if (globalThis.CAMOVR) { const v = globalThis.CAMOVR; cam.position.set(v[0], v[1], v[2]); cam.lookAt(v[3], v[4], v[5]); cam.fov = v[6] || 40; cam.updateProjectionMatrix(); c.tgt = V3(v[3], v[4], v[5]); }      // debug: window.CAMOVR = [x,y,z,tx,ty,tz,fov]
@@ -431,7 +433,7 @@ function insertCard(cvs, t, t0, t1, { cy = 0.4, w = 0.78, rot = 0, a = 1 } = {})
   const cw = W * w, ch = cw * cvs.height / cvs.width, s = 0.94 + 0.06 * k; og.save(); og.globalAlpha = k * a; og.translate(W / 2, H * cy); og.rotate(rot); og.scale(s, s); og.shadowColor = 'rgba(0,0,0,.5)'; og.shadowBlur = 36; og.shadowOffsetY = 12; og.drawImage(cvs, -cw / 2, -ch / 2, cw, ch); og.restore(); }
 // ---- ending: black 50 % + "BERSAMBUNG..." (P1 and P2, held 3 s after the last word; Irav 2 Des) ----
 const END = { alpha: 0.5, fade: 3.0, textIn: 0.7, textDur: 0.8 };      // black fades in over `fade` s starting at the last word; text appears `textIn` s after the VO ends and fades/scales in over `textDur`
-function ending(t) { if (t >= 900) return; const P = PARTS[PART]; if (!P.end) return; const t0 = P.vo - 0.24, u = t - t0; if (u <= 0) return;
+function ending(t) { return; /* Ep3: tanpa overlay BERSAMBUNG */ if (t >= 900) return; const P = PARTS[PART]; if (!P.end) return; const t0 = P.vo - 0.24, u = t - t0; if (u <= 0) return;
   og.save(); og.fillStyle = `rgba(0,0,0,${END.alpha * ss(0, END.fade, u)})`; og.fillRect(0, 0, W, H);
   const k = ss(P.vo + END.textIn - 0.0, P.vo + END.textIn + END.textDur, t); if (k > 0.001) { const fs = 96 * W / 720 * (0.94 + 0.06 * k); og.globalAlpha = k; og.font = `700 ${fs}px O`; og.textAlign = 'center'; og.textBaseline = 'middle'; og.shadowColor = 'rgba(0,0,0,.6)'; og.shadowBlur = fs * 0.2; og.fillStyle = '#fff'; og.fillText(P.end, W / 2, H * 0.47); }
   og.restore(); }
@@ -443,7 +445,7 @@ function watermark() { const fs = 30 * W / 720, x = 24 * W / 720, y = 50 * W / 7
 function nameTag(cx, cy, text, fs, col = '#fff') { og.save(); og.font = `700 ${fs}px O`; const tw = og.measureText(text).width, h = fs * 1.45, w = tw + fs * 1.1;
   og.fillStyle = 'rgba(0,0,0,.38)'; og.beginPath(); og.roundRect(cx - w / 2, cy - h / 2, w, h, h / 2); og.fill(); og.strokeStyle = col; og.lineWidth = fs * 0.1; og.stroke();
   og.fillStyle = col; og.textAlign = 'center'; og.textBaseline = 'middle'; og.fillText(text, cx, cy + fs * 0.04); og.restore(); }
-function caption(t) { if (t >= 900) return; watermark(); if (t > 150.7) return;      /* ending 5 s: tanpa caption */ if (Q.get('captions') === '0') return; if (NOCAP.some(([a, b]) => t >= a && t < b)) return; if (t > PARTS[PART].vo + 0.05 && PARTS[PART].end) return;
+function caption(t) { if (t >= 900) return; watermark(); if (t > 999) return; if (Q.get('captions') === '0') return; if (NOCAP.some(([a, b]) => t >= a && t < b)) return; if (t > PARTS[PART].vo + 0.05 && PARTS[PART].end) return;
   const c = [...CAPS].reverse().find((x) => t >= x.t0 && t < x.t1); if (!c || !c.text) return;
   const who = spkAt(c.t0 + 0.05), u = t - c.t0;
   const size = 58 * (W / 720) * (1 + 0.1 * Math.max(0, 1 - u / 0.1)), cy = H * 0.70;      // EP1: 58*W/720 px, y 0.70 (permintaan produser)
@@ -962,14 +964,188 @@ const rsActive = { RS: false, LO: false, FA: false }; const rsOn = (k) => { rsAc
 RESETS.push(() => { rsActive.RS = rsActive.LO = rsActive.FA = false; });
 const _rsPre = () => { for (const [l, , g] of rsLights) l.visible = (g === RS.group && rsActive.RS) || (g === LO.group && rsActive.LO) || (g === FA.group && rsActive.FA); };
 globalThis.rsLightsApply = _rsPre; Object.assign(globalThis, { RS, LO, FA, RSW, LOW, FAW, rsOn });
+// ---- efek basah Satria (global, dipakai banyak scene): k dari fungsi waktu
+const { installWet } = await import('./gjtk_wet.js'); const WET = installWet(sat, { scene, floorY: 0 }); globalThis.WET = WET;
+const wetK = (t) => (t < 25 ? 1 : 0.62 * (1 - 0.35 * Math.min(1, (t - 25) / 40)) * (1 - Math.min(1, Math.max(0, (t - 70) / 40))));
+function wetSat(t, o = {}) { const k = o.k ?? wetK(t); WET.set(k); WET.group.visible = k > 0.02; if (k > 0.02) WET.update(t, { t0: o.t0 ?? 0.35, puddleAt: o.puddleAt ?? null }); }
+globalThis.wetSat = wetSat; globalThis.wetK = wetK;
+// ---- grid kamar Satria (KW) untuk adegan bangun tidur: ember di tangan Bu Wati (tangan kanan di dasar, kiri menopang), air keluar dari tepi terendah mulut ember
+const BK = { SC: 0.9 }; BK.RT = 0.27 * BK.SC; BK.HB = 0.42 * BK.SC; BK.GL = V3(0.05 * BK.SC, -0.02, 0); BK.LIPL = V3(-BK.RT, BK.HB, 0); BK.BASEL = V3(0.17 * BK.SC, 0.1, 0);
+function buckerPour(t, { T_HIT, headLie, hdNow, tOut = 1.25, sleeping = true, rootFixed = null }) {
+  const armL = wati.armL, qRef = new THREE.Quaternion().setFromAxisAngle(V3(0, 0, 1), 1.2), TGT = headLie.clone().add(V3(0.0, 0.2, 0.0));
+  st('wati', V3(0, 0, 0), -Math.PI / 2, t, { expr: 'angry' }); wati.root.updateMatrixWorld(true); const soff = wpos(wati, 'R_Upperarm');
+  const lipTarget = TGT.clone().add(V3(0.1, 0.12, 0)), palmPour = lipTarget.clone().sub(BK.LIPL.clone().sub(BK.GL).applyQuaternion(qRef)), shTarget = palmPour.clone().add(V3(0.78 * armL, 0.12 * armL, 0)), root = V3(shTarget.x - soff.x, 0, shTarget.z - soff.z);
+  const aIn = E3(T_HIT - 0.75, T_HIT - 0.1, t), aOut = E3(T_HIT + 0.65, T_HIT + tOut, t), amt = aIn * (1 - aOut), th = 0.12 + (1.2 - 0.12) * amt, shW = root.clone().add(soff), palmCarry = shW.clone().add(V3(-0.45 * armL, -0.55 * armL, 0)), palmT = palmCarry.clone().lerp(palmPour, amt);
+  const clampTo = (sh, p, k) => { const d = p.clone().sub(sh), L = d.length(); return L > k * armL ? sh.clone().addScaledVector(d, k * armL / L) : p; };
+  return { root, amt, th, palmT, clampTo, TGT, apply(expr) { st('wati', root, -Math.PI / 2, t, { expr }); wati.root.updateMatrixWorld(true); armPalm(wati, 'R_', clampTo(wpos(wati, 'R_Upperarm'), palmT, 0.92), 0, 0, 0); wati.root.updateMatrixWorld(true);
+      const grip = wpos(wati, 'R_Palm'), qq = new THREE.Quaternion().setFromAxisAngle(V3(0, 0, 1), th), bpos = grip.clone().sub(BK.GL.clone().applyQuaternion(qq)), lip = BK.LIPL.clone().applyQuaternion(qq).add(bpos), baseP = BK.BASEL.clone().applyQuaternion(qq).add(bpos);
+      EMBU.visible = true; EMBU.scale.setScalar(BK.SC); EMBU.position.copy(bpos); EMBU.quaternion.copy(qq); armPalm(wati, 'L_', clampTo(wpos(wati, 'L_Upperarm'), baseP, 0.92), 0, 0, 0); wati.root.updateMatrixWorld(true);
+      const flow = E3(T_HIT - 0.05, T_HIT + 0.12, t) * (1 - E3(T_HIT + 0.5, T_HIT + 0.78, t)); WET.setPour({ from: lip, to: hdNow.clone().add(V3(0, 0.16, 0)), flow, width: 0.3 }); WET.splash(T_HIT, hdNow.clone().add(V3(0, 0.2, 0)), hdNow.clone().add(V3(0, 0.2, 0)), 0.75); return { lip, grip }; } };
+}
+globalThis.buckerPour = buckerPour;
+// ---- kamar rawat: penempatan pemeran (dipakai s05..s14)
+const SEAT_U = RSW(-0.75, 0.66, -0.95), CHAIR_S = RSW(0.45, 0.5, -0.2), CHAIR_YAW = -1.9;
+function hosp(t, o = {}) {
+  rsOn('RS'); RS.setState({ lamp: 1, phone: o.phone ?? 0 }); RS.update(t); RS.E.overbed.position.set(0.3, 0, -1.3); RS.E.phone.visible = !o.noPhone;
+  sitOn(ucup, SEAT_U, 0, t); upright(ucup); face(ucup, t, { expr: o.ucup || 'normal' });
+  if (o.satStand) { st('sat', o.satStand, o.satYaw ?? -1.6, t, { expr: o.sat || 'bored' }); } else { sitOn(sat, CHAIR_S, CHAIR_YAW, t); upright(sat); face(sat, t, { expr: o.sat || 'bored' }); }
+  if (o.dr !== false && o.dr) { st('dr', o.dr, o.drYaw ?? -2.2, t, { expr: 'normal' }); }
+  if (o.nurse) { st('nurse', o.nurse, o.nurseYaw ?? -1.2, t, { expr: 'normal' }); }
+  if (o.budi) { st('budi', o.budi, o.budiYaw ?? -1.4, t, { expr: o.budiExpr || 'bored' }); }
+  wetSat(t, { t0: 0.35, puddleAt: o.puddle ?? RSW(0.2, 0, -0.1) });
+}
+globalThis.hosp = hosp; Object.assign(globalThis, { SEAT_U, CHAIR_S, CHAIR_YAW });
+// ---- layar YouTube (2D penuh) + klip mimpi
+const { drawYT } = await import('./gjtk_yt.js'); const SCR3 = await import('./gjtk_screens.js'); await SCR3.loadClip('dream'); globalThis.drawYT = drawYT;
+const dreamFrame = (t) => SCR3.clipFrame('dream', Math.max(0, t), false); globalThis.dreamFrame = dreamFrame;
+const ytInsert = (t, o = {}) => { STATE.full = (og2) => { const W2 = og2.canvas.width, H2 = og2.canvas.height; og2.fillStyle = '#000'; og2.fillRect(0, 0, W2, H2); drawYT(og2, W2, H2, t, { dream: dreamFrame(5.0), clip: dreamFrame, ...o });
+  if (o.after) o.after(og2, W2, H2, t);
+  if (o.tap) { const [tx, ty, u] = o.tap; og2.strokeStyle = 'rgba(255,255,255,' + (0.7 * (1 - u)) + ')'; og2.lineWidth = 8; og2.beginPath(); og2.arc(tx * W2, ty * H2, 30 + 60 * u, 0, Math.PI * 2); og2.stroke(); } }; };
+globalThis.ytInsert = ytInsert;
+const KBND = [297.95, 302.05, -1.75, 1.8], RBND = [697.7, 702.3, -2.05, 2.1]; Object.assign(globalThis, { KBND, RBND });
+// close-up Ucup di kasur: kamera dari kanan-depan dan agak tinggi (melewati papan kaki kasur), fov 30
+const CUU = (t0, t1, o = {}) => ({ kind: 'cu', t0, t1, dof: 0.0035, maxblur: 0.009, keys: () => { POSEAT((t0 + t1) / 2); const fc = faceFrame(ucup).c.clone(), s = (d, a, b) => fc.clone().add(V3(d, a, b)); const p0 = o.push ? 1.25 : 1.1; return [K(t0, s(p0, 0.38, 1.55), s(0, -0.06, 0), o.fov ?? 32, o.push ? 'inout' : 'hold'), K(t1, s(o.push ? 0.85 : p0, o.push ? 0.28 : 0.38, o.push ? 1.2 : 1.55), s(0, -0.06, 0), o.push ? (o.fov ?? 32) - 4 : (o.fov ?? 32), 'inout')]; } });
+globalThis.CUU = CUU;
+// ================= EP3 S01-S05 (0 - 12.98 s): byur -> Satria (tidur miring) terbangun basah kuyup -> Ibu (Bu Wati) memegang ember biru -> "Kak! Bangun! Ucup kesetrum" -> "Otak gw masih di helikopter" =================
+const T_HIT1 = 0.35, T_CUT1 = 1.5, HEAD_LIE = KW(-1.36, 0.745, -1.43), SEAT3 = KW(-1.16, 0.52, -0.62), SYAW3 = Math.PI / 2;
+const satExpr3 = (t) => (t < 5.4 ? 'shocked' : t < 10.6 ? 'sad' : t < 12.5 ? 'tired' : 'tired');
+globalThis.act01 = act01; function act01(t) {
+  kamarLight({ morning: 1, lamp: 0, phone: 0.0, k: 1.0 }); KM.lights.moon.intensity *= 1.9;
+  const hit = t >= T_HIT1, sleeping = t < T_CUT1; let hd;
+  if (sleeping) { lieSide(sat, t); sat.root.updateMatrixWorld(true); hd = wpos(sat, 'Head'); sat.setFace({ expr: hit ? 'shocked' : 'tired', blink: hit ? 0 : 1 }); if (hit) tiltHead(sat, 0.1 * Math.sin(t * 38) * Math.exp(-(t - T_HIT1) * 2.2), 0, 0); }
+  else { resetPose(sat); sat.root.quaternion.identity(); sitOn(sat, SEAT3, SYAW3, t); leanSpine(sat, V3(1, 0, 0), -0.05 - 0.04 * E3(T_CUT1, T_CUT1 + 0.3, t)); sat.root.updateMatrixWorld(true); hd = wpos(sat, 'Head'); face(sat, t, { expr: satExpr3(t) }); tiltHead(sat, 0.05 * Math.sin(t * 5) * Math.exp(-(t - T_CUT1) * 0.6), -0.1, 0); if (t > 10.6) lookAtPoint(sat, V3(300 + 0.4, 1.2, 0.3), 0.3); }
+  const P = buckerPour(t, { T_HIT: T_HIT1, headLie: HEAD_LIE, hdNow: sleeping ? hd : HEAD_LIE.clone().add(V3(0.0, 0.0, 0.0)), tOut: 1.25 }); P.apply('angry'); face(wati, t, { expr: t > 6.4 ? 'surprised' : 'angry' });
+  wetSat(t, { t0: T_HIT1, puddleAt: KW(-1.3, 0, -0.62) });
+}
+// kamera: lurus dari ujung kaki kasur (0-1.5), close wajah Satria, medium Bu Wati + ember, close Bu Wati, close Satria melamun
+scn({ id: 'tk3_s01', t0: 0, t1: 12.98, indoor: true, bounds: KBND, light: { inSun: 0.0, inHemi: 0.55, env: 0.6, ex: 0.88, sat: 0.3 },
+  segs: [
+    { kind: 'mcu', t0: 0, t1: T_CUT1, dof: 0.0, maxblur: 0.002, keys: () => [K(0, KW(-0.4, 1.95, 1.3), KW(-1.25, 0.92, -1.4), 44, 'hold'), K(T_CUT1, KW(-0.55, 1.85, 1.1), KW(-1.3, 0.92, -1.4), 40, 'inout')] },
+    { kind: 'cu', t0: T_CUT1, t1: 2.7, dof: 0.0, maxblur: 0.002, keys: () => { POSEAT(2.0); const fc = faceFrame(sat).c.clone(), s = (d, a, b) => fc.clone().add(V3(d, a, b)); return [K(T_CUT1, s(1.15, 0.05, 1.9), s(0.0, -0.3, 0.0), 40, 'inout'), K(2.7, s(0.95, 0.0, 1.6), s(0.0, -0.3, 0.0), 36, 'inout')]; } },
+    { kind: 'mcu', t0: 2.7, t1: 5.3, dof: 0.0, maxblur: 0.002, keys: () => { POSEAT(4.0); const w = faceFrame(wati).c.clone(); return [K(2.7, w.clone().add(V3(-1.1, -0.15, 1.7)), w.clone().add(V3(-0.15, -0.35, 0)), 40, 'hold'), K(5.3, w.clone().add(V3(-1.0, -0.15, 1.55)), w.clone().add(V3(-0.15, -0.35, 0)), 38, 'inout')]; } },
+    CU(wati, 5.3, 10.6, { hf: 0.9, fov: 30, ang: 0.5, fy: 0.3 }),
+    CU(sat, 10.6, 12.98, { hf: 0.9, fov: 30, ang: 0.4, fy: 0.5 }),
+  ],
+  perform(t) { act01(t); } });
+// ================= EP3 S06-S08 (12.98 - 20.40 s): Satria melamun "Tuan Buas... kolabnya gimana?" -> "Kak!" -> "Mimpi" -> "adek gw di rumah sakit" (masih kamar Satria, basah) =================
+scn({ id: 'tk3_s02', t0: 12.98, t1: 20.4, indoor: true, bounds: KBND, light: { inSun: 0.0, inHemi: 0.55, env: 0.6, ex: 0.88, sat: 0.3 },
+  segs: [
+    CU(sat, 12.98, 15.6, { hf: 0.9, fov: 30, ang: 0.4, fy: 0.5 }),
+    CU(wati, 15.6, 16.3, { hf: 0.9, fov: 30, ang: 0.5, fy: 0.3 }),
+    CU(sat, 16.3, 20.4, { hf: 0.9, fov: 30, ang: 0.4, fy: 0.32, push: true }),
+  ],
+  perform(t) { act01(t); const sx = t < 15.4 ? 'tired' : t < 17.9 ? 'shocked' : 'sad'; face(sat, t, { expr: sx }); if (t > 15.4 && t < 16.4) face(wati, t, { expr: 'angry' }); else face(wati, t, { expr: 'sad' }); } });
+// ================= EP3 S09 (20.40 - 25.02 s): "Gw lari. Satu sandal doang. Yang satunya mungkin masih sama Tuan Buas." -> berlari lewat kampung ke rumah sakit =================
+const R_BEG = 20.44, R_END = 23.9, RUN0 = LW(-9.0, 0, 5.0), RUN1 = LW(-2.0, 0, 21.0);
+const runCam = (t0, t1) => ({ kind: 'track', t0, t1, dof: 0.0022, maxblur: 0.006, keys: () => { const ks = []; for (let t = t0; t <= t1 + 1e-6; t += 0.4) { const u = Math.max(0, Math.min(1, (t - R_BEG) / (R_END - R_BEG))), P = RUN0.clone().lerp(RUN1, u), f = RUN1.clone().sub(RUN0).normalize(), l = V3(-f.z, 0, f.x); ks.push(K(t, P.clone().addScaledVector(f, 2.8).addScaledVector(l, 2.0).add(V3(0, 1.25, 0)), P.clone().add(V3(0, 0.9, 0)), 48, 'flow')); } return ks; } });
+scn({ id: 'tk3_s03', t0: 20.4, t1: 24.02, indoor: false, light: { ...LIGHT_DAY },
+  segs: [runCam(20.4, 24.02)],
+  perform(t) { skyOn(0); extras(t, { focus: RUN1 }); const u = Math.max(0, Math.min(1, (t - R_BEG) / (R_END - R_BEG))), P = RUN0.clone().lerp(RUN1, u), yw = yawFrom(RUN0, RUN1);
+    place(sat, P, yw); play(sat, 'run', Math.max(0, t - R_BEG) * 1.05); upright(sat); face(sat, t, { expr: t > 23 ? 'sad' : 'shocked' }); wetSat(t, { t0: 0.35, puddleAt: P }); } });
+// ================= EP3 S10 (24.02 - 25.02 s): tiba di depan rumah sakit (pintu kaca otomatis terbuka) =================
+scn({ id: 'tk3_s04', t0: 24.02, t1: 25.02, indoor: false, light: { ...LIGHT_DAY },
+  segs: [WIDE(24.02, 25.02, FAW(1.6, 1.2, 9.0), FAW(0.6, 1.5, 7.0), 46, FAW(0.2, 1.3, 4.4), FAW(0, 1.2, 0), 46)],
+  perform(t) { skyOn(0); rsOn('FA'); FA.setState({ siren: 0, doors: E3(24.4, 25.0, t) }); FA.update(t); const u = E3(24.02, 24.95, t), P = FAW(0, 0, 9.5).lerp(FAW(0, 0, 1.4), u); place(sat, P, Math.PI); play(sat, 'run', (t - 24.02) * 1.1); upright(sat); face(sat, t, { expr: 'sad' }); wetSat(t, { t0: 0.35, puddleAt: P }); } });
+// ================= EP3 S11-S13 (25.02 - 37.12 s): kamar rawat. "Ucup duduk di kasur... kondisinya stabil" -> Ucup "Kak. Tenang." -> Satria "Nggak apa-apa gimana!" =================
+const DRP = RSW(1.3, 0, -1.0), NUP = RSW(-1.55, 0, -0.3);
+scn({ id: 'tk3_s05', t0: 25.02, t1: 37.12, indoor: true, bounds: RBND, light: { inSun: 0.0, inHemi: 0.55, env: 0.6, ex: 0.88, sat: 0.3 },
+  segs: [
+    WIDE(25.02, 28.36, RSW(0.9, 1.5, 2.0), RSW(-0.55, 0.95, -0.9), 46, RSW(0.5, 1.45, 1.75), RSW(-0.6, 0.95, -0.9), 42),
+    CUU(28.36, 30.34, { hf: 0.9, fov: 30, ang: 0.3, fy: 0.5 }),
+    CUU(30.34, 32.66, { hf: 0.9, fov: 30, ang: 0.3, fy: 0.5 }),
+    CU(sat, 32.66, 37.12, { hf: 0.9, fov: 32, ang: 0.8, fy: 0.32, push: true }),
+  ],
+  perform(t) { hosp(t, { ucup: t < 28.3 ? 'senang' : t < 30.3 ? 'senang' : 'senang', sat: t < 32.6 ? 'sad' : t < 34.5 ? 'angry' : 'sad', dr: DRP, drYaw: -1.6, nurse: NUP, nurseYaw: 1.6 });
+    if (t > 28.3 && t < 30.2) { /* dokter menulis di papan */ }
+    face(dr, t, { expr: 'normal' }); face(nurse, t, { expr: 'normal' }); } });
+// ================= EP3 S14-S15 (37.12 - 47.01 s): HP berbunyi ting ting ting -> Satria heran -> Ucup panik membalik HP =================
+const lockInsert = (t, n) => { STATE.full = (og2) => { const W2 = og2.canvas.width, H2 = og2.canvas.height; og2.fillStyle = '#000'; og2.fillRect(0, 0, W2, H2); drawYT(og2, W2, H2, t, { page: 'lock', notif: n }); og2.fillStyle = 'rgba(0,0,0,0.0)'; }; };
+scn({ id: 'tk3_s06', t0: 37.12, t1: 47.01, indoor: true, bounds: RBND, light: { inSun: 0.0, inHemi: 0.55, env: 0.6, ex: 0.88, sat: 0.3 },
+  segs: [
+    CUU(37.12, 40.25, { push: true }),
+    { kind: 'cu', t0: 40.25, t1: 42.72, dof: 0.0, maxblur: 0.002, keys: [K(40.25, V3(0, 0, 5), V3(0, 0, 0), 40, 'hold'), K(42.72, V3(0, 0, 5), V3(0, 0, 0), 40, 'hold')] },
+    CU(sat, 42.72, 45.4, { hf: 0.9, fov: 32, ang: 0.8, fy: 0.5 }),
+    CUU(45.4, 47.01, { hf: 0.9, fov: 30, ang: 0.3, fy: 0.5 }),
+  ],
+  perform(t) { const ping = t > 37.2 && t < 45.4; hosp(t, { phone: ping ? 1 : 0, noPhone: t > 46.0, ucup: t < 45.4 ? 'normal' : 'kaget', sat: t < 42.7 ? 'bored' : 'confused' });
+    if (t >= 40.25 && t < 42.72) lockInsert(t, Math.min(5, (t - 40.25) * 2.6)); if (t > 45.9) { /* HP dibalik di tangan Ucup */ } } });
+// ================= EP3 S16-S19 (47.01 - 63.09 s): "Orang sakit biasanya ditelepon keluarga..." -> Satria curiga -> Ucup gugup "duduk dulu, tarik napas" -> "lu sakit apa lagi?!" -> "bukan, ini lebih parah" -> "gw duduk" =================
+scn({ id: 'tk3_s07', t0: 47.01, t1: 63.09, indoor: true, bounds: RBND, light: { inSun: 0.0, inHemi: 0.55, env: 0.6, ex: 0.88, sat: 0.3 },
+  segs: [
+    CU(sat, 47.01, 51.9, { hf: 0.9, fov: 32, ang: 0.8, fy: 0.5 }),
+    CUU(51.9, 55.03, { hf: 0.9, fov: 30, ang: 0.3, fy: 0.5 }),
+    CU(sat, 55.03, 56.73, { hf: 0.9, fov: 30, ang: 0.8, fy: 0.5 }),
+    CUU(56.73, 60.04, { hf: 0.9, fov: 30, ang: 0.3, fy: 0.5 }),
+    CU(sat, 60.04, 63.09, { hf: 0.9, fov: 32, ang: 0.8, fy: 0.32, push: true }),
+  ],
+  perform(t) { hosp(t, { noPhone: true, ucup: t < 51.9 ? 'ksal' : t < 55 ? 'malu' : t < 58 ? 'malu' : 'senang', sat: t < 51.9 ? 'thinking' : t < 55 ? 'confused' : t < 56.7 ? 'shocked' : t < 60 ? 'confused' : 'determined' }); } });
+// ================= EP3 S20-S22 (63.09 - 75.30 s): "Kak. Aku punya channel. Seratus ribu subscriber" -> Satria membeku -> "Channel apa?" -> "Channel kita, Kak" =================
+scn({ id: 'tk3_s08', t0: 63.09, t1: 75.3, indoor: true, bounds: RBND, light: { inSun: 0.0, inHemi: 0.55, env: 0.6, ex: 0.88, sat: 0.3 },
+  segs: [
+    CUU(63.09, 67.34, { hf: 0.9, fov: 30, ang: 0.3, fy: 0.32, push: true }),
+    CU(sat, 67.34, 71.8, { hf: 0.9, fov: 30, ang: 0.8, fy: 0.32, push: true }),
+    CU(sat, 71.8, 72.68, { hf: 0.9, fov: 28, ang: 0.8, fy: 0.5 }),
+    CUU(72.68, 75.3, { hf: 0.9, fov: 30, ang: 0.3, fy: 0.5 }),
+  ],
+  perform(t) { hosp(t, { noPhone: true, ucup: t < 67.3 ? 'senang' : 'senang', sat: t < 67.3 ? 'determined' : t < 71.8 ? 'shocked' : t < 72.7 ? 'confused' : 'surprised' });
+    holdPhone(ucup, fcp(sat), t, { k: E3(63.1, 63.8, t) * (1 - E3(74.8, 75.2, t)) }); } });
+// ================= EP3 S23-S27 (75.30 - 92.42 s): Satria menggulir channel Ucup (layar HP): puisi Reyhan, mi gosong, teori kerupuk, Mawar joget, ember; "Gagal Terus, Tetep Kompak"; komentar -> kembali ke wajah Satria "Pantesan dia selalu pegang HP" =================
+const scroll9 = (t) => { const u = Math.max(0, Math.min(1, (t - 75.6) / (89.8 - 75.6))); return 1500 * (u * u * (3 - 2 * u)) + 40 * Math.sin(t * 2.2); };
+scn({ id: 'tk3_s09', t0: 75.3, t1: 92.42, indoor: true, bounds: RBND, light: { inSun: 0.0, inHemi: 0.55, env: 0.6, ex: 0.88, sat: 0.3 },
+  segs: [
+    { kind: 'cu', t0: 75.3, t1: 90.34, dof: 0.0, maxblur: 0.002, keys: [K(75.3, V3(0, 0, 5), V3(0, 0, 0), 40, 'hold'), K(90.34, V3(0, 0, 5), V3(0, 0, 0), 40, 'hold')] },
+    CU(sat, 90.34, 92.42, { hf: 0.9, fov: 32, ang: 0.8, fy: 0.32, push: true }),
+  ],
+  perform(t) { hosp(t, { noPhone: true, ucup: 'senang', sat: t < 90.3 ? 'surprised' : 'thinking' });
+    if (t < 90.34) ytInsert(t, { page: 'channel', scroll: scroll9(t), subs: 100000, comments: E3(86.2, 87.2, t) * (1 - E3(90.0, 90.3, t)), cmSet: 'a' }); } });
+// ================= EP3 S28-S31 (92.42 - 115.23 s): "Cup... kenapa nggak bilang?" -> "Aku kan penonton pertama Kakak" -> Satria diam lama -> "Seratus ribu. Silver Play Button" =================
+const silverBtn = (t, a) => { OVER.push(() => { const x = og.canvas.width, y = og.canvas.height, cx = x * 0.5, cy = y * 0.30 + Math.sin(t * 2) * 8, r = x * 0.2 * (0.8 + 0.2 * a); og.save(); og.globalAlpha = a; const gr = og.createLinearGradient(cx - r, cy - r, cx + r, cy + r); gr.addColorStop(0, '#f4f7fb'); gr.addColorStop(0.5, '#a9b4c2'); gr.addColorStop(1, '#e8eef6'); og.fillStyle = gr; og.beginPath(); og.roundRect(cx - r * 1.2, cy - r * 0.85, r * 2.4, r * 1.7, r * 0.18); og.fill(); og.strokeStyle = '#6b7684'; og.lineWidth = 6; og.stroke(); og.fillStyle = '#fff'; og.beginPath(); og.moveTo(cx - r * 0.3, cy - r * 0.42); og.lineTo(cx - r * 0.3, cy + r * 0.42); og.lineTo(cx + r * 0.5, cy); og.closePath(); og.fill(); og.restore(); }); };
+scn({ id: 'tk3_s10', t0: 92.42, t1: 115.23, indoor: true, bounds: RBND, light: { inSun: 0.0, inHemi: 0.55, env: 0.6, ex: 0.88, sat: 0.3 },
+  segs: [
+    CU(sat, 92.42, 94.0, { hf: 0.9, fov: 30, ang: 0.8, fy: 0.5 }),
+    CUU(94.0, 101.0, { hf: 0.9, fov: 30, ang: 0.3, fy: 0.32, push: true }),
+    CU(sat, 101.0, 110.4, { hf: 0.9, fov: 32, ang: 0.8, fy: 0.32, push: true }),
+    CU(sat, 110.4, 115.23, { hf: 0.9, fov: 30, ang: 0.8, fy: 0.5 }),
+  ],
+  perform(t) { hosp(t, { noPhone: true, ucup: t < 101 ? 'senang' : 'senang', sat: t < 94 ? 'sad' : t < 110.4 ? 'sad' : 'excited' }); if (t > 112.0) silverBtn(t, E3(112.0, 112.8, t) * (1 - E3(114.9, 115.2, t))); } });
+// ================= EP3 S32-S35 (115.23 - 128.79 s): "Kurang berapa lagi kita bisa nyalip Tuan Buas?" -> Budi nongol bawa jeruk -> "bagi hasilnya gimana?" -> Ucup ketawa "infusnya goyang" =================
+scn({ id: 'tk3_s11', t0: 115.23, t1: 128.79, indoor: true, bounds: RBND, light: { inSun: 0.0, inHemi: 0.55, env: 0.6, ex: 0.88, sat: 0.3 },
+  segs: [
+    CU(sat, 115.23, 117.9, { hf: 0.9, fov: 30, ang: 0.8, fy: 0.5 }),
+    WIDE(117.9, 120.5, RSW(0.4, 1.5, 1.95), RSW(-1.2, 1.0, 0.8), 52, RSW(0.3, 1.45, 1.9), RSW(-1.4, 1.0, 0.9), 48),
+    CU(budi, 120.5, 123.6, { hf: 0.9, fov: 30, ang: 0.5, fy: 0.5 }),
+    CUU(123.6, 128.79, { hf: 0.9, fov: 30, ang: 0.3, fy: 0.5 }),
+  ],
+  perform(t) { const bx = t < 118.0 ? RSW(-2.6, 0, 1.2) : RSW(-2.6, 0, 1.2).lerp(RSW(-1.55, 0, 1.15), E3(118.0, 119.4, t)); hosp(t, { noPhone: true, ucup: t < 123.6 ? 'senang' : 'ktawa', sat: t < 118 ? 'excited' : t < 123.6 ? 'bored' : 'happy', budi: t > 117.9 ? bx : undefined, budiYaw: 2.3, budiExpr: 'bored' });
+    if (t > 117.9) RS.setDoor(0.35 * E3(117.5, 118.4, t) * (1 - E3(120.5, 121.5, t))); } });
+// ================= EP3 S36-S40 (128.79 - 143.48 s): "kita bikin video bareng ya" -> "Boleh. Tapi aku bosnya" -> "Heh! Gw kakak lu!" -> "Kak, yang punya channel siapa?" -> "Gw belum terkenal. Tapi gw punya penonton pertama." =================
+scn({ id: 'tk3_s12', t0: 128.79, t1: 143.48, indoor: true, bounds: RBND, light: { inSun: 0.0, inHemi: 0.55, env: 0.6, ex: 0.88, sat: 0.3 },
+  segs: [
+    CU(sat, 128.79, 132.2, { hf: 0.9, fov: 30, ang: 0.8, fy: 0.5 }),
+    CUU(132.2, 134.45, { hf: 0.9, fov: 30, ang: 0.3, fy: 0.5 }),
+    CU(sat, 134.45, 136.02, { hf: 0.9, fov: 28, ang: 0.8, fy: 0.5 }),
+    CUU(136.02, 137.94, { hf: 0.9, fov: 30, ang: 0.3, fy: 0.5 }),
+    WIDE(137.94, 143.48, RSW(0.9, 1.45, 1.95), RSW(-0.5, 0.95, -0.7), 46, RSW(0.5, 1.4, 1.7), RSW(-0.55, 0.95, -0.7), 40),
+  ],
+  perform(t) { hosp(t, { noPhone: true, budi: RSW(1.5, 0, 0.5), budiYaw: -1.6, ucup: t < 132.2 ? 'senang' : t < 134.45 ? 'senang' : t < 137.9 ? 'ktawa' : 'senang', sat: t < 132.2 ? 'happy' : t < 134.45 ? 'surprised' : t < 136.02 ? 'angry' : t < 137.94 ? 'annoyed' : 'happy' }); RS.setDoor(0); } });
+// ================= EP3 S41-S45 (143.48 - 166.90 s): Satria iseng menggulir channel lagi -> berhenti di video "Ucup Diperebutin Tuan Buas sama Koh Wilim" -> play -> klip mimpi -> komentar teratas "Tuan Buas: kolabnya jadi kan?" -> layar menghitam =================
+const sc13 = (t) => { if (t < 145.6) return 150 * (t - 143.5) * 1.0 + 40 * Math.sin(t * 3); const u = Math.max(0, Math.min(1, (t - 145.6) / (147.6 - 145.6))); return 313 + (1950 - 313) * (u * u * (3 - 2 * u)); };
+const tamat = (g, W2, H2, t) => { const k = E3(166.35, 166.95, t); if (k <= 0) return; g.fillStyle = 'rgba(0,0,0,' + k + ')'; g.fillRect(0, 0, W2, H2); const a = E3(167.05, 167.7, t); if (a > 0) { g.globalAlpha = a; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 ' + Math.round(W2 * 0.17) + 'px Montserrat, Oswald, sans-serif'; g.shadowColor = 'rgba(255,255,255,.35)'; g.shadowBlur = 24; g.fillText('TAMAT', W2 / 2, H2 / 2); g.globalAlpha = 1; g.shadowBlur = 0; } };
+scn({ id: 'tk3_s13', t0: 143.48, t1: 168.9, indoor: true, bounds: RBND, light: { inSun: 0.0, inHemi: 0.55, env: 0.6, ex: 0.88, sat: 0.3 },
+  segs: [{ kind: 'cu', t0: 143.48, t1: 168.9, dof: 0.0, maxblur: 0.002, keys: [K(143.48, V3(0, 0, 5), V3(0, 0, 0), 40, 'hold'), K(168.9, V3(0, 0, 5), V3(0, 0, 0), 40, 'hold')] }],
+  perform(t) { hosp(t, { noPhone: true });
+    if (t < 153.7) { const tap = t > 153.2 ? [0.5, 0.58, Math.min(1, (t - 153.2) / 0.5)] : null; ytInsert(t, { page: 'channel', scroll: sc13(t), subs: 100000, tap }); }
+    else if (t < 161.75) ytInsert(t, { page: 'player', clipT: t - 153.7 });
+    else ytInsert(t, { page: 'player', clipT: 7.99, comments: E3(161.75, 162.8, t), cmSet: 'b', after: tamat });
+  } });
 
 // ================= EP1 frame loop + QA (fork _ep4_z.js) =================
 let CUR = null; const STATE = { flash: 0, black: 0, whip: 0, full: null };
-window.EP4_SCENES = SCENES; Object.assign(globalThis, { dof, sat, ucup, rey, adit, budi, mawar, wati, tuan, koh, pakrt, wowo, amba: wati, GROUNDS: GROUNDH, GROUNDB: GROUNDH, cam, wpos, THREE_: THREE, TUNE, PARTS, PROPS_REF: [...PROPS, ...STAGE_PROPS], TK: globalThis.TKAPI });
+window.EP4_SCENES = SCENES; Object.assign(globalThis, { dof, sat, ucup, rey, adit, budi, mawar, wati, tuan, koh, pakrt, wowo, dr, nurse, amba: wati, GROUNDS: GROUNDH, GROUNDB: GROUNDH, cam, wpos, THREE_: THREE, TUNE, PARTS, PROPS_REF: [...PROPS, ...STAGE_PROPS], TK: globalThis.TKAPI });
 window.DURATION = DURATION;
 function stage(t) { hideAll(); OVER.length = 0; for (const f of RESETS) f(); STATE.flash = STATE.black = STATE.whip = 0; STATE.full = null;
   const S = sceneAt(t); if (S !== CUR) { CUR = S; if (S.setup) S.setup(); } const c = camera(t, S); mood(t, S, c); return { S, c }; }
-const evalAt = (t) => { const r = stage(t); r.S.perform(t, r.c); if (globalThis.SOLID) globalThis.SOLID.solve(CAST.filter((C) => C.root.visible)); globalThis.TKUPDATE && globalThis.TKUPDATE(t); return r; };
+const evalAt = (t) => { const r = stage(t); r.S.perform(t, r.c); globalThis.rsLightsApply && globalThis.rsLightsApply(); if (globalThis.SOLID) globalThis.SOLID.solve(CAST.filter((C) => C.root.visible)); globalThis.TKUPDATE && globalThis.TKUPDATE(t); return r; };
 const evalPose = (t) => (globalThis.P3_POSEFILTER && Q.get('pf') !== '0' ? globalThis.P3_FILTER(t, evalAt, CAST) : evalAt(t));       // Part 3: pose terfilter (tanpa state antar frame)
 window.frame = async (t) => {
   const { S, c } = evalPose(t);

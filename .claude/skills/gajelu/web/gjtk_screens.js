@@ -91,7 +91,7 @@ export function drawTerasFallback(g, W, H, t) {
   const cols = ['#e5a56c', '#d9503f', '#6fa7ae', '#e8d49a', '#c97a8f', '#8d9bd0']; cols.forEach((c, i) => { const x = W * (0.2 + i * 0.12), y = H * 0.66 + (i % 2) * 14, s = 38 + (i === 0 ? 8 : 0); g.fillStyle = c; g.fillRect(x - s / 2, y, s, s * 1.1); g.fillStyle = '#ecbf96'; g.fillRect(x - s * 0.45, y - s * 0.8, s * 0.9, s * 0.8); });
 }
 // ---------------------------------------------------------------------------------- pemutar urutan gambar
-export const CLIP_DEFAULT = { kotak: { dir: 'terkenal/clips/kotak/', n: 98, fps: 24, audio: 'terkenal/clips/kotak.wav' }, joget: { dir: 'terkenal/clips/joget/', n: 96, fps: 24, audio: 'terkenal/clips/joget.wav' }, kucing: { dir: 'terkenal/clips/kucing/', n: 96, fps: 24, audio: 'terkenal/clips/kucing.wav' }, ucup: { dir: 'terkenal/clips/ucup/', n: 96, fps: 24, audio: null } };
+export const CLIP_DEFAULT = { kotak: { dir: 'terkenal/clips/kotak/', n: 98, fps: 24, audio: 'terkenal/clips/kotak.wav' }, joget: { dir: 'terkenal/clips/joget/', n: 96, fps: 24, audio: 'terkenal/clips/joget.wav' }, kucing: { dir: 'terkenal/clips/kucing/', n: 96, fps: 24, audio: 'terkenal/clips/kucing.wav' }, ucup: { dir: 'terkenal/clips/ucup/', n: 96, fps: 24, audio: null }, dream: { dir: 'terkenal/clips/dream/', n: 192, fps: 24, audio: null } };
 const _clips = {};
 export function setClipSource(name, spec) { _clips[name] = { ...(CLIP_DEFAULT[name] || {}), ...spec, imgs: null, p: null }; return _clips[name]; }   // slot swappable (ganti klip tanpa ubah kode)
 export async function loadClip(name) {
