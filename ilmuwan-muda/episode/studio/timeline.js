@@ -3,6 +3,9 @@
 const WORDS = __WORDS__;
 const VOENV = __VOENV__;
 const DUR = 70.5;
+// Jendela DIALOG (R:) — di luar ini = NARASI, mulut Rafi WAJIB diem.
+const DIALOG = [[3.955, 6.040], [19.040, 20.495], [27.305, 29.100], [37.850, 39.945], [54.345, 55.520], [67.180, 68.495]];
+const inDialog = t => DIALOG.some(([a, b]) => t >= a - .05 && t < b + .1);
 let dirty = true;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const sstep = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
@@ -322,25 +325,199 @@ function beat(t, decay = .4) { let b = 0; for (const t0 of BEATS) { const u = t 
 const pulse = (t, t0, d = .3) => { const u = t - t0; return u < 0 || u > 1.5 ? 0 : Math.exp(-u / d) * Math.min(1, u / .04); };
 const bump = (t, a, b, c, d) => sstep(a, b, t) * (1 - sstep(c, d, t));   // 0 -> 1 -> 0
 // acting: tiap segmen memberi {lean, sq, tilt, arm, dx, dz, hop, soot}
+// ACT: tiap NARASI -> Rafi ngelakuin yg diomongin (mulut diem).
+// tiap DIALOG -> reaksi langsung (mulut gerak di luar array ini).
 const ACT = [
-  [0, 3.5, t => ({ lean: -5 + 3 * Math.sin(t * 1.3) + 2 * Math.sin(t * 3.1), sq: 1 - .05 * (pulse(t, 1.6, .18) + pulse(t, 2.55, .18) + pulse(t, 3.2, .15)), tilt: 6 + 4 * Math.sin(t * 1.7) + 9 * (pulse(t, 1.6) + pulse(t, 2.55) + pulse(t, 3.2)), arm: 40 + 3 * Math.sin(t * 2), hop: .03 * pulse(t, 1.6, .12), dx: .06 * Math.sin(t * .8), soot: 1 })],
-  [3.5, 3.96, t => ({ lean: -2, sq: 1, tilt: 4, arm: lerp(40, -28, EASE.out(clamp((t - 3.5) / .3))), dx: 0, hop: 0, soot: 1 })],
-  [3.96, 5.9, t => ({ lean: 3 + 2 * Math.sin(t * 3), sq: 1 + .015 * Math.sin(t * 6), tilt: 7 + 3 * Math.sin(t * 3), arm: -8 - 20 * pulse(t, 5.54, .4) + 3 * Math.sin(t * 5), hop: .02 * Math.abs(Math.sin(t * 7)), dx: 0, soot: 1 })],
-  [5.9, 11.93, t => ({ lean: 1.5 * Math.sin(t * 1.4), sq: 1, tilt: 2 * Math.sin(t * 1.1), arm: -6 - 26 * bump(t, 8.9, 9.1, 10.9, 11.6) + 3 * Math.sin(t * 2), hop: 0, dx: 0, soot: 0 })],
-  [11.93, 14.57, t => ({ lean: 2 + 1.5 * Math.sin(t * 5), sq: 1, tilt: 4 + 2 * Math.sin(t * 7), arm: -10 + 8 * Math.sin(t * 14), hop: 0, dx: 0, soot: 0 })],
-  [14.57, 19.04, t => ({ lean: 0, sq: 1, tilt: 0, arm: -6, hop: 0, dx: 0, soot: 0 })],
-  [19.04, 20.5, t => ({ lean: 4 * bump(t, 19.1, 19.5, 20.2, 20.5), sq: 1 - .04 * pulse(t, 19.9, .2), tilt: -9 * bump(t, 19.1, 19.6, 20.2, 20.5), arm: -4 + 10 * bump(t, 19.5, 19.9, 20.2, 20.5), hop: .03 * pulse(t, 19.9, .15), dx: 0, soot: 0 })],
-  [20.5, 27.3, t => ({ lean: 0, sq: 1, tilt: 0, arm: -6, hop: 0, dx: 0, soot: 0 })],
-  [27.3, 29.0, t => ({ lean: -7 - 3 * Math.sin(t * 11), sq: 1 + .012 * Math.sin(t * 13), tilt: 4 * Math.sin(t * 8), arm: -34 + 5 * Math.sin(t * 10), hop: 0, dx: .1 * (t - 27.3) / 1.7, soot: 0 })],
-  [29.0, 38.0, t => { const u = t - 29.0, up = sstep(31.2, 33.6, t); const crouch = 1 - .38 * (1 - up);
-    return { lean: lerp(-24, 0, up) + (up < 1 ? 3 * Math.sin(t * 6) * (1 - up) : 0), sq: crouch, tilt: lerp(12, 0, up), arm: lerp(48, 6, up), hop: 0, dx: .1, soot: sstep(29, 29.2, t) * (1 - sstep(34, 38, t) * .7) }; }],
-  [38.0, 41.4, t => ({ lean: 2, sq: 1, tilt: -9 + 3 * Math.sin(t * 1.5), arm: 10 + 3 * Math.sin(t * 1.9), hop: 0, dx: .1, soot: .3 })],
-  [41.4, 50.0, t => ({ lean: 0, sq: 1, tilt: 3, arm: lerp(-30, 8, sstep(41.4, 42.4, t)), hop: .06 * pulse(t, 41.4, .15), dx: .1, soot: .3 })],
-  [50.0, 54.34, t => ({ lean: 0, sq: 1, tilt: 0, arm: 6, hop: 0, dx: .1, soot: 0 })],
-  [54.34, 55.52, t => ({ lean: -7 * sstep(54.4, 55.2, t), sq: 1, tilt: -6 * sstep(54.4, 55.2, t), arm: 10, hop: 0, dx: .1, soot: 0 })],
-  [55.52, 62.69, t => ({ lean: 6 * Math.sin(t * 2.6), sq: 1 - .03 * Math.abs(Math.sin(t * 3)), tilt: 4 * Math.sin(t * 1.7), arm: -34 + 7 * Math.sin(t * 3.1), hop: .06 * Math.abs(Math.sin(t * 3)) + .1 * pulse(t, 55.52, .15), dx: .1, soot: 0 })],
-  [62.69, 67.18, t => ({ lean: 2 * Math.sin(t * 9), sq: 1, tilt: 3 * Math.sin(t * 7), arm: -10 + 5 * Math.sin(t * 9), hop: 0, dx: .1, soot: 0 })],
-  [67.18, 80, t => ({ lean: 3 * sstep(67.2, 68.3, t), sq: 1, tilt: 7 * sstep(67.2, 68.3, t), arm: lerp(0, -34, sstep(67.3, 68.2, t)), hop: 0, dx: .1, soot: 0 })],
+  // NARASI 0-3.955 "Kenalin, gw Rafi. Dan tiga jam lalu… lab ini masih utuh."
+  // -> duduk di lantai asap, kepala nunduk / nengok-nengok lab ancur, tangan nutupin dahi.
+  [0, 3.955, t => ({
+    lean: -14 + 3 * Math.sin(t * 1.1),                            // slumped
+    sq: .96,                                                       // crouched
+    tilt: 16 + 6 * Math.sin(t * 1.3) + 10 * pulse(t, 1.9, .5),    // head down, scans side
+    arm: 38 + 6 * Math.sin(t * 1.7) + 12 * pulse(t, 2.6, .5),     // hand near face
+    hop: 0, dx: 0, soot: 1
+  })],
+  // DIALOG 3.955-6.040 "Oke. Gw bisa jelasin."
+  [3.955, 6.04, t => ({
+    lean: 3 + 2 * Math.sin(t * 3),
+    sq: 1 + .015 * Math.sin(t * 6),
+    tilt: 6 + 3 * Math.sin(t * 3),
+    arm: 6 - 22 * pulse(t, 5.54, .4),                              // hand-up shrug on "jelasin"
+    hop: .02 * Math.abs(Math.sin(t * 7)), dx: 0, soot: 1
+  })],
+  // (6-6.5 kartu judul; 6.5-7.1 masih over hitam)
+  // NARASI 7.1-11.93 "Waktu itu gw lagi bikin cairan baterai super. Satu tetes harusnya..."
+  // -> jalan ke meja (5.9-9 di charAt), terus ANGKAT TABUNG tinggi di kata "bikin"/"cairan"
+  [6.04, 11.93, t => ({
+    lean: 1 * Math.sin(t * 1.1),
+    sq: 1,
+    tilt: 2 * Math.sin(t * 1.1) + (t > 9 ? -4 : 0),                // sedikit dongak liat tabung
+    arm: -8 + (t > 9 ? -34 * sstep(9, 9.7, t) : 0) - 6 * bump(t, 10.4, 10.7, 11.6, 11.9),
+    hop: 0, dx: 0, soot: 0
+  })],
+  // NARASI 11.93-14.57 "Masalahnya… cairan ini gak pernah mau diem."
+  // -> goyangkan tabung keras-keras
+  [11.93, 14.57, t => ({
+    lean: 3 * Math.sin(t * 3.2),
+    sq: 1,
+    tilt: -4 + 3 * Math.sin(t * 5),
+    arm: -36 + 14 * Math.sin(t * 11),                              // besar goyang
+    hop: .01 * Math.abs(Math.sin(t * 9)), dx: 0, soot: 0
+  })],
+  // NARASI 14.57-19.04 "Jadi gw bikin wadah. Kabel tembaga. Magnet. Dan… jam dinding bekas."
+  // -> merakit: tiap kata, tangan turun 'naruh' barang di meja
+  [14.57, 19.04, t => ({
+    lean: 2 * Math.sin(t * 1.5),
+    sq: 1,
+    tilt: 8 + 2 * Math.sin(t * 1.3),                                // nunduk ke meja
+    arm: 10
+      + 22 * pulse(t, 15.6, .3)   // wadah
+      + 22 * pulse(t, 16.35, .3)  // kabel
+      + 22 * pulse(t, 17.1, .3)   // magnet
+      + 22 * pulse(t, 17.9, .35), // jam
+    hop: 0, dx: 0, soot: 0
+  })],
+  // DIALOG 19.04-20.5 "Jangan tanya kenapa jam."
+  [19.04, 20.5, t => ({
+    lean: 4 * bump(t, 19.1, 19.5, 20.2, 20.5),
+    sq: 1 - .04 * pulse(t, 19.9, .2),
+    tilt: -9 * bump(t, 19.1, 19.6, 20.2, 20.5),
+    arm: -4 + 10 * bump(t, 19.5, 19.9, 20.2, 20.5),                 // shrug
+    hop: .03 * pulse(t, 19.9, .15), dx: 0, soot: 0
+  })],
+  // NARASI 20.5-23.67 "Gw tuang cairannya. Pelan. Pelan banget."
+  // -> tangan tinggi, nuang pelan ke wadah
+  [20.5, 23.67, t => ({
+    lean: 2,
+    sq: 1,
+    tilt: 6,                                                         // nunduk ke wadah
+    arm: -46 + 2 * Math.sin(t * 2),                                  // tangan tinggi
+    hop: 0, dx: 0, soot: 0
+  })],
+  // NARASI 23.67-27.3 "Terus jarum jam itu berhenti… dan mulai muter mundur."
+  // -> fokus lihat jam; tangan turun nunjuk
+  [23.67, 27.3, t => ({
+    lean: 1,
+    sq: 1,
+    tilt: 10 + 3 * pulse(t, 25, .6),                                 // nunduk tegang
+    arm: -6 + 5 * Math.sin(t * 1.4),
+    hop: 0, dx: 0, soot: 0
+  })],
+  // DIALOG 27.3-29.0 "…itu bukan arah yang bener."
+  [27.3, 29.0, t => ({
+    lean: -7 - 3 * Math.sin(t * 11),
+    sq: 1 + .012 * Math.sin(t * 13),
+    tilt: 4 * Math.sin(t * 8),
+    arm: -34 + 5 * Math.sin(t * 10),                                 // tangan sambar wajah
+    hop: 0, dx: .1 * (t - 27.3) / 1.7, soot: 0
+  })],
+  // 29.0-38.0 ledakan + NARASI "Pas asapnya ilang... Isinya cuma satu kalimat: masukin pulpennya."
+  // jatuh duduk 29-31, bangun 31.2-33.6, baca kertas 34-37.85
+  [29.0, 38.0, t => {
+    const up = sstep(31.2, 33.6, t);
+    const crouch = 1 - .38 * (1 - up);
+    const read = sstep(34, 34.6, t);                                 // mulai baca kertas
+    return {
+      lean: lerp(-24, 0, up) + (up < 1 ? 3 * Math.sin(t * 6) * (1 - up) : 0),
+      sq: crouch,
+      tilt: lerp(12, 0, up) + read * 14,                             // nunduk baca
+      arm: lerp(48, 6, up) + read * 22,                              // angkat kertas
+      hop: 0, dx: .1,
+      soot: sstep(29, 29.2, t) * (1 - sstep(34, 38, t) * .7)
+    };
+  }],
+  // DIALOG 37.85-39.95 "Gw… gak pernah nulis ini."
+  [37.85, 39.95, t => ({
+    lean: -3,
+    sq: 1,
+    tilt: -4 + 3 * Math.sin(t * 1.5),                                // dongak kaget
+    arm: 26 + 3 * Math.sin(t * 1.9),                                 // kertas masih diangkat
+    hop: 0, dx: .1, soot: .3
+  })],
+  // NARASI 39.95-43.0 "Gw ambil pulpen merah dari kuping, terus gw masukin ke wadah."
+  // -> ambil pulpen = tangan NAIK ke kuping di 40.22 ("ambil") / 41.8 ("kuping")
+  //    terus masukin = tangan ayun ke wadah di 42.89 ("masukin")
+  [39.95, 43.0, t => {
+    const grab = bump(t, 40.0, 40.3, 41.9, 42.1);                    // tangan di kuping
+    const throwIn = bump(t, 42.3, 42.6, 43.0, 43.2);                 // ayun ke wadah
+    return {
+      lean: 0,
+      sq: 1,
+      tilt: -6 * grab + 8 * throwIn,                                 // dongak ambil, nunduk lempar
+      arm: 60 * grab - 50 * throwIn,                                 // tinggi ke kuping, turun ke wadah
+      hop: .04 * pulse(t, 42.9, .15), dx: .1, soot: .3
+    };
+  }],
+  // NARASI 43.0-44.84 "Pulpennya ilang." -> stunned, kedip
+  [43.0, 44.84, t => ({
+    lean: 2,
+    sq: 1,
+    tilt: 4,
+    arm: -6,
+    hop: 0, dx: .1, soot: .3
+  })],
+  // NARASI 44.84-50.0 "Tapi pas gw nengok ke meja… pulpen udah ada di situ. Dari tadi."
+  // -> nengok ke meja (lean + tilt), terus terdiam
+  [44.84, 50.0, t => {
+    const ngk = bump(t, 45.6, 46.2, 48.5, 49.2);                     // nengok di "nengok" 46.06
+    return {
+      lean: -5 * ngk,
+      sq: 1,
+      tilt: 10 * ngk,                                                // nunduk ke meja
+      arm: 6 + 4 * ngk,
+      hop: 0, dx: .1, soot: .3
+    };
+  }],
+  // NARASI 50.0-54.34 "Layar kecil di mesin nunjukin angka: minus sepuluh detik."
+  // -> condong ke mesin, nunjuk LCD
+  [50.0, 54.34, t => ({
+    lean: -3,
+    sq: 1,
+    tilt: 8,                                                         // nunduk ke LCD
+    arm: -14 + 2 * Math.sin(t * 2),                                  // nunjuk
+    hop: 0, dx: .1, soot: 0
+  })],
+  // DIALOG 54.34-55.52 "Ini bukan baterai."
+  [54.34, 55.52, t => ({
+    lean: -7 * sstep(54.4, 55.2, t),
+    sq: 1,
+    tilt: -6 * sstep(54.4, 55.2, t),                                 // dongak sadar
+    arm: 10,
+    hop: 0, dx: .1, soot: 0
+  })],
+  // NARASI 55.52-62.69 "Ini mesin waktu. Gw tulis kalimat yang sama di kertas baru, terus gw kirim balik..."
+  // -> 55.5-57: kagum, tangan ke mulut. 57.24-61: NULIS di kertas (tangan turun, nunduk).
+  //    61-62.69: angkat kertas lihat hasil / 'kirim balik' ke wadah.
+  [55.52, 62.69, t => {
+    const amaze = 1 - sstep(56.6, 57.3, t);                          // kagum di awal
+    const write = sstep(57.2, 57.8, t) * (1 - sstep(60.6, 61.0, t)); // nulis 57.3-60.6
+    const send = sstep(60.6, 61.2, t) * (1 - sstep(62.3, 62.7, t));  // angkat & kirim
+    return {
+      lean: -4 * amaze + 3 * write,
+      sq: 1,
+      tilt: -8 * amaze + 18 * write - 6 * send,
+      arm: -40 * amaze + 24 * write - 28 * send + (write ? 4 * Math.sin(t * 9) : 0),
+      hop: .04 * pulse(t, 55.6, .2), dx: .1, soot: 0
+    };
+  }],
+  // NARASI 62.69-67.18 "Terus angkanya mulai loncat. Sepuluh detik. Sepuluh tahun. Seribu tahun."
+  // -> liat LCD, mata lebar, tangan ikut lompat per angka
+  [62.69, 67.18, t => ({
+    lean: 2 * Math.sin(t * 2.4),
+    sq: 1 - .02 * (pulse(t, 64.36, .2) + pulse(t, 65.19, .2) + pulse(t, 66.36, .25)),
+    tilt: 4,
+    arm: -6 - 18 * (pulse(t, 64.36, .25) + pulse(t, 65.19, .25) + pulse(t, 66.36, .3)),
+    hop: .06 * (pulse(t, 64.36, .15) + pulse(t, 65.19, .15) + pulse(t, 66.36, .2)),
+    dx: .1, soot: 0
+  })],
+  // DIALOG 67.18-68.5 "Ke mana dulu, ya?"
+  [67.18, 80, t => ({
+    lean: 3 * sstep(67.2, 68.3, t),
+    sq: 1,
+    tilt: 7 * sstep(67.2, 68.3, t),                                  // nyengir dongak
+    arm: lerp(0, -34, sstep(67.3, 68.2, t)),                         // angkat tabung lagi
+    hop: 0, dx: .1, soot: 0
+  })],
 ];
 function actAt(t) {
   let i = ACT.findIndex(s => t >= s[0] && t < s[1]); if (i < 0) i = ACT.length - 1;
@@ -382,8 +559,9 @@ async function renderAt(t) {
   placeCamera(cam);
   const ang = charAt(t, cam);
   propsAt(t);
-  const bob = Math.sin(t * 5.2) * 1.4 + mouthAt(t) * 2.2;
-  setMouth(mouthAt(t));
+  const mL = inDialog(t) ? mouthAt(t) : 0;
+  const bob = Math.sin(t * 5.2) * 1.4 + mL * 2.2;
+  setMouth(mL);
   PENS.forEach(el => el.setAttribute('display', (t >= ev.penOut - .2) ? 'none' : 'inline'));
   const img = await characterImage(ang, { bob, tilt: ACTV.tilt, arm: ACTV.arm, soot: ACTV.soot });
   render3D(img, ang);
