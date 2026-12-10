@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 1300" width="600" height="1300">
 <defs>
   <path id="hood" d="M218 352 C214 318 250 302 300 302 C350 302 386 318 382 352 C378 384 340 392 300 390 C260 392 222 384 218 352Z"/>
-  <path id="legL" d="M238 900 C233 980 229 1080 232 1210 L292 1212 C294 1100 298 1000 304 912Z"/>
-  <path id="legR" d="M300 912 C312 980 330 1040 340 1100 C346 1140 350 1180 352 1212 L408 1206 C402 1160 394 1120 386 1084 C374 1020 366 960 364 900Z"/>
-  <path id="shoeL" d="M228 1208 C208 1220 200 1244 210 1262 L302 1266 C318 1264 318 1244 306 1232 L296 1208Z"/>
-  <path id="shoeR" d="M348 1206 L408 1200 C428 1216 442 1238 438 1256 L350 1262 C340 1246 340 1222 348 1206Z"/>
+  <path id="legL" d="M238 900 C236 980 240 1040 243 1090 C246 1140 249 1180 251 1208 L299 1210 C299 1170 301 1120 303 1080 C305 1020 307 960 307 912Z"/>
+  <path id="legR" d="M297 912 C303 980 317 1040 329 1090 C337 1130 347 1170 351 1206 L401 1202 C399 1160 395 1120 389 1086 C381 1020 369 960 367 900Z"/>
+  <path id="shoeL" d="M249 1204 C224 1212 208 1236 214 1258 C216 1266 222 1270 232 1270 L304 1272 C320 1271 324 1254 314 1236 L302 1204Z"/>
+  <path id="shoeR" d="M350 1202 L404 1196 C428 1206 448 1228 448 1250 C448 1260 442 1266 432 1266 L356 1268 C344 1258 340 1222 350 1202Z"/>
   <path id="hips" d="M242 752 L358 752 L364 936 L236 936Z"/>
   <path id="hoodie" d="M250 345 L350 345 L356 640 L360 772 L240 772 L244 640Z"/>
   <path id="coatL" d="M270 336 C232 344 194 354 174 380 C152 418 148 520 150 620 C151 720 155 840 158 936 L276 946 L264 520 L236 470 L262 362Z"/>
@@ -27,7 +27,7 @@
   <path id="thumb" d="M446 376 C436 360 445 343 463 345 C475 347 478 361 467 370Z"/>
   <g id="sil">
     <use href="#headback" data-p="headback"/>
-    <use href="#hood" data-p="hood"/><use href="#legL" data-p="legs"/><use href="#legR" data-p="legs"/><use href="#shoeL" data-p="legs"/><use href="#shoeR" data-p="legs"/><use href="#hips" data-p="hips"/><use href="#hoodie" data-p="hoodie"/>
+    <use href="#hood" data-p="hood"/><use href="#legL" data-p="legL"/><use href="#legR" data-p="legR"/><use href="#shoeL" data-p="shoeL"/><use href="#shoeR" data-p="shoeR"/><use href="#hips" data-p="hips"/><use href="#hoodie" data-p="hoodie"/>
     <use href="#coatL" data-p="coatL"/><use href="#coatR" data-p="coatR"/><use href="#armL" data-p="armL"/><use href="#upArmR" data-p="armR"/><use href="#cuffR" data-p="armR"/><use href="#foreR" data-p="armR"/>
     <use href="#neck" data-p="neck"/><use href="#earL" data-p="earL"/><use href="#earR" data-p="earR"/><use href="#face" data-p="face"/><use href="#hair" data-p="hair"/><use href="#ahoge" data-p="hair"/><use href="#pen" data-p="earR"/>
     <use href="#tube" data-p="hand"/><use href="#lip" data-p="hand"/><use href="#fist" data-p="hand"/><use href="#thumb" data-p="hand"/>
@@ -66,41 +66,51 @@
 <path d="M240 350 C250 330 350 330 360 350" fill="none" stroke-width="4"/>
 
 </g>
-<g data-p="legs">
-<!-- legs -->
-<use href="#legL" fill="#34314a" stroke-width="4.5"/>
-<g clip-path="url(#cLegL)" stroke="none">
-  <path d="M276 890 L310 890 L298 1220 L266 1220 C270 1100 274 1000 276 890Z" fill="#1d1a2a"/>
-  <path d="M237 920 C235 1000 233 1100 235 1200 L242 1200 C240 1100 242 1000 245 920Z" fill="#c98a6a" opacity=".7"/>
-</g>
+<g id="legsWrap">
+<g data-p="legR">
 <use href="#legR" fill="#34314a" stroke-width="4.5"/>
 <g clip-path="url(#cLegR)" stroke="none">
-  <path d="M344 890 L372 890 C376 990 392 1080 412 1220 L376 1220 C364 1120 350 1020 344 890Z" fill="#1d1a2a"/>
-  <path d="M378 900 C384 980 394 1080 404 1190 L412 1190 L412 900Z" fill="#7ff3e6" opacity=".35"/>
+  <path d="M346 880 L372 880 C378 990 394 1080 412 1220 L378 1220 C366 1120 352 1020 346 880Z" fill="#1d1a2a"/>
+  <path d="M300 930 C306 990 318 1046 330 1092 L338 1092 C326 1046 314 990 308 930Z" fill="#5a5578" opacity=".8"/>
+  <path d="M386 940 C390 1010 396 1100 402 1190 L410 1190 L410 940Z" fill="#7ff3e6" opacity=".4"/>
 </g>
-<path d="M330 1098 Q346 1110 366 1100" fill="none" stroke-width="3.5"/>
-<path d="M262 1040 Q270 1060 266 1080" fill="none" stroke="#14121e" stroke-width="3"/>
-<!-- cuffs -->
-<path d="M231 1184 L293 1186 L292 1214 L232 1212Z" fill="#4a4662" stroke-width="4"/>
-<path d="M349 1184 L405 1178 L408 1206 L352 1212Z" fill="#4a4662" stroke-width="4"/>
-<!-- shoes -->
-<use href="#shoeL" fill="#f7f5fa" stroke-width="4.5"/>
-<g clip-path="url(#cShoeL)" stroke="none">
-  <path d="M270 1200 L320 1200 L320 1270 L262 1270Z" fill="#cfc6dc"/>
-  <path d="M206 1252 L320 1256 L320 1272 L206 1272Z" fill="#e04556"/>
-  <path d="M216 1226 Q226 1214 244 1214" fill="none" stroke="#fff" stroke-width="5"/>
+<path d="M331 1090 Q352 1102 376 1092" fill="none" stroke-width="3.5"/>
+<path d="M340 1040 Q350 1052 362 1050" fill="none" stroke="#14121e" stroke-width="3"/>
+<path d="M349 1180 L399 1176 L403 1206 L352 1210Z" fill="#4a4662" stroke-width="4"/>
+<path d="M352 1192 L400 1188" fill="none" stroke="#2c2940" stroke-width="2.5"/>
 </g>
-<path d="M238 1232 Q260 1222 284 1240" fill="none" stroke="#e04556" stroke-width="6"/>
-<path d="M208 1254 L306 1258" fill="none" stroke-width="3.5"/>
+<g data-p="shoeR">
 <use href="#shoeR" fill="#f7f5fa" stroke-width="4.5"/>
 <g clip-path="url(#cShoeR)" stroke="none">
-  <path d="M396 1196 L450 1196 L450 1270 L396 1270Z" fill="#cfc6dc"/>
-  <path d="M336 1248 L450 1244 L450 1270 L336 1270Z" fill="#e04556"/>
-  <path d="M352 1222 Q360 1212 376 1210" fill="none" stroke="#fff" stroke-width="5"/>
+  <path d="M404 1190 L460 1190 L460 1280 L410 1280Z" fill="#cfc6dc"/>
+  <path d="M336 1250 L460 1246 L460 1280 L336 1280Z" fill="#e04556"/>
+  <path d="M358 1220 Q368 1208 386 1206" fill="none" stroke="#fff" stroke-width="5"/>
 </g>
-<path d="M362 1228 Q386 1218 408 1236" fill="none" stroke="#e04556" stroke-width="6"/>
-<path d="M342 1250 L438 1246" fill="none" stroke-width="3.5"/>
-
+<path d="M366 1226 Q390 1214 414 1234" fill="none" stroke="#e04556" stroke-width="6.5"/>
+<path d="M344 1251 L446 1247" fill="none" stroke-width="3.5"/>
+<path d="M372 1204 L380 1214 M386 1202 L392 1212" fill="none" stroke-width="3"/>
+</g>
+<g data-p="legL">
+<use href="#legL" fill="#34314a" stroke-width="4.5"/>
+<g clip-path="url(#cLegL)" stroke="none">
+  <path d="M280 890 L312 890 L304 1220 L276 1220 C280 1100 282 1000 280 890Z" fill="#1d1a2a"/>
+  <path d="M240 930 C239 1000 243 1080 247 1190 L254 1190 C250 1080 247 1000 248 930Z" fill="#8a7a9e" opacity=".75"/>
+</g>
+<path d="M258 1068 Q270 1080 268 1098" fill="none" stroke="#14121e" stroke-width="3"/>
+<path d="M248 1182 L301 1184 L300 1212 L250 1210Z" fill="#4a4662" stroke-width="4"/>
+<path d="M250 1195 L300 1197" fill="none" stroke="#2c2940" stroke-width="2.5"/>
+</g>
+<g data-p="shoeL">
+<use href="#shoeL" fill="#f7f5fa" stroke-width="4.5"/>
+<g clip-path="url(#cShoeL)" stroke="none">
+  <path d="M282 1196 L330 1196 L330 1280 L274 1280Z" fill="#cfc6dc"/>
+  <path d="M200 1254 L330 1258 L330 1280 L200 1280Z" fill="#e04556"/>
+  <path d="M222 1230 Q232 1216 250 1214" fill="none" stroke="#fff" stroke-width="5"/>
+</g>
+<path d="M240 1234 Q264 1222 290 1240" fill="none" stroke="#e04556" stroke-width="6.5"/>
+<path d="M212 1256 L316 1260" fill="none" stroke-width="3.5"/>
+<path d="M262 1208 L268 1218 M276 1206 L280 1216" fill="none" stroke-width="3"/>
+</g>
 </g>
 <g data-p="hips">
 <!-- pants top / belt area -->

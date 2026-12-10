@@ -233,7 +233,10 @@ const BODY = {
   hood: [[218, -40], [382, -40]], collar: [[252, 30], [348, 30]], neck: [[268, 25], [332, 25]],
   coatL: [[150, 0], [264, 85]], coatR: [[336, 85], [450, 0]],
   hoodie: [[250, 80], [350, 80]], lanyard: [[272, 95], [328, 95]], hips: [[242, 60], [358, 60]],
-  legs: [[232, 25], [408, 25]], armL: [[130, -10], [250, 45]], armR: [[400, 0], [530, 60]], hand: [[447, 95], [495, 95]] };
+  armL: [[130, -10], [250, 45]], armR: [[400, 0], [530, 60]], hand: [[447, 95], [495, 95]] };
+// legs are cylinders: they translate (no squash); shoes stretch toward where the feet point
+const LEG = { legL: 272, legR: 368, shoeL: 272, shoeR: 368 };
+const SHOE = { shoeL: [212, 318], shoeR: [342, 448] };
 const rot = (x, z, ang) => 300 + (x - 300) * Math.cos(ang) + z * Math.sin(ang);
 const NECK = 25 * Math.sin(b);
 function xf(p) {
@@ -246,6 +249,13 @@ function xf(p) {
     return [`matrix(${k} 0 0 1 ${xn - k * x0} 0)`, op];
   }
   if (p in SHIFT) return [`matrix(1 0 0 1 ${SHIFT[p] * Math.sin(h) + NECK} 0)`, 1];
+  if (p in LEG) {
+    const dx = (LEG[p] - 300) * (Math.cos(b) - 1) + 10 * Math.sin(b);
+    if (!(p in SHOE)) return [`matrix(1 0 0 1 ${dx} 0)`, 1];
+    const [l0, r0] = SHOE[p], w = r0 - l0, k = Math.cos(b) + 0.55 * Math.abs(Math.sin(b));
+    const anchor = Math.sin(b) >= 0 ? l0 : r0;           // heel side stays, toe reaches out
+    return [`matrix(${k} 0 0 1 ${anchor - k * anchor + dx} 0)`, 1];
+  }
   const [[xa, za], [xb, zb]] = BODY[p];
   const A = rot(xa, za, b), B = rot(xb, zb, b), k = (B - A) / (xb - xa);
   return [`matrix(${k} 0 0 1 ${A - k * xa} 0)`, 1];
@@ -254,6 +264,8 @@ const svgText = await (await fetch('char/char3.svg')).text();
 for (const id of ['hero', 'castshadow']) {
   const el = document.getElementById(id); el.innerHTML = svgText;
   const sv = el.querySelector('svg'); sv.setAttribute('width', '660'); sv.setAttribute('height', '1430');
+  const lw = sv.getElementById ? sv.querySelector('#legsWrap') : null;
+  if (lw && Math.sin(b) > 0) { lw.appendChild(lw.querySelector('[data-p="legL"]')); lw.appendChild(lw.querySelector('[data-p="shoeL"]')); }
   sv.querySelectorAll('[data-p]').forEach(n => { const [t, op] = xf(n.dataset.p); n.setAttribute('transform', t); if (op < 1) n.setAttribute('opacity', op); });
 }
 window.__ready = true;
