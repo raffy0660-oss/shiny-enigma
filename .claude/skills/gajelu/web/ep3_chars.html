@@ -1,0 +1,21 @@
+<!doctype html><html><body style="margin:0;background:#222">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Uji dokter + perawat (donor rig Satria): tampilan depan dan close-up wajah dengan mulut tertutup / setengah / terbuka.   ?n=dr_trito,perawat&y=0.3&w=0.05&h=0.03
+import * as THREE from 'three'; import { loadChar, resetPose } from './jrig.js'; import { addMouth } from './gjtk_mouth.js';
+const Q = new URLSearchParams(location.search), names = (Q.get('n') || 'dr_trito,perawat').split(','), S = 420, scales = { dr_trito: 1.85, perawat: 1.62 };
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(S, S); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.9;
+const out = document.createElement('canvas'); out.width = S * 4; out.height = S * names.length; const g = out.getContext('2d'); const info = {};
+for (let ci = 0; ci < names.length; ci++) { const n = names[ci];
+  const C = await loadChar(n, { donor: 'satria', srcRotY: -Math.PI / 2, scale: scales[n] || 1.75 }); resetPose(C);
+  const sc = new THREE.Scene(); sc.background = new THREE.Color('#cfd6dc'); sc.add(new THREE.HemisphereLight('#ffffff', '#8a8070', 1.4)); const d = new THREE.DirectionalLight('#fff', 2); d.position.set(2, 4, 5); sc.add(d); sc.add(C.root); C.root.updateMatrixWorld(true);
+  const M = addMouth(C, { yFrac: +(Q.get('y') || 0.3), dy: n === 'dr_trito' ? 0.038 : 0.03, xOff: +(Q.get('x') || 0), zIn: +(Q.get('z') || 0.02), w: +(Q.get('w') || 0.03), h: +(Q.get('h') || 0.017) }); info[n] = { box: M.box.min.toArray().concat(M.box.max.toArray()).map((x) => +x.toFixed(3)) };
+  const hp = new THREE.Vector3(); M.group.getWorldPosition(hp); info[n].headY = +C.bones.Head.getWorldPosition(new THREE.Vector3()).y.toFixed(3); info[n].mouthW = hp.toArray().map((x) => +x.toFixed(3));
+  const bb = new THREE.Box3().setFromObject(C.root), H = bb.max.y - bb.min.y; info[n].H = +H.toFixed(2);
+  const views = [[0, 1, 1, 0], [1, 0, 0, 0], [1, 0, 0, 0.5], [1, 0, 0, 1]];
+  views.forEach(([face, , , open], i) => { C.setFace({ open }); const cam = new THREE.PerspectiveCamera(face ? 22 : 30, 1, 0.05, 50);
+    if (!face) { cam.position.set(0, H * 0.55, H * 2.2); cam.lookAt(0, H * 0.5, 0); } else { const fy = hp.y + (+(Q.get('fy') || 0.04)); cam.position.set(hp.x, fy, hp.z + 0.75); cam.lookAt(hp.x, fy, hp.z); }
+    C.root.updateMatrixWorld(true); r.render(sc, cam); g.drawImage(r.domElement, i * S, ci * S); });
+  sc.remove(C.root); }
+document.title = JSON.stringify(info); window.OUT = out.toDataURL('image/jpeg', 0.9); window.INFO = info; window.DONE = true;
+</script></body></html>

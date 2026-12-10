@@ -1,0 +1,565 @@
+{
+ "durasi_vo": 166.859,
+ "sentences": [
+  {
+   "line": 0,
+   "spk": "NARASI",
+   "text": "Gw kebangun."
+  },
+  {
+   "line": 0,
+   "spk": "NARASI",
+   "text": "Basah beneran."
+  },
+  {
+   "line": 0,
+   "spk": "NARASI",
+   "text": "Di depan gw, Ibu."
+  },
+  {
+   "line": 0,
+   "spk": "NARASI",
+   "text": "Megang ember biru."
+  },
+  {
+   "line": 0,
+   "spk": "NARASI",
+   "text": "Ember yang sama."
+  },
+  {
+   "line": 1,
+   "spk": "IBU",
+   "text": "Kak!"
+  },
+  {
+   "line": 1,
+   "spk": "IBU",
+   "text": "Bangun!"
+  },
+  {
+   "line": 1,
+   "spk": "IBU",
+   "text": "Ucup kesetrum."
+  },
+  {
+   "line": 1,
+   "spk": "IBU",
+   "text": "Sekarang di rumah sakit!"
+  },
+  {
+   "line": 2,
+   "spk": "NARASI",
+   "text": "Otak gw masih di helikopter."
+  },
+  {
+   "line": 3,
+   "spk": "SATRIA",
+   "text": "Tuan Buas..."
+  },
+  {
+   "line": 3,
+   "spk": "SATRIA",
+   "text": "kolabnya..."
+  },
+  {
+   "line": 3,
+   "spk": "SATRIA",
+   "text": "gimana?"
+  },
+  {
+   "line": 4,
+   "spk": "IBU",
+   "text": "Kak!"
+  },
+  {
+   "line": 5,
+   "spk": "NARASI",
+   "text": "Mimpi."
+  },
+  {
+   "line": 5,
+   "spk": "NARASI",
+   "text": "Semuanya cuma mimpi."
+  },
+  {
+   "line": 5,
+   "spk": "NARASI",
+   "text": "Dan adek gw di rumah sakit."
+  },
+  {
+   "line": 6,
+   "spk": "NARASI",
+   "text": "Gw lari."
+  },
+  {
+   "line": 6,
+   "spk": "NARASI",
+   "text": "Satu sandal doang."
+  },
+  {
+   "line": 6,
+   "spk": "NARASI",
+   "text": "Yang satunya mungkin masih sama Tuan Buas."
+  },
+  {
+   "line": 7,
+   "spk": "NARASI",
+   "text": "Ucup duduk di kasur."
+  },
+  {
+   "line": 7,
+   "spk": "NARASI",
+   "text": "Infus di tangan, senyum di muka."
+  },
+  {
+   "line": 7,
+   "spk": "NARASI",
+   "text": "Kata dokter, kondisinya stabil."
+  },
+  {
+   "line": 8,
+   "spk": "UCUP",
+   "text": "Kak."
+  },
+  {
+   "line": 8,
+   "spk": "UCUP",
+   "text": "Tenang."
+  },
+  {
+   "line": 8,
+   "spk": "UCUP",
+   "text": "Aku nggak apa-apa."
+  },
+  {
+   "line": 9,
+   "spk": "SATRIA",
+   "text": "Nggak apa-apa gimana!"
+  },
+  {
+   "line": 9,
+   "spk": "SATRIA",
+   "text": "Gw kira..."
+  },
+  {
+   "line": 9,
+   "spk": "SATRIA",
+   "text": "Gw kira..."
+  },
+  {
+   "line": 10,
+   "spk": "NARASI",
+   "text": "Dari tadi ada yang bunyi."
+  },
+  {
+   "line": 10,
+   "spk": "NARASI",
+   "text": "Ting."
+  },
+  {
+   "line": 10,
+   "spk": "NARASI",
+   "text": "Ting."
+  },
+  {
+   "line": 10,
+   "spk": "NARASI",
+   "text": "Ting."
+  },
+  {
+   "line": 10,
+   "spk": "NARASI",
+   "text": "Nggak berhenti."
+  },
+  {
+   "line": 11,
+   "spk": "SATRIA",
+   "text": "Cup, HP lu kenapa?"
+  },
+  {
+   "line": 11,
+   "spk": "SATRIA",
+   "text": "Rame banget."
+  },
+  {
+   "line": 12,
+   "spk": "UCUP",
+   "text": "Eh!"
+  },
+  {
+   "line": 12,
+   "spk": "UCUP",
+   "text": "Nggak, Kak."
+  },
+  {
+   "line": 12,
+   "spk": "UCUP",
+   "text": "Spam."
+  },
+  {
+   "line": 13,
+   "spk": "NARASI",
+   "text": "Orang sakit biasanya ditelepon keluarga."
+  },
+  {
+   "line": 13,
+   "spk": "NARASI",
+   "text": "Bukan notifikasi tiap lima detik."
+  },
+  {
+   "line": 14,
+   "spk": "SATRIA",
+   "text": "Lu nyembunyiin apa?"
+  },
+  {
+   "line": 15,
+   "spk": "UCUP",
+   "text": "Kak..."
+  },
+  {
+   "line": 15,
+   "spk": "UCUP",
+   "text": "duduk dulu."
+  },
+  {
+   "line": 15,
+   "spk": "UCUP",
+   "text": "Tarik napas."
+  },
+  {
+   "line": 16,
+   "spk": "SATRIA",
+   "text": "Lu sakit apa lagi?!"
+  },
+  {
+   "line": 17,
+   "spk": "UCUP",
+   "text": "Bukan!"
+  },
+  {
+   "line": 17,
+   "spk": "UCUP",
+   "text": "Bukan itu."
+  },
+  {
+   "line": 17,
+   "spk": "UCUP",
+   "text": "Ini..."
+  },
+  {
+   "line": 17,
+   "spk": "UCUP",
+   "text": "lebih parah."
+  },
+  {
+   "line": 18,
+   "spk": "NARASI",
+   "text": "Gw duduk."
+  },
+  {
+   "line": 18,
+   "spk": "NARASI",
+   "text": "Jantung gw lebih kenceng dari pas tadi lari."
+  },
+  {
+   "line": 19,
+   "spk": "UCUP",
+   "text": "Kak."
+  },
+  {
+   "line": 19,
+   "spk": "UCUP",
+   "text": "Aku punya channel."
+  },
+  {
+   "line": 19,
+   "spk": "UCUP",
+   "text": "Seratus ribu subscriber."
+  },
+  {
+   "line": 20,
+   "spk": "NARASI",
+   "text": "Gw berhenti napas."
+  },
+  {
+   "line": 20,
+   "spk": "NARASI",
+   "text": "Gw ulang pelan-pelan."
+  },
+  {
+   "line": 20,
+   "spk": "NARASI",
+   "text": "Seratus."
+  },
+  {
+   "line": 20,
+   "spk": "NARASI",
+   "text": "Ribu."
+  },
+  {
+   "line": 21,
+   "spk": "SATRIA",
+   "text": "Channel..."
+  },
+  {
+   "line": 21,
+   "spk": "SATRIA",
+   "text": "apa?"
+  },
+  {
+   "line": 22,
+   "spk": "UCUP",
+   "text": "Channel kita, Kak."
+  },
+  {
+   "line": 23,
+   "spk": "NARASI",
+   "text": "Gw scroll."
+  },
+  {
+   "line": 23,
+   "spk": "NARASI",
+   "text": "Puisi Reyhan di depan pohon pisang."
+  },
+  {
+   "line": 23,
+   "spk": "NARASI",
+   "text": "Mi gosong."
+  },
+  {
+   "line": 23,
+   "spk": "NARASI",
+   "text": "Teori kerupuk, lima puluh dua menit, dipotong jadi tiga."
+  },
+  {
+   "line": 23,
+   "spk": "NARASI",
+   "text": "Mawar joget."
+  },
+  {
+   "line": 23,
+   "spk": "NARASI",
+   "text": "Ucup nyebur ke ember."
+  },
+  {
+   "line": 23,
+   "spk": "NARASI",
+   "text": "Judulnya: Gagal Terus, Tetep Kompak."
+  },
+  {
+   "line": 24,
+   "spk": "NARASI",
+   "text": "Komentarnya: tim paling nggak meyakinkan, tapi paling bikin betah."
+  },
+  {
+   "line": 24,
+   "spk": "NARASI",
+   "text": "Pantesan dia selalu pegang HP."
+  },
+  {
+   "line": 25,
+   "spk": "SATRIA",
+   "text": "Cup..."
+  },
+  {
+   "line": 25,
+   "spk": "SATRIA",
+   "text": "kenapa nggak bilang?"
+  },
+  {
+   "line": 26,
+   "spk": "UCUP",
+   "text": "Kak kan pengen jadi YouTuber."
+  },
+  {
+   "line": 26,
+   "spk": "UCUP",
+   "text": "Aku mau bantuin dari belakang."
+  },
+  {
+   "line": 26,
+   "spk": "UCUP",
+   "text": "Aku kan penonton pertama Kakak."
+  },
+  {
+   "line": 27,
+   "spk": "NARASI",
+   "text": "Gw diem lama."
+  },
+  {
+   "line": 27,
+   "spk": "NARASI",
+   "text": "Selama ini gw ngejar jutaan orang yang nggak kenal gw."
+  },
+  {
+   "line": 27,
+   "spk": "NARASI",
+   "text": "Padahal yang nonton gw dari awal, duduk di sebelah gw."
+  },
+  {
+   "line": 28,
+   "spk": "NARASI",
+   "text": "Terus gw liat angkanya lagi."
+  },
+  {
+   "line": 28,
+   "spk": "NARASI",
+   "text": "Seratus ribu."
+  },
+  {
+   "line": 28,
+   "spk": "NARASI",
+   "text": "Silver Play Button."
+  },
+  {
+   "line": 29,
+   "spk": "SATRIA",
+   "text": "Cup!"
+  },
+  {
+   "line": 29,
+   "spk": "SATRIA",
+   "text": "Kurang berapa lagi kita bisa nyalip Tuan Buas?"
+  },
+  {
+   "line": 30,
+   "spk": "NARASI",
+   "text": "Dari pintu, Budi nongol."
+  },
+  {
+   "line": 30,
+   "spk": "NARASI",
+   "text": "Bawa jeruk."
+  },
+  {
+   "line": 31,
+   "spk": "BUDI",
+   "text": "Kalau Play Button-nya dijual, bagi hasilnya gimana?"
+  },
+  {
+   "line": 32,
+   "spk": "UCUP",
+   "text": "Aduh, Kak, jangan bikin aku ketawa."
+  },
+  {
+   "line": 32,
+   "spk": "UCUP",
+   "text": "Infusnya goyang."
+  },
+  {
+   "line": 33,
+   "spk": "SATRIA",
+   "text": "Nanti kalau lu udah sembuh, kita bikin video bareng ya."
+  },
+  {
+   "line": 34,
+   "spk": "UCUP",
+   "text": "Boleh."
+  },
+  {
+   "line": 34,
+   "spk": "UCUP",
+   "text": "Tapi aku bosnya."
+  },
+  {
+   "line": 35,
+   "spk": "SATRIA",
+   "text": "Heh!"
+  },
+  {
+   "line": 35,
+   "spk": "SATRIA",
+   "text": "Gw kakak lu!"
+  },
+  {
+   "line": 36,
+   "spk": "UCUP",
+   "text": "Kak, yang punya channel siapa?"
+  },
+  {
+   "line": 37,
+   "spk": "NARASI",
+   "text": "Gw nggak bisa bantah."
+  },
+  {
+   "line": 37,
+   "spk": "NARASI",
+   "text": "Gw belum terkenal."
+  },
+  {
+   "line": 37,
+   "spk": "NARASI",
+   "text": "Tapi gw punya penonton pertama."
+  },
+  {
+   "line": 38,
+   "spk": "NARASI",
+   "text": "Gw iseng scroll channelnya lagi."
+  },
+  {
+   "line": 38,
+   "spk": "NARASI",
+   "text": "Jempol gw berhenti."
+  },
+  {
+   "line": 38,
+   "spk": "NARASI",
+   "text": "Ada satu video."
+  },
+  {
+   "line": 38,
+   "spk": "NARASI",
+   "text": "Thumbnail-nya: helikopter."
+  },
+  {
+   "line": 38,
+   "spk": "NARASI",
+   "text": "Judulnya: Ucup Diperebutin Tuan Buas sama Koh Wilim."
+  },
+  {
+   "line": 39,
+   "spk": "NARASI",
+   "text": "Gw tekan play."
+  },
+  {
+   "line": 39,
+   "spk": "NARASI",
+   "text": "Lapangan."
+  },
+  {
+   "line": 39,
+   "spk": "NARASI",
+   "text": "Gorengan sekilo."
+  },
+  {
+   "line": 39,
+   "spk": "NARASI",
+   "text": "Hujan tiba-tiba."
+  },
+  {
+   "line": 39,
+   "spk": "NARASI",
+   "text": "Dan gw, berdiri di atas meja."
+  },
+  {
+   "line": 39,
+   "spk": "NARASI",
+   "text": "Basah kuyup."
+  },
+  {
+   "line": 40,
+   "spk": "NARASI",
+   "text": "Komentar teratas."
+  },
+  {
+   "line": 40,
+   "spk": "NARASI",
+   "text": "Akun centang biru."
+  },
+  {
+   "line": 40,
+   "spk": "NARASI",
+   "text": "Tuan Buas: kolabnya jadi kan?"
+  }
+ ]
+}

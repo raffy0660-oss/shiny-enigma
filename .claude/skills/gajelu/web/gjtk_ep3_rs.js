@@ -223,6 +223,6 @@ export function buildRumahSakit({ seed = 3 } = {}) {
   }
   setState({}); update(0);
   const ret = { group: G, anchors: A, props: P, update, setState, state, E, bed, setDoor: E.setDoor, setBack: E.setBack,
-    setCutaway(on) { front.visible = !on; ceil.visible = !on; for (const g of G.children) if (g.userData && g.userData.prop === 'lampu panel') g.visible = !on; }, counts: () => countProps(G), lights: { hemi, sun, cl1, cl2 } };
+    setCutaway(on) { front.visible = !on; }      // dinding depan (+z) disembunyikan; langit-langit TETAP ada supaya tidak ada area hitam di atas (kamera berada di dalam ruangan), counts: () => countProps(G), lights: { hemi, sun, cl1, cl2 } };
   ret.setCutaway(true); G.userData.api = ret; return ret;
 }
