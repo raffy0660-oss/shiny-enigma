@@ -39,6 +39,7 @@ const LP = {   //            hemi  sun   rim  teal  win  jar  exp   bloom fogD  
   smoke:  { hemi: .20, sun: .20, rim: .7, teal: 4.0, win: .12, jar: 3.0, exp: 1.0, bloom: .55, fog: .050, fc: 0x1a1620, tint: [.55, .6, .68], pane: .12 },
   gloom:  { hemi: .35, sun: .60, rim: .8, teal: 5.0, win: .30, jar: 2.2, exp: 1.0, bloom: .45, fog: .035, fc: 0x1c1622, tint: [.7, .72, .78], pane: .3 },
   blast:  { hemi: 2.5, sun: 6.0, rim: 3.0, teal: 20., win: 3.0, jar: 20., exp: 1.4, bloom: 1.4, fog: .010, fc: 0x9affee, tint: [1.6, 1.6, 1.6], pane: 2 },
+  blaze:  { hemi: .24, sun: .14, rim: .55, teal: 3.0, win: .08, jar: 1, exp: 1.05, bloom: .62, fog: .038, fc: 0x1c0d08, tint: [.9, .68, .56], pane: .08 },
   red:    { hemi: .3, sun: .4, rim: .5, teal: 5.0, win: .1, jar: 4.0, exp: 1.0, bloom: .7, fog: .04, fc: 0x2a0c10, tint: [.8, .55, .55], pane: .15 },
 };
 const lpMix = (a, b, k) => { const r = {}; for (const key in a) { if (key === 'tint') r.tint = a.tint.map((v, i) => lerp(v, b.tint[i], k)); else if (key === 'fc') r.fc = new THREE.Color(a.fc).lerp(new THREE.Color(b.fc), k); else r[key] = lerp(a[key], b[key], k); } return r; };
@@ -66,10 +67,11 @@ const JAR = [.6, 1.62, -1.58], CLK = [-.12, 1.84, -1.64], LCDP = [0, 1.45, -1.3]
 /* ---------- SHOTS (waktu = detik VO) ---------- */
 const tw = (s, f) => T(s, f);
 const SHOTS = [
-  // 1  hook: gelap, berasap, low angle, push-in
-  { a: 0, b: 3.96, L: 'dark', smoke: .8, ease: 'io', from: HEAD({ d: 3.6, yaw: -22, el: -9, fy: HEADY - .4, roll: 9 }), to: HEAD({ d: 2.5, yaw: -8, el: -3, fy: HEADY - .25, roll: 4 }) },
+  // 1  hook: lab habis meledak, kebakaran, Rafi penuh jelaga
+  { a: 0, b: 1.9, L: 'blaze', smoke: .25, ease: 'out', from: HEAD({ d: 4.6, yaw: -22, el: -8, fy: HEADY - .55, roll: 9 }), to: HEAD({ d: 3.3, yaw: -12, el: -3, fy: HEADY - .4, roll: 3 }), shake: [[.0, 1.4, .5], [1.5, .5, .25]] },
+  { a: 1.9, b: 3.96, L: 'blaze', smoke: .25, ease: 'io', from: w({ yaw: 24, d: 8.2, el: 15, fy: 1.45, roll: -3 }), to: w({ yaw: 2, d: 5.8, el: 7, fy: 1.5, roll: 0 }), shake: [[2.6, .6, .3]] },
   // 2  "Oke." -> punch-in wajah di "jelasin"
-  { a: 3.96, b: 5.9, L: 'dark', smoke: .8, ease: 'out', from: HEAD({ d: 2.5, yaw: 12, el: 0, roll: -3 }), to: HEAD({ d: 1.2, yaw: 8, el: 1, roll: -6 }), shake: [[5.35, .3, .5]] },
+  { a: 3.96, b: 5.9, L: 'blaze', smoke: .25, ease: 'out', from: HEAD({ d: 2.5, yaw: 12, el: 0, roll: -3 }), to: HEAD({ d: 1.15, yaw: 8, el: 1, roll: -6 }), shake: [[3.98, .7, .6], [5.35, .3, .5]] },
   // kartu judul 5.9 – 7.0 (kamera sudah di lab terang)
   // 3  lab terang, establishing orbit + push-in
   { a: 5.9, b: 11.93, L: 'bright', smoke: 0, ease: 'io', from: w({ yaw: -34, d: 7.4, el: 4, fy: 1.45 }), to: w({ yaw: 7, d: 5.0, el: 1.5, fy: 1.5 }) },
@@ -167,6 +169,15 @@ const FV = VIEWS[0];
 const mouthEl = FV.doc.querySelector('[data-p="featC"] path[d^="M277 276"]');
 let tongueEl = null;
 if (mouthEl) { tongueEl = FV.doc.createElementNS('http://www.w3.org/2000/svg', 'ellipse'); tongueEl.setAttribute('fill', '#d9606f'); tongueEl.setAttribute('stroke', 'none'); mouthEl.parentNode.insertBefore(tongueEl, mouthEl.nextSibling); }
+const SVGNS = 'http://www.w3.org/2000/svg';
+FV.soot = [];
+{ const add = (part, svg, clip) => { const g = FV.doc.querySelector(`[data-p="${part}"]`); const w = FV.doc.createElementNS(SVGNS, 'g'); w.setAttribute('stroke', 'none'); if (clip) w.setAttribute('clip-path', clip); w.innerHTML = svg; g.appendChild(w); FV.soot.push(w); };
+  const sm = (cx, cy, rx, ry, a = .55) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="rgba(22,16,16,${a})"/>`;
+  add('featC', sm(300, 236, 11, 7) + sm(300, 300, 26, 8, .4));
+  add('featL', sm(236, 262, 24, 13) + sm(262, 168, 26, 8, .35) + '<path d="M246 196 L262 214 L252 232 M262 214 L286 208 M262 214 L270 238" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="2.2"/>');
+  add('featR', sm(364, 258, 24, 13));
+  add('coatL', sm(196, 760, 46, 96) + sm(240, 940, 40, 60, .45) + sm(210, 560, 30, 40, .4), 'url(#cCoatL)');
+  add('coatR', sm(410, 800, 44, 90) + sm(360, 560, 26, 40, .4), 'url(#cCoatR)'); }
 const PENS = []; for (const V of VIEWS) V.doc.querySelectorAll('use[href="#pen"]').forEach(u => { PENS.push(u); const n = u.nextElementSibling; if (n && n.tagName === 'path') PENS.push(n); });
 function setMouth(m) {
   if (!mouthEl) return;
@@ -277,6 +288,7 @@ function drawFlash(c, t) {
   if (a > .003) { c.save(); c.globalAlpha = clamp(a); c.fillStyle = col; c.fillRect(0, 0, W, H); c.restore(); }
 }
 
+function fireAmt(t) { if (t < 5.82) return 1; if (t < 5.95) return 1 - (t - 5.82) / .13; if (t >= 28.95 && t < 38) return (t < 29.6 ? 1.2 : 1) * (1 - sstep(30, 38, t)) * .55; return 0; }
 /* ---------- lights + smoke + character track per frame ---------- */
 function lightsAt(t) {
   const [s, i] = shotAt(t);
@@ -297,21 +309,60 @@ function lightsAt(t) {
   if (t >= 67.17 && t < 68.5) out = lpMix(lp0(LP.blast), out, EASE.out((t - 67.17) / 1.2));
   applyLight(out, fl);
   smokeUpdate(t, s.smoke || 0);
+  fireUpdate(t, fireAmt(t));
   return s;
 }
+const BEATS = WORDS.filter(x => x.w.replace(/[^a-zA-Z]/g, '').length >= 4).map(x => x.t0);
+function beat(t, decay = .26) { let b = 0; for (const t0 of BEATS) { const u = t - t0; if (u >= 0 && u < 1) b = Math.max(b, Math.exp(-u / decay) * Math.min(1, u / .05)); } return b; }
+const pulse = (t, t0, d = .3) => { const u = t - t0; return u < 0 || u > 1.5 ? 0 : Math.exp(-u / d) * Math.min(1, u / .04); };
+const bump = (t, a, b, c, d) => sstep(a, b, t) * (1 - sstep(c, d, t));   // 0 -> 1 -> 0
+// acting: tiap segmen memberi {lean, sq, tilt, arm, dx, dz, hop, soot}
+const ACT = [
+  [0, 3.5, t => ({ lean: -5 + 3 * Math.sin(t * 1.3) + 2 * Math.sin(t * 3.1), sq: 1 - .05 * (pulse(t, 1.6, .18) + pulse(t, 2.55, .18) + pulse(t, 3.2, .15)), tilt: 6 + 4 * Math.sin(t * 1.7) + 9 * (pulse(t, 1.6) + pulse(t, 2.55) + pulse(t, 3.2)), arm: 40 + 3 * Math.sin(t * 2), hop: .03 * pulse(t, 1.6, .12), dx: .06 * Math.sin(t * .8), soot: 1 })],
+  [3.5, 3.96, t => ({ lean: -2, sq: 1, tilt: 4, arm: lerp(40, -28, EASE.out(clamp((t - 3.5) / .3))), dx: 0, hop: 0, soot: 1 })],
+  [3.96, 5.9, t => ({ lean: 3 + 2 * Math.sin(t * 4), sq: 1 + .02 * Math.sin(t * 9), tilt: 7 + 3 * Math.sin(t * 3), arm: -8 - 20 * pulse(t, 5.54, .4) + 3 * Math.sin(t * 5), hop: .02 * Math.abs(Math.sin(t * 7)), dx: 0, soot: 1 })],
+  [5.9, 11.93, t => ({ lean: 1.5 * Math.sin(t * 1.4), sq: 1, tilt: 2 * Math.sin(t * 1.1), arm: -6 - 26 * bump(t, 8.9, 9.1, 10.9, 11.6) + 3 * Math.sin(t * 2), hop: 0, dx: 0, soot: 0 })],
+  [11.93, 14.57, t => ({ lean: 2 + 1.5 * Math.sin(t * 5), sq: 1, tilt: 4 + 2 * Math.sin(t * 7), arm: -10 + 9 * Math.sin(t * 28), hop: 0, dx: 0, soot: 0 })],
+  [14.57, 19.04, t => ({ lean: 0, sq: 1, tilt: 0, arm: -6, hop: 0, dx: 0, soot: 0 })],
+  [19.04, 20.5, t => ({ lean: 4 * bump(t, 19.1, 19.5, 20.2, 20.5), sq: 1 - .04 * pulse(t, 19.9, .2), tilt: -9 * bump(t, 19.1, 19.6, 20.2, 20.5), arm: -4 + 10 * bump(t, 19.5, 19.9, 20.2, 20.5), hop: .03 * pulse(t, 19.9, .15), dx: 0, soot: 0 })],
+  [20.5, 27.3, t => ({ lean: 0, sq: 1, tilt: 0, arm: -6, hop: 0, dx: 0, soot: 0 })],
+  [27.3, 29.0, t => ({ lean: -7 - 4 * Math.sin(t * 24), sq: 1 + .015 * Math.sin(t * 31), tilt: 5 * Math.sin(t * 17), arm: -34 + 6 * Math.sin(t * 22), hop: 0, dx: .1 * (t - 27.3) / 1.7, soot: 0 })],
+  [29.0, 38.0, t => { const u = t - 29.0, up = sstep(31.2, 33.6, t); const crouch = 1 - .38 * (1 - up);
+    return { lean: lerp(-24, 0, up) + (up < 1 ? 3 * Math.sin(t * 6) * (1 - up) : 0), sq: crouch, tilt: lerp(12, 0, up), arm: lerp(48, 6, up), hop: 0, dx: .1, soot: sstep(29, 29.2, t) * (1 - sstep(34, 38, t) * .7) }; }],
+  [38.0, 41.4, t => ({ lean: 2, sq: 1, tilt: -9 + 3 * Math.sin(t * 1.5), arm: 10 + 3 * Math.sin(t * 1.9), hop: 0, dx: .1, soot: .3 })],
+  [41.4, 50.0, t => ({ lean: 0, sq: 1, tilt: 3, arm: lerp(-30, 8, sstep(41.4, 42.4, t)), hop: .06 * pulse(t, 41.4, .15), dx: .1, soot: .3 })],
+  [50.0, 54.34, t => ({ lean: 0, sq: 1, tilt: 0, arm: 6, hop: 0, dx: .1, soot: 0 })],
+  [54.34, 55.52, t => ({ lean: -7 * sstep(54.4, 55.2, t), sq: 1, tilt: -6 * sstep(54.4, 55.2, t), arm: 10, hop: 0, dx: .1, soot: 0 })],
+  [55.52, 62.69, t => ({ lean: 6 * Math.sin(t * 2.6), sq: 1 - .03 * Math.abs(Math.sin(t * 3)), tilt: 4 * Math.sin(t * 1.7), arm: -34 + 7 * Math.sin(t * 3.1), hop: .06 * Math.abs(Math.sin(t * 3)) + .1 * pulse(t, 55.52, .15), dx: .1, soot: 0 })],
+  [62.69, 67.18, t => ({ lean: 2 * Math.sin(t * 19), sq: 1, tilt: 3 * Math.sin(t * 13), arm: -10 + 5 * Math.sin(t * 17), hop: 0, dx: .1, soot: 0 })],
+  [67.18, 80, t => ({ lean: 3 * sstep(67.2, 68.3, t), sq: 1, tilt: 7 * sstep(67.2, 68.3, t), arm: lerp(0, -34, sstep(67.3, 68.2, t)), hop: 0, dx: .1, soot: 0 })],
+];
+function actAt(t) {
+  let i = ACT.findIndex(s => t >= s[0] && t < s[1]); if (i < 0) i = ACT.length - 1;
+  let p = ACT[i][2](t);
+  if (i > 0 && t - ACT[i][0] < .3) { const q = ACT[i - 1][2](ACT[i][0]), k = EASE.io((t - ACT[i][0]) / .3); const o = {}; for (const key in p) o[key] = lerp(q[key] ?? 0, p[key], k); p = o; }
+  const bt = beat(t), nz = noise1(t * .9) * .6;
+  const sit = t > 29 && t < 33.6 ? 0 : 1;
+  return { lean: p.lean + nz, sq: (p.sq) * (1 + .008 * Math.sin(t * 2.3)), tilt: p.tilt + 3 * bt * sit, arm: p.arm - 7 * bt * sit, hop: p.hop, dx: p.dx ?? 0, soot: p.soot };
+}
+let ACTV = null;
 function charAt(t, o) {
   const [s] = shotAt(t);
   RAFI.copy(F); if (s.R) { RAFI.x = s.R[0]; RAFI.z = s.R[1]; }
-  charMesh.position.copy(RAFI); shadowMesh.position.copy(RAFI);
-  // azimuth of camera around him -> which drawing + turn
-  const az = Math.atan2(camera.position.x - RAFI.x, camera.position.z - RAFI.z);
+  const A = ACTV = actAt(t);
+  // shot 3: dia jalan masuk ke posisi
+  let wx = 0, wz = 0, step = 0;
+  if (t >= 5.9 && t < 9.0) { const k = EASE.io(clamp((t - 6.0) / 2.6)); wx = lerp(-.9, 0, k); wz = lerp(.5, 0, k); step = Math.abs(Math.sin(t * 7.5)) * .045 * (1 - k * .9); }
+  charMesh.position.set(RAFI.x + wx + (s.R ? 0 : A.dx), RAFI.y, RAFI.z + wz);
+  const az = Math.atan2(camera.position.x - charMesh.position.x, camera.position.z - charMesh.position.z);
   const ang = az - 7.3 * D;
   charMesh.rotation.order = 'YXZ'; charMesh.rotation.y = az;
-  // recoil at the blast, tiny hop at "ya?"
-  let rz = 0, hop = 0;
-  const bu = (t - ev.blast); if (bu > 0 && bu < 1.2) { rz = -.35 * Math.exp(-bu * 4) * Math.cos(bu * 9); hop = .12 * Math.max(0, Math.sin(bu * 12)) * Math.exp(-bu * 4); }
-  const wu = (t - 55.52); if (wu > 0 && wu < .6) { hop = .1 * Math.sin(wu / .6 * Math.PI); }
-  charMesh.rotation.z = rz; charMesh.position.y = RAFI.y + hop; shadowMesh.position.y = RAFI.y;
+  let rz = 0, hop = A.hop + step;
+  const bu = (t - ev.blast); if (bu > 0 && bu < 1.2) { rz = -.45 * Math.exp(-bu * 4) * Math.cos(bu * 9); hop += .22 * Math.max(0, Math.sin(bu * 11)) * Math.exp(-bu * 3.5); }
+  charMesh.rotation.z = rz - A.lean * D;
+  charMesh.scale.set(1 + (1 - A.sq) * .5, A.sq, 1);
+  charMesh.position.y = RAFI.y + hop;
+  shadowMesh.position.set(charMesh.position.x, RAFI.y, charMesh.position.z); shadowMesh.scale.set(1 + (1 - A.sq) * .5, A.sq, 1);
   charMesh.updateMatrixWorld();
   return ang;
 }
@@ -328,7 +379,7 @@ async function renderAt(t) {
   const bob = Math.sin(t * 5.2) * 1.4 + mouthAt(t) * 2.2;
   setMouth(mouthAt(t));
   PENS.forEach(el => el.setAttribute('display', (t >= ev.penOut - .2) ? 'none' : 'inline'));
-  const img = await characterImage(ang, { bob });
+  const img = await characterImage(ang, { bob, tilt: ACTV.tilt, arm: ACTV.arm, soot: ACTV.soot });
   render3D(img, ang);
   const eff = Math.cos(ang); composite(ang);
   drawTitle(ctx, t); drawEnd(ctx, t); drawSubtitle(ctx, t); drawFlash(ctx, t);

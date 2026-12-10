@@ -8,7 +8,7 @@ scene = lab[lab.index('/* ------- lights ------- */'):lab.index('/* ------- comp
 svg = (hp / '../v3d/char/char3.svg').read_text()
 views = {k: (hp / f'../v3d/char/char_{v}.svg').read_text() for k, v in (('L', 'side_l'), ('B', 'back'), ('R', 'side_r'))}
 room = (hp / 'room.js').read_text()
-props = (here / 'props.js').read_text()
+props = (here / 'props.js').read_text() + '\n' + (here / 'fire.js').read_text()
 tl = (here / 'timeline.js').read_text()
 words = json.load(open(here / '../audio/words.json'))['words']
 env = json.load(open(here / '../audio/vo_env.json'))
@@ -24,10 +24,14 @@ def rep(a, b):
     body = body.replace(a, b)
 rep("import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';", "import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';\nimport { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';")
 rep("async function characterImage(ang) {", "async function characterImage(ang, X = {}) {")
-rep("const [t, op] = V.table === null ? xf(p, h, b) : xfG(V.table, p, h);", "let [t, op] = V.table === null ? xf(p, h, b) : xfG(V.table, p, h);\n    if (X.bob && HEADP.has(p)) t = `translate(0 ${X.bob.toFixed(2)}) ` + (t || '');")
+rep("const [t, op] = V.table === null ? xf(p, h, b) : xfG(V.table, p, h);", """let [t, op] = V.table === null ? xf(p, h, b) : xfG(V.table, p, h);
+    if (X.tilt && HEADP.has(p)) t = `rotate(${X.tilt.toFixed(2)} 300 300) ` + (t || '');
+    if (X.arm && V.table === null && (p === 'armR' || p === 'hand')) { const mm = /matrix\\(([-\\d.]+) 0 0 1 ([-\\d.]+) 0\\)/.exec(t || ''); const px = mm ? +mm[1] * 410 + +mm[2] : 410; t = `rotate(${X.arm.toFixed(2)} ${px.toFixed(1)} 395) ` + (t || ''); }
+    if (X.bob && HEADP.has(p)) t = `translate(0 ${X.bob.toFixed(2)}) ` + (t || '');""")
 rep("charMesh.rotation.y = Math.atan2(camera.position.x - F.x, camera.position.z - F.z);", "charMesh.rotation.y = Math.atan2(camera.position.x - charMesh.position.x, camera.position.z - charMesh.position.z);")
-rep("const dv = dust ? dust.visible : false;", "const dv = dust ? dust.visible : false; const sv = SMOKE.map(s => s.visible), hv = HALO.visible; SMOKE.forEach(s => s.visible = false); HALO.visible = false;")
-rep("if (dust) dust.visible = dv; shadowMesh.visible = true;", "if (dust) dust.visible = dv; shadowMesh.visible = true; SMOKE.forEach((s, i) => s.visible = sv[i]); HALO.visible = hv;")
+rep("const dv = dust ? dust.visible : false;", "const dv = dust ? dust.visible : false; const HID = [...SMOKE, ...FIRE.list, ...FIRE.smoke, FIRE.embers, HALO, STREAM], sv = HID.map(s => s.visible); HID.forEach(s => s.visible = false);")
+rep("if (dust) dust.visible = dv; shadowMesh.visible = true;", "if (dust) dust.visible = dv; shadowMesh.visible = true; HID.forEach((s, i) => s.visible = sv[i]);")
+rep("  V.root.setAttribute('width', HW); V.root.setAttribute('height', HH);", "  if (V.soot) V.soot.forEach(el => { el.setAttribute('opacity', (X.soot || 0).toFixed(2)); el.setAttribute('display', X.soot > .02 ? 'inline' : 'none'); });\n  V.root.setAttribute('width', HW); V.root.setAttribute('height', HH);")
 rep("ctx.globalAlpha = front * front;", "ctx.globalAlpha = front * front * (window.__shaft ?? 1);")
 rep("__SCENE__", scene); rep("__ROOM__", room + '\n' + props)
 body = body.replace('__SVG_L__', views['L']).replace('__SVG_B__', views['B']).replace('__SVG_R__', views['R']).replace('__SVG__', svg)
