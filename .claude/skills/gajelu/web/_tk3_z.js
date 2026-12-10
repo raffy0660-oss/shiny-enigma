@@ -1,8 +1,9 @@
 
 // ================= EP1 frame loop + QA (fork _ep4_z.js) =================
 let CUR = null; const STATE = { flash: 0, black: 0, whip: 0, full: null };
-window.EP4_SCENES = SCENES; Object.assign(globalThis, { dof, sat, ucup, rey, adit, budi, mawar, wati, tuan, koh, pakrt, wowo, dr, nurse, amba: wati, GROUNDS: GROUNDH, GROUNDB: GROUNDH, cam, wpos, THREE_: THREE, TUNE, PARTS, PROPS_REF: [...PROPS, ...STAGE_PROPS], TK: globalThis.TKAPI });
+window.EP4_SCENES = SCENES; Object.assign(globalThis, { composer, ao, renderer, dof, sat, ucup, rey, adit, budi, mawar, wati, tuan, koh, pakrt, wowo, dr, nurse, amba: wati, GROUNDS: GROUNDH, GROUNDB: GROUNDH, cam, wpos, THREE_: THREE, TUNE, PARTS, PROPS_REF: [...PROPS, ...STAGE_PROPS], TK: globalThis.TKAPI });
 window.DURATION = DURATION;
+ao.setSize(Math.round(W / 2), Math.round(H / 2));      // AO setengah resolusi: ~27% lebih cepat, selisih visual rata-rata 0,6/255 (diukur 10 Des)
 function stage(t) { hideAll(); OVER.length = 0; for (const f of RESETS) f(); STATE.flash = STATE.black = STATE.whip = 0; STATE.full = null;
   const S = sceneAt(t); if (S !== CUR) { CUR = S; if (S.setup) S.setup(); } const c = camera(t, S); mood(t, S, c); return { S, c }; }
 const evalAt = (t) => { const r = stage(t); r.S.perform(t, r.c); globalThis.rsLightsApply && globalThis.rsLightsApply(); if (globalThis.SOLID) globalThis.SOLID.solve(CAST.filter((C) => C.root.visible)); globalThis.TKUPDATE && globalThis.TKUPDATE(t); return r; };
