@@ -28,3 +28,14 @@ Sesekali muncul **dialog** Rafi di dalam adegan (spontan, reaksi langsung).
 - **Properti:** mesin waktu (jam dinding tua + toples kaca + kabel tembaga + magnet + layar angka), kertas catatan, pulpen merah, asap.
 - **Pose (~10):** angkat tabung (ada), tunjuk, mikir dagu, merakit, tuang cairan, kaget jatuh duduk, duduk di lantai, baca kertas, masukin pulpen, menulis, smirk ke kamera.
 - **Ekspresi:** smirk, fokus, kaget, bingung, sadar/kagum + bentuk mulut (untuk baris Rafi) + kedip.
+
+## Rencana kamera EP1 (pakai kamus-kamera.md)
+- 0:00 hook: low angle dari lantai, miring 10°, punch-in ke wajah bingung Rafi di kata "jelasin".
+- 0:10 setup: establishing lab lebar → sapuan → push-in pelan; insert close-up tabung (cairan goyang).
+- 0:25 merakit: top-down insert tiap benda (kabel, magnet, jam) 1 dtk-an; punch-in wajah di "kenapa jam".
+- 0:40 tegang: lampu turun, kamera makin dekat + roll pelan; tracking tetesan cairan; insert jarum jam mundur.
+- 0:55 flash: shake + layar putih, hening.
+- 1:05 asap: crane turun pelan ke meja; insert kertas; punch-in wajah "gak pernah nulis ini".
+- 1:20 pulpen: lunge lewat kepala → close-up wadah; potongan cepat; pull-out sedikit untuk lihat pulpen di meja.
+- 1:40 sadar: kamera mengitari Rafi (±30°), lampu toska memuncak = rilis.
+- 1:52 tutup: tracking angka di layar → punch-in smirk → flash.
