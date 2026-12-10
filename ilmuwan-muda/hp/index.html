@@ -52,8 +52,9 @@ LAYOUT: kanvas di tengah, bilah kontrol melayang di bawah dengan target sentuh 4
     <button id="rec">● Rekam 1 putaran</button>
   </div>
   <div class="row">
+    <label>Gerak <select id="mode"><option value="swing">Ayun</option><option value="orbit">360°</option></select></label>
     <label>Sudut <input id="angIn" type="range" min="10" max="30" step="1" value="25"><span id="ang">25°</span></label>
-    <label>Durasi <select id="dur"><option value="4">4 dtk</option><option value="6" selected>6 dtk</option><option value="8">8 dtk</option></select></label>
+    <label>Durasi <select id="dur"><option value="4">4 dtk</option><option value="6" selected>6 dtk</option><option value="8">8 dtk</option><option value="12">12 dtk</option></select></label>
     <label>Resolusi <select id="res"><option value="720">720p</option><option value="1080">1080p</option></select></label>
   </div>
   <div id="prog"><i></i></div>
@@ -449,6 +450,552 @@ LAYOUT: kanvas di tengah, bilah kontrol melayang di bawah dengan target sentuh 4
 </g>
 </svg>
 </script>
+<script type="text/plain" id="charsvg_l"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 1300" width="600" height="1300">
+<!-- Rafi — tampak samping kiri (hadap kiri) (dibuat oleh views/make_side.py) -->
+<defs><path id="skull" d="M232 92 C276 72 336 80 360 126 C384 170 380 236 352 276 L330 300 C306 316 276 322 248 314 C232 310 222 302 218 290 C220 284 220 278 216 272 L220 264 C216 260 214 254 214 246 L204 244 Q194 240 196 232 L214 198 C216 188 214 176 212 160 C208 138 214 112 232 92Z"/><path id="ear" d="M318 168 C340 150 364 170 360 200 C358 224 344 238 326 232 C318 218 316 190 318 168Z"/><path id="hair" d="M212 156 C198 100 228 50 290 40 C352 32 404 66 406 132 C408 178 400 220 384 256 L374 244 L368 262 L358 246 L350 258 C352 226 358 196 362 168 C350 154 334 148 318 156 L316 204 L306 198 C306 180 304 164 302 150 L292 132 L278 150 L268 128 L254 148 L244 126 L234 152 L222 138Z"/><path id="ahoge" d="M300 46 C286 16 304 -10 340 2 C316 10 308 30 318 46Z"/><path id="neck" d="M262 296 L258 354 Q300 366 336 352 L332 286Z"/><path id="coat" d="M250 336 Q300 324 352 336 C372 352 380 380 382 420 C386 520 388 700 390 800 C392 860 394 910 396 946 Q310 958 220 946 C224 880 226 780 228 700 C230 600 230 520 234 450 C236 400 238 360 250 336Z"/><path id="hood" d="M318 326 C350 316 384 334 388 366 C392 398 376 420 352 424 C340 404 330 372 318 326Z"/><path id="legN" d="M270 928 C268 1000 272 1080 276 1140 C278 1170 280 1192 280 1212 L330 1212 C332 1170 334 1120 336 1080 C338 1020 336 970 334 928Z"/><path id="legF" d="M296 928 C296 1000 300 1080 304 1140 C306 1170 308 1192 308 1210 L356 1210 C358 1170 360 1120 362 1080 C364 1020 362 970 360 928Z"/><path id="shoeN" d="M282 1206 C246 1210 210 1228 202 1250 C198 1262 204 1270 216 1270 L326 1272 C336 1262 338 1232 330 1206Z"/><path id="shoeF" d="M310 1204 C276 1208 244 1224 236 1246 C232 1258 238 1266 250 1266 L352 1268 C362 1258 364 1230 356 1204Z"/><path id="upArm" d="M282 372 C320 362 346 396 338 448 C330 500 310 560 290 612 C276 632 238 628 226 604 C240 560 256 500 266 448 C270 416 272 388 282 372Z"/><path id="cuff" d="M222 596 Q258 584 296 600 L290 636 Q254 624 216 634Z"/><path id="fore" d="M228 604 C212 556 190 494 168 436 L200 424 C220 480 244 540 266 600Z"/><path id="fist" d="M150 368 C148 352 160 344 173 344 C189 344 198 354 198 370 L198 404 C198 417 188 426 174 426 C159 426 150 417 150 405Z"/><path id="tube" d="M162 222 L162 412 Q173 432 184 412 L184 222Z"/><path id="lip" d="M156 212 L190 212 L190 225 L156 225Z"/><path id="pen" d="M330 130 L341 130 L341 200 L330 200Z" transform="rotate(-24 336 166)"/>
+<g id="sil"><use href="#legF" data-p="legF"/><use href="#shoeF" data-p="legF"/><use href="#legN" data-p="legN"/><use href="#shoeN" data-p="legN"/><use href="#coat" data-p="coat"/><use href="#hood" data-p="hood"/><use href="#neck" data-p="neck"/><use href="#skull" data-p="skull"/><use href="#ear" data-p="ear"/><use href="#hair" data-p="hair"/><use href="#ahoge" data-p="hair"/><use href="#pen" data-p="ear"/><use href="#upArm" data-p="armN"/><use href="#cuff" data-p="armN"/><use href="#fore" data-p="armN"/><use href="#tube" data-p="hand"/><use href="#lip" data-p="hand"/><use href="#fist" data-p="hand"/></g>
+<clipPath id="c_skull"><use href="#skull"/></clipPath><clipPath id="c_ear"><use href="#ear"/></clipPath><clipPath id="c_hair"><use href="#hair"/></clipPath><clipPath id="c_ahoge"><use href="#ahoge"/></clipPath><clipPath id="c_neck"><use href="#neck"/></clipPath><clipPath id="c_coat"><use href="#coat"/></clipPath><clipPath id="c_hood"><use href="#hood"/></clipPath><clipPath id="c_legN"><use href="#legN"/></clipPath><clipPath id="c_legF"><use href="#legF"/></clipPath><clipPath id="c_shoeN"><use href="#shoeN"/></clipPath><clipPath id="c_shoeF"><use href="#shoeF"/></clipPath><clipPath id="c_upArm"><use href="#upArm"/></clipPath><clipPath id="c_cuff"><use href="#cuff"/></clipPath><clipPath id="c_fore"><use href="#fore"/></clipPath><clipPath id="c_fist"><use href="#fist"/></clipPath><clipPath id="c_tube"><use href="#tube"/></clipPath><clipPath id="c_lip"><use href="#lip"/></clipPath>
+<radialGradient id="glowG"><stop offset="0" stop-color="#b6fff4" stop-opacity="1"/><stop offset=".3" stop-color="#5fe8d8" stop-opacity=".55"/><stop offset="1" stop-color="#2ab8c8" stop-opacity="0"/></radialGradient>
+<linearGradient id="liqG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2fffb"/><stop offset=".35" stop-color="#7ff3e6"/><stop offset="1" stop-color="#22a9bd"/></linearGradient>
+<filter id="b4"><feGaussianBlur stdDeviation="4"/></filter><filter id="b10"><feGaussianBlur stdDeviation="10"/></filter>
+</defs>
+<ellipse cx="290" cy="1266" rx="130" ry="15" fill="#000" opacity=".75" filter="url(#b4)"/>
+<use href="#sil" fill="#0a0508" stroke="#0a0508" stroke-width="18" stroke-linejoin="round"/>
+<g stroke="#0a0508" stroke-linejoin="round" stroke-linecap="round">
+
+<g id="legsWrap">
+<g data-p="legF">
+  <use href="#legF" fill="#24212f" stroke-width="4.5"/>
+  <path d="M296 928 C296 1000 300 1080 304 1140 C306 1170 308 1192 308 1210 L356 1210 C358 1170 360 1120 362 1080 C364 1020 362 970 360 928Z" fill="none" stroke="none"/>
+  <g><path d="M308 1182 L358 1180 L356 1208 L308 1210Z" fill="#3a3650" stroke="#0a0508" stroke-width="4"/></g>
+  <use href="#shoeF" fill="#d9d2e4" stroke-width="4.5"/>
+  <g clip-path="url(#c_shoeF)" stroke="none"><g><path d="M220 1248 L370 1248 L370 1280 L220 1280Z" fill="#b03444"/></g></g>
+  <g><path d="M240 1248 L356 1250" fill="none" stroke="#0a0508" stroke-width="3.5"/></g>
+</g>
+<g data-p="legN">
+  <use href="#legN" fill="#34314a" stroke-width="4.5"/>
+  <g clip-path="url(#c_legN)" stroke="none"><g>
+    <path d="M318 920 L340 920 L340 1220 L322 1220 C326 1120 324 1020 318 920Z" fill="#1d1a2a" opacity="1"/>
+    <path d="M262 920 L276 920 C276 1020 280 1120 286 1220 L262 1220Z" fill="#7ff3e6" opacity=".5"/>
+  </g></g>
+  <g>
+    <path d="M290 1080 Q302 1092 316 1088" fill="none" stroke="#14121e" stroke-width="3"/>
+    <path d="M278 1182 L332 1180 L332 1210 L280 1212Z" fill="#4a4662" stroke="#0a0508" stroke-width="4"/>
+    <path d="M280 1196 L332 1194" fill="none" stroke="#2c2940" stroke-width="2.5"/>
+  </g>
+  <use href="#shoeN" fill="#f7f5fa" stroke-width="4.5"/>
+  <g clip-path="url(#c_shoeN)" stroke="none"><g>
+    <path d="M190 1250 L340 1250 L340 1280 L190 1280Z" fill="#e04556"/>
+    <path d="M300 1200 L340 1200 L340 1250 L306 1250Z" fill="#cfc6dc"/>
+    <path d="M214 1236 Q226 1222 248 1218" fill="none" stroke="#fff" stroke-width="5"/>
+  </g></g>
+  <g>
+    <path d="M206 1250 L330 1252" fill="none" stroke="#0a0508" stroke-width="3.5"/>
+    <path d="M250 1218 Q272 1206 300 1212" fill="none" stroke="#e04556" stroke-width="6"/>
+    <path d="M258 1210 L262 1222 M272 1206 L276 1218 M286 1206 L288 1218" fill="none" stroke="#0a0508" stroke-width="3"/>
+    <path d="M318 1214 L332 1220" fill="none" stroke="#0a0508" stroke-width="3"/>
+  </g>
+</g>
+</g>
+
+<g data-p="armF">
+  <path d="M372 640 C392 680 398 730 388 780 L364 782 C366 740 364 700 356 660Z" fill="#9284aa" stroke-width="4.5"/>
+</g>
+
+<g data-p="coat">
+  <use href="#coat" fill="#e9e4f1" stroke-width="4.5"/>
+  <g clip-path="url(#c_coat)" stroke="none"><g>
+    <path d="M300 330 L400 330 L400 960 L300 960 C320 760 318 520 300 330Z" fill="#b4a8c9"/>
+    <path d="M376 360 C390 420 392 600 394 800 C395 880 396 920 398 960 L412 960 L412 340Z" fill="#ffb878" opacity=".6"/>
+    <path d="M232 420 C226 560 222 760 220 950 L210 950 L216 420Z" fill="#8ff7ea" opacity=".7"/>
+    <path d="M226 350 L262 350 C256 450 254 600 256 770 L226 770Z" fill="#33408a"/>
+    <path d="M226 350 L240 350 C236 450 234 600 236 770 L226 770Z" fill="#8ff7ea" opacity=".45"/>
+    <path d="M226 748 L262 748 L262 790 L226 790Z" fill="#2a3576"/>
+  </g></g>
+  <g>
+    <path d="M262 352 C256 450 254 600 256 770 C258 840 262 900 264 950" fill="none" stroke="#0a0508" stroke-width="4.5"/>
+    <path d="M262 352 L290 440 L270 480" fill="none" stroke="#0a0508" stroke-width="4"/>
+    <path d="M246 360 C244 400 242 430 242 462" fill="none" stroke="#0a0508" stroke-width="9"/>
+    <path d="M246 360 C244 400 242 430 242 462" fill="none" stroke="#f2eef7" stroke-width="4.5"/>
+    <path d="M250 352 L238 520" fill="none" stroke="#0a0508" stroke-width="10"/>
+    <path d="M250 352 L238 520" fill="none" stroke="#f5c632" stroke-width="5.5"/>
+    <path d="M232 518 L242 518 L240 596 L230 596Z" fill="#ffffff" stroke="#0a0508" stroke-width="4"/>
+    <path d="M232 518 L242 518 L242 534 L232 534Z" fill="#f5c632" stroke="none"/>
+    <path d="M330 700 Q336 800 332 920" fill="none" stroke="#6e6088" stroke-width="3.5"/>
+    <path d="M258 760 L330 756 L332 830 L262 834Z" fill="#e9e4f1" stroke="#0a0508" stroke-width="4"/>
+    <path d="M258 760 L330 756" fill="none" stroke="#0a0508" stroke-width="6"/>
+  </g>
+  <g>
+    <rect x="266" y="450" width="9" height="46" rx="4" fill="#3a6fd8" stroke-width="3.5"/>
+    <rect x="279" y="456" width="9" height="40" rx="4" fill="#e04556" stroke-width="3.5"/>
+    <path d="M258 488 L300 486 L300 540 L262 542Z" fill="#cfc6dc" stroke-width="4.5"/>
+  </g>
+</g>
+<g data-p="hood">
+  <use href="#hood" fill="#33408a" stroke-width="4.5"/>
+  <g clip-path="url(#c_hood)" stroke="none"><g><path d="M340 320 L400 320 L400 430 L352 430Z" fill="#222c62"/><path d="M380 340 C392 370 390 400 372 420 L392 430 L400 340Z" fill="#ffb878" opacity=".6"/></g></g>
+</g>
+<g data-p="collar"><g><path d="M250 336 Q300 316 350 334 L346 360 Q300 344 256 360Z" fill="#d8d0e4" stroke="#0a0508" stroke-width="4.5"/></g></g>
+<g data-p="neck">
+  <use href="#neck" fill="#6e3a26" stroke-width="4.5"/>
+  <g clip-path="url(#c_neck)" stroke="none"><g><path d="M256 290 L334 290 L334 330 Q300 312 256 320Z" fill="#5e301e"/><path d="M314 290 L338 290 L338 360 L318 360Z" fill="#ffb878" opacity=".5"/></g></g>
+</g>
+
+<g data-p="skull">
+  <use href="#skull" fill="#a96c47" stroke-width="5"/>
+  <g clip-path="url(#c_skull)" stroke="none"><g>
+    <path d="M300 60 L400 60 L400 330 L260 330 C300 300 320 250 318 200 C316 150 300 110 300 60Z" fill="#6e3a26"/>
+    <path d="M196 140 L214 140 C210 180 204 220 200 240 L190 240Z" fill="#8ff7ea" opacity=".8"/>
+    <path d="M206 236 L218 248 L216 258 L204 250Z" fill="#6e3a26" opacity=".6"/>
+    <ellipse cx="252" cy="250" rx="22" ry="11" fill="#e0606e" opacity=".35"/>
+  </g></g>
+</g>
+<g data-p="ear">
+  <use href="#ear" fill="#a96c47" stroke-width="4.5"/>
+  <g><path d="M330 182 Q348 176 350 198 Q346 214 334 214" fill="none" stroke="#5e301e" stroke-width="3.5"/></g>
+</g>
+<g>
+<g data-p="feat">
+  <path d="M226 156 Q240 146 262 152" fill="none" stroke="#120a10" stroke-width="9"/>
+  <path d="M222 204 Q236 190 252 200 Q240 214 224 210Z" fill="#fbf8f5" stroke="none"/>
+  <circle cx="230" cy="204" r="7" fill="#0e0709" stroke="none"/><circle cx="228" cy="200" r="2.6" fill="#fff" stroke="none"/>
+  <path d="M220 204 Q236 186 254 200" fill="none" stroke-width="6"/>
+  <path d="M226 214 Q238 218 248 210" fill="none" stroke="#6e3a26" stroke-width="2.5"/>
+  <path d="M216 276 Q226 280 236 272" fill="none" stroke-width="5"/><path d="M236 272 Q242 266 242 258" fill="none" stroke-width="4"/>
+  <path d="M222 290 Q230 294 238 290" fill="none" stroke="#6e3a26" stroke-width="3"/>
+  <path d="M244 186 L328 176" fill="none" stroke="#0a0508" stroke-width="7"/>
+  <path d="M244 186 L328 176" fill="none" stroke="#e2b552" stroke-width="3"/>
+  <ellipse cx="226" cy="205" rx="12" ry="34" fill="#e6f3ff" fill-opacity=".14" stroke="#0a0508" stroke-width="8"/>
+  <ellipse cx="226" cy="205" rx="12" ry="34" fill="none" stroke="#e2b552" stroke-width="3.2"/>
+  <path d="M222 182 Q226 176 230 178" fill="none" stroke="#fff" stroke-width="4"/>
+</g></g>
+<g data-p="hair">
+  <use href="#hair" fill="#241820" stroke-width="5"/>
+  <g clip-path="url(#c_hair)" stroke="none"><g>
+    <path d="M300 30 L420 30 L420 300 L300 300Z" fill="#120a10" opacity=".55"/>
+    <path d="M390 90 C410 140 410 200 392 260 L420 260 L420 80Z" fill="#ffb878"/>
+    <path d="M236 70 C260 52 292 46 320 48" fill="none" stroke="#6a3e42" stroke-width="10" stroke-linecap="round"/>
+    <path d="M240 64 C262 52 284 48 304 48" fill="none" stroke="#c98a6a" stroke-width="3"/>
+    <path d="M212 150 C206 120 210 96 222 80 L210 80 L200 150Z" fill="#8ff7ea" opacity=".8"/>
+  </g></g>
+  <g><g fill="none" stroke="#4a3242" stroke-width="3.5">
+    <path d="M250 100 C276 84 310 80 340 90"/><path d="M262 124 C290 110 324 110 352 124"/><path d="M350 160 C366 190 368 220 360 250"/>
+  </g></g>
+  <use href="#ahoge" fill="#241820" stroke-width="5"/>
+</g>
+<g data-p="ear"><use href="#pen" fill="#e04556" stroke-width="4"/><path d="M330 130 L341 130 L341 144 L330 144Z" transform="rotate(-24 336 166)" fill="#f2eef7" stroke-width="3"/></g>
+
+<g data-p="armN">
+  <use href="#upArm" fill="#e9e4f1" stroke-width="4.5"/>
+  <g clip-path="url(#c_upArm)" stroke="none">
+    <path d="M300 380 C340 400 340 470 320 540 L290 620 L340 620 L360 380Z" fill="#b4a8c9"/>
+    <path d="M330 400 C340 440 334 500 316 560 L330 560 C346 500 350 440 340 400Z" fill="#ffb878" opacity=".6"/>
+  </g>
+  <path d="M276 520 Q262 540 266 566" fill="none" stroke="#9284aa" stroke-width="3.5"/>
+  <use href="#fore" fill="#a96c47" stroke-width="4.5"/>
+  <g clip-path="url(#c_fore)" stroke="none"><path d="M160 430 L176 424 L230 610 L210 610Z" fill="#8ff7ea" opacity=".85"/><path d="M200 424 L230 424 L270 610 L248 610Z" fill="#6e3a26"/></g>
+  <use href="#cuff" fill="#e9e4f1" stroke-width="4.5"/>
+  <g clip-path="url(#c_cuff)" stroke="none"><path d="M210 616 L300 616 L300 640 L210 640Z" fill="#b4a8c9"/></g>
+  <path d="M170 430 L202 418 L208 438 L176 450Z" fill="#2a2733" stroke-width="4"/>
+  <rect x="176" y="424" width="20" height="24" rx="6" fill="#f5c632" stroke-width="4" transform="rotate(-22 186 436)"/>
+</g>
+
+<g data-p="hand">
+  <circle cx="173" cy="318" r="150" fill="url(#glowG)" stroke="none" style="mix-blend-mode:screen" opacity=".6"/>
+  <use href="#tube" fill="#e6f6ff" fill-opacity=".3" stroke-width="4.5"/>
+  <g clip-path="url(#c_tube)" stroke="none"><g>
+    <path d="M158 290 L188 290 L188 470 L158 470Z" fill="url(#liqG)"/>
+    <path d="M158 290 Q173 283 188 290 L188 296 Q173 290 158 296Z" fill="#fff"/>
+    <circle cx="170" cy="320" r="3.6" fill="#fff"/><circle cx="177" cy="306" r="2.4" fill="#fff"/>
+    <path d="M166 228 L166 400" stroke="#fff" stroke-width="3.5" opacity=".9"/>
+  </g></g>
+  <use href="#lip" fill="#e6f6ff" stroke-width="4"/>
+  <use href="#fist" fill="#a96c47" stroke-width="4.5"/>
+  <g clip-path="url(#c_fist)" stroke="none"><g><path d="M140 338 L160 338 L160 430 L140 430Z" fill="#8ff7ea"/><path d="M182 338 L204 338 L204 430 L182 430Z" fill="#6e3a26"/></g></g>
+  <g><g fill="none" stroke="#5e301e" stroke-width="3.2"><path d="M154 382 Q172 376 194 382"/><path d="M154 398 Q172 392 194 398"/><path d="M156 412 Q172 408 192 412"/></g></g>
+  <g fill="none" stroke="#c8fff6" stroke-width="4.5" opacity=".75"><g><path d="M170 204 C158 188 182 178 170 158"/><path d="M183 196 C194 180 176 170 187 150" opacity=".6"/></g></g>
+</g>
+</g>
+<g data-p="hand">
+  <circle cx="173" cy="300" r="70" fill="url(#glowG)" style="mix-blend-mode:screen" opacity=".55"/>
+  <circle cx="173" cy="318" r="40" fill="#e6fffb" style="mix-blend-mode:screen" opacity=".35" filter="url(#b10)"/>
+</g>
+</svg>
+</script>
+<script type="text/plain" id="charsvg_b"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 1300" width="600" height="1300">
+<!-- Rafi — tampak belakang (dibuat oleh views/make_back.py) -->
+<defs>
+  <path id="coat" d="M270 336 Q300 330 330 336 C368 344 406 354 426 380 C448 418 452 520 450 620 C449 720 445 840 442 936 Q372 952 300 948 Q228 952 156 934 C154 840 151 720 150 620 C148 520 152 418 174 380 C194 354 232 344 270 336Z"/><path id="hood" d="M222 334 C208 392 236 462 300 476 C364 462 392 392 378 334 Q300 312 222 334Z"/><path id="neck" d="M272 262 L270 336 Q300 346 330 336 L328 262Z"/><path id="hair" d="M204 214 C186 150 196 84 240 58 C278 34 330 32 368 54 C408 78 422 140 404 214 C400 240 386 262 364 276 L352 262 L344 284 L330 268 L316 290 L300 272 L284 290 L270 268 L256 284 L248 262 L236 276 C216 262 206 240 204 214Z"/>
+  <path id="legA" d="M303 912 C297 980 283 1040 271 1090 C263 1130 253 1170 249 1206 L199 1202 C201 1160 205 1120 211 1086 C219 1020 231 960 233 900 Z"/><path id="legB" d="M362 900 C364 980 360 1040 357 1090 C354 1140 351 1180 349 1208 L301 1210 C301 1170 299 1120 297 1080 C295 1020 293 960 293 912 Z"/><path id="hips" d="M358 752 L242 752 L236 936 L364 936 Z"/>
+  <path id="heelA" d="M188 1206 Q224 1194 260 1206 C266 1230 266 1252 262 1266 Q224 1278 186 1266 C182 1252 182 1230 188 1206Z"/><path id="heelB" d="M290 1210 Q328 1198 366 1210 C372 1234 372 1254 368 1268 Q328 1280 288 1268 C284 1254 284 1234 290 1210Z"/>
+  <path id="armP" d="M424 376 C460 420 472 520 466 610 C462 680 446 740 418 784 C404 800 380 800 366 786 C380 730 396 662 399 602 C401 522 394 452 382 400Z"/><path id="upArm" d="M198 376 C154 368 112 400 92 470 C80 515 74 552 76 590 L130 594 C132 548 142 504 158 470 C170 444 182 428 200 420 Z"/><path id="cuff" d="M138 564 Q106 552 72 562 L70 602 Q104 614 140 602 Z"/><path id="fore" d="M132 592 C138 534 141 474 140 424 L104 424 C100 474 94 534 84 592 Z"/>
+  <path id="earA" d="M216 172 C196 164 188 198 198 216 C204 228 216 228 221 220 Z"/><path id="earB" d="M384 172 C404 164 412 198 402 216 C396 228 384 228 379 220 Z"/><path id="ahoge" d="M302 62 C318 30 302 -2 264 6 C288 14 296 38 284 60 Z"/>
+  <path id="tube" d="M141 222 L141 412 Q130 432 119 412 L119 222 Z"/><path id="lip" d="M147 212 L113 212 L113 225 L147 225 Z"/><path id="fist" d="M153 368 C155 352 143 344 130 344 C114 344 105 354 105 370 L105 404 C105 417 115 426 129 426 C144 426 153 417 153 405 Z"/><path id="thumb" d="M105 376 C95 360 104 343 122 345 C134 347 137 361 126 370 Z"/>
+  <path id="pen" d="M204 146 L193 146 L193 216 L204 216 Z" transform="rotate(-28 198 190)"/>
+  <g id="sil">
+    <use href="#legA" data-p="legA"/><use href="#legB" data-p="legB"/><use href="#heelA" data-p="legA"/><use href="#heelB" data-p="legB"/><use href="#hips" data-p="hips"/>
+    <use href="#coat" data-p="coat"/><use href="#armP" data-p="armP"/><use href="#upArm" data-p="armT"/><use href="#cuff" data-p="armT"/><use href="#fore" data-p="armT"/>
+    <use href="#neck" data-p="neck"/><use href="#hood" data-p="hood"/><use href="#earA" data-p="earA"/><use href="#earB" data-p="earB"/><use href="#pen" data-p="earA"/>
+    <use href="#hair" data-p="hair"/><use href="#ahoge" data-p="hair"/>
+    <use href="#tube" data-p="hand"/><use href="#lip" data-p="hand"/><use href="#fist" data-p="hand"/>
+  </g>
+  <clipPath id="cCoat"><use href="#coat"/></clipPath><clipPath id="cHood"><use href="#hood"/></clipPath><clipPath id="cNeck"><use href="#neck"/></clipPath>
+  <clipPath id="cHair"><use href="#hair"/></clipPath><clipPath id="cLegA"><use href="#legA"/></clipPath><clipPath id="cLegB"><use href="#legB"/></clipPath>
+  <clipPath id="cHeelA"><use href="#heelA"/></clipPath><clipPath id="cHeelB"><use href="#heelB"/></clipPath>
+  <clipPath id="cArmP"><use href="#armP"/></clipPath><clipPath id="cUpArm"><use href="#upArm"/></clipPath><clipPath id="cFore"><use href="#fore"/></clipPath>
+  <clipPath id="cCuff"><use href="#cuff"/></clipPath><clipPath id="cFist"><use href="#fist"/></clipPath><clipPath id="cTube"><use href="#tube"/></clipPath>
+  <clipPath id="cEarA"><use href="#earA"/></clipPath><clipPath id="cEarB"><use href="#earB"/></clipPath>
+  <radialGradient id="glowG"><stop offset="0" stop-color="#b6fff4" stop-opacity="1"/><stop offset=".3" stop-color="#5fe8d8" stop-opacity=".55"/><stop offset="1" stop-color="#2ab8c8" stop-opacity="0"/></radialGradient>
+  <radialGradient id="spillG"><stop offset="0" stop-color="#5fe8d8" stop-opacity=".55"/><stop offset="1" stop-color="#5fe8d8" stop-opacity="0"/></radialGradient>
+  <linearGradient id="liqG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2fffb"/><stop offset=".35" stop-color="#7ff3e6"/><stop offset="1" stop-color="#22a9bd"/></linearGradient>
+  <filter id="b4"><feGaussianBlur stdDeviation="4"/></filter><filter id="b10"><feGaussianBlur stdDeviation="10"/></filter>
+</defs>
+<ellipse cx="280" cy="1266" rx="150" ry="16" fill="#000" opacity=".75" filter="url(#b4)"/>
+<use href="#sil" fill="#0a0508" stroke="#0a0508" stroke-width="18" stroke-linejoin="round"/>
+<g stroke="#0a0508" stroke-linejoin="round" stroke-linecap="round">
+
+<g id="legsWrap">
+<g data-p="legA">
+  <use href="#legA" fill="#34314a" stroke-width="4.5"/>
+  <g clip-path="url(#cLegA)" stroke="none">
+    <path d="M190 900 L236 900 C232 1000 226 1100 214 1220 L180 1220Z" fill="#7ff3e6" opacity=".35"/>
+    <path d="M262 900 L310 900 L310 1220 L252 1220 C262 1110 266 1000 262 900Z" fill="#1d1a2a"/>
+  </g>
+  <path d="M226 1000 Q236 1040 232 1090" fill="none" stroke="#14121e" stroke-width="3"/>
+  <path d="M199 1180 L251 1176 L249 1206 L197 1202Z" fill="#4a4662" stroke-width="4"/>
+  <use href="#heelA" fill="#f7f5fa" stroke-width="4.5"/>
+  <g clip-path="url(#cHeelA)" stroke="none">
+    <path d="M180 1250 L270 1250 L270 1280 L180 1280Z" fill="#e04556"/>
+    <path d="M236 1190 L270 1190 L270 1250 L242 1250Z" fill="#cfc6dc"/>
+    <path d="M180 1190 L196 1190 L194 1250 L180 1250Z" fill="#bffff6" opacity=".7"/>
+  </g>
+  <path d="M186 1250 Q224 1258 264 1250" fill="none" stroke-width="3.5"/>
+  <path d="M214 1200 L214 1226 Q224 1232 234 1226 L234 1200" fill="#e04556" stroke-width="3.5"/>
+</g>
+<g data-p="legB">
+  <use href="#legB" fill="#34314a" stroke-width="4.5"/>
+  <g clip-path="url(#cLegB)" stroke="none">
+    <path d="M288 890 L318 890 C320 1000 322 1100 324 1220 L296 1220Z" fill="#1d1a2a"/>
+    <path d="M352 930 C356 1000 356 1080 352 1190 L366 1190 L366 930Z" fill="#ffb878" opacity=".55"/>
+  </g>
+  <path d="M332 1010 Q342 1050 338 1096" fill="none" stroke="#14121e" stroke-width="3"/>
+  <path d="M299 1184 L352 1182 L350 1210 L300 1212Z" fill="#4a4662" stroke-width="4"/>
+  <use href="#heelB" fill="#f7f5fa" stroke-width="4.5"/>
+  <g clip-path="url(#cHeelB)" stroke="none">
+    <path d="M280 1254 L376 1254 L376 1284 L280 1284Z" fill="#e04556"/>
+    <path d="M280 1196 L306 1196 L302 1254 L280 1254Z" fill="#cfc6dc"/>
+    <path d="M356 1196 L376 1196 L376 1254 L360 1254Z" fill="#ffd8b0" opacity=".8"/>
+  </g>
+  <path d="M288 1254 Q328 1262 370 1254" fill="none" stroke-width="3.5"/>
+  <path d="M318 1204 L318 1230 Q328 1236 338 1230 L338 1204" fill="#e04556" stroke-width="3.5"/>
+</g>
+</g>
+<g data-p="hips"><use href="#hips" fill="#34314a" stroke-width="4.5"/></g>
+
+<g data-p="coat">
+  <use href="#coat" fill="#eee9f4" stroke-width="4.5"/>
+  <g clip-path="url(#cCoat)" stroke="none">
+    <path d="M140 330 L300 330 L300 960 L140 960Z" fill="#c4b9d6"/>
+    <path d="M140 600 C160 720 168 840 170 960 L140 960Z" fill="#9284aa"/>
+    <path d="M146 380 C166 420 172 540 168 700 L152 700 C150 540 150 440 140 384Z" fill="#8ff7ea"/>
+    <ellipse cx="170" cy="470" rx="70" ry="120" fill="url(#spillG)"/>
+    <path d="M448 390 C438 420 432 520 434 640 C436 760 440 860 442 950 L460 950 L460 390Z" fill="#ffb878" opacity=".8"/>
+    <path d="M300 420 Q330 520 336 700 L300 700Z" fill="#ddd5e8" opacity=".6"/>
+  </g>
+  <path d="M300 700 L300 948" fill="none" stroke-width="4"/>
+  <path d="M300 800 L300 948 M290 812 Q300 806 310 812" fill="none" stroke="#9e92b6" stroke-width="3"/>
+  <path d="M232 686 L368 686 L368 716 L232 716Z" fill="#e2dcea" stroke-width="4.5"/>
+  <path d="M232 686 L300 686 L300 716 L232 716Z" fill="#b4a8c9" stroke="none"/>
+  <path d="M232 686 L368 686 L368 716 L232 716Z" fill="none" stroke-width="4.5"/>
+  <circle cx="250" cy="701" r="6.5" fill="#cfc6dc" stroke-width="3.5"/><circle cx="350" cy="701" r="6.5" fill="#f2eef7" stroke-width="3.5"/>
+  <path d="M206 520 Q212 640 206 680 M394 520 Q388 640 394 680" fill="none" stroke="#9e92b6" stroke-width="3"/>
+  <path d="M210 760 Q214 850 210 930 M392 760 Q388 850 392 930" fill="none" stroke="#9e92b6" stroke-width="3"/>
+</g>
+
+<g data-p="armP">
+  <use href="#armP" fill="#f8f6fb" stroke-width="4.5"/>
+  <g clip-path="url(#cArmP)" stroke="none">
+    <path d="M348 400 C352 520 352 640 330 790 L310 790 L310 400Z" fill="#c9bfdb"/>
+    <path d="M468 410 C474 520 466 650 432 770 L470 770 L470 410Z" fill="#ffb878"/>
+    <path d="M460 430 C464 520 458 640 428 750" fill="none" stroke="#ffe0c0" stroke-width="3"/>
+  </g>
+  <path d="M430 642 Q414 652 400 642" fill="none" stroke="#9e92b6" stroke-width="3.5"/>
+  <g transform="translate(436 476)">
+    <circle r="19" fill="#33408a" stroke-width="4.5"/>
+    <g fill="none" stroke="#7ff3e6" stroke-width="2.3"><ellipse rx="12.5" ry="5"/><ellipse rx="12.5" ry="5" transform="rotate(60)"/><ellipse rx="12.5" ry="5" transform="rotate(-60)"/></g>
+    <circle r="3" fill="#f5c632" stroke="none"/>
+  </g>
+  <path d="M392 742 Q404 756 420 752 M384 762 Q398 774 414 770" fill="none" stroke="#9e92b6" stroke-width="3"/>
+</g>
+
+<g data-p="armT">
+  <use href="#upArm" fill="#e9e4f1" stroke-width="4.5"/>
+  <g clip-path="url(#cUpArm)" stroke="none">
+    <path d="M200 430 C170 450 148 500 138 600 L200 600Z" fill="#b4a8c9"/>
+    <path d="M130 400 C100 430 84 500 80 590 L70 590 L70 380Z" fill="#8ff7ea"/>
+  </g>
+  <path d="M138 500 Q124 520 126 548" fill="none" stroke="#9284aa" stroke-width="3.5"/>
+  <use href="#fore" fill="#a96c47" stroke-width="4.5"/>
+  <g clip-path="url(#cFore)" stroke="none">
+    <path d="M126 420 L142 420 L142 600 L118 600 C124 540 126 480 126 420Z" fill="#6e3a26"/>
+    <path d="M112 420 L100 420 L80 600 L96 600 C102 540 108 480 112 420Z" fill="#8ff7ea"/>
+  </g>
+  <use href="#cuff" fill="#eee9f4" stroke-width="4.5"/>
+  <g clip-path="url(#cCuff)" stroke="none"><path d="M70 582 Q106 572 140 582 L140 616 L70 616Z" fill="#c4b9d6"/><path d="M68 552 L88 552 L84 616 L68 616Z" fill="#8ff7ea"/></g>
+  <path d="M71 582 Q106 572 138 582" fill="none" stroke-width="3.5"/>
+  <path d="M103 424 L141 424 L140 444 L102 444Z" fill="#2a2733" stroke-width="4"/>
+  <path d="M110 430 L130 430" fill="none" stroke="#f5c632" stroke-width="3"/>
+</g>
+
+<g data-p="neck">
+  <use href="#neck" fill="#8e5236" stroke-width="4.5"/>
+  <g clip-path="url(#cNeck)" stroke="none">
+    <path d="M260 250 L340 250 L340 300 Q300 284 260 300Z" fill="#5e301e"/>
+    <path d="M318 262 L340 262 L340 340 L320 340Z" fill="#c08259" opacity=".8"/>
+  </g>
+  <path d="M268 318 Q300 332 332 318" fill="none" stroke="#0a0508" stroke-width="10"/>
+  <path d="M268 318 Q300 332 332 318" fill="none" stroke="#e0b21e" stroke-width="5.5"/>
+</g>
+<g data-p="collar"><path d="M236 340 Q300 318 364 340 L368 362 Q300 342 232 362Z" fill="#d8d0e4" stroke-width="4.5"/></g>
+<g data-p="hood">
+  <use href="#hood" fill="#33408a" stroke-width="4.5"/>
+  <g clip-path="url(#cHood)" stroke="none">
+    <path d="M200 320 L300 320 L300 480 L200 480Z" fill="#222c62"/>
+    <path d="M226 340 Q300 326 374 340 L374 366 Q300 352 226 366Z" fill="#141a40" opacity=".7"/>
+    <path d="M364 352 C380 392 372 432 344 456 L360 470 C392 440 400 390 384 340Z" fill="#ffb878" opacity=".55"/>
+  </g>
+  <path d="M300 344 Q304 410 300 472" fill="none" stroke="#141a40" stroke-width="3.5"/>
+  <path d="M244 360 Q248 420 284 456 M356 360 Q352 420 316 456" fill="none" stroke="#1a2148" stroke-width="3"/>
+</g>
+
+<g data-p="earA">
+  <use href="#earA" fill="#a96c47" stroke-width="4.5"/>
+  <g clip-path="url(#cEarA)" stroke="none"><path d="M184 160 L200 160 C194 190 194 212 204 230 L184 230Z" fill="#8ff7ea" opacity=".8"/></g>
+  <path d="M201 176 L186 172" fill="none" stroke="#e2b552" stroke-width="3"/>
+</g>
+<g data-p="earB">
+  <use href="#earB" fill="#c08259" stroke-width="4.5"/>
+  <g clip-path="url(#cEarB)" stroke="none"><path d="M400 160 L416 160 L416 230 L398 230 C406 212 406 190 400 160Z" fill="#ffb878"/></g>
+  <path d="M399 176 L414 172" fill="none" stroke="#e2b552" stroke-width="3"/>
+</g>
+<g data-p="earA">
+  <use href="#pen" fill="#e04556" stroke-width="4"/>
+  <path d="M204 146 L193 146 L193 160 L204 160 Z" transform="rotate(-28 198 190)" fill="#f2eef7" stroke-width="3"/>
+</g>
+<g data-p="hair">
+  <use href="#hair" fill="#241820" stroke-width="5"/>
+  <g clip-path="url(#cHair)" stroke="none">
+    <path d="M196 150 C250 170 350 170 410 150 L410 300 L196 300Z" fill="#160d13"/>
+    <path d="M300 30 L420 30 L420 300 L300 300Z" fill="#120a10" opacity=".5"/>
+    <path d="M404 96 C420 140 418 190 402 230 L420 230 L420 90Z" fill="#e8925a"/>
+    <path d="M206 100 C188 140 190 190 206 232 L190 232 L190 96Z" fill="#8ff7ea"/>
+    <path d="M262 82 C286 72 316 72 338 84" fill="none" stroke="#6a3e42" stroke-width="10" stroke-linecap="round"/>
+    <path d="M370 104 C384 120 392 140 394 164" fill="none" stroke="#c98a6a" stroke-width="3.5"/>
+  </g>
+  <g fill="none" stroke="#4a3242" stroke-width="3.5">
+    <path d="M300 110 C282 112 272 126 280 138 C290 150 312 144 312 128"/>
+    <path d="M240 110 C258 92 280 86 300 88"/><path d="M360 110 C344 94 322 88 304 90"/>
+    <path d="M226 170 C240 150 262 142 284 146"/><path d="M374 170 C360 150 338 142 316 146"/>
+    <path d="M232 230 C244 214 262 208 278 212"/><path d="M368 230 C356 214 338 208 322 212"/>
+  </g>
+  <use href="#ahoge" fill="#241820" stroke-width="5"/>
+</g>
+
+<g data-p="hand">
+  <circle cx="130" cy="318" r="150" fill="url(#glowG)" stroke="none" style="mix-blend-mode:screen" opacity=".6"/>
+  <use href="#tube" fill="#e6f6ff" fill-opacity=".3" stroke-width="4.5"/>
+  <g clip-path="url(#cTube)" stroke="none">
+    <path d="M115 290 L145 290 L145 470 L115 470Z" fill="url(#liqG)"/>
+    <path d="M115 290 Q130 283 145 290 L145 296 Q130 290 115 296Z" fill="#fff"/>
+    <circle cx="133" cy="320" r="3.6" fill="#fff"/><circle cx="126" cy="306" r="2.4" fill="#fff"/>
+    <path d="M137 228 L137 400" stroke="#fff" stroke-width="3.5" opacity=".9"/>
+  </g>
+  <use href="#lip" fill="#e6f6ff" stroke-width="4"/>
+  <use href="#fist" fill="#a96c47" stroke-width="4.5"/>
+  <g clip-path="url(#cFist)" stroke="none">
+    <path d="M122 338 L100 338 L100 430 L122 430Z" fill="#6e3a26"/>
+    <path d="M100 338 L160 338 L160 360 Q130 350 100 362Z" fill="#8ff7ea"/>
+  </g>
+  <path d="M108 366 Q130 356 152 366" fill="none" stroke="#5e301e" stroke-width="3"/><g fill="#c08259" stroke="none"><circle cx="116" cy="356" r="4"/><circle cx="129" cy="353" r="4"/><circle cx="142" cy="355" r="4"/></g><path d="M112 392 Q118 404 116 416" fill="none" stroke="#5e301e" stroke-width="2.5"/>
+  <g fill="none" stroke="#c8fff6" stroke-width="4.5" opacity=".75"><path d="M134 204 C146 188 122 178 134 158"/><path d="M121 196 C110 180 128 170 117 150" opacity=".6"/></g>
+</g>
+</g>
+<g data-p="hand">
+  <circle cx="130" cy="300" r="70" fill="url(#glowG)" style="mix-blend-mode:screen" opacity=".55"/>
+  <circle cx="130" cy="318" r="40" fill="#e6fffb" style="mix-blend-mode:screen" opacity=".35" filter="url(#b10)"/>
+</g>
+</svg>
+</script>
+<script type="text/plain" id="charsvg_r"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 1300" width="600" height="1300">
+<!-- Rafi — tampak samping kanan (hadap kanan) (dibuat oleh views/make_side.py) -->
+<defs><path id="skull" d="M368 92 C324 72 264 80 240 126 C216 170 220 236 248 276 L270 300 C294 316 324 322 352 314 C368 310 378 302 382 290 C380 284 380 278 384 272 L380 264 C384 260 386 254 386 246 L396 244 Q406 240 404 232 L386 198 C384 188 386 176 388 160 C392 138 386 112 368 92 Z"/><path id="ear" d="M282 168 C260 150 236 170 240 200 C242 224 256 238 274 232 C282 218 284 190 282 168 Z"/><path id="hair" d="M388 156 C402 100 372 50 310 40 C248 32 196 66 194 132 C192 178 200 220 216 256 L226 244 L232 262 L242 246 L250 258 C248 226 242 196 238 168 C250 154 266 148 282 156 L284 204 L294 198 C294 180 296 164 298 150 L308 132 L322 150 L332 128 L346 148 L356 126 L366 152 L378 138 Z"/><path id="ahoge" d="M300 46 C314 16 296 -10 260 2 C284 10 292 30 282 46 Z"/><path id="neck" d="M338 296 L342 354 Q300 366 264 352 L268 286 Z"/><path id="coat" d="M350 336 Q300 324 248 336 C228 352 220 380 218 420 C214 520 212 700 210 800 C208 860 206 910 204 946 Q290 958 380 946 C376 880 374 780 372 700 C370 600 370 520 366 450 C364 400 362 360 350 336 Z"/><path id="hood" d="M282 326 C250 316 216 334 212 366 C208 398 224 420 248 424 C260 404 270 372 282 326 Z"/><path id="legN" d="M330 928 C332 1000 328 1080 324 1140 C322 1170 320 1192 320 1212 L270 1212 C268 1170 266 1120 264 1080 C262 1020 264 970 266 928 Z"/><path id="legF" d="M304 928 C304 1000 300 1080 296 1140 C294 1170 292 1192 292 1210 L244 1210 C242 1170 240 1120 238 1080 C236 1020 238 970 240 928 Z"/><path id="shoeN" d="M318 1206 C354 1210 390 1228 398 1250 C402 1262 396 1270 384 1270 L274 1272 C264 1262 262 1232 270 1206 Z"/><path id="shoeF" d="M290 1204 C324 1208 356 1224 364 1246 C368 1258 362 1266 350 1266 L248 1268 C238 1258 236 1230 244 1204 Z"/><path id="armN" d="M300 372 C332 372 344 400 342 440 C340 520 336 590 330 650 C344 690 356 730 372 770 L338 792 C318 752 300 712 290 668 C284 610 276 520 276 440 C276 404 282 380 300 372Z"/><path id="foreF" d="M356 600 C374 548 394 494 414 436 L446 448 C428 504 408 560 388 612Z"/><path id="fist" d="M450 368 C452 352 440 344 427 344 C411 344 402 354 402 370 L402 404 C402 417 412 426 426 426 C441 426 450 417 450 405 Z"/><path id="tube" d="M438 222 L438 412 Q427 432 416 412 L416 222 Z"/><path id="lip" d="M444 212 L410 212 L410 225 L444 225 Z"/>
+<g id="sil"><use href="#legF" data-p="legF"/><use href="#shoeF" data-p="legF"/><use href="#legN" data-p="legN"/><use href="#shoeN" data-p="legN"/><use href="#coat" data-p="coat"/><use href="#hood" data-p="hood"/><use href="#neck" data-p="neck"/><use href="#skull" data-p="skull"/><use href="#ear" data-p="ear"/><use href="#hair" data-p="hair"/><use href="#ahoge" data-p="hair"/><use href="#armN" data-p="armN"/><use href="#foreF" data-p="armF"/><use href="#tube" data-p="hand"/><use href="#lip" data-p="hand"/><use href="#fist" data-p="hand"/></g>
+<clipPath id="c_skull"><use href="#skull"/></clipPath><clipPath id="c_ear"><use href="#ear"/></clipPath><clipPath id="c_hair"><use href="#hair"/></clipPath><clipPath id="c_ahoge"><use href="#ahoge"/></clipPath><clipPath id="c_neck"><use href="#neck"/></clipPath><clipPath id="c_coat"><use href="#coat"/></clipPath><clipPath id="c_hood"><use href="#hood"/></clipPath><clipPath id="c_legN"><use href="#legN"/></clipPath><clipPath id="c_legF"><use href="#legF"/></clipPath><clipPath id="c_shoeN"><use href="#shoeN"/></clipPath><clipPath id="c_shoeF"><use href="#shoeF"/></clipPath><clipPath id="c_armN"><use href="#armN"/></clipPath><clipPath id="c_foreF"><use href="#foreF"/></clipPath><clipPath id="c_fist"><use href="#fist"/></clipPath><clipPath id="c_tube"><use href="#tube"/></clipPath><clipPath id="c_lip"><use href="#lip"/></clipPath>
+<radialGradient id="glowG"><stop offset="0" stop-color="#b6fff4" stop-opacity="1"/><stop offset=".3" stop-color="#5fe8d8" stop-opacity=".55"/><stop offset="1" stop-color="#2ab8c8" stop-opacity="0"/></radialGradient>
+<linearGradient id="liqG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2fffb"/><stop offset=".35" stop-color="#7ff3e6"/><stop offset="1" stop-color="#22a9bd"/></linearGradient>
+<filter id="b4"><feGaussianBlur stdDeviation="4"/></filter><filter id="b10"><feGaussianBlur stdDeviation="10"/></filter>
+</defs>
+<ellipse cx="290" cy="1266" rx="130" ry="15" fill="#000" opacity=".75" filter="url(#b4)"/>
+<use href="#sil" fill="#0a0508" stroke="#0a0508" stroke-width="18" stroke-linejoin="round"/>
+<g stroke="#0a0508" stroke-linejoin="round" stroke-linecap="round">
+
+<g id="legsWrap">
+<g data-p="legF">
+  <use href="#legF" fill="#24212f" stroke-width="4.5"/>
+  <path d="M304 928 C304 1000 300 1080 296 1140 C294 1170 292 1192 292 1210 L244 1210 C242 1170 240 1120 238 1080 C236 1020 238 970 240 928 Z" fill="none" stroke="none"/>
+  <g transform="matrix(-1 0 0 1 600 0)"><path d="M308 1182 L358 1180 L356 1208 L308 1210Z" fill="#3a3650" stroke="#0a0508" stroke-width="4"/></g>
+  <use href="#shoeF" fill="#d9d2e4" stroke-width="4.5"/>
+  <g clip-path="url(#c_shoeF)" stroke="none"><g transform="matrix(-1 0 0 1 600 0)"><path d="M220 1248 L370 1248 L370 1280 L220 1280Z" fill="#b03444"/></g></g>
+  <g transform="matrix(-1 0 0 1 600 0)"><path d="M240 1248 L356 1250" fill="none" stroke="#0a0508" stroke-width="3.5"/></g>
+</g>
+<g data-p="legN">
+  <use href="#legN" fill="#34314a" stroke-width="4.5"/>
+  <g clip-path="url(#c_legN)" stroke="none"><g transform="matrix(-1 0 0 1 600 0)">
+    <path d="M318 920 L340 920 L340 1220 L322 1220 C326 1120 324 1020 318 920Z" fill="#ffb878" opacity=".55"/>
+    <path d="M262 920 L276 920 C276 1020 280 1120 286 1220 L262 1220Z" fill="#8a7a9e" opacity=".5"/>
+  </g></g>
+  <g transform="matrix(-1 0 0 1 600 0)">
+    <path d="M290 1080 Q302 1092 316 1088" fill="none" stroke="#14121e" stroke-width="3"/>
+    <path d="M278 1182 L332 1180 L332 1210 L280 1212Z" fill="#4a4662" stroke="#0a0508" stroke-width="4"/>
+    <path d="M280 1196 L332 1194" fill="none" stroke="#2c2940" stroke-width="2.5"/>
+  </g>
+  <use href="#shoeN" fill="#f7f5fa" stroke-width="4.5"/>
+  <g clip-path="url(#c_shoeN)" stroke="none"><g transform="matrix(-1 0 0 1 600 0)">
+    <path d="M190 1250 L340 1250 L340 1280 L190 1280Z" fill="#e04556"/>
+    <path d="M300 1200 L340 1200 L340 1250 L306 1250Z" fill="#cfc6dc"/>
+    <path d="M214 1236 Q226 1222 248 1218" fill="none" stroke="#fff" stroke-width="5"/>
+  </g></g>
+  <g transform="matrix(-1 0 0 1 600 0)">
+    <path d="M206 1250 L330 1252" fill="none" stroke="#0a0508" stroke-width="3.5"/>
+    <path d="M250 1218 Q272 1206 300 1212" fill="none" stroke="#e04556" stroke-width="6"/>
+    <path d="M258 1210 L262 1222 M272 1206 L276 1218 M286 1206 L288 1218" fill="none" stroke="#0a0508" stroke-width="3"/>
+    <path d="M318 1214 L332 1220" fill="none" stroke="#0a0508" stroke-width="3"/>
+  </g>
+</g>
+</g>
+
+<g data-p="armF">
+  <use href="#foreF" fill="#a96c47" stroke-width="4.5"/>
+  <g clip-path="url(#c_foreF)" stroke="none"><path d="M380 440 L360 620 L340 620 L360 440Z" fill="#6e3a26"/><path d="M432 440 L452 450 L400 620 L384 620Z" fill="#8ff7ea" opacity=".75"/></g>
+  <path d="M404 444 L438 456 L432 474 L398 462Z" fill="#2a2733" stroke-width="4"/>
+  <rect x="408" y="440" width="18" height="22" rx="5" fill="#f5c632" stroke-width="3.5" transform="rotate(20 417 451)"/>
+</g>
+
+<g data-p="coat">
+  <use href="#coat" fill="#f8f6fb" stroke-width="4.5"/>
+  <g clip-path="url(#c_coat)" stroke="none"><g transform="matrix(-1 0 0 1 600 0)">
+    <path d="M300 330 L400 330 L400 960 L300 960 C320 760 318 520 300 330Z" fill="#c9bfdb"/>
+    <path d="M376 360 C390 420 392 600 394 800 C395 880 396 920 398 960 L412 960 L412 340Z" fill="#ffb878" opacity=".85"/>
+    <path d="M232 420 C226 560 222 760 220 950 L210 950 L216 420Z" fill="#8ff7ea" opacity=".7"/>
+    <path d="M226 350 L262 350 C256 450 254 600 256 770 L226 770Z" fill="#33408a"/>
+    <path d="M226 350 L240 350 C236 450 234 600 236 770 L226 770Z" fill="#8ff7ea" opacity=".45"/>
+    <path d="M226 748 L262 748 L262 790 L226 790Z" fill="#2a3576"/>
+  </g></g>
+  <g transform="matrix(-1 0 0 1 600 0)">
+    <path d="M262 352 C256 450 254 600 256 770 C258 840 262 900 264 950" fill="none" stroke="#0a0508" stroke-width="4.5"/>
+    <path d="M262 352 L290 440 L270 480" fill="none" stroke="#0a0508" stroke-width="4"/>
+    <path d="M246 360 C244 400 242 430 242 462" fill="none" stroke="#0a0508" stroke-width="9"/>
+    <path d="M246 360 C244 400 242 430 242 462" fill="none" stroke="#f2eef7" stroke-width="4.5"/>
+    <path d="M250 352 L238 520" fill="none" stroke="#0a0508" stroke-width="10"/>
+    <path d="M250 352 L238 520" fill="none" stroke="#f5c632" stroke-width="5.5"/>
+    <path d="M232 518 L242 518 L240 596 L230 596Z" fill="#ffffff" stroke="#0a0508" stroke-width="4"/>
+    <path d="M232 518 L242 518 L242 534 L232 534Z" fill="#f5c632" stroke="none"/>
+    <path d="M330 700 Q336 800 332 920" fill="none" stroke="#9e92b6" stroke-width="3.5"/>
+    <path d="M258 760 L330 756 L332 830 L262 834Z" fill="#f8f6fb" stroke="#0a0508" stroke-width="4"/>
+    <path d="M258 760 L330 756" fill="none" stroke="#0a0508" stroke-width="6"/>
+  </g>
+  
+</g>
+<g data-p="hood">
+  <use href="#hood" fill="#33408a" stroke-width="4.5"/>
+  <g clip-path="url(#c_hood)" stroke="none"><g transform="matrix(-1 0 0 1 600 0)"><path d="M340 320 L400 320 L400 430 L352 430Z" fill="#222c62"/><path d="M380 340 C392 370 390 400 372 420 L392 430 L400 340Z" fill="#ffb878" opacity=".6"/></g></g>
+</g>
+<g data-p="collar"><g transform="matrix(-1 0 0 1 600 0)"><path d="M250 336 Q300 316 350 334 L346 360 Q300 344 256 360Z" fill="#d8d0e4" stroke="#0a0508" stroke-width="4.5"/></g></g>
+<g data-p="neck">
+  <use href="#neck" fill="#8e5236" stroke-width="4.5"/>
+  <g clip-path="url(#c_neck)" stroke="none"><g transform="matrix(-1 0 0 1 600 0)"><path d="M256 290 L334 290 L334 330 Q300 312 256 320Z" fill="#5e301e"/><path d="M314 290 L338 290 L338 360 L318 360Z" fill="#ffb878" opacity=".5"/></g></g>
+</g>
+
+<g data-p="skull">
+  <use href="#skull" fill="#c08259" stroke-width="5"/>
+  <g clip-path="url(#c_skull)" stroke="none"><g transform="matrix(-1 0 0 1 600 0)">
+    <path d="M300 60 L400 60 L400 330 L260 330 C300 300 320 250 318 200 C316 150 300 110 300 60Z" fill="#8e5236"/>
+    <path d="M196 140 L214 140 C210 180 204 220 200 240 L190 240Z" fill="#8ff7ea" opacity=".8"/>
+    <path d="M206 236 L218 248 L216 258 L204 250Z" fill="#8e5236" opacity=".6"/>
+    <ellipse cx="252" cy="250" rx="22" ry="11" fill="#e0606e" opacity=".35"/>
+  </g></g>
+</g>
+<g data-p="ear">
+  <use href="#ear" fill="#c08259" stroke-width="4.5"/>
+  <g transform="matrix(-1 0 0 1 600 0)"><path d="M330 182 Q348 176 350 198 Q346 214 334 214" fill="none" stroke="#5e301e" stroke-width="3.5"/></g>
+</g>
+<g transform="matrix(-1 0 0 1 600 0)">
+<g data-p="feat">
+  <path d="M226 168 Q240 158 262 164" fill="none" stroke="#120a10" stroke-width="9"/>
+  <path d="M222 204 Q236 190 252 200 Q240 214 224 210Z" fill="#fbf8f5" stroke="none"/>
+  <circle cx="230" cy="204" r="7" fill="#0e0709" stroke="none"/><circle cx="228" cy="200" r="2.6" fill="#fff" stroke="none"/>
+  <path d="M220 204 Q236 186 254 200" fill="none" stroke-width="6"/>
+  <path d="M226 214 Q238 218 248 210" fill="none" stroke="#6e3a26" stroke-width="2.5"/>
+  <path d="M216 276 Q228 280 240 276" fill="none" stroke-width="5"/>
+  <path d="M222 290 Q230 294 238 290" fill="none" stroke="#6e3a26" stroke-width="3"/>
+  <path d="M244 186 L328 176" fill="none" stroke="#0a0508" stroke-width="7"/>
+  <path d="M244 186 L328 176" fill="none" stroke="#e2b552" stroke-width="3"/>
+  <ellipse cx="226" cy="205" rx="12" ry="34" fill="#e6f3ff" fill-opacity=".14" stroke="#0a0508" stroke-width="8"/>
+  <ellipse cx="226" cy="205" rx="12" ry="34" fill="none" stroke="#e2b552" stroke-width="3.2"/>
+  <path d="M222 182 Q226 176 230 178" fill="none" stroke="#fff" stroke-width="4"/>
+</g></g>
+<g data-p="hair">
+  <use href="#hair" fill="#241820" stroke-width="5"/>
+  <g clip-path="url(#c_hair)" stroke="none"><g transform="matrix(-1 0 0 1 600 0)">
+    <path d="M300 30 L420 30 L420 300 L300 300Z" fill="#120a10" opacity=".55"/>
+    <path d="M390 90 C410 140 410 200 392 260 L420 260 L420 80Z" fill="#ffb878"/>
+    <path d="M236 70 C260 52 292 46 320 48" fill="none" stroke="#6a3e42" stroke-width="10" stroke-linecap="round"/>
+    <path d="M240 64 C262 52 284 48 304 48" fill="none" stroke="#c98a6a" stroke-width="3"/>
+    <path d="M212 150 C206 120 210 96 222 80 L210 80 L200 150Z" fill="#8ff7ea" opacity=".8"/>
+  </g></g>
+  <g transform="matrix(-1 0 0 1 600 0)"><g fill="none" stroke="#4a3242" stroke-width="3.5">
+    <path d="M250 100 C276 84 310 80 340 90"/><path d="M262 124 C290 110 324 110 352 124"/><path d="M350 160 C366 190 368 220 360 250"/>
+  </g></g>
+  <use href="#ahoge" fill="#241820" stroke-width="5"/>
+</g>
+
+
+<g data-p="armN">
+  <use href="#armN" fill="#f8f6fb" stroke-width="4.5"/>
+  <g clip-path="url(#c_armN)" stroke="none">
+    <path d="M276 380 C272 480 276 600 290 680 L270 680 L270 380Z" fill="#ffb878" opacity=".85"/>
+    <path d="M322 400 C330 500 326 600 336 680 L360 790 L380 790 L380 380Z" fill="#c9bfdb"/>
+  </g>
+  <path d="M300 640 Q316 652 332 644" fill="none" stroke="#9e92b6" stroke-width="3.5"/>
+  <g transform="translate(306 472)">
+    <circle r="20" fill="#33408a" stroke-width="4.5"/>
+    <g fill="none" stroke="#7ff3e6" stroke-width="2.4"><ellipse rx="13" ry="5.2"/><ellipse rx="13" ry="5.2" transform="rotate(60)"/><ellipse rx="13" ry="5.2" transform="rotate(-60)"/></g>
+    <circle r="3" fill="#f5c632" stroke="none"/>
+  </g>
+</g>
+
+<g data-p="hand">
+  <circle cx="427" cy="318" r="150" fill="url(#glowG)" stroke="none" style="mix-blend-mode:screen" opacity=".6"/>
+  <use href="#tube" fill="#e6f6ff" fill-opacity=".3" stroke-width="4.5"/>
+  <g clip-path="url(#c_tube)" stroke="none"><g transform="matrix(-1 0 0 1 600 0)">
+    <path d="M158 290 L188 290 L188 470 L158 470Z" fill="url(#liqG)"/>
+    <path d="M158 290 Q173 283 188 290 L188 296 Q173 290 158 296Z" fill="#fff"/>
+    <circle cx="170" cy="320" r="3.6" fill="#fff"/><circle cx="177" cy="306" r="2.4" fill="#fff"/>
+    <path d="M166 228 L166 400" stroke="#fff" stroke-width="3.5" opacity=".9"/>
+  </g></g>
+  <use href="#lip" fill="#e6f6ff" stroke-width="4"/>
+  <use href="#fist" fill="#c08259" stroke-width="4.5"/>
+  <g clip-path="url(#c_fist)" stroke="none"><g transform="matrix(-1 0 0 1 600 0)"><path d="M140 338 L160 338 L160 430 L140 430Z" fill="#8ff7ea"/><path d="M182 338 L204 338 L204 430 L182 430Z" fill="#8e5236"/></g></g>
+  <g transform="matrix(-1 0 0 1 600 0)"><g fill="none" stroke="#5e301e" stroke-width="3.2"><path d="M154 382 Q172 376 194 382"/><path d="M154 398 Q172 392 194 398"/><path d="M156 412 Q172 408 192 412"/></g></g>
+  <g fill="none" stroke="#c8fff6" stroke-width="4.5" opacity=".75"><g transform="matrix(-1 0 0 1 600 0)"><path d="M170 204 C158 188 182 178 170 158"/><path d="M183 196 C194 180 176 170 187 150" opacity=".6"/></g></g>
+</g>
+</g>
+<g data-p="hand">
+  <circle cx="427" cy="300" r="70" fill="url(#glowG)" style="mix-blend-mode:screen" opacity=".55"/>
+  <circle cx="427" cy="318" r="40" fill="#e6fffb" style="mix-blend-mode:screen" opacity=".35" filter="url(#b10)"/>
+</g>
+</svg>
+</script>
 <script type="module">
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -471,7 +1018,7 @@ renderer.setPixelRatio(1);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.95;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
-renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; // nothing moves except the camera
+renderer.shadowMap.autoUpdate = false; // updated manually once per frame (character casts a shadow)
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
@@ -624,6 +1171,77 @@ for (let i = 0; i < 6; i++) bottle(1.3 + i * 0.52, 3.74, -5.3, (i + 2) % 3);
 }
 
 
+/* MOVE TABLE: push the table set back so a side-on camera never sees him standing inside it */
+scene.children.forEach(o => { if (!o.isLight && !o.isPoints && o.position.y > .3 && o.position.y < 1.4 && o.position.z > -1.6 && o.position.z < .3 && o.position.x > -2.3 && o.position.x < 2.6) o.position.z -= 0.9; });
+/* ------- rest of the room: walls on all sides so a 360° orbit never looks into the void ------- */
+{
+  const backWall = scene.children.find(o => o.isMesh && o.geometry.type === 'PlaneGeometry' && Math.abs(o.position.z + 6) < 1e-6);
+  const wm = backWall.material;
+  const wall = (w, x, z, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 12), wm); m.position.set(x, 4, z); m.rotation.y = ry; m.receiveShadow = true; scene.add(m); };
+  wall(16, -7.5, 1.5, Math.PI / 2); wall(16, 7.5, 1.5, -Math.PI / 2); wall(16, 0, 9.4, Math.PI);
+  // skirting boards
+  for (const [w, x, z, ry] of [[16, -7.48, 1.5, Math.PI / 2], [16, 7.48, 1.5, -Math.PI / 2], [15, 0, 9.38, Math.PI], [15, 0, -5.98, 0]]) {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(w, .18, .04), std(0x1a1014)); b.position.set(x, .09, z); b.rotation.y = ry; scene.add(b);
+  }
+  // left wall: second warm window (same side as the key light)
+  {
+    const g = new THREE.Group(); g.position.set(-7.42, 2.6, 0.6); g.rotation.y = Math.PI / 2; scene.add(g);
+    g.add(new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.0, .16), std(0x1a1014, { roughness: .6 })));
+    const pane = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 2.7), new THREE.MeshBasicMaterial({ color: 0xfbb878 })); pane.position.z = .09; g.add(pane);
+    for (const [w, h] of [[2.3, .06], [.06, 2.7]]) { const mu = new THREE.Mesh(new THREE.BoxGeometry(w, h, .2), std(0x1a1014)); mu.position.z = .1; g.add(mu); }
+    const wl = new THREE.PointLight(0xffb060, 6, 9, 2); wl.position.set(-6.6, 2.6, 0.6); scene.add(wl);
+  }
+  // front wall: door + whiteboard full of time formulas (foreshadowing)
+  {
+    const door = new THREE.Mesh(new RoundedBoxGeometry(1.3, 2.4, .1, 3, .02), std(0x4a2c1e, { roughness: .7 })); door.position.set(3.2, 1.2, 9.32); scene.add(door);
+    const fr = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.55, .06), std(0x1a1014)); fr.position.set(3.2, 1.27, 9.37); scene.add(fr);
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(.05, 16, 12), std(0xd9a820, { metalness: .8, roughness: .3 })); knob.position.set(2.7, 1.1, 9.24); scene.add(knob);
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(.5, .16), new THREE.MeshBasicMaterial({ color: 0x5fe8d8 })); sign.position.set(3.2, 2.75, 9.33); sign.rotation.y = Math.PI; scene.add(sign);
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 600; const g = c.getContext('2d');
+    g.fillStyle = '#eef0ee'; g.fillRect(0, 0, 1024, 600);
+    g.strokeStyle = '#2a3b8a'; g.fillStyle = '#2a3b8a'; g.lineWidth = 5; g.font = 'bold 58px Georgia, serif';
+    g.fillText("t' = t / √(1 − v²/c²)", 60, 120); g.font = 'bold 48px Georgia, serif'; g.fillText('E = mc²', 70, 230);
+    g.fillStyle = '#b8323e'; g.fillText('Δt = ?', 70, 330); g.fillText('10 s ??', 640, 520);
+    g.beginPath(); g.arc(780, 260, 120, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.moveTo(780, 260); g.lineTo(780, 170); g.moveTo(780, 260); g.lineTo(840, 300); g.stroke();
+    g.beginPath(); g.arc(780, 260, 150, -2.4, -1.2); g.stroke(); g.beginPath(); g.moveTo(712, 128); g.lineTo(690, 150); g.lineTo(722, 158); g.stroke();
+    g.strokeStyle = '#2a3b8a'; g.beginPath(); g.moveTo(60, 420); for (let x = 0; x < 480; x += 8) g.lineTo(60 + x, 470 - 40 * Math.sin(x / 30)); g.stroke();
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+    const board = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 1.64), new THREE.MeshStandardMaterial({ map: tex, roughness: .5 }));
+    board.position.set(-1.6, 2.1, 9.33); board.rotation.y = Math.PI; scene.add(board);
+    const bf = new THREE.Mesh(new THREE.BoxGeometry(2.92, 1.76, .04), std(0xb9b4be, { metalness: .5, roughness: .4 })); bf.position.set(-1.6, 2.1, 9.37); scene.add(bf);
+    const tray = new THREE.Mesh(new THREE.BoxGeometry(2.4, .04, .12), std(0xb9b4be)); tray.position.set(-1.6, 1.26, 9.3); scene.add(tray);
+  }
+  // right wall: periodic-table poster + glass cabinet with bottles
+  {
+    const c = document.createElement('canvas'); c.width = 900; c.height = 560; const g = c.getContext('2d');
+    g.fillStyle = '#f4ead0'; g.fillRect(0, 0, 900, 560);
+    const cols = ['#e8925a', '#5fe8d8', '#c48bff', '#f5c632', '#8bc8ff', '#f28bb8'];
+    for (let r = 0; r < 7; r++) for (let k = 0; k < 18; k++) {
+      if (r === 0 && k > 0 && k < 17) continue; if (r < 3 && k > 1 && k < 12) continue;
+      g.fillStyle = cols[(r + k * 3) % 6]; g.fillRect(30 + k * 47, 70 + r * 64, 42, 58);
+    }
+    g.fillStyle = '#3b2418'; g.font = 'bold 40px Georgia, serif'; g.fillText('TABEL PERIODIK', 290, 50);
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+    const poster = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.37), new THREE.MeshStandardMaterial({ map: tex, roughness: .8 }));
+    poster.position.set(7.44, 2.5, -0.6); poster.rotation.y = -Math.PI / 2; scene.add(poster);
+    const cab = new THREE.Group(); cab.position.set(7.05, 0, 3.6); cab.rotation.y = -Math.PI / 2; scene.add(cab);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.3, .7), std(0x3b2418, { roughness: .8 })); body.position.y = 1.15; body.castShadow = body.receiveShadow = true; cab.add(body);
+    const glass = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2.0), new THREE.MeshPhysicalMaterial({ color: 0xcfe8ff, roughness: .05, transmission: .85, thickness: .05 }));
+    glass.position.set(0, 1.2, .36); cab.add(glass);
+    for (const y of [.55, 1.15, 1.75]) {
+      const s = new THREE.Mesh(new THREE.BoxGeometry(1.6, .04, .6), std(0x5b3a28)); s.position.set(0, y, 0); cab.add(s);
+      for (let i = 0; i < 4; i++) { const b = bottle(0, 0, 0, (i + Math.round(y * 3)) % 3); scene.remove(b); b.position.set(-.6 + i * .4, y + .02, 0); cab.add(b); }
+    }
+  }
+  // bench along the front wall with glassware
+  {
+    const top = new THREE.Mesh(new RoundedBoxGeometry(4.2, .1, .9, 3, .03), std(0x5b3a28, { roughness: .6 })); top.position.set(-1.2, .95, 8.7); top.castShadow = top.receiveShadow = true; scene.add(top);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(4.1, .9, .8), std(0x2e1c14, { roughness: .9 })); base.position.set(-1.2, .45, 8.72); base.castShadow = true; scene.add(base);
+    for (let i = 0; i < 6; i++) bottle(-3.0 + i * .7, 1.0, 8.6, i % 3);
+  }
+}
+
 
 Math.random = rnd0;
 const dust = scene.children.find(o => o.isPoints);
@@ -636,9 +1254,11 @@ composer.addPass(bloom);
 const P = new THREE.Vector3(0.35, 0, 2.3), Y = new THREE.Vector3(0, 1, 0);
 const POS0 = new THREE.Vector3(0.9, 1.6, 6.4), TGT0 = new THREE.Vector3(0.1, 1.5, 0);
 const _p = new THREE.Vector3(), _t = new THREE.Vector3();
+let pivotV = P;
 function setCamera(ang) {
-  _p.copy(POS0).sub(P).applyAxisAngle(Y, ang).add(P);
-  _t.copy(TGT0).sub(P).applyAxisAngle(Y, ang).add(P);
+  const k = 1 - 0.3 * (1 - Math.cos(ang)) / 2;
+  _p.copy(POS0).sub(P); const py = _p.y; _p.y = 0; _p.multiplyScalar(k).applyAxisAngle(Y, ang).add(pivotV); _p.y = py;
+  _t.copy(TGT0).sub(P).applyAxisAngle(Y, ang).add(pivotV);
   camera.position.copy(_p); camera.lookAt(_t);
 }
 
@@ -704,73 +1324,141 @@ function xf(p, h, b) {
   return [`matrix(${f3(k)} 0 0 1 ${f3(A - k * xa)} 0)`, 1];
 }
 
-const svgDoc = new DOMParser().parseFromString($('charsvg').textContent.trim(), 'image/svg+xml');
-const svgRoot = svgDoc.documentElement;
-const parts = [...svgDoc.querySelectorAll('[data-p]')];
-const legsWrap = svgDoc.getElementById('legsWrap') || svgDoc.querySelector('#legsWrap');
-const legsOrig = legsWrap ? [...legsWrap.childNodes] : [];
-const legL = legsWrap && legsWrap.querySelector('[data-p="legL"]');
-const shoeL = legsWrap && legsWrap.querySelector('[data-p="shoeL"]');
+/* generic rig for the other three drawings: each part = two anchors [x, depth] (stretch) or one [x, depth] (slide) */
+const RIG = {
+  b: { legA: [226, 0], legB: [326, 0], hips: [[242, 0], [358, 0]], coat: [[150, 0], [450, 0]], armP: [[366, -10], [470, 0]], armT: [[70, 0], [200, 0]],
+       hand: [[105, -95], [153, -95]], neck: [[270, -10], [330, -10]], collar: [[236, -20], [364, -20]], hood: [[222, 40], [378, 40]],
+       earA: { sph: [205, -90, 98] }, earB: { sph: [395, 90, 98] }, hair: [300, 0] },
+  l: { legF: [330, -40], legN: [300, 40], coat: [[226, 0], [396, 0]], hood: [[318, 0], [392, 0]], collar: [[250, 20], [350, 20]], neck: [[258, 15], [336, 15]],
+       skull: [300, 0], ear: [340, 98], feat: [226, 40], hair: [300, 0], armN: [[216, 150], [346, 60]], armF: [[356, -150], [398, -150]], hand: [[150, 170], [198, 170]] },
+  r: { legF: [270, -40], legN: [300, 40], coat: [[204, 0], [374, 0]], hood: [[208, 0], [282, 0]], collar: [[250, 20], [350, 20]], neck: [[264, 15], [342, 15]],
+       skull: [300, 0], ear: [260, 98], feat: [374, 40], hair: [300, 0], armN: [[270, 150], [380, 60]], armF: [[356, -150], [450, -170]], hand: [[402, -170], [450, -170]] },
+};
+function xfG(T, p, h) {
+  const e = T[p], b = h * 0.85;
+  if (!e) return ['', 1];
+  if (e.sph) {
+    const [x0, a0d, R] = e.sph, a1 = a0d * D + h;
+    const xn = 300 + R * Math.sin(a1);
+    const op = Math.min(1, Math.max(0, (100 * D - Math.abs(a1)) / (15 * D)));
+    return [`matrix(1 0 0 1 ${f3(xn - x0)} 0)`, op];
+  }
+  if (!Array.isArray(e[0])) return [`matrix(1 0 0 1 ${f3(rot(e[0], e[1], b) - e[0])} 0)`, 1];
+  const [[xa, za], [xb, zb]] = e;
+  const A = rot(xa, za, b), B = rot(xb, zb, b), k = Math.max(0.2, (B - A) / (xb - xa));
+  return [`matrix(${f3(k)} 0 0 1 ${f3(A - k * xa)} 0)`, 1];
+}
 const ser = new XMLSerializer();
-let HW, HH; // hero box in output pixels
-let heroC, heroX, shadowC, shadowX;
+function loadView(id, table) {
+  const doc = new DOMParser().parseFromString($(id).textContent.trim(), 'image/svg+xml');
+  const legsWrap = doc.querySelector('#legsWrap');
+  return { doc, root: doc.documentElement, parts: [...doc.querySelectorAll('[data-p]')], table, legsWrap,
+           legsOrig: legsWrap ? [...legsWrap.childNodes] : [], legL: legsWrap && legsWrap.querySelector('[data-p="legL"]'), shoeL: legsWrap && legsWrap.querySelector('[data-p="shoeL"]') };
+}
+// 0 = front, 1 = his left side (camera +90°), 2 = back, 3 = his right side
+const VIEWS = [loadView('charsvg', null), loadView('charsvg_l', RIG.l), loadView('charsvg_b', RIG.b), loadView('charsvg_r', RIG.r)];
+let HW, HH; // character texture size in pixels
 
 async function characterImage(ang) {
-  const h = -ang, b = h * 0.85;
-  if (legsWrap) {
-    for (const n of legsOrig) legsWrap.appendChild(n);
-    if (Math.sin(b) > 0) { legsWrap.appendChild(legL); legsWrap.appendChild(shoeL); }
+  let a = ((ang / D) % 360 + 360) % 360;
+  const vi = Math.round(a / 90) % 4; let d = a - vi * 90; if (d > 180) d -= 360;
+  const V = VIEWS[vi], h = -d * D, b = h * 0.85;
+  if (V.table === null && V.legsWrap) {
+    for (const n of V.legsOrig) V.legsWrap.appendChild(n);
+    if (Math.sin(b) > 0) { V.legsWrap.appendChild(V.legL); V.legsWrap.appendChild(V.shoeL); }
   }
-  for (const n of parts) {
-    const [t, op] = xf(n.getAttribute('data-p'), h, b);
-    n.setAttribute('transform', t);
+  for (const n of V.parts) {
+    const p = n.getAttribute('data-p');
+    const [t, op] = V.table === null ? xf(p, h, b) : xfG(V.table, p, h);
+    if (t) n.setAttribute('transform', t); else n.removeAttribute('transform');
     if (op < 1) n.setAttribute('opacity', op.toFixed(3)); else n.removeAttribute('opacity');
   }
-  svgRoot.setAttribute('width', HW); svgRoot.setAttribute('height', HH);
-  const url = URL.createObjectURL(new Blob([ser.serializeToString(svgDoc)], { type: 'image/svg+xml' }));
+  V.root.setAttribute('width', HW); V.root.setAttribute('height', HH);
+  const url = URL.createObjectURL(new Blob([ser.serializeToString(V.doc)], { type: 'image/svg+xml' }));
   const img = new Image(); img.src = url;
   try { await img.decode(); } finally { URL.revokeObjectURL(url); }
   return img;
 }
 
+/* ================= the character stands IN the 3D lab (so tables can hide him and his shadow is real) ================= */
+const heroCanvas = document.createElement('canvas'); heroCanvas.width = heroCanvas.height = 4;
+const heroX = heroCanvas.getContext('2d');
+const heroTex = new THREE.CanvasTexture(heroCanvas);
+heroTex.colorSpace = THREE.SRGBColorSpace; heroTex.generateMipmaps = false; heroTex.minFilter = THREE.LinearFilter;
+const charGeo = new THREE.PlaneGeometry(1, 1);
+const charMat = new THREE.MeshBasicMaterial({ map: heroTex, transparent: true, alphaTest: 0.02, toneMapped: false, side: THREE.DoubleSide, fog: false });
+const charMesh = new THREE.Mesh(charGeo, charMat);
+const charScene = new THREE.Scene(); charScene.add(charMesh);
+// shadow caster: same picture, always facing the sun so the shadow never collapses into a line
+const shadowMesh = new THREE.Mesh(charGeo, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, transparent: true, opacity: 0 }));
+shadowMesh.castShadow = true;
+shadowMesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: heroTex, alphaTest: 0.5 });
+scene.add(shadowMesh);
+const depthOnly = new THREE.MeshBasicMaterial({ colorWrite: false });
+
+// place him where the 2D layout had him: feet at (530, 1838), box (200,445)-(860,1875) in 1080x1920 design space, camera at 0°
+const F = new THREE.Vector3();
+{
+  setCamera(0); camera.updateMatrixWorld();
+  const ray = new THREE.Raycaster();
+  const ndc = (x, y) => new THREE.Vector2(x / 1080 * 2 - 1, -(y / 1920 * 2 - 1));
+  ray.setFromCamera(ndc(530, 445 + 1430 * .974), camera);
+  ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), F);
+  const n = new THREE.Vector3(camera.position.x - F.x, 0, camera.position.z - F.z).normalize();
+  const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), n);
+  const pl = new THREE.Plane().setFromNormalAndCoplanarPoint(n, F), hit = new THREE.Vector3();
+  const local = (x, y) => { ray.setFromCamera(ndc(x, y), camera); ray.ray.intersectPlane(pl, hit); return [hit.clone().sub(F).dot(right), hit.y]; };
+  const [x0, y1] = local(200, 445), [x1, y0] = local(860, 445 + 1430);
+  charGeo.scale(x1 - x0, y1 - y0, 1); charGeo.translate((x0 + x1) / 2, (y0 + y1) / 2, 0);
+  charMesh.position.copy(F); shadowMesh.position.copy(F);
+  shadowMesh.rotation.y = Math.atan2(-sun.position.x, -sun.position.z) + Math.PI;
+  // orbit keeps the same framing at 0°, but turns around his feet
+  P.copy(F); pivotV = F;
+}
+
 /* ================= output compositor ================= */
 const out = $('out'); const ctx = out.getContext('2d', { alpha: false });
-const SKEW = Math.tan(-36 * D);
 function setResolution(w) {
   W = w; H = Math.round(w * 16 / 9); S = W / 1080;
   out.width = W; out.height = H;
   renderer.setSize(W, H, false); composer.setSize(W, H); bloom.setSize(W, H);
   HW = Math.round(660 * S); HH = Math.round(1430 * S);
-  heroC = mk(HW, HH); heroX = heroC.getContext('2d');
-  shadowC = mk(HW, HH); shadowX = shadowC.getContext('2d');
+  heroCanvas.width = HW; heroCanvas.height = HH; heroTex.dispose();
   buildLayers();
   dirty = true;
 }
-function composite(img) {
+function render3D(img, ang) {
+  heroX.clearRect(0, 0, HW, HH); heroX.drawImage(img, 0, 0, HW, HH); heroTex.needsUpdate = true;
+  charMesh.rotation.y = Math.atan2(camera.position.x - F.x, camera.position.z - F.z);
+  renderer.shadowMap.needsUpdate = true;
+  composer.render();
+  // character drawn after bloom (his white coat must not glow), but depth-tested against the lab
+  renderer.autoClear = false; renderer.setRenderTarget(null); renderer.clearDepth();
+  const dv = dust ? dust.visible : false; if (dust) dust.visible = false; shadowMesh.visible = false;
+  const bg = scene.background, fg = scene.fog; scene.background = null; scene.fog = null; // a Color background would force a colour clear
+  scene.overrideMaterial = depthOnly; renderer.render(scene, camera); scene.overrideMaterial = null;
+  scene.background = bg; scene.fog = fg;
+  if (dust) dust.visible = dv; shadowMesh.visible = true;
+  renderer.render(charScene, camera);
+  renderer.autoClear = true;
+}
+function composite(ang) {
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none';
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.drawImage(glCanvas, 0, 0, W, H);
-  ctx.globalCompositeOperation = 'screen'; ctx.drawImage(lightC, 0, 0);
-  ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(vigC, 0, 0);
+  const front = Math.max(0, Math.cos(ang)); // the painted window shaft only makes sense facing the back wall
+  if (front > 0.01) { ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = front * front; ctx.drawImage(lightC, 0, 0); }
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.drawImage(vigC, 0, 0);
   ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = .06;
   ctx.drawImage(grainC, -Math.floor(Math.random() * 96), -Math.floor(Math.random() * 96));
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
-  // cast shadow: silhouette, skewed away from the window, lying on the floor
-  shadowX.globalCompositeOperation = 'copy'; shadowX.drawImage(img, 0, 0, HW, HH);
-  shadowX.globalCompositeOperation = 'source-in'; shadowX.fillStyle = '#000'; shadowX.fillRect(0, 0, HW, HH);
-  const ox = (200 + 330) * S, oy = (445 + 1430 * .974) * S;
-  ctx.save(); ctx.globalAlpha = .62; ctx.filter = `blur(${Math.max(1, 2 * S)}px)`;
-  ctx.translate(ox, oy); ctx.transform(1, 0, SKEW, 1, 0, 0); ctx.scale(1, .3);
-  ctx.drawImage(shadowC, -330 * S, -1430 * .974 * S, HW, HH);
-  ctx.restore();
-  ctx.drawImage(img, 200 * S, 445 * S, HW, HH);
 }
 
 /* ================= loop ================= */
 let playing = true, dirty = true, phase = 0, last = performance.now(), lastAng = NaN;
-let maxAng = 25, loopSec = 6;
+let maxAng = 25, loopSec = 6, mode = 'swing';
 let rec = null, recEnd = 0, fpsN = 0, fpsT = performance.now(), fps = 0;
-const angAt = ph => -maxAng * D * Math.cos(2 * Math.PI * ph);
+const angAt = ph => mode === 'orbit' ? 2 * Math.PI * ph : -maxAng * D * Math.cos(2 * Math.PI * ph);
 const raf = () => new Promise(r => requestAnimationFrame(r));
 
 async function frame() {
@@ -783,8 +1471,8 @@ async function frame() {
     const img = await characterImage(ang);
     setCamera(ang);
     if (dust) dust.position.y = 0.06 * Math.sin(2 * Math.PI * phase);
-    composer.render();
-    composite(img);
+    render3D(img, ang);
+    composite(ang);
     lastAng = ang; dirty = false;
     fpsN++;
   }
@@ -794,7 +1482,7 @@ async function frame() {
 }
 function showStatus() {
   if (rec) status(`<b>Merekam…</b> ${fps.toFixed(0)} fps · ${W}×${H}`);
-  else status(`${playing ? fps.toFixed(0) + ' fps' : 'dijeda'} · ${W}×${H} · kamera ±${maxAng}° · ${loopSec} dtk/putaran`);
+  else status(`${playing ? fps.toFixed(0) + ' fps' : 'dijeda'} · ${W}×${H} · ${mode === 'orbit' ? 'kamera 360°' : 'kamera ±' + maxAng + '°'} · ${loopSec} dtk/putaran`);
 }
 
 /* ================= recording ================= */
@@ -823,7 +1511,7 @@ function startRec() {
   $('play').textContent = 'Jeda';
   rec = r; r.start(250);
   $('rec').textContent = '■ Berhenti'; $('rec').classList.add('on');
-  for (const id of ['play', 'angIn', 'dur', 'res']) $(id).disabled = true;
+  for (const id of ['play', 'angIn', 'dur', 'res', 'mode']) $(id).disabled = true;
   $('prog').style.display = 'block'; showStatus();
 }
 function stopRec() {
@@ -832,7 +1520,8 @@ function stopRec() {
   // let the last frame reach the encoder
   setTimeout(() => { if (r.state !== 'inactive') r.stop(); }, 120);
   $('rec').textContent = '● Rekam 1 putaran'; $('rec').classList.remove('on');
-  for (const id of ['play', 'angIn', 'dur', 'res']) $(id).disabled = false;
+  for (const id of ['play', 'angIn', 'dur', 'res', 'mode']) $(id).disabled = false;
+  $('angIn').disabled = mode === 'orbit';
   $('prog').style.display = 'none'; phase = 0; showStatus();
 }
 
@@ -882,6 +1571,7 @@ $('play').onclick = () => { playing = !playing; $('play').textContent = playing 
 $('rec').onclick = () => rec ? stopRec() : startRec();
 $('angIn').oninput = e => { maxAng = +e.target.value; $('ang').textContent = maxAng + '°'; dirty = true; showStatus(); };
 $('dur').onchange = e => { loopSec = +e.target.value; showStatus(); };
+$('mode').onchange = e => { mode = e.target.value; $('angIn').disabled = mode === 'orbit'; if (mode === 'orbit' && loopSec < 8) { loopSec = 12; $('dur').value = '12'; } dirty = true; showStatus(); };
 $('res').onchange = e => setResolution(+e.target.value);
 const fitBar = () => document.documentElement.style.setProperty('--barh', $('bar').offsetHeight + 'px');
 addEventListener('resize', fitBar); fitBar();
@@ -889,9 +1579,10 @@ document.addEventListener('visibilitychange', () => { last = performance.now(); 
 
 setResolution(+new URLSearchParams(location.search).get('r') || 720);
 const q = new URLSearchParams(location.search);
-if (q.has('a')) { playing = false; maxAng = Math.abs(+q.get('a')) || 25; const a = +q.get('a'); phase = a < 0 ? 0 : a > 0 ? 0.5 : 0.25; }
+if (q.has('a')) { playing = false; mode = 'orbit'; phase = (+q.get('a')) / 360; }
 try { await frame(); } catch (e) { $('loading').textContent = 'Gagal memuat: ' + e.message; throw e; }
 $('loading').remove(); showStatus();
+window.__dbg = { renderer, scene, camera, composer, charMesh, shadowMesh, charScene, glCanvas, sun, F, render3D };
 window.__ready = true;
 (async () => { for (;;) { await raf(); try { await frame(); } catch (e) { status('Error: ' + e.message); await new Promise(r => setTimeout(r, 500)); } } })();
 </script>

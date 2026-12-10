@@ -52,8 +52,9 @@ LAYOUT: kanvas di tengah, bilah kontrol melayang di bawah dengan target sentuh 4
     <button id="rec">● Rekam 1 putaran</button>
   </div>
   <div class="row">
+    <label>Gerak <select id="mode"><option value="swing">Ayun</option><option value="orbit">360°</option></select></label>
     <label>Sudut <input id="angIn" type="range" min="10" max="30" step="1" value="25"><span id="ang">25°</span></label>
-    <label>Durasi <select id="dur"><option value="4">4 dtk</option><option value="6" selected>6 dtk</option><option value="8">8 dtk</option></select></label>
+    <label>Durasi <select id="dur"><option value="4">4 dtk</option><option value="6" selected>6 dtk</option><option value="8">8 dtk</option><option value="12">12 dtk</option></select></label>
     <label>Resolusi <select id="res"><option value="720">720p</option><option value="1080">1080p</option></select></label>
   </div>
   <div id="prog"><i></i></div>
@@ -65,6 +66,9 @@ LAYOUT: kanvas di tengah, bilah kontrol melayang di bawah dengan target sentuh 4
   <div id="msg"></div>
 </div></div>
 <script type="text/plain" id="charsvg">__SVG__</script>
+<script type="text/plain" id="charsvg_l">__SVG_L__</script>
+<script type="text/plain" id="charsvg_b">__SVG_B__</script>
+<script type="text/plain" id="charsvg_r">__SVG_R__</script>
 <script type="module">
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -87,7 +91,7 @@ renderer.setPixelRatio(1);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.95;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
-renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; // nothing moves except the camera
+renderer.shadowMap.autoUpdate = false; // updated manually once per frame (character casts a shadow)
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
@@ -96,6 +100,7 @@ scene.background = new THREE.Color(0x1a1420);
 const camera = new THREE.PerspectiveCamera(30, 9 / 16, 0.1, 100);
 
 __SCENE__
+__ROOM__
 
 Math.random = rnd0;
 const dust = scene.children.find(o => o.isPoints);
@@ -108,9 +113,11 @@ composer.addPass(bloom);
 const P = new THREE.Vector3(0.35, 0, 2.3), Y = new THREE.Vector3(0, 1, 0);
 const POS0 = new THREE.Vector3(0.9, 1.6, 6.4), TGT0 = new THREE.Vector3(0.1, 1.5, 0);
 const _p = new THREE.Vector3(), _t = new THREE.Vector3();
+let pivotV = P;
 function setCamera(ang) {
-  _p.copy(POS0).sub(P).applyAxisAngle(Y, ang).add(P);
-  _t.copy(TGT0).sub(P).applyAxisAngle(Y, ang).add(P);
+  const k = 1 - 0.3 * (1 - Math.cos(ang)) / 2;
+  _p.copy(POS0).sub(P); const py = _p.y; _p.y = 0; _p.multiplyScalar(k).applyAxisAngle(Y, ang).add(pivotV); _p.y = py;
+  _t.copy(TGT0).sub(P).applyAxisAngle(Y, ang).add(pivotV);
   camera.position.copy(_p); camera.lookAt(_t);
 }
 
@@ -176,73 +183,141 @@ function xf(p, h, b) {
   return [`matrix(${f3(k)} 0 0 1 ${f3(A - k * xa)} 0)`, 1];
 }
 
-const svgDoc = new DOMParser().parseFromString($('charsvg').textContent.trim(), 'image/svg+xml');
-const svgRoot = svgDoc.documentElement;
-const parts = [...svgDoc.querySelectorAll('[data-p]')];
-const legsWrap = svgDoc.getElementById('legsWrap') || svgDoc.querySelector('#legsWrap');
-const legsOrig = legsWrap ? [...legsWrap.childNodes] : [];
-const legL = legsWrap && legsWrap.querySelector('[data-p="legL"]');
-const shoeL = legsWrap && legsWrap.querySelector('[data-p="shoeL"]');
+/* generic rig for the other three drawings: each part = two anchors [x, depth] (stretch) or one [x, depth] (slide) */
+const RIG = {
+  b: { legA: [226, 0], legB: [326, 0], hips: [[242, 0], [358, 0]], coat: [[150, 0], [450, 0]], armP: [[366, -10], [470, 0]], armT: [[70, 0], [200, 0]],
+       hand: [[105, -95], [153, -95]], neck: [[270, -10], [330, -10]], collar: [[236, -20], [364, -20]], hood: [[222, 40], [378, 40]],
+       earA: { sph: [205, -90, 98] }, earB: { sph: [395, 90, 98] }, hair: [300, 0] },
+  l: { legF: [330, -40], legN: [300, 40], coat: [[226, 0], [396, 0]], hood: [[318, 0], [392, 0]], collar: [[250, 20], [350, 20]], neck: [[258, 15], [336, 15]],
+       skull: [300, 0], ear: [340, 98], feat: [226, 40], hair: [300, 0], armN: [[216, 150], [346, 60]], armF: [[356, -150], [398, -150]], hand: [[150, 170], [198, 170]] },
+  r: { legF: [270, -40], legN: [300, 40], coat: [[204, 0], [374, 0]], hood: [[208, 0], [282, 0]], collar: [[250, 20], [350, 20]], neck: [[264, 15], [342, 15]],
+       skull: [300, 0], ear: [260, 98], feat: [374, 40], hair: [300, 0], armN: [[270, 150], [380, 60]], armF: [[356, -150], [450, -170]], hand: [[402, -170], [450, -170]] },
+};
+function xfG(T, p, h) {
+  const e = T[p], b = h * 0.85;
+  if (!e) return ['', 1];
+  if (e.sph) {
+    const [x0, a0d, R] = e.sph, a1 = a0d * D + h;
+    const xn = 300 + R * Math.sin(a1);
+    const op = Math.min(1, Math.max(0, (100 * D - Math.abs(a1)) / (15 * D)));
+    return [`matrix(1 0 0 1 ${f3(xn - x0)} 0)`, op];
+  }
+  if (!Array.isArray(e[0])) return [`matrix(1 0 0 1 ${f3(rot(e[0], e[1], b) - e[0])} 0)`, 1];
+  const [[xa, za], [xb, zb]] = e;
+  const A = rot(xa, za, b), B = rot(xb, zb, b), k = Math.max(0.2, (B - A) / (xb - xa));
+  return [`matrix(${f3(k)} 0 0 1 ${f3(A - k * xa)} 0)`, 1];
+}
 const ser = new XMLSerializer();
-let HW, HH; // hero box in output pixels
-let heroC, heroX, shadowC, shadowX;
+function loadView(id, table) {
+  const doc = new DOMParser().parseFromString($(id).textContent.trim(), 'image/svg+xml');
+  const legsWrap = doc.querySelector('#legsWrap');
+  return { doc, root: doc.documentElement, parts: [...doc.querySelectorAll('[data-p]')], table, legsWrap,
+           legsOrig: legsWrap ? [...legsWrap.childNodes] : [], legL: legsWrap && legsWrap.querySelector('[data-p="legL"]'), shoeL: legsWrap && legsWrap.querySelector('[data-p="shoeL"]') };
+}
+// 0 = front, 1 = his left side (camera +90°), 2 = back, 3 = his right side
+const VIEWS = [loadView('charsvg', null), loadView('charsvg_l', RIG.l), loadView('charsvg_b', RIG.b), loadView('charsvg_r', RIG.r)];
+let HW, HH; // character texture size in pixels
 
 async function characterImage(ang) {
-  const h = -ang, b = h * 0.85;
-  if (legsWrap) {
-    for (const n of legsOrig) legsWrap.appendChild(n);
-    if (Math.sin(b) > 0) { legsWrap.appendChild(legL); legsWrap.appendChild(shoeL); }
+  let a = ((ang / D) % 360 + 360) % 360;
+  const vi = Math.round(a / 90) % 4; let d = a - vi * 90; if (d > 180) d -= 360;
+  const V = VIEWS[vi], h = -d * D, b = h * 0.85;
+  if (V.table === null && V.legsWrap) {
+    for (const n of V.legsOrig) V.legsWrap.appendChild(n);
+    if (Math.sin(b) > 0) { V.legsWrap.appendChild(V.legL); V.legsWrap.appendChild(V.shoeL); }
   }
-  for (const n of parts) {
-    const [t, op] = xf(n.getAttribute('data-p'), h, b);
-    n.setAttribute('transform', t);
+  for (const n of V.parts) {
+    const p = n.getAttribute('data-p');
+    const [t, op] = V.table === null ? xf(p, h, b) : xfG(V.table, p, h);
+    if (t) n.setAttribute('transform', t); else n.removeAttribute('transform');
     if (op < 1) n.setAttribute('opacity', op.toFixed(3)); else n.removeAttribute('opacity');
   }
-  svgRoot.setAttribute('width', HW); svgRoot.setAttribute('height', HH);
-  const url = URL.createObjectURL(new Blob([ser.serializeToString(svgDoc)], { type: 'image/svg+xml' }));
+  V.root.setAttribute('width', HW); V.root.setAttribute('height', HH);
+  const url = URL.createObjectURL(new Blob([ser.serializeToString(V.doc)], { type: 'image/svg+xml' }));
   const img = new Image(); img.src = url;
   try { await img.decode(); } finally { URL.revokeObjectURL(url); }
   return img;
 }
 
+/* ================= the character stands IN the 3D lab (so tables can hide him and his shadow is real) ================= */
+const heroCanvas = document.createElement('canvas'); heroCanvas.width = heroCanvas.height = 4;
+const heroX = heroCanvas.getContext('2d');
+const heroTex = new THREE.CanvasTexture(heroCanvas);
+heroTex.colorSpace = THREE.SRGBColorSpace; heroTex.generateMipmaps = false; heroTex.minFilter = THREE.LinearFilter;
+const charGeo = new THREE.PlaneGeometry(1, 1);
+const charMat = new THREE.MeshBasicMaterial({ map: heroTex, transparent: true, alphaTest: 0.02, toneMapped: false, side: THREE.DoubleSide, fog: false });
+const charMesh = new THREE.Mesh(charGeo, charMat);
+const charScene = new THREE.Scene(); charScene.add(charMesh);
+// shadow caster: same picture, always facing the sun so the shadow never collapses into a line
+const shadowMesh = new THREE.Mesh(charGeo, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, transparent: true, opacity: 0 }));
+shadowMesh.castShadow = true;
+shadowMesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: heroTex, alphaTest: 0.5 });
+scene.add(shadowMesh);
+const depthOnly = new THREE.MeshBasicMaterial({ colorWrite: false });
+
+// place him where the 2D layout had him: feet at (530, 1838), box (200,445)-(860,1875) in 1080x1920 design space, camera at 0°
+const F = new THREE.Vector3();
+{
+  setCamera(0); camera.updateMatrixWorld();
+  const ray = new THREE.Raycaster();
+  const ndc = (x, y) => new THREE.Vector2(x / 1080 * 2 - 1, -(y / 1920 * 2 - 1));
+  ray.setFromCamera(ndc(530, 445 + 1430 * .974), camera);
+  ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), F);
+  const n = new THREE.Vector3(camera.position.x - F.x, 0, camera.position.z - F.z).normalize();
+  const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), n);
+  const pl = new THREE.Plane().setFromNormalAndCoplanarPoint(n, F), hit = new THREE.Vector3();
+  const local = (x, y) => { ray.setFromCamera(ndc(x, y), camera); ray.ray.intersectPlane(pl, hit); return [hit.clone().sub(F).dot(right), hit.y]; };
+  const [x0, y1] = local(200, 445), [x1, y0] = local(860, 445 + 1430);
+  charGeo.scale(x1 - x0, y1 - y0, 1); charGeo.translate((x0 + x1) / 2, (y0 + y1) / 2, 0);
+  charMesh.position.copy(F); shadowMesh.position.copy(F);
+  shadowMesh.rotation.y = Math.atan2(-sun.position.x, -sun.position.z) + Math.PI;
+  // orbit keeps the same framing at 0°, but turns around his feet
+  P.copy(F); pivotV = F;
+}
+
 /* ================= output compositor ================= */
 const out = $('out'); const ctx = out.getContext('2d', { alpha: false });
-const SKEW = Math.tan(-36 * D);
 function setResolution(w) {
   W = w; H = Math.round(w * 16 / 9); S = W / 1080;
   out.width = W; out.height = H;
   renderer.setSize(W, H, false); composer.setSize(W, H); bloom.setSize(W, H);
   HW = Math.round(660 * S); HH = Math.round(1430 * S);
-  heroC = mk(HW, HH); heroX = heroC.getContext('2d');
-  shadowC = mk(HW, HH); shadowX = shadowC.getContext('2d');
+  heroCanvas.width = HW; heroCanvas.height = HH; heroTex.dispose();
   buildLayers();
   dirty = true;
 }
-function composite(img) {
+function render3D(img, ang) {
+  heroX.clearRect(0, 0, HW, HH); heroX.drawImage(img, 0, 0, HW, HH); heroTex.needsUpdate = true;
+  charMesh.rotation.y = Math.atan2(camera.position.x - F.x, camera.position.z - F.z);
+  renderer.shadowMap.needsUpdate = true;
+  composer.render();
+  // character drawn after bloom (his white coat must not glow), but depth-tested against the lab
+  renderer.autoClear = false; renderer.setRenderTarget(null); renderer.clearDepth();
+  const dv = dust ? dust.visible : false; if (dust) dust.visible = false; shadowMesh.visible = false;
+  const bg = scene.background, fg = scene.fog; scene.background = null; scene.fog = null; // a Color background would force a colour clear
+  scene.overrideMaterial = depthOnly; renderer.render(scene, camera); scene.overrideMaterial = null;
+  scene.background = bg; scene.fog = fg;
+  if (dust) dust.visible = dv; shadowMesh.visible = true;
+  renderer.render(charScene, camera);
+  renderer.autoClear = true;
+}
+function composite(ang) {
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none';
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.drawImage(glCanvas, 0, 0, W, H);
-  ctx.globalCompositeOperation = 'screen'; ctx.drawImage(lightC, 0, 0);
-  ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(vigC, 0, 0);
+  const front = Math.max(0, Math.cos(ang)); // the painted window shaft only makes sense facing the back wall
+  if (front > 0.01) { ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = front * front; ctx.drawImage(lightC, 0, 0); }
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.drawImage(vigC, 0, 0);
   ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = .06;
   ctx.drawImage(grainC, -Math.floor(Math.random() * 96), -Math.floor(Math.random() * 96));
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
-  // cast shadow: silhouette, skewed away from the window, lying on the floor
-  shadowX.globalCompositeOperation = 'copy'; shadowX.drawImage(img, 0, 0, HW, HH);
-  shadowX.globalCompositeOperation = 'source-in'; shadowX.fillStyle = '#000'; shadowX.fillRect(0, 0, HW, HH);
-  const ox = (200 + 330) * S, oy = (445 + 1430 * .974) * S;
-  ctx.save(); ctx.globalAlpha = .62; ctx.filter = `blur(${Math.max(1, 2 * S)}px)`;
-  ctx.translate(ox, oy); ctx.transform(1, 0, SKEW, 1, 0, 0); ctx.scale(1, .3);
-  ctx.drawImage(shadowC, -330 * S, -1430 * .974 * S, HW, HH);
-  ctx.restore();
-  ctx.drawImage(img, 200 * S, 445 * S, HW, HH);
 }
 
 /* ================= loop ================= */
 let playing = true, dirty = true, phase = 0, last = performance.now(), lastAng = NaN;
-let maxAng = 25, loopSec = 6;
+let maxAng = 25, loopSec = 6, mode = 'swing';
 let rec = null, recEnd = 0, fpsN = 0, fpsT = performance.now(), fps = 0;
-const angAt = ph => -maxAng * D * Math.cos(2 * Math.PI * ph);
+const angAt = ph => mode === 'orbit' ? 2 * Math.PI * ph : -maxAng * D * Math.cos(2 * Math.PI * ph);
 const raf = () => new Promise(r => requestAnimationFrame(r));
 
 async function frame() {
@@ -255,8 +330,8 @@ async function frame() {
     const img = await characterImage(ang);
     setCamera(ang);
     if (dust) dust.position.y = 0.06 * Math.sin(2 * Math.PI * phase);
-    composer.render();
-    composite(img);
+    render3D(img, ang);
+    composite(ang);
     lastAng = ang; dirty = false;
     fpsN++;
   }
@@ -266,7 +341,7 @@ async function frame() {
 }
 function showStatus() {
   if (rec) status(`<b>Merekam…</b> ${fps.toFixed(0)} fps · ${W}×${H}`);
-  else status(`${playing ? fps.toFixed(0) + ' fps' : 'dijeda'} · ${W}×${H} · kamera ±${maxAng}° · ${loopSec} dtk/putaran`);
+  else status(`${playing ? fps.toFixed(0) + ' fps' : 'dijeda'} · ${W}×${H} · ${mode === 'orbit' ? 'kamera 360°' : 'kamera ±' + maxAng + '°'} · ${loopSec} dtk/putaran`);
 }
 
 /* ================= recording ================= */
@@ -295,7 +370,7 @@ function startRec() {
   $('play').textContent = 'Jeda';
   rec = r; r.start(250);
   $('rec').textContent = '■ Berhenti'; $('rec').classList.add('on');
-  for (const id of ['play', 'angIn', 'dur', 'res']) $(id).disabled = true;
+  for (const id of ['play', 'angIn', 'dur', 'res', 'mode']) $(id).disabled = true;
   $('prog').style.display = 'block'; showStatus();
 }
 function stopRec() {
@@ -304,7 +379,8 @@ function stopRec() {
   // let the last frame reach the encoder
   setTimeout(() => { if (r.state !== 'inactive') r.stop(); }, 120);
   $('rec').textContent = '● Rekam 1 putaran'; $('rec').classList.remove('on');
-  for (const id of ['play', 'angIn', 'dur', 'res']) $(id).disabled = false;
+  for (const id of ['play', 'angIn', 'dur', 'res', 'mode']) $(id).disabled = false;
+  $('angIn').disabled = mode === 'orbit';
   $('prog').style.display = 'none'; phase = 0; showStatus();
 }
 
@@ -354,6 +430,7 @@ $('play').onclick = () => { playing = !playing; $('play').textContent = playing 
 $('rec').onclick = () => rec ? stopRec() : startRec();
 $('angIn').oninput = e => { maxAng = +e.target.value; $('ang').textContent = maxAng + '°'; dirty = true; showStatus(); };
 $('dur').onchange = e => { loopSec = +e.target.value; showStatus(); };
+$('mode').onchange = e => { mode = e.target.value; $('angIn').disabled = mode === 'orbit'; if (mode === 'orbit' && loopSec < 8) { loopSec = 12; $('dur').value = '12'; } dirty = true; showStatus(); };
 $('res').onchange = e => setResolution(+e.target.value);
 const fitBar = () => document.documentElement.style.setProperty('--barh', $('bar').offsetHeight + 'px');
 addEventListener('resize', fitBar); fitBar();
@@ -361,9 +438,10 @@ document.addEventListener('visibilitychange', () => { last = performance.now(); 
 
 setResolution(+new URLSearchParams(location.search).get('r') || 720);
 const q = new URLSearchParams(location.search);
-if (q.has('a')) { playing = false; maxAng = Math.abs(+q.get('a')) || 25; const a = +q.get('a'); phase = a < 0 ? 0 : a > 0 ? 0.5 : 0.25; }
+if (q.has('a')) { playing = false; mode = 'orbit'; phase = (+q.get('a')) / 360; }
 try { await frame(); } catch (e) { $('loading').textContent = 'Gagal memuat: ' + e.message; throw e; }
 $('loading').remove(); showStatus();
+window.__dbg = { renderer, scene, camera, composer, charMesh, shadowMesh, charScene, glCanvas, sun, F, render3D };
 window.__ready = true;
 (async () => { for (;;) { await raf(); try { await frame(); } catch (e) { status('Error: ' + e.message); await new Promise(r => setTimeout(r, 500)); } } })();
 </script>
