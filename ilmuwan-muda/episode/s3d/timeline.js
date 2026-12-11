@@ -287,13 +287,13 @@ function applyAll(t, dtPrev) {
 function rafiAt(t) {
   const B = bodyAt(t); R.setPose(B.p);
   R.group.position.set(B.x, R.group.position.y + B.hop, B.z); R.group.rotation.y = B.face * D;
-  if (window.__ppCam) { R.setPose({ nod: 2, tilt: -4, turn: 0 }); R.group.rotation.y = 0; }
+  if (window.__ppCam) { R.setPose(window.__ppPose || { nod: 2, tilt: -4, turn: 0 }); R.group.rotation.y = (window.__ppYaw || 0) * D; }
   const bt = BEATS.reduce((m, t0) => { const u = t - t0; return u >= 0 && u < 1 ? Math.max(m, Math.exp(-u / .35) * Math.min(1, u / .05)) : m; }, 0);
   R.neckG.rotation.x += (bt * 4 + noise1(t * .9) * .6) * D;
   if (t >= 11.93 && t < 14.57) { R.parts.armR.sg.rotation.x += Math.sin(t * 22) * .12 * (1 - Math.abs((t - 13.2) / 1.4)); R.parts.armR.eg.rotation.x += Math.sin(t * 22 + 1) * .1; }
   if (t >= 20.5 && t < 23.4) R.parts.armR.sg.rotation.x += .0 + .1 * sstep(21, 22.2, t) * .0;
   R.group.updateMatrixWorld(true); R.headS.getWorldPosition(HEADPOS); R.parts.pen.getWorldPosition(EARP); EARP.y += .04;
-  applyFace(faceAt(t));
+  applyFace(window.__ppCam && window.__ppFace ? { ...faceAt(t), ...window.__ppFace } : faceAt(t));
 }
 const BEATS = WORDS.filter(x => x.w.replace(/[^a-zA-Z]/g, '').length >= 4).map(x => x.t0);
 const FPS = +(Q.get('fps') || 60);
@@ -304,7 +304,7 @@ async function renderAt(t, noOv) {
   const [s0] = shotAt(t); if (s0.loc === 'LAB') { setLoc('LAB'); rafiAt(t); } else { R.group.visible = false; }
   let cam = camAt(t); placeCamera(cam);
   const s = applyAll(t);
-  if (window.__ppCam) { LABG.forEach(o => o.visible = false); DUST.visible = false; TUBE.visible = false; PAPERH.visible = false; TM.root.visible = false; scene.fog.density = 0; scene.background.setRGB(.07, .5, .47); sun.position.set(HEADPOS.x + .6, HEADPOS.y + 1.0, HEADPOS.z + 3); sun.target.position.copy(HEADPOS); sun.target.updateMatrixWorld(); sun.intensity = 2.2; HEMI.intensity = 1.1; sun.color.setHex(0xfff0e0); rim.intensity = .5; }
+  if (window.__ppCam) { LABG.forEach(o => o.visible = false); DUST.visible = false; TUBE.visible = !!window.__ppTube; PAPERH.visible = false; TM.root.visible = false; scene.fog.density = 0; scene.background.setRGB(.07, .5, .47); sun.position.set(HEADPOS.x + .6, HEADPOS.y + 1.0, HEADPOS.z + 3); sun.target.position.copy(HEADPOS); sun.target.updateMatrixWorld(); sun.intensity = 2.2; HEMI.intensity = 1.1; sun.color.setHex(0xfff0e0); rim.intensity = .5; }
   const vpNow2 = curVP(); FX.uInvVP.value.copy(vpNow2).invert();
   // motion blur: kamera 1 frame sebelumnya (kecuali di potongan shot)
   const tp = t - 1 / FPS, [sp] = shotAt(tp);
