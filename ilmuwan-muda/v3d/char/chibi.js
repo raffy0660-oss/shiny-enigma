@@ -183,7 +183,7 @@ export function makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }) {
   const headG = G(); headG.position.y = -CY; headS.add(headG);
   const gs = (x, y, x0, y0, sx, sy) => Math.exp(-(((x - x0) / sx) ** 2 + ((y - y0) / sy) ** 2));
   // parameter profil wajah (bisa di-tweak tanpa menulis ulang mesh)
-  const FACE = { foreheadSlope: .07, noseProjection: 1, lipProjection: 1, chinProjection: 2.2, jawWidth: .45, jawAngle: .2 };
+  const FACE = { foreheadSlope: .035, noseProjection: .7, lipProjection: .6, chinProjection: 1.1, jawWidth: .3, jawAngle: .1 };
   const sculpt = (x, y, z) => { const f = sm(.15, .75, z), NP = FACE.noseProjection, LP = FACE.lipProjection; let d = 0;
     d += .06 * NP * gs(x, y, 0, -.1, .07, .2) * f;                    // batang hidung dari pangkal alis
     d += .09 * NP * gs(x, y, 0, -.27, .085, .075) * f;                 // ujung hidung
