@@ -15,7 +15,7 @@ def peak_idx(x):
 C = [
  ('fire_bed', 0.0, 4, dict(align='start', cut=(0, 6.6), fi=.3, fo=1.2)),
  ('whoosh_in', 1.82, 1, {}),
- ('thump', 3.96, 3, {}),
+ ('thump', 3.96, 0, {}),
  ('title_hit', 5.88, 0, {}),
  ('whip', 7.52, -4, {}),
  ('pop', 7.63, -7, {}),
@@ -37,7 +37,7 @@ C = [
  ('gears', 26.25, -8, dict(align='start', cut=(0, 1.05), fi=.1, fo=.2)),
  ('clk_ticks', 26.35, -9, dict(align='start', cut=(0, 0.95), fo=.1)),
  ('riser', 29.0, -6, dict(align='peak')),
- ('boom', 29.03, 2, {}),
+ ('boom', 29.03, 4, {}),
  ('body_fall', 29.45, -6, {}),
  ('hiss', 29.1, -8, dict(align='start', cut=(0, 3.6), fo=1.5)),
  ('fire_bed', 29.6, -2, dict(align='start', cut=(0, 4.8), fi=1.0, fo=1.6)),
