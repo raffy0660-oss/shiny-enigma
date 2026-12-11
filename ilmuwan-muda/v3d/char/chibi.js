@@ -7,7 +7,7 @@ export function makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }) {
   const D = Math.PI / 180;
   // kepala dibangun di koordinat "dalam" (CY, RX..), lalu diskalakan HS dan dipasang di leher
   const CY = .90, RX = .245, RY = .30, RZ = .28, HS = .5;
-  const HIP = .92, NECKY = 1.47, HEADC = 1.69;
+  const HIP = .92, NECKY = 1.47, HEADC = 1.665;
   const LEGCUT = .17, BS = .86;   // proporsi ±5 kepala: kaki dipendekkan, badan diskalakan 86%, kepala besar
   const gm = new THREE.DataTexture(new Uint8Array([105, 165, 215, 255]), 4, 1, THREE.RedFormat); gm.minFilter = gm.magFilter = THREE.NearestFilter; gm.needsUpdate = true;
   const gmS = new THREE.DataTexture(new Uint8Array([160, 200, 232, 255]), 4, 1, THREE.RedFormat); gmS.minFilter = gmS.magFilter = THREE.NearestFilter; gmS.needsUpdate = true;
@@ -196,7 +196,7 @@ export function makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }) {
     return d; };
   const shape = (x, y, z, extra = 0) => {
     let X = x, Y = y, Z = z;
-    if (y < 0) { const r0 = Math.sqrt(Math.max(0, 1 - y * y)); const rt = r0 + (Math.pow(1 + y, .75) - r0) * .62, k = r0 < 1e-5 ? 0 : rt / r0; X = x * k; Y = y * 1.16; Z = z * k; }
+    if (y < 0) { const r0 = Math.sqrt(Math.max(0, 1 - y * y)); const rt = r0 + (Math.pow(1 + y, .7) - r0) * .6, k = r0 < 1e-5 ? 0 : rt / r0; X = x * k; Y = y * .98; Z = z * k; }
     const k = 1 + sculpt(x, y, z) + extra; X *= k; Y *= k; Z *= k;
     if (y < 0) Z += .24 * sm(0, 1, -y) * (.6 + .4 * sm(-.2, .6, z));
     return [X * RX, CY + Y * RY, Z * RZ];
