@@ -1,0 +1,137 @@
+{
+ "sounds": [
+  {
+   "name": "fire_bed",
+   "want": "a crackling fire burning, 8 seconds, no loop",
+   "dur": 8
+  },
+  {
+   "name": "whoosh_in",
+   "want": "a fast whoosh for a transition"
+  },
+  {
+   "name": "thump",
+   "want": "a soft low thump"
+  },
+  {
+   "name": "title_hit",
+   "sound": "title/bag"
+  },
+  {
+   "name": "footsteps",
+   "want": "footsteps on a wooden floor, 1.6 seconds"
+  },
+  {
+   "name": "glass_tap",
+   "sound": "tick/glass"
+  },
+  {
+   "name": "bubbling",
+   "sound": "pot/boil"
+  },
+  {
+   "name": "pop",
+   "sound": "thump/door"
+  },
+  {
+   "name": "shine",
+   "sound": "shine/blade"
+  },
+  {
+   "name": "pour",
+   "want": "water pouring into a glass jar, 2.4 seconds",
+   "dur": 2.4
+  },
+  {
+   "name": "underwater",
+   "want": "bubbles underwater, 1.3 seconds",
+   "dur": 1.3
+  },
+  {
+   "name": "tick",
+   "want": "a clock ticking, 5 ticks"
+  },
+  {
+   "name": "gears",
+   "sound": "ratchet/wrench"
+  },
+  {
+   "name": "boom",
+   "sound": "explosion/big"
+  },
+  {
+   "name": "hiss",
+   "sound": "swell/air"
+  },
+  {
+   "name": "body_fall",
+   "want": "a person falling on a floor"
+  },
+  {
+   "name": "paper",
+   "want": "paper rustling"
+  },
+  {
+   "name": "pen_click",
+   "want": "a pen click"
+  },
+  {
+   "name": "splash",
+   "want": "a small object dropping into water, plop"
+  },
+  {
+   "name": "pen_table",
+   "want": "a pen dropped on a wooden table"
+  },
+  {
+   "name": "lcd_beep",
+   "want": "a soft electronic beep"
+  },
+  {
+   "name": "counter",
+   "want": "a soft ui tick",
+   "events": 8,
+   "dur": 1.6
+  },
+  {
+   "name": "hum",
+   "sound": "laser/beam",
+   "dur": 7
+  },
+  {
+   "name": "scribble",
+   "want": "pencil writing on paper, 1.6 seconds",
+   "dur": 1.6
+  },
+  {
+   "name": "swish",
+   "want": "a soft whoosh of a paper flying"
+  },
+  {
+   "name": "riser",
+   "sound": "rise/breath"
+  },
+  {
+   "name": "whip",
+   "sound": "whoosh/fast"
+  },
+  {
+   "name": "impact",
+   "sound": "impact/car"
+  },
+  {
+   "name": "logo",
+   "sound": "logo/bag"
+  },
+  {
+   "name": "clk_ticks",
+   "want": "a clock ticking fast, 12 ticks",
+   "events": 12,
+   "dur": 1.2
+  },
+  {
+   "name": "swell",
+   "sound": "swell/air"
+  }
+ ]
+}
