@@ -78,4 +78,4 @@ const FX = FXS.uniforms;
 const vpNow = new THREE.Matrix4(), vpPrev = new THREE.Matrix4();
 function setPrevVP(m) { FX.uPrevVP.value.copy(m); }
 function curVP() { return new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); }
-const out = document.getElementById('out'), ctx = out.getContext('2d', { alpha: false }); out.width = W; out.height = H;
+const out = document.getElementById('out'), ctx = out.getContext('2d', { alpha: true }); out.width = W; out.height = H;
