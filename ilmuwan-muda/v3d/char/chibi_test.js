@@ -13,7 +13,7 @@ sc.add(new THREE.HemisphereLight(0xdfe4ff, 0x8a7480, 0.85)); const sun = new THR
 const rim = new THREE.DirectionalLight(0x70ece0, .3); rim.position.set(3, 2, -3); sc.add(rim);
 const fl = new THREE.Mesh(new THREE.CircleGeometry(4, 48), new THREE.MeshToonMaterial({ color: 0x9d8aa8 })); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; sc.add(fl);
 const ch = makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }); sc.add(ch.group); window.__ch = ch;
-window.shot = (cells, cfg) => { ch.setPose(cfg.pose || {}); ch.paintFace(cfg.face || {}); const cam = new THREE.PerspectiveCamera(26, 1, .05, 50), n = cells.length, w = 1500 / n; r.setScissorTest(true);
+window.shot = (cells, cfg) => { ch.setPose(cfg.pose || {}); if (cfg.nohat) ch.parts.hat.visible = false; ch.paintFace(cfg.face || {}); const cam = new THREE.PerspectiveCamera(26, 1, .05, 50), n = cells.length, w = 1500 / n; r.setScissorTest(true);
   cells.forEach(([az, el, d, fy], i) => { const a = az * Math.PI / 180, e = el * Math.PI / 180; cam.position.set(Math.sin(a) * Math.cos(e) * d, fy + Math.sin(e) * d, Math.cos(a) * Math.cos(e) * d); cam.lookAt(0, fy, 0); cam.aspect = w / 700; cam.updateProjectionMatrix(); r.setViewport(i * w, 0, w, 700); r.setScissor(i * w, 0, w, 700); r.render(sc, cam); }); };
 window.__ready = true;
 </script></body></html>`;
