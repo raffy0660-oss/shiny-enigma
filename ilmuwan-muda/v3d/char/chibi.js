@@ -1,6 +1,6 @@
-// Karakter orisinal: intelektual muda Indonesia bergaya vintage (suasana "Holden-inspired", BUKAN Holden).
-// Cel-shade doff, gaya serial animasi. Rambut hitam gondrong tanggung, sawo matang, parka army, kemeja batik kawung,
-// chino cokelat, sepatu kanvas, tas selempang, pulpen merah di kuping.
+// Rafi, ilmuwan muda Indonesia — cel-shade doff, gaya serial animasi.
+// Rambut hitam berantakan, kulit sawo matang, goggle lab nangkring di dahi, jas lab putih di atas kemeja batik kawung,
+// kartu ID berkalung, pulpen di saku dada + pulpen merah di kuping, celana navy, sepatu putih sol merah.
 // makeChibi({THREE, RoundedBoxGeometry, mergeVertices}) -> { group, setPose(p), paintFace(e), parts, POSES }
 // Satuan meter, kaki di y=0, depan = +z. Tinggi ±1.6 m, ±6 kepala. Nama fungsi dipertahankan biar import lama tetap jalan.
 export function makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }) {
@@ -8,7 +8,6 @@ export function makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }) {
   // kepala dibangun di koordinat "dalam" (CY, RX..), lalu diskalakan HS dan dipasang di leher
   const CY = .90, RX = .245, RY = .30, RZ = .28, HS = .42;
   const HIP = .92, NECKY = 1.47, HEADC = 1.63;
-  const HAT = true;           // topi berburu merah kotak-kotak; rambut cuma nongol di bawahnya
   const LEGCUT = .10, BS = .92;   // kaki dipendekkan 10 cm, badan diskalakan 92% (kepala tetap)
   const gm = new THREE.DataTexture(new Uint8Array([105, 165, 215, 255]), 4, 1, THREE.RedFormat); gm.minFilter = gm.magFilter = THREE.NearestFilter; gm.needsUpdate = true;
   const gmS = new THREE.DataTexture(new Uint8Array([160, 200, 232, 255]), 4, 1, THREE.RedFormat); gmS.minFilter = gmS.magFilter = THREE.NearestFilter; gmS.needsUpdate = true;
@@ -28,17 +27,17 @@ export function makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }) {
       x.fillStyle = '#3b1c15'; x.beginPath(); x.arc(cx, cy, 3, 0, 7); x.fill(); }
     x.globalAlpha = .08; for (let i = 0; i < 3000; i++) { x.fillStyle = rnd() < .5 ? '#000' : '#fff'; x.fillRect(rnd() * W, rnd() * H, 2, 1); }
   }, [7, 5]);
-  const plaid = canvasTex(256, 256, (x, W, H) => {
-    x.fillStyle = '#c4301f'; x.fillRect(0, 0, W, H);
-    x.globalAlpha = .5; x.fillStyle = '#8a1a14'; x.fillRect(0, 40, W, 56); x.fillRect(40, 0, 56, H);
-    x.globalAlpha = .6; x.fillStyle = '#1c0b0a'; for (const r of [[0, 116, W, 6], [116, 0, 6, H], [0, 160, W, 3], [160, 0, 3, H]]) x.fillRect(...r);
-    x.globalAlpha = .35; x.fillStyle = '#f07158'; x.fillRect(0, 206, W, 4); x.fillRect(206, 0, 4, H);
-    x.globalAlpha = .07; for (let i = 0; i < 5000; i++) { x.fillStyle = rnd() < .5 ? '#000' : '#fff'; x.fillRect(rnd() * W, rnd() * H, 2, 1); }
-  }, [6, 3]);
-  const canvas = canvasTex(256, 256, (x, W, H) => {          // kain kanvas parka
-    x.fillStyle = '#5f6b45'; x.fillRect(0, 0, W, H);
-    for (let i = 0; i < 3000; i++) { x.globalAlpha = .12 + rnd() * .18; x.fillStyle = rnd() < .5 ? '#748256' : '#46502f'; x.fillRect(rnd() * W, rnd() * H, 1 + rnd() * 3, 1); }
+  const canvas = canvasTex(256, 256, (x, W, H) => {          // katun jas lab
+    x.fillStyle = '#efede7'; x.fillRect(0, 0, W, H);
+    for (let i = 0; i < 2500; i++) { x.globalAlpha = .1 + rnd() * .15; x.fillStyle = rnd() < .5 ? '#ffffff' : '#d8d4ca'; x.fillRect(rnd() * W, rnd() * H, 1 + rnd() * 3, 1); }
   }, [5, 7]);
+  const card = canvasTex(128, 192, (x, W, H) => {            // kartu ID lab
+    x.fillStyle = '#f7f5f0'; x.fillRect(0, 0, W, H); x.fillStyle = '#2a4a9a'; x.fillRect(0, 0, W, 44); x.fillStyle = '#7fd8e8'; x.fillRect(0, 40, W, 5);
+    x.fillStyle = '#c9a77a'; x.fillRect(34, 58, 60, 66); x.fillStyle = '#2e2420'; x.beginPath(); x.arc(64, 84, 18, 0, 7); x.fill(); x.fillStyle = '#b27a52'; x.beginPath(); x.arc(64, 90, 14, 0, 7); x.fill(); x.fillRect(46, 106, 36, 18);
+    x.fillStyle = '#3a3a48'; for (const [y, w] of [[140, 80], [154, 60], [168, 70]]) x.fillRect((W - w) / 2, y, w, 6);
+    x.fillStyle = '#fff'; x.font = 'bold 22px sans-serif'; x.textAlign = 'center'; x.fillText('LAB', W / 2, 30);
+  }, [1, 1]);
+  card.wrapS = card.wrapT = THREE.ClampToEdgeWrapping;
   const hairTex = canvasTex(1024, 512, (x, W, H) => {
     x.fillStyle = '#2b221d'; x.fillRect(0, 0, W, H);
     const tones = ['#1b1512', '#3a2d25', '#241c18', '#47372c', '#150f0d'];
@@ -48,14 +47,13 @@ export function makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }) {
   const M = {
     skin: mat(0xb27a52, { gradientMap: gmS }), skinD: mat(0x96603f, { gradientMap: gmS }),
     hairT: mat(0xffffff, { map: hairTex }), hair: mat(0x2e2420), hairD: mat(0x211915), hairL: mat(0x3d2f27),
-    parka: mat(0xffffff, { map: canvas, side: THREE.DoubleSide }), parkaL: mat(0x69764c, { side: THREE.DoubleSide }), parkaD: mat(0x4a5438), zip: mat(0x2f3426, { side: THREE.DoubleSide }),
+    parka: mat(0xffffff, { map: canvas, side: THREE.DoubleSide }), parkaL: mat(0xe6e3da, { side: THREE.DoubleSide }), parkaD: mat(0xdcd8ce), zip: mat(0xf4f2ed, { side: THREE.DoubleSide }),
     batik: mat(0xffffff, { map: batik, side: THREE.DoubleSide }), tee: mat(0xe7dcc3), cream: mat(0xe9dfc8), btn: mat(0xd8cbb0),
-    pants: mat(0x7a5a3d), pantsL: mat(0x8a6a4b), canvasShoe: mat(0xe6dcc4), toe: mat(0xf2ede0), gum: mat(0xc29a62), soleD: mat(0x3a2a20), lace: mat(0xf4efe4),
-    bag: mat(0xb9a27a, { side: THREE.DoubleSide }), bagD: mat(0x9c865f, { side: THREE.DoubleSide }), strap: mat(0x8f7a55, { side: THREE.DoubleSide }), metal: mat(0x8d8a80),
+    pants: mat(0x343650), pantsL: mat(0x3f4262), canvasShoe: mat(0xf3f1ec), toe: mat(0xffffff), gum: mat(0xd93a48), soleD: mat(0x2a2c40), lace: mat(0xe0475b),
+    metal: mat(0x8d8a80), card: mat(0xffffff, { map: card }), cord: mat(0x2a4a9a), penB: mat(0x2f5fc4), penK: mat(0x24242c),
+    gogF: mat(0x2c3440), gogS: mat(0x3a3f4a), gogL: mat(0x7fd8e8, { transparent: true, opacity: .75 }),
     pen: mat(0xd93a48), white: mat(0xffffff),
-    hat: mat(0xffffff, { map: plaid, side: THREE.DoubleSide }), hatF: null, fleece: mat(0xeadcb0),
   };
-  { const p2 = plaid.clone(); p2.repeat.set(1.6, 1.2); p2.needsUpdate = true; M.hatF = mat(0xffffff, { map: p2, side: THREE.DoubleSide }); }
   { const b2 = batik.clone(); b2.repeat.set(1.5, 1.5); b2.needsUpdate = true; M.batikF = mat(0xffffff, { map: b2, side: THREE.DoubleSide }); }
   const mesh = (g, m, c = true) => { const o = new THREE.Mesh(g, m); o.castShadow = c; o.receiveShadow = true; return o; };
   const G = () => new THREE.Group();
@@ -128,43 +126,38 @@ export function makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }) {
   const shirtGap = y => (y > 1.28 ? 1.5 + 19 * sm(1.28, 1.46, y) : 1.5) * D;
   abs.add(mesh(garment(shirtP, shirtGap, (p, y) => .004 * Math.sin(p * 7 + y * 4) * sm(1.0, .74, y), 110, 50, 0), M.batik));
   for (const y of [1.24, 1.12, 1.0, .88]) { const b = mesh(new THREE.CylinderGeometry(.008, .008, .005, 12), M.btn); const [x, yy, z] = onCloth(shirtP, 0, y, .004); b.position.set(x - .008, yy, z); b.rotation.x = Math.PI / 2; abs.add(b); }
-  // parka: celah depan terbuka, bahu jatuh, ujung bawah sedikit mengerut (tali kolor)
-  const parkaP = [[.226, .78], [.235, .80], [.232, .86], [.218, .98], [.212, 1.10], [.216, 1.22], [.224, 1.32], [.214, 1.385], [.178, 1.425], [.125, 1.455], [.1, 1.47]];
-  const parkaGap = y => (24 + 9 * sm(1.25, 1.46, y)) * D;
-  const parkaFold = (p, y) => (.005 + .008 * sm(1.05, .78, y)) * (.6 * Math.sin(p * 8 + 1.1 + y * 3) + .4 * Math.sin(p * 13 - .4 + y * 7));
-  const parka = mesh(garment(parkaP, parkaGap, parkaFold, 120, 60, .004), M.parka); abs.add(parka);
-  // tepi resleting di kedua sisi celah
-  for (const s of [-1, 1]) abs.add(mesh(surfSolid((u, v) => { const y = .785 + v * .66, phi = s * (parkaGap(y) + u * .09); return onCloth(parkaP, phi, y, parkaFold(phi, y) + .003); }, 2, 30, .006), M.zip));
-  // kerah berdiri + tudung terlipat di punggung
-  { const c = mesh(new THREE.TorusGeometry(.1, .024, 10, 36, Math.PI * 1.5), M.parka); c.rotation.set(-Math.PI / 2, 0, -.25 * Math.PI); c.position.y = 1.462; c.scale.set(1, ZS * 1.15, 1.5); abs.add(c);
-    const hd = mesh(new THREE.SphereGeometry(1, 28, 18), M.parka); hd.scale.set(.15, .095, .085); hd.position.set(0, 1.405, -.165); hd.rotation.x = .35; abs.add(hd);
-    const hr = mesh(new THREE.TorusGeometry(.12, .018, 8, 30, Math.PI), M.parkaD); hr.position.set(0, 1.43, -.2); hr.rotation.set(.9, 0, 0); hr.scale.set(1.1, .9, 1); abs.add(hr); }
-  // saku: dua di dada (bertutup), dua besar di bawah (tempat tangan)
-  for (const s of [-1, 1]) {
-    for (const [phi, y, w, h] of [[s * .62, 1.2, .085, .09], [s * .82, .93, .125, .14]]) {
-      const [x, yy, z] = onCloth(parkaP, phi, y, .008 + parkaFold(phi, y)), ry = faceRot(phi);
-      const pk = mesh(new RoundedBoxGeometry(w, h, .01, 2, .004), M.parkaL); pk.position.set(x, yy, z); pk.rotation.y = ry; abs.add(pk);
-      const fl = mesh(new RoundedBoxGeometry(w + .008, .035, .014, 2, .005), M.parka); const [fx, fy, fz] = onCloth(parkaP, phi, y + h / 2 - .005, .016 + parkaFold(phi, y)); fl.position.set(fx, fy, fz); fl.rotation.set(.06, ry, 0); abs.add(fl);
-      const sn = mesh(new THREE.CylinderGeometry(.006, .006, .006, 10), M.metal); sn.position.set(fx, fy - .004, fz); sn.rotation.set(Math.PI / 2, 0, 0); sn.rotation.order = 'YXZ'; sn.rotation.y = ry; sn.translateZ(.008); abs.add(sn);
-    }
-    // tali kolor ujung bawah
-    const [cx, cy, cz] = onCloth(parkaP, s * .5, .8, .006); const cord = mesh(new THREE.CapsuleGeometry(.004, .07, 3, 6), M.cream); cord.position.set(cx, cy - .04, cz); abs.add(cord);
-    const tg = mesh(new THREE.CylinderGeometry(.008, .01, .02, 8), M.soleD); tg.position.set(cx, cy - .085, cz); abs.add(tg);
+  // jas lab: terbuka di depan, sampai pertengahan paha, sedikit mengembang di bawah
+  const parkaP = [[.238, .58], [.236, .66], [.228, .78], [.218, .9], [.211, 1.02], [.21, 1.12], [.216, 1.22], [.224, 1.32], [.214, 1.385], [.178, 1.425], [.125, 1.455], [.1, 1.47]];
+  const parkaGap = y => (20 + 22 * sm(1.12, 1.46, y)) * D;
+  const parkaFold = (p, y) => (.004 + .007 * sm(1.0, .58, y)) * (.6 * Math.sin(p * 8 + 1.1 + y * 3) + .4 * Math.sin(p * 13 - .4 + y * 7));
+  const parka = mesh(garment(parkaP, parkaGap, parkaFold, 120, 70, .003), M.parka); abs.add(parka);
+  // tepi depan jas (lipatan kain)
+  for (const s of [-1, 1]) abs.add(mesh(surfSolid((u, v) => { const y = .585 + v * .86, phi = s * (parkaGap(y) + u * .07); return onCloth(parkaP, phi, y, parkaFold(phi, y) + .003); }, 2, 34, .006), M.zip));
+  // kerah jas: rebah melingkar leher + kelepak (lapel) terlipat
+  { const c = mesh(new THREE.TorusGeometry(.098, .017, 10, 36, Math.PI * 1.5), M.parka); c.rotation.set(-Math.PI / 2, 0, -.25 * Math.PI); c.position.y = 1.458; c.scale.set(1.04, ZS * 1.18, 1.2); abs.add(c); }
+  for (const s of [-1, 1]) abs.add(mesh(surfSolid((u, v) => { const y = 1.45 - v * .26, phi = s * (parkaGap(y) + u * (.42 - .36 * v)); return onCloth(parkaP, phi, y, .013 + parkaFold(phi, y) + .006 * (1 - u)); }, 8, 12, .007), M.parka));
+  // saku: satu di dada kiri (isi pulpen), dua besar di bawah (tempat tangan)
+  for (const [phi, y, w, h] of [[.62, 1.2, .085, .085], [.82, .86, .13, .14], [-.82, .86, .13, .14]]) {
+    const [x, yy, z] = onCloth(parkaP, phi, y, .006 + parkaFold(phi, y)), ry = faceRot(phi);
+    const pk = mesh(new RoundedBoxGeometry(w, h, .008, 2, .003), M.parkaL); pk.position.set(x, yy, z); pk.rotation.y = ry; abs.add(pk);
+    const hem = mesh(new THREE.BoxGeometry(w, .008, .01), M.parkaD); const [hx, hy, hz] = onCloth(parkaP, phi, y + h / 2 - .006, .009 + parkaFold(phi, y)); hem.position.set(hx, hy, hz); hem.rotation.y = ry; abs.add(hem);
   }
+  // pulpen di saku dada
+  { const [x, y, z] = onCloth(parkaP, .62, 1.24, .008), ry = faceRot(.62);
+    [[-.025, M.penB, .1], [0, M.pen, -.06], [.024, M.penK, .05]].forEach(([dx, m, rz], i) => { const pg = G(); pg.position.set(x, y, z); pg.rotation.y = ry; abs.add(pg);
+      const b = mesh(new THREE.CapsuleGeometry(.0065, .075, 3, 8), m, false); b.position.set(dx, .025 + i * .004, -.004); b.rotation.z = rz; pg.add(b);
+      const cp = mesh(new THREE.BoxGeometry(.004, .03, .004), M.metal, false); cp.position.set(dx + .002, .045 + i * .004, .004); cp.rotation.z = rz; pg.add(cp); }); }
   // kerah kemeja batik keluar menimpa parka
   for (const s of [-1, 1]) abs.add(mesh(surfSolid((u, v) => { const y = 1.462 - v * .1, phi = s * (shirtGap(y) + .02 + u * (.55 - .3 * v)); return onCloth(parkaP, phi, y, .02 + .012 * (1 - v)); }, 8, 6, .006), M.batikF));
   // leher
   { const neck = mesh(new THREE.CylinderGeometry(.042, .048, .12, 20), M.skin); neck.position.y = 1.49; abs.add(neck); }
-  // tas selempang kanvas: tali dari bahu kiri ke pinggul kanan, tas di sisi kanan-belakang
-  const bag = G(); abs.add(bag);
-  { const pz = (x, y, back) => (back ? -1 : 1) * (Math.sqrt(Math.max(0, (interp(parkaP, y) + .03) ** 2 - x * x)) * ZS + .004);
-    const strap = (pts) => { const cv = new THREE.CatmullRomCurve3(pts.map(p => V3(...p)));
-      return surfSolid((u, v) => { const c = cv.getPointAt(v), t = cv.getTangentAt(v), out = V3(c.x, 0, c.z).normalize(), W = V3().crossVectors(t, out).normalize(); return [c.x + W.x * (u - .5) * .04, c.y + W.y * (u - .5) * .04, c.z + W.z * (u - .5) * .04]; }, 2, 24, .006); };
-    bag.add(mesh(strap([[.2, 1.4, .0], [.15, 1.42, pz(.15, 1.42)], [.06, 1.29, pz(.06, 1.29)], [-.05, 1.12, pz(-.05, 1.12)], [-.16, .97, pz(-.16, .97)], [-.24, .9, .03]]), M.strap));
-    bag.add(mesh(strap([[.2, 1.4, .0], [.15, 1.42, pz(.15, 1.42, 1)], [.04, 1.25, pz(.04, 1.25, 1)], [-.12, 1.03, pz(-.12, 1.03, 1)], [-.24, .92, -.06]]), M.strap));
-    const bd = mesh(new RoundedBoxGeometry(.06, .17, .22, 3, .02), M.bag); bd.position.set(-.27, .85, -.02); bag.add(bd);
-    const fl = mesh(new RoundedBoxGeometry(.066, .09, .225, 3, .015), M.bagD); fl.position.set(-.272, .9, -.02); bag.add(fl);
-    for (const z of [-.06, .02]) { const bk = mesh(new THREE.BoxGeometry(.012, .016, .022), M.metal); bk.position.set(-.307, .86, z); bag.add(bk); } }
+  // kartu ID berkalung: tali dari belakang leher, kartu menggantung di depan kemeja
+  const lanyard = G(); abs.add(lanyard);
+  { const cz = interp(shirtP, 1.16) * ZS + .012;
+    for (const s of [-1, 1]) { const cv = new THREE.CatmullRomCurve3([V3(s * .05, 1.47, -.02), V3(s * .062, 1.45, .045), V3(s * .045, 1.38, .1), V3(s * .02, 1.27, cz - .005), V3(s * .006, 1.205, cz)]);
+      lanyard.add(mesh(new THREE.TubeGeometry(cv, 24, .0045, 6, false), M.cord, false)); }
+    const cl = mesh(new THREE.BoxGeometry(.012, .018, .006), M.metal, false); cl.position.set(0, 1.2, cz); lanyard.add(cl);
+    const cd = mesh(new THREE.BoxGeometry(.06, .088, .004), [M.white, M.white, M.white, M.white, M.card, M.white], false); cd.position.set(0, 1.145, cz + .004); cd.rotation.x = -.06; lanyard.add(cd); }
 
   /* ---------- tangan: lengan parka longgar, manset mengerut ---------- */
   const mkArm = (side) => {
@@ -225,27 +218,7 @@ export function makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }) {
     g.setIndex(keep);
     for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), ph = Math.atan2(x, z); pos.setXYZ(i, ...shape(x, y, z, .05 + .012 * Math.sin(ph * 22 + y * 9) - sculpt(x, y, z))); }
     g.computeVertexNormals(); headG.add(mesh(g, M.hairT, false)); }
-  /* ---------- topi berburu kotak-kotak merah: kubah, pet depan, penutup telinga berbulu ---------- */
-  const hat = G(); headG.add(hat);
-  const RXc = RX * 1.1, RYc = RY * .8, RZc = RZ * 1.1, TH = 1.6, CROT = -.16;
-  const crownG = G(); crownG.position.set(0, CY + .085, -.012); crownG.rotation.x = CROT; hat.add(crownG);
-  { const g = new THREE.SphereGeometry(1, 64, 40, 0, Math.PI * 2, 0, TH); g.scale(RXc, RYc, RZc); crownG.add(mesh(g, M.hat));
-    const rimY = RYc * Math.cos(TH), ring = []; for (let i = 0; i <= 64; i++) { const a = i / 64 * Math.PI * 2; ring.push(V3(Math.sin(a) * RXc * 1.008, rimY, Math.cos(a) * RZc * 1.008)); }
-    crownG.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ring, true), 96, .008, 8, true), M.hat));
-    const btn = mesh(new THREE.SphereGeometry(.022, 12, 8), M.hat); btn.position.y = RYc; btn.scale.y = .5; crownG.add(btn);
-    crownG.add(mesh(surfSolid((u, v) => { const ux = (u - .5) * 2, x = ux * .16, zin = RZc * Math.sqrt(Math.max(0, 1 - (x / RXc) ** 2)) * .995, t = v * (.09 * Math.sqrt(Math.max(0, 1 - ux * ux)) + .004);
-      return [x, rimY - .006 - .35 * t - 1.6 * t * t - .5 * x * x, zin + t * .94]; }, 16, 8, .012), M.hatF)); }
-  // penutup telinga dilipat ke atas, menempel di sisi kubah; lapisan bulu krem nongol di tepi atas
-  for (const s of [-1, 1]) {
-    const W = .55, P = (u, v) => { const ph = s * Math.PI / 2 + (u - .5) * 2 * W * (1 - .35 * v), th = TH - .03 - .42 * v, k = 1.03 + .02 * v;
-      return [Math.sin(th) * Math.sin(ph) * RXc * k, Math.cos(th) * RYc * k, Math.sin(th) * Math.cos(ph) * RZc * k]; };
-    crownG.add(mesh(surfSolid(P, 14, 10, .013), M.hatF));
-    const edge = []; for (let i = 0; i <= 20; i++) { const p = P(i / 20, 1); edge.push(V3(p[0], p[1], p[2])); }
-    crownG.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edge), 40, .008, 8, false), M.fleece));
-  }
-  // titik di bawah tepi topi? (koordinat headG -> lokal kubah)
-  const rimYc = RYc * Math.cos(TH), cC = Math.cos(-CROT), sC = Math.sin(-CROT);
-  const underHat = (p) => { const y = p[1] - (CY + .085), z = p[2] + .012; return y * cC - z * sC < rimYc - .004; };
+  const hat = G(); headG.add(hat);   // slot aksesori kepala (dipertahankan buat API lama)
   const hairG = G(); headG.add(hairG);
   const pick = () => { const r = rnd(); return r < .25 ? M.hairD : r < .4 ? M.hairL : M.hair; };
   // helai dari arah S ke E di permukaan kepala (nlerp), gelombang menyamping, ekor bebas opsional
@@ -254,39 +227,39 @@ export function makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }) {
     for (let i = 0; i <= n; i++) { const t = i / n, d = S.clone().multiplyScalar(1 - t).add(E.clone().multiplyScalar(t)).addScaledVector(W, wave * Math.sin(t * Math.PI * wf)).normalize();
       pts.push(onHead(d, o0 + (o1 - o0) * t + lift * Math.sin(t * Math.PI))); }
     if (tail) for (const [th, ph, off] of tail) pts.push(onHead(dirv(th, ph), off));
-    if (HAT) { const k0 = pts.findIndex(underHat); if (k0 < 0) return; pts.splice(0, k0); if (pts.length < 2) return; const q = pts[0]; pts.unshift([q[0] * .9, CY + (q[1] - CY) * .9 + .025, q[2] * .9]); }
     hairG.add(mesh(lockGeo(pts, r, flat), pick(), false));
   };
-  const PART = .32;                                         // belahan rambut di sisi kiri kepala (x+)
-  // lapisan atas: dari belahan menyapu ke kanan (x-) dan ke depan
-  for (let k = 0; k < 12; k++) {
-    const phE = .25 - k * .1 + (rnd() - .5) * .06, thE = 1.3 + rnd() * .08;
-    strand(dirv(.38, PART + .6 - k * .05), dirv(thE, phE), { o0: .08, o1: .06, lift: .035 + rnd() * .02, wave: .05 + rnd() * .04, r: .05 + rnd() * .012,
-      tail: k < 9 ? [[thE + .12 + rnd() * .08, phE - .08 - rnd() * .06, .03]] : null });
-  }
-  // sisi belahan (x+): helai pendek turun ke pelipis kiri
-  for (let k = 0; k < 6; k++) {
-    const phS = PART + .15 + k * .14, phE = .35 + k * .17;
-    strand(dirv(.42, phS), dirv(1.2 + k * .07 + rnd() * .05, phE), { o0: .08, o1: .055, lift: .025, wave: -.04, r: .045 + rnd() * .01,
-      tail: k < 3 ? [[1.38 + k * .06, phE + .06, .03]] : null });
-  }
-  // jumput khas: jatuh melengkung ke alis kanan (x-)
-  strand(dirv(.3, .1), dirv(1.3, -.3), { o0: .085, o1: .07, lift: .05, wave: .06, r: .058, tail: [[1.48, -.42, .05], [1.6, -.47, .035]] });
-  // samping: menutupi separuh atas kuping
-  for (const s of [-1, 1]) for (let k = 0; k < 6; k++) {
-    const ph = s * (1.05 + k * .14);
-    strand(dirv(.55 + k * .04, s * (.75 + k * .14)), dirv(1.66 + rnd() * .1 + (s < 0 ? .04 : 0), ph), { o0: .075, o1: .06, lift: .02, wave: s * .04, r: .045 + rnd() * .01,
-      tail: [[1.8 + rnd() * .08, ph + s * .06, .09]] });
-  }
-  // belakang: berlapis sampai tengkuk, ujung sedikit mencuat
-  for (let k = 0; k < 13; k++) {
-    const ph = Math.PI + (k - 6) * .19;
-    strand(dirv(.32, Math.PI + (k - 6) * .1), dirv(1.95 + rnd() * .12, ph), { o0: .075, o1: .065, lift: .02, wave: .04, r: .052 + rnd() * .012,
-      tail: [[2.12 + rnd() * .06, ph + (rnd() - .5) * .1, .11]] });
-  }
-  // jambul kecil di ubun-ubun (warisan ahoge Rafi)
-  if (!HAT) { const p0 = onHead(dirv(.32, PART - .1), .07), p1 = onHead(dirv(.2, PART - .3), .2), p2 = onHead(dirv(.35, PART - .9), .24);
-    hairG.add(mesh(lockGeo([p0, p1, p2], .035, .55), M.hair, false)); }
+  // rambut berantakan: helai menyebar ke segala arah, ujung mencuat, poni jatuh tak beraturan
+  const R = (a, b) => a + (b - a) * rnd();
+  // mahkota: helai pendek dari ubun-ubun, ujungnya berdiri/mencuat
+  for (let k = 0; k < 16; k++) { const ph = k / 16 * Math.PI * 2 + R(-.2, .2), th0 = R(.1, .35), th1 = th0 + R(.45, .7), ph1 = ph + R(-.5, .5);
+    strand(dirv(th0, ph), dirv(th1, ph1), { o0: .075, o1: .08, lift: .04, wave: R(-.08, .08), r: R(.048, .062), tail: [[th1 + R(-.05, .15), ph1 + R(-.3, .3), R(.22, .36)]] }); }
+  // poni: gumpalan jatuh ke dahi, panjang beda-beda, ada yang nyangkut ke samping
+  for (let k = 0; k < 10; k++) { const ph = -.85 + k * .19 + R(-.05, .05), thE = R(1.12, 1.3), phE = ph + R(-.25, .25);
+    strand(dirv(R(.35, .6), ph * .6), dirv(thE, phE), { o0: .08, o1: .06, lift: .05, wave: R(-.14, .14), r: R(.048, .06), tail: [[thE + R(.1, .22), phE + R(-.3, .3), R(.05, .14)]] }); }
+  // samping: menutup separuh kuping, ujung mencuat keluar
+  for (const s of [-1, 1]) for (let k = 0; k < 6; k++) { const ph = s * (1.05 + k * .15 + R(-.04, .04));
+    strand(dirv(R(.5, .7), s * (.8 + k * .14)), dirv(R(1.45, 1.6), ph), { o0: .075, o1: .065, lift: .025, wave: s * R(-.06, .08), r: R(.045, .056), tail: [[R(1.58, 1.72), ph + s * R(.1, .3), R(.2, .3)]] }); }
+  // belakang: berlapis sampai tengkuk, ujung melenting acak
+  for (let k = 0; k < 13; k++) { const ph = Math.PI + (k - 6) * .19;
+    strand(dirv(.35, Math.PI + (k - 6) * .1), dirv(R(1.75, 1.95), ph), { o0: .075, o1: .07, lift: .025, wave: R(-.07, .07), r: R(.05, .064), tail: [[R(1.95, 2.1), ph + R(-.35, .35), R(.2, .34)]] }); }
+  // jumputan besar mencuat keluar dari siluet (kesan bangun tidur / kebanyakan mikir)
+  for (let k = 0; k < 9; k++) { const ph = k / 9 * Math.PI * 2 + R(-.25, .25) + .3, th = R(.55, 1.0);
+    if (Math.cos(ph) > .55) continue;                       // jangan nutup goggle
+    strand(dirv(th - .35, ph + R(-.2, .2)), dirv(th, ph), { n: 5, o0: .075, o1: .1, lift: .03, wave: R(-.06, .06), r: R(.065, .08), tail: [[th + R(.0, .15), ph + R(-.25, .25), R(.34, .48)]] }); }
+  // dua jambul berdiri di ubun-ubun
+  for (const [ph, h] of [[.3, .26], [-2.4, .2]]) { const p0 = onHead(dirv(.3, ph), .07), p1 = onHead(dirv(.18, ph - .3), h * .8), p2 = onHead(dirv(.42, ph - 1), h);
+    hairG.add(mesh(lockGeo([p0, p1, p2], .036, .55), M.hair, false)); }
+  // goggle lab nangkring di dahi, tali melingkar di atas rambut
+  const goggles = G(); hat.add(goggles);
+  { const band = []; for (let i = 0; i <= 64; i++) { const ph = i / 64 * Math.PI * 2, th = .98 + .62 * (1 - Math.cos(ph)) / 2; band.push(V3(...onHead(dirv(th, ph), .155))); }
+    goggles.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(band, true), 96, .014, 6, true), M.gogS, false));
+    for (const s of [-1, 1]) { const ph = s * .3, th = .92, c = V3(...onHead(dirv(th, ph), .18)), n = V3(...onHead(dirv(th, ph), .3)).sub(c).normalize();
+      const g = G(); g.position.copy(c); g.quaternion.setFromUnitVectors(V3(0, 1, 0), n); goggles.add(g);
+      const fr = mesh(new THREE.CylinderGeometry(.06, .066, .04, 24), M.gogF); g.add(fr);
+      const ln = mesh(new THREE.CylinderGeometry(.05, .05, .01, 24), M.gogL, false); ln.position.y = .021; g.add(ln);
+      const rim = mesh(new THREE.TorusGeometry(.053, .007, 6, 24), M.gogS, false); rim.rotation.x = Math.PI / 2; rim.position.y = .024; g.add(rim); }
+    const br = V3(...onHead(dirv(.9, 0), .19)); const bridge = mesh(new THREE.CapsuleGeometry(.01, .03, 3, 6), M.gogF); bridge.position.copy(br); bridge.rotation.z = Math.PI / 2; goggles.add(bridge); }
   // pulpen merah terselip di kuping kanan (x-)
   const pen = G(); headG.add(pen);
   { const b = mesh(new THREE.CapsuleGeometry(.012, .14, 4, 8), M.pen, false); pen.add(b); const t = mesh(new THREE.CylinderGeometry(.005, .012, .025, 8), M.white, false); t.position.y = -.095; pen.add(t); const cp = mesh(new THREE.BoxGeometry(.007, .06, .007), M.pen, false); cp.position.set(.012, .04, 0); pen.add(cp);
@@ -375,6 +348,6 @@ export function makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }) {
     fragmentShader: 'uniform vec3 col; void main(){ gl_FragColor = vec4(col,1.); }' });
   const hulls = []; root.traverse(o => { if (o.isMesh && o !== face && o.geometry.type !== 'TubeGeometry') hulls.push(o); });
   hulls.forEach(o => { const h = new THREE.Mesh(o.geometry, OL); h.castShadow = false; h.receiveShadow = false; h.renderOrder = -1; o.add(h); });
-  return { group: root, spine, neckG, headS, setPose, paintFace, POSES, parts: { armL, armR, legs, hat, parka, bag, hair: hairG, pen, face }, dims: { HEADC, NECKY, HS } };
+  return { group: root, spine, neckG, headS, setPose, paintFace, POSES, parts: { armL, armR, legs, hat, goggles: hat.children[0], coat: parka, lanyard, hair: hairG, pen, face }, dims: { HEADC, NECKY, HS } };
 }
 export { makeChibi as makeHolden };
