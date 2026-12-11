@@ -182,22 +182,25 @@ export function makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }) {
   const headG = G(); headG.position.y = -CY; headS.add(headG);
   const gs = (x, y, x0, y0, sx, sy) => Math.exp(-(((x - x0) / sx) ** 2 + ((y - y0) / sy) ** 2));
   const sculpt = (x, y, z) => { const f = sm(.15, .75, z); let d = 0;
-    d += .095 * gs(x, y, 0, -.12, .07, .2) * f;                        // batang hidung
-    d += .15 * gs(x, y, 0, -.27, .085, .075) * f;                         // ujung hidung
+    d += .11 * gs(x, y, 0, -.1, .07, .22) * f;                        // batang hidung
+    d += .19 * gs(x, y, 0, -.28, .085, .075) * f;                         // ujung hidung
     d += .035 * (gs(x, y, .11, -.29, .065, .05) + gs(x, y, -.11, -.29, .065, .05)) * f;
     for (const s of [-1, 1]) {
-      d += .04 * gs(x, y, s * .33, .19, .2, .07) * f;                  // tulang alis
-      d -= .05 * gs(x, y, s * .36, -.04, .15, .1) * f;                 // rongga mata
+      d += .085 * gs(x, y, s * .3, .16, .22, .07) * f;                  // tulang alis
+      d -= .065 * gs(x, y, s * .36, -.03, .15, .1) * f;                 // rongga mata
       d += .045 * gs(x, y, s * .6, -.15, .16, .11) * sm(0, .5, z);     // tulang pipi
       d -= .055 * gs(x, y, s * .55, -.47, .15, .14) * sm(-.1, .5, z);  // pipi agak cekung
     }
-    d += .035 * gs(x, y, 0, -.47, .14, .05) * f;                       // bibir
+    d += .045 * gs(x, y, 0, -.44, .14, .045) * f;                      // bibir atas
+    d += .04 * gs(x, y, 0, -.53, .12, .04) * f;                        // bibir bawah
+    d -= .03 * gs(x, y, 0, -.63, .14, .04) * f;                        // lekuk bawah bibir
     d += .035 * gs(x, y, 0, -.85, .16, .12);                           // dagu
     return d; };
   const shape = (x, y, z, extra = 0) => {
     let X = x, Y = y, Z = z;
-    if (y < 0) { const r0 = Math.sqrt(Math.max(0, 1 - y * y)); const rt = r0 + (Math.pow(1 + y, .7) - r0) * .6, k = r0 < 1e-5 ? 0 : rt / r0, kz = 1 - (1 - k) * (z > 0 ? .35 : 1); X = x * k; Y = y * .98; Z = z * kz; }
+    if (y < 0) { const r0 = Math.sqrt(Math.max(0, 1 - y * y)); const rt = r0 + (Math.pow(1 + y, .7) - r0) * .6, k = r0 < 1e-5 ? 0 : rt / r0, kz = 1 - (1 - k) * (z > 0 ? .35 : 1), kx = k + (1 - k) * .5 * sm(.1, -.7, z); X = x * kx; Y = y * .98 + .2 * sm(.3, 1, -y) * sm(.1, -.6, z); Z = z * kz; }   // sudut rahang di bawah kuping
     const k = 1 + sculpt(x, y, z) + extra; X *= k; Y *= k; Z *= k;
+    if (y > .15) Z -= .1 * sm(.15, .85, y) * sm(.1, 1, z);           // dahi miring ke belakang
     if (y < 0) Z += .14 * sm(0, 1, -y) + .34 * sm(.35, 1, -y) * sm(-.55, .25, z) + .18 * gs(x, y, 0, -.93, .32, .14) * sm(-.6, .2, z) + .08 * gs(x, y, 0, -.48, .38, .22) * sm(0, .6, z);   // + rahang atas (maksila) maju   // ujung dagu menonjol maju
     return [X * RX, CY + Y * RY, Z * RZ];
   };
@@ -205,8 +208,8 @@ export function makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }) {
   const headGeo = (() => { const g = new THREE.SphereGeometry(1, 128, 96), p = g.attributes.position;
     for (let i = 0; i < p.count; i++) p.setXYZ(i, ...shape(p.getX(i), p.getY(i), p.getZ(i))); return smooth(g); })();
   headG.add(mesh(headGeo, M.skin));
-  for (const s of [-1, 1]) { const e = mesh(new THREE.SphereGeometry(.05, 14, 12), M.skin); e.position.set(s * (RX - .004), CY - .04, -.01); e.scale.set(.45, 1, .75); headG.add(e);
-    const ei = mesh(new THREE.SphereGeometry(.03, 10, 8), M.skinD); ei.position.set(s * (RX + .008), CY - .04, -.003); ei.scale.set(.3, .8, .6); headG.add(ei); }
+  for (const s of [-1, 1]) { const e = mesh(new THREE.SphereGeometry(.06, 14, 12), M.skin); e.position.set(s * (RX - .01), CY - .07, -.045); e.scale.set(.42, 1, .68); e.rotation.x = -.2; headG.add(e);
+    const ei = mesh(new THREE.SphereGeometry(.03, 10, 8), M.skinD); ei.position.set(s * (RX + .006), CY - .07, -.04); ei.scale.multiplyScalar(1.15); ei.scale.set(.3, .8, .6); headG.add(ei); }
 
   /* ---------- rambut: hitam, gondrong tanggung, bergelombang, belah samping, satu jumput jatuh ke alis ---------- */
   const dirv = (th, ph) => V3(Math.sin(th) * Math.sin(ph), Math.cos(th), Math.sin(th) * Math.cos(ph));
