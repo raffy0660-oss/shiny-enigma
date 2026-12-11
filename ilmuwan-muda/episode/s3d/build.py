@@ -15,8 +15,10 @@ cdn = 'https://cdn.jsdelivr.net/npm/three@0.187.0/'
 imap = json.dumps({"imports": {"three": cdn + "build/three.module.js", "three/addons/": cdn + "examples/jsm/"}})
 js = '\n'.join([part('core.js'), part('room.js'), props, '/*CHIBI*/', chibi, part('sets.js'), part('acting.js'), part('timeline.js')])
 js = js.replace('__WORDS__', json.dumps(words, ensure_ascii=False)).replace('__VOENV__', json.dumps([round(x) for x in env]))
+import base64
+fontb64 = base64.b64encode((here / 'fonts/oswald-700.woff2').read_bytes()).decode()
 html = f'''<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>EP1 s3d</title>
-<style>html,body{{margin:0;background:#000}}canvas{{display:block;max-width:100vw;max-height:100vh}}</style>
+<style>@font-face{{font-family:Oswald;font-weight:700;src:url(data:font/woff2;base64,{fontb64}) format('woff2')}}html,body{{margin:0;background:#000}}canvas{{display:block;max-width:100vw;max-height:100vh}}</style>
 <script type="importmap">{imap}</script></head><body>
 <canvas id="gl" width="720" height="1280"></canvas><canvas id="out" width="720" height="1280"></canvas>
 <script type="module">

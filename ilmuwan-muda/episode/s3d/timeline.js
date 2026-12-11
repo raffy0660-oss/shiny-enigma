@@ -205,30 +205,43 @@ function lcdAt(t) {
 const KEY = new Set(['mundur', 'ilang', 'pulpennya', 'pulpen', 'minus', 'sepuluh', 'seribu', 'tahun', 'berhenti']);
 const CHUNKS = (() => { const out = []; let cur = []; for (let i = 0; i < WORDS.length; i++) { const x = WORDS[i]; cur.push(x); const last = i === WORDS.length - 1 || WORDS[i + 1].line !== x.line; if (last || /[,.:?!…]$/.test(x.w) || cur.length >= 3) { out.push(cur); cur = []; } } return out.map((ws) => ({ ws, a: ws[0].t0 - .03, b: ws[ws.length - 1].t1 + .3 })); })();
 CHUNKS.forEach((c, i) => { const n = CHUNKS[i + 1]; if (n && n.a - c.b < .5 && n.ws[0].line === c.ws[0].line) c.b = n.a; });
+const FONT = 'Oswald, "DejaVu Sans Condensed", sans-serif';
+/* gaya subtitle ala kacaurus: kondensed tebal, putih, bayangan lembut, 2-3 kata sekaligus, kata kunci kuning */
 function drawSubtitle(c, t) {
   const ch = CHUNKS.find(x => t >= x.a && t < x.b); if (!ch) return;
   const words = ch.ws.map(x => ({ x, s: x.w.replace(/[….,:?!]+/g, '').toUpperCase() })).filter(o => o.s);
-  const fs = W * .088; c.save(); c.font = `900 ${fs}px Inter, "DejaVu Sans", sans-serif`; c.textAlign = 'left'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.miterLimit = 2;
-  const sp = fs * .28, widths = words.map(o => c.measureText(o.s).width); const total = widths.reduce((a, b) => a + b, 0) + sp * (words.length - 1);
-  let lines = [words.map((o, i) => i)]; if (total > W * .9) { const h = Math.ceil(words.length / 2); lines = [words.slice(0, h).map((o, i) => i), words.slice(h).map((o, i) => i + h)]; }
-  const k = clamp((t - ch.a) / .18), sc = 1 + .1 * (1 - EASE.out(k)); const y0 = H * .64 - (lines.length - 1) * fs * .55; c.translate(W / 2, y0); c.scale(sc, sc);
-  lines.forEach((idxs, li) => { const lw = idxs.reduce((a, i) => a + widths[i], 0) + sp * (idxs.length - 1); let x = -lw / 2; const y = li * fs * 1.1;
-    idxs.forEach(i => { const o = words[i]; const spoken = t >= o.x.t0 - .02, cur = spoken && (i === words.length - 1 || t < words[i + 1].x.t0 - .02); const key = KEY.has(o.s.toLowerCase()) || (o.x.line === 18 && /MESIN|WAKTU/.test(o.s));
-      c.globalAlpha = spoken ? 1 : .42; c.lineWidth = fs * .24; c.strokeStyle = '#000'; c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = fs * .18; c.shadowOffsetY = fs * .06;
-      const cs = cur ? 1.07 : 1; c.save(); c.translate(x + widths[i] / 2, y); c.scale(cs, cs); c.strokeText(o.s, -widths[i] / 2, 0); c.shadowColor = 'transparent'; c.fillStyle = key ? '#ffd23f' : '#fff'; c.fillText(o.s, -widths[i] / 2, 0); c.restore(); x += widths[i] + sp; }); });
+  const fs = W * .076; c.save(); c.font = `700 ${fs}px ${FONT}`; c.letterSpacing = `${fs * .025}px`; c.textAlign = 'left'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+  const sp = fs * .3, widths = words.map(o => c.measureText(o.s).width); const total = widths.reduce((a, b) => a + b, 0) + sp * (words.length - 1);
+  let lines = [words.map((o, i) => i)]; if (total > W * .88) { const h = Math.ceil(words.length / 2); lines = [words.slice(0, h).map((o, i) => i), words.slice(h).map((o, i) => i + h)]; }
+  const k = clamp((t - ch.a) / .14), sc = 1 + .07 * (1 - EASE.out(k)); const y0 = H * .705 - (lines.length - 1) * fs * .55; c.translate(W / 2, y0); c.scale(sc, sc); c.globalAlpha = clamp((t - ch.a) / .05);
+  lines.forEach((idxs, li) => { const lw = idxs.reduce((a, i) => a + widths[i], 0) + sp * (idxs.length - 1); let x = -lw / 2; const y = li * fs * 1.12;
+    idxs.forEach(i => { const o = words[i]; const key = KEY.has(o.s.toLowerCase()) || (o.x.line === 18 && /MESIN|WAKTU/.test(o.s));
+      c.shadowColor = 'rgba(0,0,0,.7)'; c.shadowBlur = fs * .16; c.shadowOffsetX = 0; c.shadowOffsetY = fs * .055; c.lineWidth = fs * .07; c.strokeStyle = 'rgba(0,0,0,.38)'; c.strokeText(o.s, x, y);
+      c.shadowColor = 'transparent'; c.fillStyle = key ? '#ffbe2e' : '#fff'; c.fillText(o.s, x, y); x += widths[i] + sp; }); });
   c.restore();
 }
+/* plat nama karakter (parallelogram gelap + garis biru muda), masuk dari kiri */
+function drawPlate(c, t, a0, a1, name, sub) {
+  if (t < a0 || t > a1) return; const kin = EASE.out(clamp((t - a0) / .32)), kout = EASE.in(clamp((t - (a1 - .28)) / .28)); const dx = -W * 1.05 * (1 - kin) - W * 1.05 * kout;
+  const x1 = W * .88, hh = W * .2, y0 = H * .5, sk = W * .022; c.save(); c.translate(dx, 0);
+  c.fillStyle = 'rgba(12,8,20,.94)'; c.beginPath(); c.moveTo(0, y0 + sk); c.lineTo(x1, y0 - sk); c.lineTo(x1, y0 - sk + hh); c.lineTo(0, y0 + sk + hh); c.closePath(); c.fill();
+  c.fillStyle = '#9fd3f5'; c.beginPath(); c.moveTo(0, y0 + sk + hh - W * .008); c.lineTo(x1, y0 - sk + hh - W * .008); c.lineTo(x1, y0 - sk + hh + W * .006); c.lineTo(0, y0 + sk + hh + W * .006); c.closePath(); c.fill();
+  c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.font = `700 ${W * .105}px ${FONT}`; c.letterSpacing = `${W * .004}px`; c.fillStyle = '#9fd3f5'; c.fillText(name, W * .07, y0 + hh * .6);
+  c.font = `700 ${W * .04}px ${FONT}`; c.letterSpacing = `${W * .012}px`; c.fillStyle = '#fff'; c.fillText(sub, W * .07, y0 + hh * .86); c.restore();
+}
+function drawMark(c) { c.save(); c.font = `700 ${W * .03}px ${FONT}`; c.letterSpacing = `${W * .006}px`; c.textAlign = 'left'; c.textBaseline = 'middle'; c.globalAlpha = .82; c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = W * .008;
+  c.fillStyle = '#f2efe6'; c.fillText('ILMUWAN', W * .04, H * .047); const w = c.measureText('ILMUWAN ').width; c.fillStyle = '#ffbe2e'; c.fillText('MUDA', W * .04 + w, H * .047); c.restore(); }
 function drawTitle(c, t) {
   const a0 = 5.88, a1 = 7.1; if (t < a0 || t > a1) return; const outK = 1 - sstep(6.45, a1, t);
   c.save(); c.globalAlpha = outK * .97; c.fillStyle = '#07040a'; c.fillRect(0, 0, W, H); c.globalAlpha = outK; c.translate(W / 2, H * .4); const sc = lerp(1.35, 1, EASE.out(clamp((t - a0) / .22))); c.scale(sc, sc);
-  c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.font = `900 ${W * .22}px Inter, "DejaVu Sans", sans-serif`; c.fillStyle = '#fff'; c.shadowColor = '#5fe8d8'; c.shadowBlur = W * .05; c.fillText('3 JAM', 0, 0);
-  c.font = `800 ${W * .105}px Inter, "DejaVu Sans", sans-serif`; c.shadowBlur = W * .03; c.fillStyle = '#5fe8d8'; c.fillText('SEBELUMNYA', 0, W * .21); c.restore();
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.font = `900 ${W * .22}px Oswald, "DejaVu Sans Condensed", sans-serif`; c.fillStyle = '#fff'; c.shadowColor = '#5fe8d8'; c.shadowBlur = W * .05; c.fillText('3 JAM', 0, 0);
+  c.font = `800 ${W * .105}px Oswald, "DejaVu Sans Condensed", sans-serif`; c.shadowBlur = W * .03; c.fillStyle = '#5fe8d8'; c.fillText('SEBELUMNYA', 0, W * .21); c.restore();
 }
 function drawEnd(c, t) {
   if (t < 68.5) return; const k = EASE.out(clamp((t - 68.5) / .5));
   c.save(); c.fillStyle = '#07040a'; c.globalAlpha = clamp((t - 68.5) / .15); c.fillRect(0, 0, W, H); c.globalAlpha = 1; c.translate(W / 2, H * .45); c.scale(lerp(1.3, 1, k), lerp(1.3, 1, k)); c.globalAlpha = k; c.textAlign = 'center'; c.textBaseline = 'middle';
-  c.font = `900 ${W * .125}px Inter, "DejaVu Sans", sans-serif`; c.fillStyle = '#fff'; c.shadowColor = '#5fe8d8'; c.shadowBlur = W * .06; c.fillText('BERSAMBUNG', 0, 0);
-  c.font = `700 ${W * .045}px Inter, "DejaVu Sans", sans-serif`; c.shadowBlur = W * .02; c.fillStyle = '#5fe8d8'; c.fillText('EPISODE 1  ·  10 DETIK', 0, W * .13); c.restore();
+  c.font = `900 ${W * .125}px Oswald, "DejaVu Sans Condensed", sans-serif`; c.fillStyle = '#fff'; c.shadowColor = '#5fe8d8'; c.shadowBlur = W * .06; c.fillText('BERSAMBUNG', 0, 0);
+  c.font = `700 ${W * .045}px Oswald, "DejaVu Sans Condensed", sans-serif`; c.shadowBlur = W * .02; c.fillStyle = '#5fe8d8'; c.fillText('EPISODE 1  ·  10 DETIK', 0, W * .13); c.restore();
 }
 function flashAt(t) { let a = 0; for (const [t0, dur, amp] of FLASHES) { const u = (t - t0) / dur; if (u >= 0 && u < 1) a = Math.max(a, amp * Math.pow(1 - u, 2.2)); } return a; }
 const fireAmt = (t, s) => s.fire ?? 0;
@@ -284,8 +297,9 @@ async function renderAt(t) {
   window.__cam = { pos: camera.position.toArray().map(x => +x.toFixed(2)), head: HEADPOS.toArray().map(x => +x.toFixed(2)), loc: window.__loc, shot: SHOTS.indexOf(s) };
   composer.render();
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(glCanvas, 0, 0, W, H);
-  drawTitle(ctx, t); drawEnd(ctx, t); drawSubtitle(ctx, t);
+  drawMark(ctx); drawTitle(ctx, t); drawEnd(ctx, t); drawPlate(ctx, t, .35, 2.7, 'RAFI', 'ILMUWAN MUDA'); drawSubtitle(ctx, t);
   return t;
 }
 window.renderAt = renderAt; window.__studio = { SHOTS, TM, R, camAt, ev, REVEAL, JARTOP, CLOCKC, LCDC };
+await document.fonts.load('700 40px Oswald'); await document.fonts.ready;
 window.__ready = true;
