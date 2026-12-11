@@ -196,9 +196,9 @@ export function makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }) {
     return d; };
   const shape = (x, y, z, extra = 0) => {
     let X = x, Y = y, Z = z;
-    if (y < 0) { const r0 = Math.sqrt(Math.max(0, 1 - y * y)); const rt = r0 + (Math.pow(1 + y, .7) - r0) * .6, k = r0 < 1e-5 ? 0 : rt / r0; X = x * k; Y = y * .98; Z = z * k; }
+    if (y < 0) { const r0 = Math.sqrt(Math.max(0, 1 - y * y)); const rt = r0 + (Math.pow(1 + y, .7) - r0) * .6, k = r0 < 1e-5 ? 0 : rt / r0, kz = 1 - (1 - k) * (z > 0 ? .35 : 1); X = x * k; Y = y * .98; Z = z * kz; }
     const k = 1 + sculpt(x, y, z) + extra; X *= k; Y *= k; Z *= k;
-    if (y < 0) Z += .24 * sm(0, 1, -y) * (.6 + .4 * sm(-.2, .6, z));
+    if (y < 0) Z += .14 * sm(0, 1, -y) + .34 * sm(.35, 1, -y) * sm(-.55, .25, z) + .22 * gs(x, y, 0, -.93, .3, .14) * sm(-.6, .2, z);   // ujung dagu menonjol maju
     return [X * RX, CY + Y * RY, Z * RZ];
   };
   const smooth = (g) => { if (mergeVertices) { g.deleteAttribute('uv'); g.deleteAttribute('normal'); g = mergeVertices(g, 1e-5); } g.computeVertexNormals(); return g; };
