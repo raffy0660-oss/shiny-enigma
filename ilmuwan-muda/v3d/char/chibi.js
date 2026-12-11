@@ -8,6 +8,7 @@ export function makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }) {
   // kepala dibangun di koordinat "dalam" (CY, RX..), lalu diskalakan HS dan dipasang di leher
   const CY = .90, RX = .245, RY = .30, RZ = .28, HS = .5;
   const HIP = .92, NECKY = 1.47, HEADC = 1.665;
+  const TS = .86;               // torso dipendekkan (skala vertikal badan), kepala dikompensasi
   const LEGCUT = .22, BS = .8;    // proporsi ±4.5 kepala: kaki dipendekkan, badan diskalakan 80%, kepala besar
   const gm = new THREE.DataTexture(new Uint8Array([105, 165, 215, 255]), 4, 1, THREE.RedFormat); gm.minFilter = gm.magFilter = THREE.NearestFilter; gm.needsUpdate = true;
   const gmS = new THREE.DataTexture(new Uint8Array([160, 200, 232, 255]), 4, 1, THREE.RedFormat); gmS.minFilter = gmS.magFilter = THREE.NearestFilter; gmS.needsUpdate = true;
@@ -98,7 +99,7 @@ export function makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }) {
   const faceRot = (phi) => Math.atan2(Math.sin(phi), Math.cos(phi) / ZS);
 
   const root = G(), spine = G(); spine.position.y = HIP - LEGCUT; root.add(spine);
-  const abs = G(); abs.position.y = -HIP; spine.add(abs);                 // koordinat dunia (y absolut) di dalam spine
+  const abs = G(); abs.position.y = -HIP * TS; abs.scale.y = TS; spine.add(abs);                 // koordinat dunia (y absolut) di dalam spine
 
   /* ---------- kaki: chino cokelat + sepatu kanvas ---------- */
   const legs = [], LK = (.90 - LEGCUT - .055) / .77;   // panjang tungkai menyesuaikan biar sol pas di lantai
@@ -122,22 +123,22 @@ export function makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }) {
   /* ---------- badan: kaos krem, kemeja batik kawung terbuka di atas, parka army oversized ---------- */
   const teeP = [[.148, 1.18], [.152, 1.3], [.125, 1.4], [.07, 1.455], [.05, 1.47]];
   abs.add(mesh(garment(teeP, () => 0, () => 0, 48, 10), M.tee));
-  const shirtP = [[.182, .74], [.176, .8], [.168, .9], [.162, 1.0], [.16, 1.1], [.164, 1.22], [.168, 1.3], [.152, 1.37], [.12, 1.415], [.082, 1.455], [.07, 1.465]];
+  const shirtP = [[.18, .78], [.176, .8], [.168, .9], [.162, 1.0], [.16, 1.1], [.164, 1.22], [.168, 1.3], [.152, 1.37], [.12, 1.415], [.082, 1.455], [.07, 1.465]];
   const shirtGap = y => (y > 1.28 ? 1.5 + 19 * sm(1.28, 1.46, y) : 1.5) * D;
   abs.add(mesh(garment(shirtP, shirtGap, (p, y) => .004 * Math.sin(p * 7 + y * 4) * sm(1.0, .74, y), 110, 50, 0), M.batik));
   for (const y of [1.24, 1.12, 1.0, .88]) { const b = mesh(new THREE.CylinderGeometry(.008, .008, .005, 12), M.btn); const [x, yy, z] = onCloth(shirtP, 0, y, .004); b.position.set(x - .008, yy, z); b.rotation.x = Math.PI / 2; abs.add(b); }
   // jas lab: terbuka di depan, sampai pertengahan paha, sedikit mengembang di bawah
-  const parkaP = [[.208, .7], [.198, .82], [.19, .94], [.184, 1.04], [.184, 1.14], [.19, 1.24], [.192, 1.3], [.176, 1.36], [.148, 1.405], [.112, 1.44], [.092, 1.46]];
+  const parkaP = [[.204, .8], [.196, .87], [.19, .94], [.184, 1.04], [.184, 1.14], [.19, 1.24], [.192, 1.3], [.176, 1.36], [.148, 1.405], [.112, 1.44], [.092, 1.46]];
   const parkaGap = y => (20 + 22 * sm(1.12, 1.46, y)) * D;
-  const parkaFold = (p, y) => (.004 + .007 * sm(1.0, .7, y)) * (.6 * Math.sin(p * 8 + 1.1 + y * 3) + .4 * Math.sin(p * 13 - .4 + y * 7));
+  const parkaFold = (p, y) => (.004 + .007 * sm(1.0, .8, y)) * (.6 * Math.sin(p * 8 + 1.1 + y * 3) + .4 * Math.sin(p * 13 - .4 + y * 7));
   const parka = mesh(garment(parkaP, parkaGap, parkaFold, 120, 70, .003), M.parka); abs.add(parka);
   // tepi depan jas (lipatan kain)
-  for (const s of [-1, 1]) abs.add(mesh(surfSolid((u, v) => { const y = .705 + v * .74, phi = s * (parkaGap(y) + u * .07); return onCloth(parkaP, phi, y, parkaFold(phi, y) + .003); }, 2, 34, .006), M.zip));
+  for (const s of [-1, 1]) abs.add(mesh(surfSolid((u, v) => { const y = .805 + v * .64, phi = s * (parkaGap(y) + u * .07); return onCloth(parkaP, phi, y, parkaFold(phi, y) + .003); }, 2, 34, .006), M.zip));
   // kerah jas: rebah melingkar leher + kelepak (lapel) terlipat
   { const c = mesh(new THREE.TorusGeometry(.09, .016, 10, 36, Math.PI * 1.5), M.parka); c.rotation.set(-Math.PI / 2, 0, -.25 * Math.PI); c.position.y = 1.458; c.scale.set(1.04, ZS * 1.18, 1.2); abs.add(c); }
   for (const s of [-1, 1]) abs.add(mesh(surfSolid((u, v) => { const y = 1.45 - v * .26, phi = s * (parkaGap(y) + u * (.42 - .36 * v)); return onCloth(parkaP, phi, y, .013 + parkaFold(phi, y) + .006 * (1 - u)); }, 8, 12, .007), M.parka));
   // saku: satu di dada kiri (isi pulpen), dua besar di bawah (tempat tangan)
-  for (const [phi, y, w, h] of [[.62, 1.2, .075, .08], [.82, .86, .11, .13], [-.82, .86, .11, .13]]) {
+  for (const [phi, y, w, h] of [[.62, 1.2, .075, .08], [.82, .9, .11, .11], [-.82, .9, .11, .11]]) {
     const [x, yy, z] = onCloth(parkaP, phi, y, .006 + parkaFold(phi, y)), ry = faceRot(phi);
     const pk = mesh(new RoundedBoxGeometry(w, h, .008, 2, .003), M.parkaL); pk.position.set(x, yy, z); pk.rotation.y = ry; abs.add(pk);
     const hem = mesh(new THREE.BoxGeometry(w, .008, .01), M.parkaD); const [hx, hy, hz] = onCloth(parkaP, phi, y + h / 2 - .006, .009 + parkaFold(phi, y)); hem.position.set(hx, hy, hz); hem.rotation.y = ry; abs.add(hem);
@@ -178,27 +179,35 @@ export function makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }) {
 
   /* ---------- kepala: satu mesh, tirus, tulang pipi + pipi agak cekung, hidung ---------- */
   const neckG = G(); neckG.position.y = NECKY; abs.add(neckG);
-  const headS = G(); headS.scale.setScalar(HS / BS); headS.position.y = HEADC - NECKY; neckG.add(headS);
+  const headS = G(); headS.scale.set(HS / BS, HS / BS / TS, HS / BS); headS.position.y = HEADC - NECKY; neckG.add(headS);
   const headG = G(); headG.position.y = -CY; headS.add(headG);
   const gs = (x, y, x0, y0, sx, sy) => Math.exp(-(((x - x0) / sx) ** 2 + ((y - y0) / sy) ** 2));
-  const sculpt = (x, y, z) => { const f = sm(.15, .75, z); let d = 0;
-    d += .045 * gs(x, y, 0, -.08, .08, .2) * f;                        // batang hidung
-    d += .065 * gs(x, y, 0, -.26, .1, .08) * f;                         // ujung hidung
-    d += .05 * (gs(x, y, .11, -.29, .065, .05) + gs(x, y, -.11, -.29, .065, .05)) * f;
+  // parameter profil wajah (bisa di-tweak tanpa menulis ulang mesh)
+  const FACE = { foreheadSlope: .07, noseProjection: 1, lipProjection: 1, chinProjection: 2.2, jawWidth: .45, jawAngle: .2 };
+  const sculpt = (x, y, z) => { const f = sm(.15, .75, z), NP = FACE.noseProjection, LP = FACE.lipProjection; let d = 0;
+    d += .06 * NP * gs(x, y, 0, -.1, .07, .2) * f;                    // batang hidung dari pangkal alis
+    d += .09 * NP * gs(x, y, 0, -.27, .085, .075) * f;                 // ujung hidung
+    d += .03 * NP * (gs(x, y, .1, -.3, .06, .045) + gs(x, y, -.1, -.3, .06, .045)) * f;   // cuping hidung
     for (const s of [-1, 1]) {
-      d += .04 * gs(x, y, s * .33, .19, .2, .07) * f;                  // tulang alis
+      d += .045 * gs(x, y, s * .32, .18, .2, .07) * f;                 // tulang alis
       d -= .05 * gs(x, y, s * .36, -.04, .15, .1) * f;                 // rongga mata
       d += .045 * gs(x, y, s * .6, -.15, .16, .11) * sm(0, .5, z);     // tulang pipi
       d -= .055 * gs(x, y, s * .55, -.47, .15, .14) * sm(-.1, .5, z);  // pipi agak cekung
     }
-    d += .035 * gs(x, y, 0, -.47, .14, .05) * f;                       // bibir
+    d -= .012 * gs(x, y, 0, -.37, .06, .04) * f;                       // lekuk filtrum di bawah hidung
+    d += .04 * LP * gs(x, y, 0, -.44, .13, .04) * f;                   // bidang bibir atas
+    d += .035 * LP * gs(x, y, 0, -.52, .11, .035) * f;                 // bidang bibir bawah
+    d -= .025 * gs(x, y, 0, -.61, .13, .04) * f;                       // lekuk antara bibir bawah dan dagu
     d += .035 * gs(x, y, 0, -.85, .16, .12);                           // dagu
     return d; };
   const shape = (x, y, z, extra = 0) => {
     let X = x, Y = y, Z = z;
-    if (y < 0) { const r0 = Math.sqrt(Math.max(0, 1 - y * y)); const rt = r0 + (Math.pow(1 + y, .7) - r0) * .6, k = r0 < 1e-5 ? 0 : rt / r0; X = x * k; Y = y * .98; Z = z * k; }
+    if (y < 0) { const r0 = Math.sqrt(Math.max(0, 1 - y * y)); const rt = r0 + (Math.pow(1 + y, .7) - r0) * .6, k = r0 < 1e-5 ? 0 : rt / r0;
+      const kz = 1 - (1 - k) * (z > 0 ? .4 : 1), kx = k + (1 - k) * FACE.jawWidth * sm(.1, -.7, z);   // depan tidak ikut menyempit; rahang belakang tetap lebar
+      X = x * kx; Y = y * .98 + FACE.jawAngle * sm(.3, 1, -y) * sm(.1, -.6, z); Z = z * kz; }   // jawAngle: bawah-belakang naik -> sudut mandibula
     const k = 1 + sculpt(x, y, z) + extra; X *= k; Y *= k; Z *= k;
-    if (y < 0) Z += .24 * sm(0, 1, -y) * (.6 + .4 * sm(-.2, .6, z)) + .16 * Math.exp(-((x / .3) ** 2 + ((y + .9) / .17) ** 2)) * sm(-.6, .2, z);   // ujung dagu sedikit maju
+    if (y > .1) Z -= FACE.foreheadSlope * sm(.1, .85, y) * sm(.1, 1, z);       // dahi miring halus ke pangkal hidung
+    if (y < 0) Z += .12 * sm(0, 1, -y) * (.6 + .4 * sm(-.2, .6, z)) + .12 * FACE.chinProjection * Math.exp(-((x / .3) ** 2 + ((y + .88) / .17) ** 2)) * sm(-.6, .2, z);   // dagu maju menyeimbangkan hidung & bibir
     return [X * RX, CY + Y * RY, Z * RZ];
   };
   const smooth = (g) => { if (mergeVertices) { g.deleteAttribute('uv'); g.deleteAttribute('normal'); g = mergeVertices(g, 1e-5); } g.computeVertexNormals(); return g; };
