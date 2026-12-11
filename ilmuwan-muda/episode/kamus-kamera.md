@@ -40,3 +40,24 @@ Sumber: folder "Referensi Detektif" (video kacaurus tidak dipakai). Analisis: op
 ## Penerapan ke mesin kita
 Latar 3D three.js + Rafi 2D → semua gerakan di atas bisa, dengan batas: putar kamera mengitari Rafi maks ±30°
 (lebih dari itu perlu gambar samping/belakang). Gerakan disimpan per shot sebagai: posisi/target awal-akhir, easing, roll, shake, transisi.
+
+## Bagian 2 — bedah ZOOM (strip frame per 0,1–0,25 dtk dari 9 momen zoom terkuat)
+Momen: Mirror 52.6 (terbang rumput→kaca pembesar), Mirror 18.8 (iris teropong), Railroads 8.9 (terbang gurun→stasiun),
+Japan 24.9 (masuk layar HP), Memory 0.0 (push meja + insert top-down), Pink 39.2 (pull-out awan), Second Draw 44.4 (keluar dari lubang),
+Mirror 12.3 (lewat kepala → masuk monokel), Storm Oil 19.0 (ikut kait terbang).
+
+Temuan utama — "zoom" mereka hampir gak pernah zoom lensa, tapi **kamera beneran terbang**:
+1. **Dolly, bukan FOV.** Kamera maju fisik → ada paralaks: rumput/kepala/awan lewat dekat lensa dan blur. FOV hampir tetap (lensa agak lebar).
+2. **Rendah & cepat lalu ngerem.** Terbang setinggi rumput/atap, makin cepat (blur gerak kuat), lalu ngerem halus (expo-out) persis jadi close-up karakter pas kata kunci.
+3. **Zoom tembus benda (portal).** Kamera masuk ke benda bulat/berlubang (kaca pembesar, teropong, layar HP, lubang, jendela) sampai benda menutup layar → keluar di adegan baru. Kebalikannya: mulai dari dalam lubang gelap lalu mundur keluar.
+4. **Lewat kepala.** Kamera nyelonong melewati kepala karakter (kepala jadi wipe gelap di depan lensa) menuju benda yang dia pegang.
+5. **Ikut benda.** Kamera nempel ke benda yang dilempar/terbang (kait, pulpen) satu tarikan tanpa cut, melengkung, lalu mendarat di close-up.
+6. **Insert = DOF tipis.** Close-up benda (kartu, kertas) dari atas, pinggir frame blur (tilt-shift) + vinyet gelap.
+7. **Pull-out god's-eye.** Dari gedung naik jauh sampai peta, awan lewat di depan lensa, lalu nukik lagi ke lokasi lain.
+8. **Iris/lingkaran.** Pindah adegan lewat lingkaran yang menyempit/melebar (teropong, lensa).
+9. **Blur gerak + over-exposure** saat transisi cepat (layar memutih/bloom sesaat).
+
+Aturan buat mesin kita:
+- Gerak kamera = jalur spline 3D (titik-titik), kecepatan diatur kurva (expo-in → expo-out), FOV cuma koreksi kecil.
+- Tiap lokasi baru dibuka dengan terbang rendah / crane + paralaks benda depan, ditutup dengan portal ke lokasi berikutnya.
+- Motion blur radial/arah sesuai kecepatan kamera; DOF aktif di insert & close-up wajah.
