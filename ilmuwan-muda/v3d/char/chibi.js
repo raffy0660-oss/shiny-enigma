@@ -182,32 +182,24 @@ export function makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }) {
   const headS = G(); headS.scale.set(HS / BS, HS / BS / TS, HS / BS); headS.position.y = HEADC - NECKY; neckG.add(headS);
   const headG = G(); headG.position.y = -CY; headS.add(headG);
   const gs = (x, y, x0, y0, sx, sy) => Math.exp(-(((x - x0) / sx) ** 2 + ((y - y0) / sy) ** 2));
-  // parameter profil wajah (bisa di-tweak tanpa menulis ulang mesh)
-  const FACE = { foreheadSlope: .035, noseProjection: .7, lipProjection: .6, chinProjection: 1.1, jawWidth: .3, jawAngle: .1 };
-  const sculpt = (x, y, z) => { const f = sm(.15, .75, z), NP = FACE.noseProjection, LP = FACE.lipProjection; let d = 0;
-    d += .06 * NP * gs(x, y, 0, -.1, .07, .2) * f;                    // batang hidung dari pangkal alis
-    d += .09 * NP * gs(x, y, 0, -.27, .085, .075) * f;                 // ujung hidung
-    d += .03 * NP * (gs(x, y, .1, -.3, .06, .045) + gs(x, y, -.1, -.3, .06, .045)) * f;   // cuping hidung
+  const sculpt = (x, y, z) => { const f = sm(.15, .75, z); let d = 0;
+    d += .085 * gs(x, y, 0, -.08, .08, .2) * f;                        // batang hidung
+    d += .13 * gs(x, y, 0, -.26, .1, .08) * f;                         // ujung hidung
+    d += .05 * (gs(x, y, .11, -.29, .065, .05) + gs(x, y, -.11, -.29, .065, .05)) * f;
     for (const s of [-1, 1]) {
-      d += .045 * gs(x, y, s * .32, .18, .2, .07) * f;                 // tulang alis
+      d += .04 * gs(x, y, s * .33, .19, .2, .07) * f;                  // tulang alis
       d -= .05 * gs(x, y, s * .36, -.04, .15, .1) * f;                 // rongga mata
       d += .045 * gs(x, y, s * .6, -.15, .16, .11) * sm(0, .5, z);     // tulang pipi
       d -= .055 * gs(x, y, s * .55, -.47, .15, .14) * sm(-.1, .5, z);  // pipi agak cekung
     }
-    d -= .012 * gs(x, y, 0, -.37, .06, .04) * f;                       // lekuk filtrum di bawah hidung
-    d += .04 * LP * gs(x, y, 0, -.44, .13, .04) * f;                   // bidang bibir atas
-    d += .035 * LP * gs(x, y, 0, -.52, .11, .035) * f;                 // bidang bibir bawah
-    d -= .025 * gs(x, y, 0, -.61, .13, .04) * f;                       // lekuk antara bibir bawah dan dagu
+    d += .035 * gs(x, y, 0, -.47, .14, .05) * f;                       // bibir
     d += .035 * gs(x, y, 0, -.85, .16, .12);                           // dagu
     return d; };
   const shape = (x, y, z, extra = 0) => {
     let X = x, Y = y, Z = z;
-    if (y < 0) { const r0 = Math.sqrt(Math.max(0, 1 - y * y)); const rt = r0 + (Math.pow(1 + y, .7) - r0) * .6, k = r0 < 1e-5 ? 0 : rt / r0;
-      const kz = 1 - (1 - k) * (z > 0 ? .4 : 1), kx = k + (1 - k) * FACE.jawWidth * sm(.1, -.7, z);   // depan tidak ikut menyempit; rahang belakang tetap lebar
-      X = x * kx; Y = y * .98 + FACE.jawAngle * sm(.3, 1, -y) * sm(.1, -.6, z); Z = z * kz; }   // jawAngle: bawah-belakang naik -> sudut mandibula
+    if (y < 0) { const r0 = Math.sqrt(Math.max(0, 1 - y * y)); const rt = r0 + (Math.pow(1 + y, .7) - r0) * .6, k = r0 < 1e-5 ? 0 : rt / r0; X = x * k; Y = y * .98; Z = z * k; }
     const k = 1 + sculpt(x, y, z) + extra; X *= k; Y *= k; Z *= k;
-    if (y > .1) Z -= FACE.foreheadSlope * sm(.1, .85, y) * sm(.1, 1, z);       // dahi miring halus ke pangkal hidung
-    if (y < 0) Z += .12 * sm(0, 1, -y) * (.6 + .4 * sm(-.2, .6, z)) + .12 * FACE.chinProjection * Math.exp(-((x / .3) ** 2 + ((y + .88) / .17) ** 2)) * sm(-.6, .2, z);   // dagu maju menyeimbangkan hidung & bibir
+    if (y < 0) Z += .24 * sm(0, 1, -y) * (.6 + .4 * sm(-.2, .6, z));
     return [X * RX, CY + Y * RY, Z * RZ];
   };
   const smooth = (g) => { if (mergeVertices) { g.deleteAttribute('uv'); g.deleteAttribute('normal'); g = mergeVertices(g, 1e-5); } g.computeVertexNormals(); return g; };
