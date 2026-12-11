@@ -182,9 +182,9 @@ export function makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }) {
   const headG = G(); headG.position.y = -CY; headS.add(headG);
   const gs = (x, y, x0, y0, sx, sy) => Math.exp(-(((x - x0) / sx) ** 2 + ((y - y0) / sy) ** 2));
   const sculpt = (x, y, z) => { const f = sm(.15, .75, z); let d = 0;
-    d += .085 * gs(x, y, 0, -.08, .08, .2) * f;                        // batang hidung
-    d += .13 * gs(x, y, 0, -.26, .1, .08) * f;                         // ujung hidung
-    d += .05 * (gs(x, y, .11, -.29, .065, .05) + gs(x, y, -.11, -.29, .065, .05)) * f;
+    d += .05 * gs(x, y, 0, -.08, .08, .2) * f;                        // batang hidung
+    d += .065 * gs(x, y, 0, -.25, .1, .08) * f;                         // ujung hidung
+    d += .035 * (gs(x, y, .11, -.29, .065, .05) + gs(x, y, -.11, -.29, .065, .05)) * f;
     for (const s of [-1, 1]) {
       d += .04 * gs(x, y, s * .33, .19, .2, .07) * f;                  // tulang alis
       d -= .05 * gs(x, y, s * .36, -.04, .15, .1) * f;                 // rongga mata
@@ -198,7 +198,7 @@ export function makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }) {
     let X = x, Y = y, Z = z;
     if (y < 0) { const r0 = Math.sqrt(Math.max(0, 1 - y * y)); const rt = r0 + (Math.pow(1 + y, .7) - r0) * .6, k = r0 < 1e-5 ? 0 : rt / r0, kz = 1 - (1 - k) * (z > 0 ? .35 : 1); X = x * k; Y = y * .98; Z = z * kz; }
     const k = 1 + sculpt(x, y, z) + extra; X *= k; Y *= k; Z *= k;
-    if (y < 0) Z += .14 * sm(0, 1, -y) + .34 * sm(.35, 1, -y) * sm(-.55, .25, z) + .22 * gs(x, y, 0, -.93, .3, .14) * sm(-.6, .2, z);   // ujung dagu menonjol maju
+    if (y < 0) Z += .14 * sm(0, 1, -y) + .34 * sm(.35, 1, -y) * sm(-.55, .25, z) + .22 * gs(x, y, 0, -.93, .3, .14) * sm(-.6, .2, z) + .13 * gs(x, y, 0, -.48, .38, .22) * sm(0, .6, z);   // + rahang atas (maksila) maju   // ujung dagu menonjol maju
     return [X * RX, CY + Y * RY, Z * RZ];
   };
   const smooth = (g) => { if (mergeVertices) { g.deleteAttribute('uv'); g.deleteAttribute('normal'); g = mergeVertices(g, 1e-5); } g.computeVertexNormals(); return g; };
