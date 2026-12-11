@@ -7,7 +7,7 @@ export function makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }) {
   const D = Math.PI / 180;
   // kepala dibangun di koordinat "dalam" (CY, RX..), lalu diskalakan HS dan dipasang di leher
   const CY = .90, RX = .245, RY = .30, RZ = .28, HS = .5;
-  const HIP = .92, NECKY = 1.47, HEADC = 1.735;
+  const HIP = .92, NECKY = 1.47, HEADC = 1.7;
   const TS = .86;               // torso dipendekkan (skala vertikal badan), kepala dikompensasi
   const LEGCUT = .22, BS = .8;    // proporsi ±4.5 kepala: kaki dipendekkan, badan diskalakan 80%, kepala besar
   const gm = new THREE.DataTexture(new Uint8Array([105, 165, 215, 255]), 4, 1, THREE.RedFormat); gm.minFilter = gm.magFilter = THREE.NearestFilter; gm.needsUpdate = true;
@@ -151,7 +151,7 @@ export function makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }) {
   // kerah kemeja batik keluar menimpa parka
   for (const s of [-1, 1]) abs.add(mesh(surfSolid((u, v) => { const y = 1.462 - v * .1, phi = s * (shirtGap(y) + .02 + u * (.55 - .3 * v)); return onCloth(parkaP, phi, y, .02 + .012 * (1 - v)); }, 8, 6, .006), M.batikF));
   // leher
-  { const neck = mesh(new THREE.CylinderGeometry(.044, .05, .22, 20), M.skin); neck.position.y = 1.53; abs.add(neck); }
+  { const neck = mesh(new THREE.CylinderGeometry(.044, .05, .17, 20), M.skin); neck.position.y = 1.51; abs.add(neck); }
   // kartu ID berkalung: tali dari belakang leher, kartu menggantung di depan kemeja
   const lanyard = G(); abs.add(lanyard);
   { const cz = interp(shirtP, 1.16) * ZS + .012;
