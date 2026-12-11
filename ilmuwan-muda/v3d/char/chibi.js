@@ -6,9 +6,9 @@
 export function makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }) {
   const D = Math.PI / 180;
   // kepala dibangun di koordinat "dalam" (CY, RX..), lalu diskalakan HS dan dipasang di leher
-  const CY = .90, RX = .245, RY = .30, RZ = .28, HS = .42;
-  const HIP = .92, NECKY = 1.47, HEADC = 1.63;
-  const LEGCUT = .10, BS = .92;   // kaki dipendekkan 10 cm, badan diskalakan 92% (kepala tetap)
+  const CY = .90, RX = .245, RY = .30, RZ = .28, HS = .5;
+  const HIP = .92, NECKY = 1.47, HEADC = 1.69;
+  const LEGCUT = .17, BS = .86;   // proporsi ±5 kepala: kaki dipendekkan, badan diskalakan 86%, kepala besar
   const gm = new THREE.DataTexture(new Uint8Array([105, 165, 215, 255]), 4, 1, THREE.RedFormat); gm.minFilter = gm.magFilter = THREE.NearestFilter; gm.needsUpdate = true;
   const gmS = new THREE.DataTexture(new Uint8Array([160, 200, 232, 255]), 4, 1, THREE.RedFormat); gmS.minFilter = gmS.magFilter = THREE.NearestFilter; gmS.needsUpdate = true;
   const mat = (color, o = {}) => { const { roughness, metalness, ...r } = o; return new THREE.MeshToonMaterial({ color, gradientMap: gm, ...r }); };
@@ -101,15 +101,15 @@ export function makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }) {
   const abs = G(); abs.position.y = -HIP; spine.add(abs);                 // koordinat dunia (y absolut) di dalam spine
 
   /* ---------- kaki: chino cokelat + sepatu kanvas ---------- */
-  const legs = [];
+  const legs = [], LK = (.90 - LEGCUT - .055) / .77;   // panjang tungkai menyesuaikan biar sol pas di lantai
   for (const s of [-1, 1]) {
-    const hip = G(); hip.position.set(s * .085, .90 - LEGCUT, 0); root.add(hip);
-    const thigh = mesh(new THREE.CapsuleGeometry(.072, .25, 6, 16), M.pants); thigh.position.y = -.19; hip.add(thigh);
-    const kn = G(); kn.position.y = -.395; hip.add(kn);
-    kn.add(mesh(new THREE.SphereGeometry(.064, 14, 12), M.pants));
-    const shin = mesh(new THREE.CylinderGeometry(.064, .06, .31, 16), M.pants); shin.position.y = -.165; kn.add(shin);
-    const roll = mesh(new THREE.TorusGeometry(.059, .013, 8, 24), M.pantsL); roll.rotation.x = Math.PI / 2; roll.position.y = -.3; kn.add(roll);
-    const foot = G(); foot.position.y = -.375; kn.add(foot);
+    const hip = G(); hip.position.set(s * .072, .90 - LEGCUT, 0); root.add(hip);
+    const thigh = mesh(new THREE.CapsuleGeometry(.062, .25, 6, 16), M.pants); thigh.position.y = -.19 * LK; thigh.scale.y = LK; hip.add(thigh);
+    const kn = G(); kn.position.y = -.395 * LK; hip.add(kn);
+    kn.add(mesh(new THREE.SphereGeometry(.055, 14, 12), M.pants));
+    const shin = mesh(new THREE.CylinderGeometry(.055, .052, .31, 16), M.pants); shin.position.y = -.165 * LK; shin.scale.y = LK; kn.add(shin);
+    const roll = mesh(new THREE.TorusGeometry(.052, .012, 8, 24), M.pantsL); roll.rotation.x = Math.PI / 2; roll.position.y = -.3 * LK; kn.add(roll);
+    const foot = G(); foot.position.y = -.375 * LK; kn.add(foot);
     const ank = mesh(new THREE.CylinderGeometry(.04, .042, .05, 14), M.skin); ank.position.y = .045; foot.add(ank);
     const up = mesh(new THREE.SphereGeometry(1, 28, 20), M.canvasShoe); up.scale.set(.054, .045, .12); up.position.set(0, -.004, .035); foot.add(up);
     const toe = mesh(new THREE.SphereGeometry(1, 20, 14, 0, Math.PI * 2, 0, Math.PI / 1.6), M.toe); toe.scale.set(.05, .034, .052); toe.position.set(0, -.02, .1); toe.rotation.x = .25; foot.add(toe);
@@ -120,24 +120,24 @@ export function makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }) {
   }
 
   /* ---------- badan: kaos krem, kemeja batik kawung terbuka di atas, parka army oversized ---------- */
-  const teeP = [[.165, 1.18], [.172, 1.3], [.15, 1.42], [.07, 1.462], [.05, 1.47]];
+  const teeP = [[.148, 1.18], [.152, 1.3], [.125, 1.4], [.07, 1.455], [.05, 1.47]];
   abs.add(mesh(garment(teeP, () => 0, () => 0, 48, 10), M.tee));
-  const shirtP = [[.205, .74], [.198, .8], [.188, .9], [.18, 1.0], [.177, 1.1], [.182, 1.22], [.192, 1.32], [.187, 1.38], [.15, 1.42], [.085, 1.458], [.07, 1.465]];
+  const shirtP = [[.182, .74], [.176, .8], [.168, .9], [.162, 1.0], [.16, 1.1], [.164, 1.22], [.168, 1.3], [.152, 1.37], [.12, 1.415], [.082, 1.455], [.07, 1.465]];
   const shirtGap = y => (y > 1.28 ? 1.5 + 19 * sm(1.28, 1.46, y) : 1.5) * D;
   abs.add(mesh(garment(shirtP, shirtGap, (p, y) => .004 * Math.sin(p * 7 + y * 4) * sm(1.0, .74, y), 110, 50, 0), M.batik));
   for (const y of [1.24, 1.12, 1.0, .88]) { const b = mesh(new THREE.CylinderGeometry(.008, .008, .005, 12), M.btn); const [x, yy, z] = onCloth(shirtP, 0, y, .004); b.position.set(x - .008, yy, z); b.rotation.x = Math.PI / 2; abs.add(b); }
   // jas lab: terbuka di depan, sampai pertengahan paha, sedikit mengembang di bawah
-  const parkaP = [[.238, .58], [.236, .66], [.228, .78], [.218, .9], [.211, 1.02], [.21, 1.12], [.216, 1.22], [.224, 1.32], [.214, 1.385], [.178, 1.425], [.125, 1.455], [.1, 1.47]];
+  const parkaP = [[.208, .7], [.198, .82], [.19, .94], [.184, 1.04], [.184, 1.14], [.19, 1.24], [.192, 1.3], [.176, 1.36], [.148, 1.405], [.112, 1.44], [.092, 1.46]];
   const parkaGap = y => (20 + 22 * sm(1.12, 1.46, y)) * D;
-  const parkaFold = (p, y) => (.004 + .007 * sm(1.0, .58, y)) * (.6 * Math.sin(p * 8 + 1.1 + y * 3) + .4 * Math.sin(p * 13 - .4 + y * 7));
+  const parkaFold = (p, y) => (.004 + .007 * sm(1.0, .7, y)) * (.6 * Math.sin(p * 8 + 1.1 + y * 3) + .4 * Math.sin(p * 13 - .4 + y * 7));
   const parka = mesh(garment(parkaP, parkaGap, parkaFold, 120, 70, .003), M.parka); abs.add(parka);
   // tepi depan jas (lipatan kain)
-  for (const s of [-1, 1]) abs.add(mesh(surfSolid((u, v) => { const y = .585 + v * .86, phi = s * (parkaGap(y) + u * .07); return onCloth(parkaP, phi, y, parkaFold(phi, y) + .003); }, 2, 34, .006), M.zip));
+  for (const s of [-1, 1]) abs.add(mesh(surfSolid((u, v) => { const y = .705 + v * .74, phi = s * (parkaGap(y) + u * .07); return onCloth(parkaP, phi, y, parkaFold(phi, y) + .003); }, 2, 34, .006), M.zip));
   // kerah jas: rebah melingkar leher + kelepak (lapel) terlipat
-  { const c = mesh(new THREE.TorusGeometry(.098, .017, 10, 36, Math.PI * 1.5), M.parka); c.rotation.set(-Math.PI / 2, 0, -.25 * Math.PI); c.position.y = 1.458; c.scale.set(1.04, ZS * 1.18, 1.2); abs.add(c); }
+  { const c = mesh(new THREE.TorusGeometry(.09, .016, 10, 36, Math.PI * 1.5), M.parka); c.rotation.set(-Math.PI / 2, 0, -.25 * Math.PI); c.position.y = 1.458; c.scale.set(1.04, ZS * 1.18, 1.2); abs.add(c); }
   for (const s of [-1, 1]) abs.add(mesh(surfSolid((u, v) => { const y = 1.45 - v * .26, phi = s * (parkaGap(y) + u * (.42 - .36 * v)); return onCloth(parkaP, phi, y, .013 + parkaFold(phi, y) + .006 * (1 - u)); }, 8, 12, .007), M.parka));
   // saku: satu di dada kiri (isi pulpen), dua besar di bawah (tempat tangan)
-  for (const [phi, y, w, h] of [[.62, 1.2, .085, .085], [.82, .86, .13, .14], [-.82, .86, .13, .14]]) {
+  for (const [phi, y, w, h] of [[.62, 1.2, .075, .08], [.82, .86, .11, .13], [-.82, .86, .11, .13]]) {
     const [x, yy, z] = onCloth(parkaP, phi, y, .006 + parkaFold(phi, y)), ry = faceRot(phi);
     const pk = mesh(new RoundedBoxGeometry(w, h, .008, 2, .003), M.parkaL); pk.position.set(x, yy, z); pk.rotation.y = ry; abs.add(pk);
     const hem = mesh(new THREE.BoxGeometry(w, .008, .01), M.parkaD); const [hx, hy, hz] = onCloth(parkaP, phi, y + h / 2 - .006, .009 + parkaFold(phi, y)); hem.position.set(hx, hy, hz); hem.rotation.y = ry; abs.add(hem);
@@ -161,14 +161,14 @@ export function makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }) {
 
   /* ---------- tangan: lengan parka longgar, manset mengerut ---------- */
   const mkArm = (side) => {
-    const sg = G(); sg.position.set(side * .205, 1.37, 0); abs.add(sg);
-    { const sh = mesh(new THREE.SphereGeometry(.056, 16, 12), M.parka); sh.position.set(-side * .006, -.015, 0); sg.add(sh); }
-    const upper = mesh(new THREE.CapsuleGeometry(.057, .19, 6, 14), M.parka); upper.position.y = -.16; sg.add(upper);
-    const eg = G(); eg.position.y = -.31; sg.add(eg);
-    eg.add(mesh(new THREE.SphereGeometry(.055, 14, 12), M.parka));
-    const lower = mesh(new THREE.CylinderGeometry(.055, .052, .23, 16), M.parka); lower.position.y = -.12; eg.add(lower);
-    const cuff = mesh(new THREE.CylinderGeometry(.044, .05, .045, 16), M.parkaD); cuff.position.y = -.255; eg.add(cuff);
-    const hg = G(); hg.position.y = -.31; eg.add(hg);
+    const sg = G(); sg.position.set(side * .178, 1.33, 0); abs.add(sg);
+    { const sh = mesh(new THREE.SphereGeometry(.05, 16, 12), M.parka); sh.position.set(-side * .01, -.005, 0); sg.add(sh); }
+    const upper = mesh(new THREE.CapsuleGeometry(.048, .17, 6, 14), M.parka); upper.position.y = -.135; sg.add(upper);
+    const eg = G(); eg.position.y = -.27; sg.add(eg);
+    eg.add(mesh(new THREE.SphereGeometry(.047, 14, 12), M.parka));
+    const lower = mesh(new THREE.CylinderGeometry(.047, .045, .2, 16), M.parka); lower.position.y = -.105; eg.add(lower);
+    const cuff = mesh(new THREE.CylinderGeometry(.04, .045, .04, 16), M.parkaD); cuff.position.y = -.22; eg.add(cuff);
+    const hg = G(); hg.position.y = -.27; hg.scale.setScalar(.9); eg.add(hg);
     const palm = mesh(new RoundedBoxGeometry(.055, .07, .032, 3, .014), M.skin); hg.add(palm);
     const fing = mesh(new RoundedBoxGeometry(.052, .045, .03, 3, .013), M.skin); fing.position.set(0, -.052, .006); fing.rotation.x = .35; hg.add(fing);
     const th = mesh(new THREE.CapsuleGeometry(.011, .03, 4, 8), M.skin); th.position.set(-side * .03, -.012, .016); th.rotation.set(.3, 0, side * .5); hg.add(th);
@@ -196,9 +196,9 @@ export function makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }) {
     return d; };
   const shape = (x, y, z, extra = 0) => {
     let X = x, Y = y, Z = z;
-    if (y < 0) { const r0 = Math.sqrt(Math.max(0, 1 - y * y)); const rt = r0 + (Math.pow(1 + y, .8) - r0) * .42, k = r0 < 1e-5 ? 0 : rt / r0; X = x * k; Y = y * 1.1; Z = z * k; }
+    if (y < 0) { const r0 = Math.sqrt(Math.max(0, 1 - y * y)); const rt = r0 + (Math.pow(1 + y, .75) - r0) * .62, k = r0 < 1e-5 ? 0 : rt / r0; X = x * k; Y = y * 1.16; Z = z * k; }
     const k = 1 + sculpt(x, y, z) + extra; X *= k; Y *= k; Z *= k;
-    if (y < 0) Z += .16 * sm(0, 1, -y);
+    if (y < 0) Z += .24 * sm(0, 1, -y) * (.6 + .4 * sm(-.2, .6, z));
     return [X * RX, CY + Y * RY, Z * RZ];
   };
   const smooth = (g) => { if (mergeVertices) { g.deleteAttribute('uv'); g.deleteAttribute('normal'); g = mergeVertices(g, 1e-5); } g.computeVertexNormals(); return g; };
