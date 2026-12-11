@@ -13,9 +13,9 @@ globalThis.act01 = act01; function act01(t) {
 scn({ id: 'tk3_s01', t0: 0, t1: 12.98, indoor: true, bounds: KBND, light: { inSun: 0.0, inHemi: 0.55, env: 0.6, ex: 0.88, sat: 0.3 },
   segs: [
     { kind: 'mcu', t0: 0, t1: T_CUT1, dof: 0.0, maxblur: 0.002, keys: () => [K(0, KW(-0.15, 2.4, 0.5), KW(-1.3, 0.75, -1.4), 46, 'hold'), K(T_CUT1, KW(-0.35, 2.25, 0.3), KW(-1.3, 0.8, -1.4), 42, 'inout')] },
-    { kind: 'cu', t0: T_CUT1, t1: 2.7, dof: 0.0, maxblur: 0.002, keys: () => { POSEAT(2.0); const fc = faceFrame(sat).c.clone(), s = (d, a, b) => fc.clone().add(V3(d, a, b)); return [K(T_CUT1, s(1.15, 0.05, 1.9), s(0.0, -0.3, 0.0), 40, 'inout'), K(2.7, s(0.95, 0.0, 1.6), s(0.0, -0.3, 0.0), 36, 'inout')]; } },
+    CUS(sat, T_CUT1, 2.7, { dx: 0.2, dz: 1.8, fov: 36 }),
     { kind: 'mcu', t0: 2.7, t1: 5.3, dof: 0.0, maxblur: 0.002, keys: () => { POSEAT(4.0); const w = faceFrame(wati).c.clone(); return [K(2.7, w.clone().add(V3(-1.1, -0.15, 1.7)), w.clone().add(V3(-0.15, -0.35, 0)), 40, 'hold'), K(5.3, w.clone().add(V3(-1.0, -0.15, 1.55)), w.clone().add(V3(-0.15, -0.35, 0)), 38, 'inout')]; } },
-    CU(wati, 5.3, 10.6, { hf: 0.9, fov: 30, ang: 0.5, fy: 0.3 }),
-    CU(sat, 10.6, 12.98, { hf: 0.9, fov: 30, ang: 0.4, fy: 0.5 }),
+    CUS(wati, 5.3, 10.6, { dx: -0.55, dz: 1.45, fov: 34, fy: -0.25 }),
+    CUS(sat, 10.6, 12.98, { dx: 0.2, dz: 1.8, fov: 34, push: true }),
   ],
   perform(t) { act01(t); } });

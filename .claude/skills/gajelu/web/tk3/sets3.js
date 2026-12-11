@@ -52,3 +52,6 @@ const KBND = [297.95, 302.05, -1.75, 1.8], RBND = [697.7, 702.3, -2.05, 2.1]; Ob
 // close-up Ucup di kasur: kamera dari kanan-depan dan agak tinggi (melewati papan kaki kasur), fov 30
 const CUU = (t0, t1, o = {}) => ({ kind: 'cu', t0, t1, dof: 0.0035, maxblur: 0.009, keys: () => { POSEAT((t0 + t1) / 2); const fc = faceFrame(ucup).c.clone(), s = (d, a, b) => fc.clone().add(V3(d, a, b)); const p0 = o.push ? 1.25 : 1.1; return [K(t0, s(p0, 0.38, 1.55), s(0, -0.06, 0), o.fov ?? 32, o.push ? 'inout' : 'hold'), K(t1, s(o.push ? 0.85 : p0, o.push ? 0.28 : 0.38, o.push ? 1.2 : 1.55), s(0, -0.06, 0), o.push ? (o.fov ?? 32) - 4 : (o.fov ?? 32), 'inout')]; } });
 globalThis.CUU = CUU;
+// close-up di kamar Satria: kamera dari sisi +z (depan ruangan), sedikit dari sisi hadap tokoh; supaya Bu Wati (besar) tidak menutupi wajah Satria dan sebaliknya
+const CUS = (C, t0, t1, o = {}) => ({ kind: 'cu', t0, t1, dof: 0.0035, maxblur: 0.009, keys: () => { POSEAT((t0 + t1) / 2); const fc = faceFrame(C).c.clone(), s = (d, a, b) => fc.clone().add(V3(d, a, b)), dx = o.dx ?? 0.15, dz = o.dz ?? 1.9, fy = o.fy ?? -0.3; return [K(t0, s(dx, 0.05, dz), s(0, fy, 0), o.fov ?? 34, o.push ? 'inout' : 'hold'), K(t1, s(o.push ? dx * 0.8 : dx, 0.03, o.push ? dz * 0.78 : dz), s(0, fy, 0), o.push ? (o.fov ?? 34) - 5 : (o.fov ?? 34), 'inout')]; } });
+globalThis.CUS = CUS;

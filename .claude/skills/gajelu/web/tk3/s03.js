@@ -4,4 +4,4 @@ const runCam = (t0, t1) => ({ kind: 'track', t0, t1, dof: 0.0022, maxblur: 0.006
 scn({ id: 'tk3_s03', t0: 20.4, t1: 24.02, indoor: false, light: { ...LIGHT_DAY },
   segs: [runCam(20.4, 24.02)],
   perform(t) { skyOn(0); extras(t, { focus: RUN1 }); const u = Math.max(0, Math.min(1, (t - R_BEG) / (R_END - R_BEG))), P = RUN0.clone().lerp(RUN1, u), yw = yawFrom(RUN0, RUN1);
-    place(sat, P, yw); play(sat, 'run', Math.max(0, t - R_BEG) * 1.05); upright(sat); face(sat, t, { expr: t > 23 ? 'sad' : 'shocked' }); wetSat(t, { t0: 0.35, puddleAt: P }); } });
+    place(sat, P, yw); play(sat, 'run', Math.max(0, t - R_BEG) * 1.05); upright(sat); face(sat, t, { expr: t > 23 ? 'sad' : 'shocked' }); wetSat(t, { t0: 0.35, puddleAt: V3(0, -50, 0) }); } });

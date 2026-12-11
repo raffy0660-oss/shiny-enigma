@@ -1006,6 +1006,9 @@ const KBND = [297.95, 302.05, -1.75, 1.8], RBND = [697.7, 702.3, -2.05, 2.1]; Ob
 // close-up Ucup di kasur: kamera dari kanan-depan dan agak tinggi (melewati papan kaki kasur), fov 30
 const CUU = (t0, t1, o = {}) => ({ kind: 'cu', t0, t1, dof: 0.0035, maxblur: 0.009, keys: () => { POSEAT((t0 + t1) / 2); const fc = faceFrame(ucup).c.clone(), s = (d, a, b) => fc.clone().add(V3(d, a, b)); const p0 = o.push ? 1.25 : 1.1; return [K(t0, s(p0, 0.38, 1.55), s(0, -0.06, 0), o.fov ?? 32, o.push ? 'inout' : 'hold'), K(t1, s(o.push ? 0.85 : p0, o.push ? 0.28 : 0.38, o.push ? 1.2 : 1.55), s(0, -0.06, 0), o.push ? (o.fov ?? 32) - 4 : (o.fov ?? 32), 'inout')]; } });
 globalThis.CUU = CUU;
+// close-up di kamar Satria: kamera dari sisi +z (depan ruangan), sedikit dari sisi hadap tokoh; supaya Bu Wati (besar) tidak menutupi wajah Satria dan sebaliknya
+const CUS = (C, t0, t1, o = {}) => ({ kind: 'cu', t0, t1, dof: 0.0035, maxblur: 0.009, keys: () => { POSEAT((t0 + t1) / 2); const fc = faceFrame(C).c.clone(), s = (d, a, b) => fc.clone().add(V3(d, a, b)), dx = o.dx ?? 0.15, dz = o.dz ?? 1.9, fy = o.fy ?? -0.3; return [K(t0, s(dx, 0.05, dz), s(0, fy, 0), o.fov ?? 34, o.push ? 'inout' : 'hold'), K(t1, s(o.push ? dx * 0.8 : dx, 0.03, o.push ? dz * 0.78 : dz), s(0, fy, 0), o.push ? (o.fov ?? 34) - 5 : (o.fov ?? 34), 'inout')]; } });
+globalThis.CUS = CUS;
 // ================= EP3 S01-S05 (0 - 12.98 s): byur -> Satria (tidur miring) terbangun basah kuyup -> Ibu (Bu Wati) memegang ember biru -> "Kak! Bangun! Ucup kesetrum" -> "Otak gw masih di helikopter" =================
 const T_HIT1 = 0.35, T_CUT1 = 1.5, HEAD_LIE = KW(-1.36, 0.745, -1.43), SEAT3 = KW(-1.16, 0.52, -0.62), SYAW3 = Math.PI / 2;
 const satExpr3 = (t) => (t < 5.4 ? 'shocked' : t < 10.6 ? 'sad' : t < 12.5 ? 'tired' : 'tired');
@@ -1021,18 +1024,18 @@ globalThis.act01 = act01; function act01(t) {
 scn({ id: 'tk3_s01', t0: 0, t1: 12.98, indoor: true, bounds: KBND, light: { inSun: 0.0, inHemi: 0.55, env: 0.6, ex: 0.88, sat: 0.3 },
   segs: [
     { kind: 'mcu', t0: 0, t1: T_CUT1, dof: 0.0, maxblur: 0.002, keys: () => [K(0, KW(-0.15, 2.4, 0.5), KW(-1.3, 0.75, -1.4), 46, 'hold'), K(T_CUT1, KW(-0.35, 2.25, 0.3), KW(-1.3, 0.8, -1.4), 42, 'inout')] },
-    { kind: 'cu', t0: T_CUT1, t1: 2.7, dof: 0.0, maxblur: 0.002, keys: () => { POSEAT(2.0); const fc = faceFrame(sat).c.clone(), s = (d, a, b) => fc.clone().add(V3(d, a, b)); return [K(T_CUT1, s(1.15, 0.05, 1.9), s(0.0, -0.3, 0.0), 40, 'inout'), K(2.7, s(0.95, 0.0, 1.6), s(0.0, -0.3, 0.0), 36, 'inout')]; } },
+    CUS(sat, T_CUT1, 2.7, { dx: 0.2, dz: 1.8, fov: 36 }),
     { kind: 'mcu', t0: 2.7, t1: 5.3, dof: 0.0, maxblur: 0.002, keys: () => { POSEAT(4.0); const w = faceFrame(wati).c.clone(); return [K(2.7, w.clone().add(V3(-1.1, -0.15, 1.7)), w.clone().add(V3(-0.15, -0.35, 0)), 40, 'hold'), K(5.3, w.clone().add(V3(-1.0, -0.15, 1.55)), w.clone().add(V3(-0.15, -0.35, 0)), 38, 'inout')]; } },
-    CU(wati, 5.3, 10.6, { hf: 0.9, fov: 30, ang: 0.5, fy: 0.3 }),
-    CU(sat, 10.6, 12.98, { hf: 0.9, fov: 30, ang: 0.4, fy: 0.5 }),
+    CUS(wati, 5.3, 10.6, { dx: -0.55, dz: 1.45, fov: 34, fy: -0.25 }),
+    CUS(sat, 10.6, 12.98, { dx: 0.2, dz: 1.8, fov: 34, push: true }),
   ],
   perform(t) { act01(t); } });
 // ================= EP3 S06-S08 (12.98 - 20.40 s): Satria melamun "Tuan Buas... kolabnya gimana?" -> "Kak!" -> "Mimpi" -> "adek gw di rumah sakit" (masih kamar Satria, basah) =================
 scn({ id: 'tk3_s02', t0: 12.98, t1: 20.4, indoor: true, bounds: KBND, light: { inSun: 0.0, inHemi: 0.55, env: 0.6, ex: 0.88, sat: 0.3 },
   segs: [
-    CU(sat, 12.98, 15.6, { hf: 0.9, fov: 30, ang: 0.4, fy: 0.5 }),
-    CU(wati, 15.6, 16.3, { hf: 0.9, fov: 30, ang: 0.5, fy: 0.3 }),
-    CU(sat, 16.3, 20.4, { hf: 0.9, fov: 30, ang: 0.4, fy: 0.32, push: true }),
+    CUS(sat, 12.98, 15.6, { dx: 0.2, dz: 1.8, fov: 34 }),
+    CUS(wati, 15.6, 16.3, { dx: -0.55, dz: 1.45, fov: 32, fy: -0.25 }),
+    CUS(sat, 16.3, 20.4, { dx: 0.2, dz: 1.8, fov: 34, push: true }),
   ],
   perform(t) { act01(t); const sx = t < 15.4 ? 'tired' : t < 17.9 ? 'shocked' : 'sad'; face(sat, t, { expr: sx }); if (t > 15.4 && t < 16.4) face(wati, t, { expr: 'angry' }); else face(wati, t, { expr: 'sad' }); } });
 // ================= EP3 S09 (20.40 - 25.02 s): "Gw lari. Satu sandal doang. Yang satunya mungkin masih sama Tuan Buas." -> berlari lewat kampung ke rumah sakit =================
@@ -1041,16 +1044,16 @@ const runCam = (t0, t1) => ({ kind: 'track', t0, t1, dof: 0.0022, maxblur: 0.006
 scn({ id: 'tk3_s03', t0: 20.4, t1: 24.02, indoor: false, light: { ...LIGHT_DAY },
   segs: [runCam(20.4, 24.02)],
   perform(t) { skyOn(0); extras(t, { focus: RUN1 }); const u = Math.max(0, Math.min(1, (t - R_BEG) / (R_END - R_BEG))), P = RUN0.clone().lerp(RUN1, u), yw = yawFrom(RUN0, RUN1);
-    place(sat, P, yw); play(sat, 'run', Math.max(0, t - R_BEG) * 1.05); upright(sat); face(sat, t, { expr: t > 23 ? 'sad' : 'shocked' }); wetSat(t, { t0: 0.35, puddleAt: P }); } });
+    place(sat, P, yw); play(sat, 'run', Math.max(0, t - R_BEG) * 1.05); upright(sat); face(sat, t, { expr: t > 23 ? 'sad' : 'shocked' }); wetSat(t, { t0: 0.35, puddleAt: V3(0, -50, 0) }); } });
 // ================= EP3 S10 (24.02 - 25.02 s): tiba di depan rumah sakit (pintu kaca otomatis terbuka) =================
 scn({ id: 'tk3_s04', t0: 24.02, t1: 25.02, indoor: false, light: { ...LIGHT_DAY },
   segs: [WIDE(24.02, 25.02, FAW(1.6, 1.2, 9.0), FAW(0.6, 1.5, 7.0), 46, FAW(0.2, 1.3, 4.4), FAW(0, 1.2, 0), 46)],
-  perform(t) { skyOn(0); rsOn('FA'); FA.setState({ siren: 0, doors: E3(24.4, 25.0, t) }); FA.update(t); const u = E3(24.02, 24.95, t), P = FAW(0, 0, 9.5).lerp(FAW(0, 0, 1.4), u); place(sat, P, Math.PI); play(sat, 'run', (t - 24.02) * 1.1); upright(sat); face(sat, t, { expr: 'sad' }); wetSat(t, { t0: 0.35, puddleAt: P }); } });
+  perform(t) { skyOn(0); rsOn('FA'); FA.setState({ siren: 0, doors: E3(24.4, 25.0, t) }); FA.update(t); const u = E3(24.02, 24.95, t), P = FAW(0, 0, 9.5).lerp(FAW(0, 0, 1.4), u); place(sat, P, Math.PI); play(sat, 'run', (t - 24.02) * 1.1); upright(sat); face(sat, t, { expr: 'sad' }); wetSat(t, { t0: 0.35, puddleAt: V3(0, -50, 0) }); } });
 // ================= EP3 S11-S13 (25.02 - 37.12 s): kamar rawat. "Ucup duduk di kasur... kondisinya stabil" -> Ucup "Kak. Tenang." -> Satria "Nggak apa-apa gimana!" =================
-const DRP = RSW(1.3, 0, -1.0), NUP = RSW(-1.55, 0, -0.3);
+const DRP = RSW(0.05, 0, -0.9), NUP = RSW(-1.45, 0, 0.0);
 scn({ id: 'tk3_s05', t0: 25.02, t1: 37.12, indoor: true, bounds: RBND, light: { inSun: 0.0, inHemi: 0.55, env: 0.6, ex: 0.88, sat: 0.3 },
   segs: [
-    WIDE(25.02, 28.36, RSW(0.9, 1.5, 2.0), RSW(-0.55, 0.95, -0.9), 46, RSW(0.5, 1.45, 1.75), RSW(-0.6, 0.95, -0.9), 42),
+    WIDE(25.02, 28.36, RSW(0.3, 1.8, 2.05), RSW(-0.55, 0.85, -0.8), 62, RSW(0.2, 1.7, 1.95), RSW(-0.55, 0.9, -0.85), 54),
     CUU(28.36, 30.34, { hf: 0.9, fov: 30, ang: 0.3, fy: 0.5 }),
     CUU(30.34, 32.66, { hf: 0.9, fov: 30, ang: 0.3, fy: 0.5 }),
     CU(sat, 32.66, 37.12, { hf: 0.9, fov: 32, ang: 0.8, fy: 0.32, push: true }),
@@ -1113,10 +1116,10 @@ scn({ id: 'tk3_s11', t0: 115.23, t1: 128.79, indoor: true, bounds: RBND, light: 
   segs: [
     CU(sat, 115.23, 117.9, { hf: 0.9, fov: 30, ang: 0.8, fy: 0.5 }),
     WIDE(117.9, 120.5, RSW(0.4, 1.5, 1.95), RSW(-1.2, 1.0, 0.8), 52, RSW(0.3, 1.45, 1.9), RSW(-1.4, 1.0, 0.9), 48),
-    CU(budi, 120.5, 123.6, { hf: 0.9, fov: 30, ang: 0.5, fy: 0.5 }),
+    CUS(budi, 120.5, 123.6, { dx: 0.3, dz: 1.7, fov: 32, fy: -0.2 }),
     CUU(123.6, 128.79, { hf: 0.9, fov: 30, ang: 0.3, fy: 0.5 }),
   ],
-  perform(t) { const bx = t < 118.0 ? RSW(-2.6, 0, 1.2) : RSW(-2.6, 0, 1.2).lerp(RSW(-1.55, 0, 1.15), E3(118.0, 119.4, t)); hosp(t, { noPhone: true, ucup: t < 123.6 ? 'senang' : 'ktawa', sat: t < 118 ? 'excited' : t < 123.6 ? 'bored' : 'happy', budi: t > 117.9 ? bx : undefined, budiYaw: 2.3, budiExpr: 'bored' });
+  perform(t) { const bx = t < 118.0 ? RSW(-2.6, 0, 1.2) : RSW(-2.6, 0, 1.2).lerp(RSW(-1.55, 0, 1.15), E3(118.0, 119.4, t)); hosp(t, { noPhone: true, ucup: t < 123.6 ? 'senang' : 'ktawa', sat: t < 118 ? 'excited' : t < 123.6 ? 'bored' : 'happy', budi: t > 117.9 ? bx : undefined, budiYaw: 1.3, budiExpr: 'bored' });
     if (t > 117.9) RS.setDoor(0.35 * E3(117.5, 118.4, t) * (1 - E3(120.5, 121.5, t))); } });
 // ================= EP3 S36-S40 (128.79 - 143.48 s): "kita bikin video bareng ya" -> "Boleh. Tapi aku bosnya" -> "Heh! Gw kakak lu!" -> "Kak, yang punya channel siapa?" -> "Gw belum terkenal. Tapi gw punya penonton pertama." =================
 scn({ id: 'tk3_s12', t0: 128.79, t1: 143.48, indoor: true, bounds: RBND, light: { inSun: 0.0, inHemi: 0.55, env: 0.6, ex: 0.88, sat: 0.3 },
