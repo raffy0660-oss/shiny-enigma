@@ -277,13 +277,14 @@ export function makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }) {
   const faceMat = new THREE.MeshToonMaterial({ map: tex, gradientMap: gmS, transparent: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: false });
   const face = mesh(faceGeo, faceMat, false); face.renderOrder = 2; headG.add(face);
   // browL/browR: angkat alis kiri/kanan (alis kiri = sisi x+). smirk: angkat sudut mulut kiri.
-  const EXP = { mouth: 0, shape: 'flat', smirk: .8, blink: 0, lid: .3, brow: 0, browL: .55, browR: -.15, browTilt: .1, gx: .12, gy: -.05, blush: .25 };
+  const EXP = { mouth: 0, shape: 'flat', smirk: .8, blink: 0, lid: .3, brow: 0, browL: .55, browR: -.15, browTilt: .1, gx: .12, gy: -.05, blush: .25, soot: 0 };
   function paintFace(e = {}) {
     const E = { ...EXP, ...e }, c = cx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cvs.width, cvs.height);
     c.setTransform(cvs.width / FW, 0, 0, -cvs.height / FH, cvs.width / 2, cvs.height * (FY1 / FH)); c.lineCap = 'round'; c.lineJoin = 'round';
     const glow = (x, y, r, sy, rot, col) => { c.save(); c.translate(x, y); c.rotate(rot); c.scale(1, sy); const g = c.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, col); g.addColorStop(1, col.replace(/[\d.]+\)$/, '0)')); c.fillStyle = g; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.restore(); };
     for (const s of [-1, 1]) { glow(s * .135, CY - .135, .075, .5, s * -.55, 'rgba(85,42,26,.12)'); glow(s * .12, CY - .085, .045, .6, 0, `rgba(165,68,52,${.4 * E.blush})`); }
     glow(0, CY - .085, .025, .8, 0, 'rgba(160,75,55,.18)');
+    if (E.soot > 0.01) { const A = E.soot; glow(.12, CY - .12, .085, .65, -.4, `rgba(16,11,10,${.6 * A})`); glow(-.1, CY + .06, .075, .5, .3, `rgba(16,11,10,${.5 * A})`); glow(0, CY - .2, .07, .55, 0, `rgba(16,11,10,${.5 * A})`); glow(-.15, CY - .1, .05, .8, .5, `rgba(16,11,10,${.4 * A})`); glow(.02, CY + .12, .06, .45, 0, `rgba(16,11,10,${.35 * A})`); }
     const o = 1 - E.blink;
     for (const s of [-1, 1]) {
       const w = .046, h = .027 * o, raise = s > 0 ? E.browL : E.browR;
