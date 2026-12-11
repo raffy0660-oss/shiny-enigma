@@ -1272,6 +1272,7 @@ const HEADPOS = new THREE.Vector3(); const PENPOS = new THREE.Vector3();
 function penPath(u) { const a = EARP, b = JARTOP.clone().add(new THREE.Vector3(0, .15, 0)), c = a.clone().lerp(b, .5); c.y += .45; c.x += .15; return a.clone().multiplyScalar((1 - u) * (1 - u)).add(c.clone().multiplyScalar(2 * (1 - u) * u)).add(b.clone().multiplyScalar(u * u)); }
 const EARP = new THREE.Vector3();
 function camAt(t) {
+  if (window.__ppCam) { const o = window.__ppCam(); o.fx += HEADPOS.x; o.fy += HEADPOS.y; o.fz += HEADPOS.z; return { ...o, shot: shotAt(t)[0] }; }
   const [s] = shotAt(t); const k = clamp((t - s.a) / (s.b - s.a)); const e = (CURV[s.curve] || CURV.io)(k);
   if (s.free) { const f = s.free(t); return { free: f, roll: f.roll, fov: f.fov, shot: s }; }
   const o = {}; for (const key of ['fx', 'fy', 'fz', 'yaw', 'el', 'roll', 'fov']) o[key] = lerp(s.from[key], s.to[key], e);
@@ -1418,6 +1419,7 @@ function applyAll(t, dtPrev) {
 function rafiAt(t) {
   const B = bodyAt(t); R.setPose(B.p);
   R.group.position.set(B.x, R.group.position.y + B.hop, B.z); R.group.rotation.y = B.face * D;
+  if (window.__ppCam) { R.setPose({ nod: 2, tilt: -4, turn: 0 }); R.group.rotation.y = 0; }
   const bt = BEATS.reduce((m, t0) => { const u = t - t0; return u >= 0 && u < 1 ? Math.max(m, Math.exp(-u / .35) * Math.min(1, u / .05)) : m; }, 0);
   R.neckG.rotation.x += (bt * 4 + noise1(t * .9) * .6) * D;
   if (t >= 11.93 && t < 14.57) { R.parts.armR.sg.rotation.x += Math.sin(t * 22) * .12 * (1 - Math.abs((t - 13.2) / 1.4)); R.parts.armR.eg.rotation.x += Math.sin(t * 22 + 1) * .1; }
@@ -1427,12 +1429,14 @@ function rafiAt(t) {
 }
 const BEATS = WORDS.filter(x => x.w.replace(/[^a-zA-Z]/g, '').length >= 4).map(x => x.t0);
 const FPS = +(Q.get('fps') || 60);
+const PPBG = new THREE.Color(0.06, 0.46, 0.44);
 async function renderAt(t, noOv) {
   t = clamp(t, 0, DUR);
   // 1) Rafi dulu (kamera "head" butuh posisi kepala), 2) lokasi + cahaya, 3) kamera
   const [s0] = shotAt(t); if (s0.loc === 'LAB') { setLoc('LAB'); rafiAt(t); } else { R.group.visible = false; }
   let cam = camAt(t); placeCamera(cam);
   const s = applyAll(t);
+  if (window.__ppCam) { LABG.forEach(o => o.visible = false); DUST.visible = false; TUBE.visible = false; PAPERH.visible = false; TM.root.visible = false; scene.fog.density = 0; scene.background.setRGB(.07, .5, .47); sun.position.set(HEADPOS.x + .6, HEADPOS.y + 1.0, HEADPOS.z + 3); sun.target.position.copy(HEADPOS); sun.target.updateMatrixWorld(); sun.intensity = 2.2; HEMI.intensity = 1.1; sun.color.setHex(0xfff0e0); rim.intensity = .5; }
   const vpNow2 = curVP(); FX.uInvVP.value.copy(vpNow2).invert();
   // motion blur: kamera 1 frame sebelumnya (kecuali di potongan shot)
   const tp = t - 1 / FPS, [sp] = shotAt(tp);
