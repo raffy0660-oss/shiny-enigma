@@ -8,7 +8,7 @@ export function makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }) {
   // kepala dibangun di koordinat "dalam" (CY, RX..), lalu diskalakan HS dan dipasang di leher
   const CY = .90, RX = .245, RY = .30, RZ = .28, HS = .5;
   const HIP = .92, NECKY = 1.47, HEADC = 1.665;
-  const LEGCUT = .17, BS = .86;   // proporsi ±5 kepala: kaki dipendekkan, badan diskalakan 86%, kepala besar
+  const LEGCUT = .22, BS = .8;    // proporsi ±4.5 kepala: kaki dipendekkan, badan diskalakan 80%, kepala besar
   const gm = new THREE.DataTexture(new Uint8Array([105, 165, 215, 255]), 4, 1, THREE.RedFormat); gm.minFilter = gm.magFilter = THREE.NearestFilter; gm.needsUpdate = true;
   const gmS = new THREE.DataTexture(new Uint8Array([160, 200, 232, 255]), 4, 1, THREE.RedFormat); gmS.minFilter = gmS.magFilter = THREE.NearestFilter; gmS.needsUpdate = true;
   const mat = (color, o = {}) => { const { roughness, metalness, ...r } = o; return new THREE.MeshToonMaterial({ color, gradientMap: gm, ...r }); };
@@ -198,7 +198,7 @@ export function makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }) {
     let X = x, Y = y, Z = z;
     if (y < 0) { const r0 = Math.sqrt(Math.max(0, 1 - y * y)); const rt = r0 + (Math.pow(1 + y, .7) - r0) * .6, k = r0 < 1e-5 ? 0 : rt / r0; X = x * k; Y = y * .98; Z = z * k; }
     const k = 1 + sculpt(x, y, z) + extra; X *= k; Y *= k; Z *= k;
-    if (y < 0) Z += .24 * sm(0, 1, -y) * (.6 + .4 * sm(-.2, .6, z));
+    if (y < 0) Z += .24 * sm(0, 1, -y) * (.6 + .4 * sm(-.2, .6, z)) + .16 * Math.exp(-((x / .3) ** 2 + ((y + .9) / .17) ** 2)) * sm(-.6, .2, z);   // ujung dagu sedikit maju
     return [X * RX, CY + Y * RY, Z * RZ];
   };
   const smooth = (g) => { if (mergeVertices) { g.deleteAttribute('uv'); g.deleteAttribute('normal'); g = mergeVertices(g, 1e-5); } g.computeVertexNormals(); return g; };
