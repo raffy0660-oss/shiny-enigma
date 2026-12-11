@@ -182,34 +182,31 @@ export function makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }) {
   const headG = G(); headG.position.y = -CY; headS.add(headG);
   const gs = (x, y, x0, y0, sx, sy) => Math.exp(-(((x - x0) / sx) ** 2 + ((y - y0) / sy) ** 2));
   const sculpt = (x, y, z) => { const f = sm(.15, .75, z); let d = 0;
-    d += .11 * gs(x, y, 0, -.1, .07, .22) * f;                        // batang hidung
-    d += .19 * gs(x, y, 0, -.28, .085, .075) * f;                         // ujung hidung
-    d += .035 * (gs(x, y, .11, -.29, .065, .05) + gs(x, y, -.11, -.29, .065, .05)) * f;
+    d += .085 * gs(x, y, 0, -.08, .08, .2) * f;                        // batang hidung
+    d += .13 * gs(x, y, 0, -.26, .1, .08) * f;                         // ujung hidung
+    d += .05 * (gs(x, y, .11, -.29, .065, .05) + gs(x, y, -.11, -.29, .065, .05)) * f;
     for (const s of [-1, 1]) {
-      d += .085 * gs(x, y, s * .3, .16, .22, .07) * f;                  // tulang alis
-      d -= .065 * gs(x, y, s * .36, -.03, .15, .1) * f;                 // rongga mata
+      d += .04 * gs(x, y, s * .33, .19, .2, .07) * f;                  // tulang alis
+      d -= .05 * gs(x, y, s * .36, -.04, .15, .1) * f;                 // rongga mata
       d += .045 * gs(x, y, s * .6, -.15, .16, .11) * sm(0, .5, z);     // tulang pipi
       d -= .055 * gs(x, y, s * .55, -.47, .15, .14) * sm(-.1, .5, z);  // pipi agak cekung
     }
-    d += .045 * gs(x, y, 0, -.44, .14, .045) * f;                      // bibir atas
-    d += .04 * gs(x, y, 0, -.53, .12, .04) * f;                        // bibir bawah
-    d -= .03 * gs(x, y, 0, -.63, .14, .04) * f;                        // lekuk bawah bibir
+    d += .035 * gs(x, y, 0, -.47, .14, .05) * f;                       // bibir
     d += .035 * gs(x, y, 0, -.85, .16, .12);                           // dagu
     return d; };
   const shape = (x, y, z, extra = 0) => {
     let X = x, Y = y, Z = z;
-    if (y < 0) { const r0 = Math.sqrt(Math.max(0, 1 - y * y)); const rt = r0 + (Math.pow(1 + y, .7) - r0) * .6, k = r0 < 1e-5 ? 0 : rt / r0, kz = 1 - (1 - k) * (z > 0 ? .35 : 1), kx = k + (1 - k) * .5 * sm(.1, -.7, z); X = x * kx; Y = y * .98 + .2 * sm(.3, 1, -y) * sm(.1, -.6, z); Z = z * kz; }   // sudut rahang di bawah kuping
+    if (y < 0) { const r0 = Math.sqrt(Math.max(0, 1 - y * y)); const rt = r0 + (Math.pow(1 + y, .7) - r0) * .6, k = r0 < 1e-5 ? 0 : rt / r0; X = x * k; Y = y * .98; Z = z * k; }
     const k = 1 + sculpt(x, y, z) + extra; X *= k; Y *= k; Z *= k;
-    if (y > .15) Z -= .1 * sm(.15, .85, y) * sm(.1, 1, z);           // dahi miring ke belakang
-    if (y < 0) Z += .14 * sm(0, 1, -y) + .34 * sm(.35, 1, -y) * sm(-.55, .25, z) + .18 * gs(x, y, 0, -.93, .32, .14) * sm(-.6, .2, z) + .08 * gs(x, y, 0, -.48, .38, .22) * sm(0, .6, z);   // + rahang atas (maksila) maju   // ujung dagu menonjol maju
+    if (y < 0) Z += .24 * sm(0, 1, -y) * (.6 + .4 * sm(-.2, .6, z));
     return [X * RX, CY + Y * RY, Z * RZ];
   };
   const smooth = (g) => { if (mergeVertices) { g.deleteAttribute('uv'); g.deleteAttribute('normal'); g = mergeVertices(g, 1e-5); } g.computeVertexNormals(); return g; };
   const headGeo = (() => { const g = new THREE.SphereGeometry(1, 128, 96), p = g.attributes.position;
     for (let i = 0; i < p.count; i++) p.setXYZ(i, ...shape(p.getX(i), p.getY(i), p.getZ(i))); return smooth(g); })();
   headG.add(mesh(headGeo, M.skin));
-  for (const s of [-1, 1]) { const e = mesh(new THREE.SphereGeometry(.06, 14, 12), M.skin); e.position.set(s * (RX - .01), CY - .07, -.045); e.scale.set(.42, 1, .68); e.rotation.x = -.2; headG.add(e);
-    const ei = mesh(new THREE.SphereGeometry(.03, 10, 8), M.skinD); ei.position.set(s * (RX + .006), CY - .07, -.04); ei.scale.multiplyScalar(1.15); ei.scale.set(.3, .8, .6); headG.add(ei); }
+  for (const s of [-1, 1]) { const e = mesh(new THREE.SphereGeometry(.05, 14, 12), M.skin); e.position.set(s * (RX - .004), CY - .04, -.01); e.scale.set(.45, 1, .75); headG.add(e);
+    const ei = mesh(new THREE.SphereGeometry(.03, 10, 8), M.skinD); ei.position.set(s * (RX + .008), CY - .04, -.003); ei.scale.set(.3, .8, .6); headG.add(ei); }
 
   /* ---------- rambut: hitam, gondrong tanggung, bergelombang, belah samping, satu jumput jatuh ke alis ---------- */
   const dirv = (th, ph) => V3(Math.sin(th) * Math.sin(ph), Math.cos(th), Math.sin(th) * Math.cos(ph));
@@ -232,35 +229,37 @@ export function makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }) {
     if (tail) for (const [th, ph, off] of tail) pts.push(onHead(dirv(th, ph), off));
     hairG.add(mesh(lockGeo(pts, r, flat), pick(), false));
   };
-  // rambut bergelombang bervolume: atas tebal disapu dari belakang ke depan lalu jatuh melengkung ke dahi,
-  // samping lebih pendek disapu ke belakang (kuping setengah kelihatan), belakang rapi meruncing ke tengkuk
+  // rambut berantakan: helai menyebar ke segala arah, ujung mencuat, poni jatuh tak beraturan
   const R = (a, b) => a + (b - a) * rnd();
-  // lapisan atas (volume): ubun-ubun belakang -> depan, ujung melengkung turun ke dahi
-  for (let k = 0; k < 15; k++) { const f = k / 14 * 2 - 1, phE = f * .95 - .12 + R(-.05, .05), thE = R(.88, .98);
-    strand(dirv(R(.75, .95), Math.PI - f * .8), dirv(thE, phE), { n: 10, o0: .075, o1: .085, lift: R(.11, .15), wave: R(.04, .08), wf: 2.5, r: R(.06, .075), flat: .4,
-      tail: [[thE + R(.08, .14), phE - R(.15, .25), R(.17, .21)], [thE + R(.18, .26), phE - R(.35, .5), R(.13, .17)]] }); }
-  // lapisan atas kedua (tekstur gelombang di permukaan)
-  for (let k = 0; k < 9; k++) { const f = k / 8 * 2 - 1, phE = f * .75 - .1;
-    strand(dirv(R(.55, .75), Math.PI - f * .6), dirv(R(.9, 1.0), phE), { n: 9, o0: .1, o1: .12, lift: R(.13, .17), wave: R(.06, .1), wf: 3, r: R(.05, .06), flat: .35,
-      tail: [[R(1.02, 1.1), phE - R(.2, .35), R(.2, .24)]] }); }
-  // jumput depan yang jatuh menyamping di atas alis kanan (x-)
-  for (const [ph, th] of [[-.5, 1.36], [-.72, 1.32]]) strand(dirv(.55, ph + .5), dirv(1.12, ph + .1), { n: 7, o0: .1, o1: .09, lift: .1, wave: .06, r: .055, tail: [[th, ph - .05, .05], [th + .1, ph - .14, .025]] });
-  // samping: pendek, disapu ke belakang di atas kuping
-  for (const s of [-1, 1]) for (let k = 0; k < 7; k++) { const ph0 = s * (.95 + k * .21), ph1 = s * (1.45 + k * .24);
-    strand(dirv(R(.8, .95), ph0), dirv(R(1.45, 1.55), ph1), { n: 8, o0: .075, o1: .05, lift: .035, wave: s * .04, r: R(.045, .055), flat: .4, tail: [[R(1.58, 1.66), ph1 + s * .15, .035]] }); }
-  // belakang: rapi, meruncing ke tengkuk, ujung sedikit melenting
+  // mahkota: helai pendek dari ubun-ubun, ujungnya berdiri/mencuat
+  for (let k = 0; k < 16; k++) { const ph = k / 16 * Math.PI * 2 + R(-.2, .2), th0 = R(.1, .35), th1 = th0 + R(.45, .7), ph1 = ph + R(-.5, .5);
+    strand(dirv(th0, ph), dirv(th1, ph1), { o0: .075, o1: .08, lift: .04, wave: R(-.08, .08), r: R(.048, .062), tail: [[th1 + R(-.05, .15), ph1 + R(-.3, .3), R(.22, .36)]] }); }
+  // poni: gumpalan jatuh ke dahi, panjang beda-beda, ada yang nyangkut ke samping
+  for (let k = 0; k < 10; k++) { const ph = -.85 + k * .19 + R(-.05, .05), thE = R(1.12, 1.3), phE = ph + R(-.25, .25);
+    strand(dirv(R(.35, .6), ph * .6), dirv(thE, phE), { o0: .08, o1: .06, lift: .05, wave: R(-.14, .14), r: R(.048, .06), tail: [[thE + R(.1, .22), phE + R(-.3, .3), R(.05, .14)]] }); }
+  // samping: menutup separuh kuping, ujung mencuat keluar
+  for (const s of [-1, 1]) for (let k = 0; k < 6; k++) { const ph = s * (1.05 + k * .15 + R(-.04, .04));
+    strand(dirv(R(.5, .7), s * (.8 + k * .14)), dirv(R(1.45, 1.6), ph), { o0: .075, o1: .065, lift: .025, wave: s * R(-.06, .08), r: R(.045, .056), tail: [[R(1.58, 1.72), ph + s * R(.1, .3), R(.2, .3)]] }); }
+  // belakang: berlapis sampai tengkuk, ujung melenting acak
   for (let k = 0; k < 13; k++) { const ph = Math.PI + (k - 6) * .19;
-    strand(dirv(R(.6, .75), Math.PI + (k - 6) * .12), dirv(R(1.8, 1.92), ph), { o0: .085, o1: .055, lift: .05, wave: R(-.05, .05), wf: 2, r: R(.052, .062), flat: .4, tail: [[R(1.98, 2.05), ph + R(-.1, .1), .07]] }); }
+    strand(dirv(.35, Math.PI + (k - 6) * .1), dirv(R(1.75, 1.95), ph), { o0: .075, o1: .07, lift: .025, wave: R(-.07, .07), r: R(.05, .064), tail: [[R(1.95, 2.1), ph + R(-.35, .35), R(.2, .34)]] }); }
+  // jumputan besar mencuat keluar dari siluet (kesan bangun tidur / kebanyakan mikir)
+  for (let k = 0; k < 9; k++) { const ph = k / 9 * Math.PI * 2 + R(-.25, .25) + .3, th = R(.55, 1.0);
+    if (Math.cos(ph) > .55) continue;                       // jangan nutup goggle
+    strand(dirv(th - .35, ph + R(-.2, .2)), dirv(th, ph), { n: 5, o0: .075, o1: .1, lift: .03, wave: R(-.06, .06), r: R(.065, .08), tail: [[th + R(.0, .15), ph + R(-.25, .25), R(.34, .48)]] }); }
+  // dua jambul berdiri di ubun-ubun
+  for (const [ph, h] of [[.3, .26], [-2.4, .2]]) { const p0 = onHead(dirv(.3, ph), .07), p1 = onHead(dirv(.18, ph - .3), h * .8), p2 = onHead(dirv(.42, ph - 1), h);
+    hairG.add(mesh(lockGeo([p0, p1, p2], .036, .55), M.hair, false)); }
   // goggle lab nangkring di dahi, tali melingkar di atas rambut
   const goggles = G(); hat.add(goggles);
-  { const band = []; for (let i = 0; i <= 64; i++) { const ph = i / 64 * Math.PI * 2, th = .98 + .62 * (1 - Math.cos(ph)) / 2; band.push(V3(...onHead(dirv(th, ph), .17 + .05 * (1 + Math.cos(ph)) / 2))); }
+  { const band = []; for (let i = 0; i <= 64; i++) { const ph = i / 64 * Math.PI * 2, th = .98 + .62 * (1 - Math.cos(ph)) / 2; band.push(V3(...onHead(dirv(th, ph), .155))); }
     goggles.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(band, true), 96, .014, 6, true), M.gogS, false));
-    for (const s of [-1, 1]) { const ph = s * .3, th = .92, c = V3(...onHead(dirv(th, ph), .25)), n = V3(...onHead(dirv(th, ph), .3)).sub(c).normalize();
+    for (const s of [-1, 1]) { const ph = s * .3, th = .92, c = V3(...onHead(dirv(th, ph), .18)), n = V3(...onHead(dirv(th, ph), .3)).sub(c).normalize();
       const g = G(); g.position.copy(c); g.quaternion.setFromUnitVectors(V3(0, 1, 0), n); goggles.add(g);
       const fr = mesh(new THREE.CylinderGeometry(.06, .066, .04, 24), M.gogF); g.add(fr);
       const ln = mesh(new THREE.CylinderGeometry(.05, .05, .01, 24), M.gogL, false); ln.position.y = .021; g.add(ln);
       const rim = mesh(new THREE.TorusGeometry(.053, .007, 6, 24), M.gogS, false); rim.rotation.x = Math.PI / 2; rim.position.y = .024; g.add(rim); }
-    const br = V3(...onHead(dirv(.9, 0), .26)); const bridge = mesh(new THREE.CapsuleGeometry(.01, .03, 3, 6), M.gogF); bridge.position.copy(br); bridge.rotation.z = Math.PI / 2; goggles.add(bridge); }
+    const br = V3(...onHead(dirv(.9, 0), .19)); const bridge = mesh(new THREE.CapsuleGeometry(.01, .03, 3, 6), M.gogF); bridge.position.copy(br); bridge.rotation.z = Math.PI / 2; goggles.add(bridge); }
   // pulpen merah terselip di kuping kanan (x-)
   const pen = G(); headG.add(pen);
   { const b = mesh(new THREE.CapsuleGeometry(.012, .14, 4, 8), M.pen, false); pen.add(b); const t = mesh(new THREE.CylinderGeometry(.005, .012, .025, 8), M.white, false); t.position.y = -.095; pen.add(t); const cp = mesh(new THREE.BoxGeometry(.007, .06, .007), M.pen, false); cp.position.set(.012, .04, 0); pen.add(cp);
