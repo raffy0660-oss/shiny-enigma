@@ -31,10 +31,10 @@ const noise1 = (x) => { const i = Math.floor(x), f = x - i; return lerp(hash(i),
 const FXS = {
   uniforms: { tDiffuse: { value: null }, tDepth: { value: null }, uInvVP: { value: new THREE.Matrix4() }, uPrevVP: { value: new THREE.Matrix4() },
     uNear: { value: .05 }, uFar: { value: 400 }, uMB: { value: 1 }, uFocus: { value: 3 }, uAper: { value: 0 }, uFlash: { value: 0 }, uVig: { value: .5 }, uGrain: { value: 0 },
-    uAber: { value: 0 }, uIris: { value: new THREE.Vector4(2, .5, .5, 9 / 16) }, uTone: { value: new THREE.Vector3(1, 1, 1) }, uFade: { value: 0 } },
+    uAber: { value: 0 }, uOL: { value: 1 }, uOLpx: { value: 2.4 }, uRes: { value: new THREE.Vector2(W, H) }, uIris: { value: new THREE.Vector4(2, .5, .5, 9 / 16) }, uTone: { value: new THREE.Vector3(1, 1, 1) }, uFade: { value: 0 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
   fragmentShader: `
-  varying vec2 vUv; uniform sampler2D tDiffuse, tDepth; uniform mat4 uInvVP, uPrevVP; uniform float uNear, uFar, uMB, uFocus, uAper, uFlash, uVig, uGrain, uAber, uFade; uniform vec4 uIris; uniform vec3 uTone;
+  varying vec2 vUv; uniform sampler2D tDiffuse, tDepth; uniform mat4 uInvVP, uPrevVP; uniform float uOL, uOLpx; uniform vec2 uRes; uniform float uNear, uFar, uMB, uFocus, uAper, uFlash, uVig, uGrain, uAber, uFade; uniform vec4 uIris; uniform vec3 uTone;
   float lin(float d){ float z = d*2.-1.; return 2.*uNear*uFar/(uFar+uNear - z*(uFar-uNear)); }
   float h21(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
   void main(){
@@ -51,6 +51,10 @@ const FXS = {
       acc += texture2D(tDiffuse, vUv+o).rgb;
     }
     vec3 c = acc/float(N);
+    if (uOL > 0.){ vec2 px = vec2(uOLpx)/uRes; float zc = lin(texture2D(tDepth, vUv).x);
+      float zl = lin(texture2D(tDepth, vUv-vec2(px.x,0.)).x), zr = lin(texture2D(tDepth, vUv+vec2(px.x,0.)).x), zu = lin(texture2D(tDepth, vUv+vec2(0.,px.y)).x), zd = lin(texture2D(tDepth, vUv-vec2(0.,px.y)).x);
+      float lap = max((zl+zr+zu+zd-4.*zc)/zc, 0.); float e = smoothstep(.03, .09, lap) * uOL * (1.-smoothstep(.004,.014,coc)) * (1.-smoothstep(.012,.045,vl)) * (1.-clamp(uFlash*2.,0.,1.));
+      c = mix(c, vec3(.012,.008,.012), e); }
     if (uAber > 0.){ vec2 r = (vUv-.5)*uAber; c.r = texture2D(tDiffuse, vUv + r).r*.5 + c.r*.5; c.b = texture2D(tDiffuse, vUv - r).b*.5 + c.b*.5; }
     c *= uTone;
     c += uFlash;

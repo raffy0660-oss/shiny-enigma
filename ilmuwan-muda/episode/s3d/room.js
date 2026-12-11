@@ -70,13 +70,13 @@ shelf(.9, 1.95, ROOM.z0 + .17, 2.1); shelf(.9, 2.5, ROOM.z0 + .17, 2.1);
 for (let i = 0; i < 6; i++) bottle(-.05 + i * .3, 1.975, ROOM.z0 + .17, i % 3, .44);
 for (let i = 0; i < 5; i++) bottle(.1 + i * .34, 2.525, ROOM.z0 + .17, (i + 1) % 3, .4);
 /* meja kerja (3,2 × 1,0 m): mesin waktu di tepi depan supaya terjangkau tangan */
-{ const top = new THREE.Mesh(new RoundedBoxGeometry(3.2, .12, 1.0, 4, .03), std(0x5b3a28, { roughness: .55 })); top.position.set(0.2, 1.0, -.6); top.castShadow = top.receiveShadow = true; scene.add(top);
-  for (const [x, z] of [[-1.3, -.2], [1.7, -.2], [-1.3, -1.0], [1.7, -1.0]]) { const l = new THREE.Mesh(new THREE.BoxGeometry(.12, 1.0, .12), std(0x3a2418)); l.position.set(x, .5, z); l.castShadow = true; scene.add(l); }
-  const under = new THREE.Mesh(new THREE.BoxGeometry(2.9, .05, .8), std(0x2e1c14)); under.position.set(.2, .35, -.6); scene.add(under);
-  const papers = new THREE.Mesh(new RoundedBoxGeometry(.4, .02, .28, 3, .006), std(0xf4ead0, { roughness: .9 })); papers.position.set(1.35, 1.07, -.42); papers.rotation.y = .3; papers.castShadow = true; scene.add(papers);
-  const bk = new THREE.Mesh(new RoundedBoxGeometry(.26, .05, .36, 3, .012), std(0x4a1e2c, { roughness: .6 })); bk.position.set(-1.0, 1.085, -.62); bk.rotation.y = -.2; bk.castShadow = true; scene.add(bk);
-  const bk2 = new THREE.Mesh(new RoundedBoxGeometry(.24, .045, .34, 3, .01), std(0x2a3b55, { roughness: .6 })); bk2.position.set(-1.0, 1.13, -.62); bk2.rotation.y = -.12; bk2.castShadow = true; scene.add(bk2);
-  bottle(-.55, 1.06, -.5, 2, .6); bottle(-.3, 1.06, -.75, 0, .5); }
+{ const top = new THREE.Mesh(new RoundedBoxGeometry(3.2, .12, 1.0, 4, .03), std(0x5b3a28, { roughness: .55 })); top.position.set(0.2, .8, -.6); top.castShadow = top.receiveShadow = true; scene.add(top);
+  for (const [x, z] of [[-1.3, -.2], [1.7, -.2], [-1.3, -1.0], [1.7, -1.0]]) { const l = new THREE.Mesh(new THREE.BoxGeometry(.12, .8, .12), std(0x3a2418)); l.position.set(x, .4, z); l.castShadow = true; scene.add(l); }
+  const under = new THREE.Mesh(new THREE.BoxGeometry(2.9, .05, .8), std(0x2e1c14)); under.position.set(.2, .28, -.6); scene.add(under);
+  const papers = new THREE.Mesh(new RoundedBoxGeometry(.4, .02, .28, 3, .006), std(0xf4ead0, { roughness: .9 })); papers.position.set(1.35, .87, -.42); papers.rotation.y = .3; papers.castShadow = true; scene.add(papers);
+  const bk = new THREE.Mesh(new RoundedBoxGeometry(.26, .05, .36, 3, .012), std(0x4a1e2c, { roughness: .6 })); bk.position.set(-1.0, .885, -.62); bk.rotation.y = -.2; bk.castShadow = true; scene.add(bk);
+  const bk2 = new THREE.Mesh(new RoundedBoxGeometry(.24, .045, .34, 3, .01), std(0x2a3b55, { roughness: .6 })); bk2.position.set(-1.0, .93, -.62); bk2.rotation.y = -.12; bk2.castShadow = true; scene.add(bk2);
+  bottle(-.7, .86, -.45, 2, .38); bottle(-.5, .86, -.78, 0, .3); }
 /* lampu gantung */
 const LAMP = new THREE.PointLight(0xffc88a, 4, 8, 2); LAMP.position.set(.2, 2.55, -.2); scene.add(LAMP);
 const BULB = new THREE.Mesh(new THREE.SphereGeometry(.07, 20, 14), new THREE.MeshBasicMaterial({ color: new THREE.Color(1, .82, .5).multiplyScalar(3), toneMapped: false })); BULB.position.set(.2, 2.6, -.2); scene.add(BULB);

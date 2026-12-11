@@ -19,13 +19,13 @@ const word = (s, from = 0) => WORDS.find(w => w.t0 >= from && w.w.toLowerCase().
 const T = (s, from) => { const w = word(s, from); if (!w) throw new Error('kata tak ketemu: ' + s); return w.t0; };
 const wordAt = (t) => { for (let i = WORDS.length - 1; i >= 0; i--) if (t >= WORDS[i].t0) return WORDS[i]; return WORDS[0]; };
 /* ---------- tata letak lab (meja & mesin waktu diperkecil 72%, di tepi meja) ---------- */
-TM.root.position.set(.5, 1.06, -.55); TM.root.scale.setScalar(.72);
+TM.root.position.set(.45, .86, -.5); TM.root.scale.setScalar(.45);
 const toW = (x, y, z) => TM.root.localToWorld(new THREE.Vector3(x, y, z));
 const JARTOP = toW(.3, .92, -.08), CLOCKC = toW(-.42, .194 + .59, -.14), LCDC = toW(-.3, .194 + .17, .24);
 const STREAM = new THREE.Mesh(new THREE.CylinderGeometry(.011, .014, 1.05, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(0x9ffff0).multiplyScalar(2), transparent: true, opacity: .85, toneMapped: false })); STREAM.visible = false; scene.add(STREAM);
 const JARL = new THREE.PointLight(0x5fe8d8, 0, 5, 2); JARL.position.set(JARTOP.x, JARTOP.y - .2, JARTOP.z + .3); scene.add(JARL);
 const SCRL = new THREE.PointLight(0x6dffe8, 0, 2.5, 2); SCRL.position.set(LCDC.x, LCDC.y + .1, LCDC.z + .3); scene.add(SCRL);
-const NOTEP = [-.7, 1.062, -.45], PENREST = [-.1, 1.075, -.25];
+const NOTEP = [-.7, .862, -.45], PENREST = [-.1, .875, -.25];
 const ev = {}; ev.pour0 = T('tuang'); ev.pour1 = T('banget') + .3; ev.stop = T('berhenti') + .25; ev.rev0 = T('mulai', ev.stop); ev.blast = 29.0;
 ev.penOut = T('kuping') - .35; ev.penHit = 43.55; ev.lcd0 = T('layar', 50); ev.lcdN = T('minus');
 const REVEAL = { base: T('bikin') + .05, jar: T('wadah', 14.5) + .05, coil: T('tembaga') + .05, mag: T('magnet') + .03, clock: T('jam', 17.9) + .05, lcd: T('wadah', 14.5) + .5, gauge: T('tembaga') + .35, pipes: T('tembaga') + .3 };
@@ -58,6 +58,7 @@ function applyLight(p, flick, loc) {
   const pc = p.pane * flick; PANES.forEach(m => m.color.setRGB(.98 * pc, .72 * pc, .47 * pc)); BULB.material.color.setRGB(1 * (.2 + p.lamp) * 3, .82 * (.2 + p.lamp) * 3, .5 * (.2 + p.lamp) * 3);
   SHAFTS.forEach(s => s.material.opacity = .26 * clamp(p.pane * .9, 0, 1) * flick);
   JARL.intensity = p.jar * (TM.level || 0);
+  FX.uOL.value = ({ LAB: 1, EXT: .9, CLK: .6, JAR: .45, TUN: 0 })[loc] ?? 1; FX.uOLpx.value = 2.4 * H / 1280; FX.uRes.value.set(W, H);
   renderer.toneMappingExposure = p.exp; bloom.strength = p.bloom * .5; bloom.threshold = 1.6; bloom.radius = .55;
   scene.fog.density = p.fog; scene.fog.color.copy(p.fc); scene.background.copy(p.fc).multiplyScalar(loc === 'LAB' ? .6 : 1);
   FX.uVig.value = p.vig;
@@ -84,14 +85,14 @@ const SHOTS = [
   // 5 tabung digoyang: ikuti tabung, close macro
   { a: 11.93, b: 14.57, loc: 'LAB', L: 'bright', curve: 'punch', track: 'tube', from: C(0, 0, 0, 1.4, 22, 4, 4, 30), to: C(0, 0, 0, .65, 2, 2, 9, 28), dof: .05, shake: [[12.88, .5, .3]] },
   // 6 merakit di meja
-  { a: 14.57, b: 15.76, loc: 'LAB', L: 'warm', curve: 'out', from: C(.3, 1.1, -.5, 3.6, 10, 78, 5), to: C(.5, 1.1, -.5, 1.9, 0, 70, -2), dof: .02 },
-  { a: 15.76, b: 16.9, loc: 'LAB', L: 'warm', curve: 'punch', from: C(.6, 1.3, -.5, 2.3, 48, 20, 4), to: C(.5, 1.45, -.55, 1.1, 24, 10, 0), dof: .04 },
-  { a: 16.9, b: 18.0, loc: 'LAB', L: 'warm', curve: 'io', from: C(.95, 1.35, -.45, 1.7, -42, 14, -3), to: C(.7, 1.4, -.5, .9, -16, 8, 2), dof: .05 },
-  { a: 18.0, b: 19.04, loc: 'LAB', L: 'warm', curve: 'punch', from: C(.2, 1.65, -.62, 2.2, 38, 4, 3), to: C(.2, 1.62, -.62, .95, 8, 2, 0), dof: .04 },
+  { a: 14.57, b: 15.76, loc: 'LAB', L: 'warm', curve: 'out', from: C(.3, 0.9, -.5, 3.6, 10, 78, 5), to: C(.5, 0.9, -.5, 1.9, 0, 70, -2), dof: .02 },
+  { a: 15.76, b: 16.9, loc: 'LAB', L: 'warm', curve: 'punch', from: C(.6, 1.1, -.5, 2.3, 48, 20, 4), to: C(.5, 1.25, -.55, 1.1, 24, 10, 0), dof: .04 },
+  { a: 16.9, b: 18.0, loc: 'LAB', L: 'warm', curve: 'io', from: C(.95, 1.15, -.45, 1.7, -42, 14, -3), to: C(.7, 1.2, -.5, .9, -16, 8, 2), dof: .05 },
+  { a: 18.0, b: 19.04, loc: 'LAB', L: 'warm', curve: 'punch', from: C(.2, 1.45, -.62, 2.2, 38, 4, 3), to: C(.2, 1.42, -.62, .95, 8, 2, 0), dof: .04 },
   // 7 "Jangan tanya kenapa jam"
   { a: 19.04, b: 20.5, loc: 'LAB', L: 'bright', curve: 'punch', from: Hd(0, .0, 0, 2.2, -22, 3, 6), to: Hd(0, .0, 0, .9, -8, 2, -6), dof: .03 },
   // 8 tuang
-  { a: 20.5, b: 22.9, loc: 'LAB', L: ['bright', 'teal'], curve: 'io', from: C(.8, 1.55, -.45, 2.4, 62, 12, 5), to: C(.72, 1.62, -.6, 1.15, 34, 8, 1), dof: .035 },
+  { a: 20.5, b: 22.9, loc: 'LAB', L: ['bright', 'teal'], curve: 'io', from: C(.8, 1.35, -.45, 2.4, 62, 12, 5), to: C(.72, 1.42, -.6, 1.15, 34, 8, 1), dof: .035 },
   // 9 menyelam ke dalam toples (cairan)
   { a: 22.9, b: 23.67, loc: 'JAR', L: 'jar', curve: 'in', from: C(-80, -4.5, -80, 2.8, 30, -12, 0, 58), to: C(-80, 3.5, -80, 2.8, 140, -6, 0, 58), flashIn: 1, dof: .0 },
   // 10 jarum jam: close-up lalu berhenti
@@ -103,9 +104,9 @@ const SHOTS = [
   // 13 setelah ledakan: crane turun
   { a: 29.0, b: 31.0, loc: 'LAB', L: 'smoke', fire: .55, smoke: 1, curve: 'out', from: C(.2, .8, .8, 7.5, -14, 70, 7, 32), to: C(.25, .8, .9, 4.2, -8, 10, 2, 30), shake: [[29.0, .9, .7]], dof: .02 },
   { a: 31.0, b: 33.0, loc: 'LAB', L: 'smoke', fire: .3, smoke: .8, curve: 'io', from: C(.3, .7, .9, 3.6, -30, 6, -3), to: C(0, 1.0, .4, 2.4, -15, 12, 2), dof: .02 },
-  { a: 33.0, b: 34.12, loc: 'LAB', L: 'smoke', fire: .15, smoke: .6, curve: 'io', from: C(-.45, 1.1, -.1, 1.8, 20, 35, 3), to: C(-.7, 1.1, -.45, 1.1, 10, 55, -3), dof: .03 },
+  { a: 33.0, b: 34.12, loc: 'LAB', L: 'smoke', fire: .15, smoke: .6, curve: 'io', from: C(-.45, 0.9, -.1, 1.8, 20, 35, 3), to: C(-.7, 0.9, -.45, 1.1, 10, 55, -3), dof: .03 },
   // 14 kertas: close-up top-down, punch di "masukin"
-  { a: 34.12, b: 37.85, loc: 'LAB', L: 'smoke', fire: .05, smoke: .5, curve: 'dbl', from: C(-.7, 1.07, -.45, 1.0, -6, 66, 0), to: C(-.7, 1.07, -.45, .5, 2, 76, 2), dof: .04 },
+  { a: 34.12, b: 37.85, loc: 'LAB', L: 'smoke', fire: .05, smoke: .5, curve: 'dbl', from: C(-.7, 0.87, -.45, 1.0, -6, 66, 0), to: C(-.7, 0.87, -.45, .5, 2, 76, 2), dof: .04 },
   // 15 "gak pernah nulis ini"
   { a: 37.85, b: 39.95, loc: 'LAB', L: 'gloom', smoke: .4, curve: 'in', from: Hd(0, 0, 0, 2.4, -12, 5, -4), to: Hd(0, 0, 0, 1.1, -6, 3, 8), dof: .03 },
   // 16 pulpen: lewat kepala ke kuping, lalu ikuti pulpen terbang
@@ -114,10 +115,10 @@ const SHOTS = [
   // 17 pulpen jatuh ke dalam cairan lalu hilang
   { a: 43.55, b: 44.84, loc: 'JAR', L: 'jar', curve: 'io', track: 'pen2', from: C(0, 0, 0, 2.2, 20, 8, 0, 50), to: C(0, 0, 0, 1.3, 70, -4, 0, 50), flashIn: 1, dof: .02 },
   // 18 nengok ke meja: pulpen muncul di meja
-  { a: 44.84, b: 47.5, loc: 'LAB', L: 'warm', curve: 'io', from: C(.5, 1.4, -.1, 3.4, 38, 28, -6), to: C(PENREST[0], 1.12, PENREST[2], 1.2, 8, 42, 3), dof: .03 },
-  { a: 47.5, b: 50.28, loc: 'LAB', L: 'warm', curve: 'io', from: C(PENREST[0], 1.12, PENREST[2], 1.2, 8, 42, 3), to: C(.2, 1.35, -.4, 2.0, -6, 22, -2), dof: .03 },
+  { a: 44.84, b: 47.5, loc: 'LAB', L: 'warm', curve: 'io', from: C(.5, 1.2, -.1, 3.4, 38, 28, -6), to: C(PENREST[0], 0.92, PENREST[2], 1.2, 8, 42, 3), dof: .03 },
+  { a: 47.5, b: 50.28, loc: 'LAB', L: 'warm', curve: 'io', from: C(PENREST[0], 0.92, PENREST[2], 1.2, 8, 42, 3), to: C(.2, 1.15, -.4, 2.0, -6, 22, -2), dof: .03 },
   // 19 layar kecil: "minus sepuluh detik"
-  { a: 50.28, b: 54.34, loc: 'LAB', L: 'warm', curve: 'in', from: C(LCDC.x, LCDC.y, LCDC.z, 2.2, 14, 10, -2), to: C(LCDC.x, LCDC.y, LCDC.z, .62, 1, 6, 0), dof: .03 },
+  { a: 50.28, b: 54.34, loc: 'LAB', L: 'warm', curve: 'in', from: C(LCDC.x, LCDC.y, LCDC.z, 2.2, -18, 10, -2), to: C(LCDC.x, LCDC.y, LCDC.z, .62, -24, 6, 0), dof: .03 },
   // 20 "Ini bukan baterai"
   { a: 54.34, b: 55.52, loc: 'LAB', L: 'bright', curve: 'out', from: Hd(0, -.3, 0, 2.2, 6, -18, 4), to: Hd(0, -.1, 0, 1.2, 8, -8, -3), dof: .03 },
   // 21 orbit 360 mengitari Rafi
@@ -191,7 +192,7 @@ function propsAt(t) {
   if (t >= ev.penOut && t < ev.penHit) { const u = (t - ev.penOut) / (ev.penHit - ev.penOut), p = penPath(EASE.io(u)); PEN.position.copy(p); PEN.visible = true; PEN.scale.setScalar(1.6); const p2 = penPath(EASE.io(Math.min(1, u + .02))); const dir = p2.clone().sub(p).normalize(); PEN.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), dir); PEN.rotateX(u * 14); }
   else if (t >= 44.84) { PEN.visible = true; PEN.position.set(PENREST[0], PENREST[1], PENREST[2]); PEN.quaternion.setFromEuler(new THREE.Euler(0, .5, 0)); PEN.scale.setScalar(1.8 + (t < 45.3 ? (1 - (t - 44.84) / .46) * .5 : 0));
     const h = clamp((t - 44.84) / .3) * (1 - sstep(48, 50.3, t) * .75); HALO.visible = h > .01; HALO.position.set(PENREST[0], PENREST[1] + .02, PENREST[2]); HALO.scale.setScalar(.28 + .08 * Math.sin(t * 6)); HALO.material.opacity = h * .35 * (.8 + .2 * Math.sin(t * 6)); }
-  if (window.__loc === 'JAR' && t >= 43.55 && t < 44.84) { const u = clamp((t - 43.55) / 1.1); PEN.visible = u < .93; PEN.position.set(-80, lerp(3.5, -2.2, u * u), -80); PEN.scale.setScalar(5 * (1 - sstep(.7, .95, u))); PEN.rotation.set(u * 9, 0, u * 6 + .6); }
+  if (window.__loc === 'JAR' && t >= 43.55 && t < 44.84) { const u = clamp((t - 43.55) / 1.1); PEN.visible = u < .93; PEN.position.set(-80, lerp(3.5, -2.2, u * u), -80); PEN.scale.setScalar(3.2 * (1 - sstep(.7, .95, u))); PEN.rotation.set(u * 9, 0, u * 6 + .6); }
   R.parts.pen.visible = !(t >= ev.penOut - .2);
   // tabung: terlihat dari awal sampai meledak, dan lagi di akhir; level cairan turun saat dituang
   TUBE.visible = t < 29.1 || t >= 67.0; const emp = 1 - .85 * sstep(ev.pour0 + .2, ev.pour1, t) * (t < 60 ? 1 : 0); TUBE.userData.lq.scale.y = Math.max(.12, t >= 67 ? 1 : emp); TUBE.userData.lq.position.y = -.15 + TUBE.userData.lq.scale.y * .1; TUBE.userData.liq.emissiveIntensity = 1.3 * (t >= 67 ? 1.5 : (.55 + .45 * emp)); TUBEPT.intensity = TUBE.visible ? (t >= 67 ? .25 : .03 + .06 * emp) : 0;
@@ -203,8 +204,22 @@ function lcdAt(t) {
 }
 /* ---------- subtitle / kartu ---------- */
 const KEY = new Set(['mundur', 'ilang', 'pulpennya', 'pulpen', 'minus', 'sepuluh', 'seribu', 'tahun', 'berhenti']);
-const CHUNKS = (() => { const out = []; let cur = []; for (let i = 0; i < WORDS.length; i++) { const x = WORDS[i]; cur.push(x); const last = i === WORDS.length - 1 || WORDS[i + 1].line !== x.line; if (last || /[,.:?!…]$/.test(x.w) || cur.length >= 3) { out.push(cur); cur = []; } } return out.map((ws) => ({ ws, a: ws[0].t0 - .03, b: ws[ws.length - 1].t1 + .3 })); })();
-CHUNKS.forEach((c, i) => { const n = CHUNKS[i + 1]; if (n && n.a - c.b < .5 && n.ws[0].line === c.ws[0].line) c.b = n.a; });
+/* pemenggalan frasa: 2-3 kata, putus di tanda baca / jeda, jangan putus setelah kata sambung, hindari kata yatim */
+const FUNC = new Set(['di', 'yang', 'gw', 'ke', 'itu', 'ini', 'dan', 'terus', 'sama', 'ada', 'pas', 'tapi', 'jadi', 'biar', 'buat', 'masih', 'lagi', 'udah', 'gak', 'mau', 'aja', 'dari', 'kayak', 'cuma', 'tadi', 'waktu', 'jarum']);
+const CHUNKS = (() => { const out = []; const lines = []; WORDS.forEach(x => { const L = lines[lines.length - 1]; if (L && L[0].line === x.line) L.push(x); else lines.push([x]); });
+  const clean = w => w.w.replace(/[….,:?!]+/g, '').toLowerCase(), endP = w => /[….,:?!]$/.test(w.w), hard = w => /[.?!:]$|…$/.test(w.w);
+  lines.forEach(L => { const n = L.length; const best = Array(n + 1).fill(Infinity), from = Array(n + 1).fill(0); best[0] = 0;
+    for (let j = 1; j <= n; j++) for (let i = Math.max(0, j - 4); i < j; i++) { const k = j - i, ws = L.slice(i, j); let cost = 0;
+      const chars = ws.reduce((a, w) => a + clean(w).length, 0) + k - 1; if (chars > 22) continue;
+      let gapBad = false; for (let q = i + 1; q < j; q++) if (L[q].t0 - L[q - 1].t1 > .5) gapBad = true; if (gapBad) continue;
+      for (let q = i; q < j - 1; q++) { if (hard(L[q])) cost += 6; else if (endP(L[q])) cost += 3; }          // jangan lintasi akhir kalimat/klausa keras
+      cost += k === 1 ? (clean(ws[0]).length >= 5 ? 1.6 : 3.5) : k === 2 ? 0 : k === 3 ? .35 : 1.4;
+      const lastW = ws[k - 1]; if (j < n) { if (FUNC.has(clean(lastW))) cost += 3; if (endP(lastW)) cost -= 1.2; else if (L[j].t0 - lastW.t1 > .25) cost -= .6; }
+      if (j === n && k === 1) cost -= .4;
+      if (best[i] + cost < best[j]) { best[j] = best[i] + cost; from[j] = i; } }
+    const seg = []; for (let j = n; j > 0; j = from[j]) seg.unshift(L.slice(from[j], j)); seg.forEach(ws => out.push(ws)); });
+  return out.map((ws) => ({ ws, a: ws[0].t0 - .04, b: ws[ws.length - 1].t1 + .12 })); })();
+CHUNKS.forEach((c, i) => { const n = CHUNKS[i + 1]; if (n && n.a - c.b < .55) c.b = n.a; else if (n) c.b = Math.min(c.b + .25, n.a); });
 const FONT = 'Oswald, "DejaVu Sans Condensed", sans-serif';
 /* gaya subtitle ala kacaurus: kondensed tebal, putih, bayangan lembut, 2-3 kata sekaligus, kata kunci kuning */
 function drawSubtitle(c, t) {
@@ -280,7 +295,7 @@ function rafiAt(t) {
 }
 const BEATS = WORDS.filter(x => x.w.replace(/[^a-zA-Z]/g, '').length >= 4).map(x => x.t0);
 const FPS = +(Q.get('fps') || 60);
-async function renderAt(t) {
+async function renderAt(t, noOv) {
   t = clamp(t, 0, DUR);
   // 1) Rafi dulu (kamera "head" butuh posisi kepala), 2) lokasi + cahaya, 3) kamera
   const [s0] = shotAt(t); if (s0.loc === 'LAB') { setLoc('LAB'); rafiAt(t); } else { R.group.visible = false; }
@@ -297,9 +312,12 @@ async function renderAt(t) {
   window.__cam = { pos: camera.position.toArray().map(x => +x.toFixed(2)), head: HEADPOS.toArray().map(x => +x.toFixed(2)), loc: window.__loc, shot: SHOTS.indexOf(s) };
   composer.render();
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(glCanvas, 0, 0, W, H);
-  drawMark(ctx); drawTitle(ctx, t); drawEnd(ctx, t); drawPlate(ctx, t, .35, 2.7, 'RAFI', 'ILMUWAN MUDA'); drawSubtitle(ctx, t);
+  drawTitle(ctx, t); drawEnd(ctx, t); if (!noOv) drawOverlay(ctx, t);
   return t;
 }
+function drawOverlay(c, t) { drawMark(c); drawPlate(c, t, .35, 2.7, 'RAFI', 'ILMUWAN MUDA'); drawSubtitle(c, t); }
+window.__chunks = () => CHUNKS.map(c => [+c.a.toFixed(2), +c.b.toFixed(2), c.ws.map(w => w.w).join(" ")]);
+window.renderOverlay = (t) => { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, W, H); drawOverlay(ctx, t); return out.toDataURL('image/png'); };
 window.renderAt = renderAt; window.__studio = { SHOTS, TM, R, camAt, ev, REVEAL, JARTOP, CLOCKC, LCDC };
 await document.fonts.load('700 40px Oswald'); await document.fonts.ready;
 window.__ready = true;

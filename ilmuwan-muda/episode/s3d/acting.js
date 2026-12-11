@@ -1,5 +1,7 @@
 /* ================= AKTING: Rafi 3D (chibi) — pose kunci per narasi, properti pegang, ekspresi, lip-sync ================= */
 const R = makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }); scene.add(R.group);
+/* outline karakter: tebal & hitam pekat (benda lain pakai garis tipis dari post-process) */
+R.group.traverse(o => { const m = o.material; if (m && m.uniforms && m.uniforms.thk) { m.uniforms.thk.value = .0078; m.uniforms.col.value.set(0x000000); } });
 R.group.traverse(o => { if (o.isMesh) o.castShadow = !(o.material && o.material.isShaderMaterial); });
 const P0 = { fwd: 3, lean: 0, twist: 0, tilt: 0, nod: 3, turn: 0, bob: 0, squash: 1, aL: [4, 0, 5], eL: 12, aR: [4, 0, -5], eR: 12, lL: [0, 0], lR: [0, 0], hands: 1 };
 const mixV = (a, b, k) => Array.isArray(a) ? a.map((x, i) => lerp(x, b[i], k)) : lerp(a, b, k);
