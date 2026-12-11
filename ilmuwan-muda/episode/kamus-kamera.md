@@ -61,3 +61,24 @@ Aturan buat mesin kita:
 - Gerak kamera = jalur spline 3D (titik-titik), kecepatan diatur kurva (expo-in → expo-out), FOV cuma koreksi kecil.
 - Tiap lokasi baru dibuka dengan terbang rendah / crane + paralaks benda depan, ditutup dengan portal ke lokasi berikutnya.
 - Motion blur radial/arah sesuai kecepatan kamera; DOF aktif di insert & close-up wajah.
+
+## Bagian 3 — kurva zoom per frame (optical flow, tiap frame, sumber asli 30 fps)
+Semua 14 video referensi **30 fps** (tidak ada 60 fps asli). Kurva dihitung per frame: `tools/zoomcurve.py` (divergensi radial = zoom per frame).
+Angka = skala per frame (0.05 = +5%/frame ≈ ×4,4 per detik).
+
+| Momen | Pola kecepatan zoom (per frame) | Durasi |
+|---|---|---|
+| Mirror 12.3 (lewat kepala → monokel) | 0.04 → **0.12 puncak di frame 5–6** → turun 0.07 → 0.01 | ±1 dtk, pukulan di 0,2 dtk pertama |
+| Storm Oil 19.0 (ikut kait) | 0 → naik halus → **0.09 puncak di frame ±24** → turun | ±1 dtk, **ramp lambat, rem mendadak** |
+| Mirror 52.6 (rumput → kaca pembesar) | 0.00 (diam 1 dtk) → **0.05 tiba-tiba** → 0.02 lalu burst kedua 0.05 | 2 dtk, 2 burst |
+| Railroads 8.9 | 0 lama → 0.01–0.02 merambat → **0.04 plateau 8 frame** → turun | 1,8 dtk |
+| Japan 24.9 (masuk layar HP) | 0.05 di frame 6 → 0.02 plateau → **negatif −0.02** (mundur kecil = overshoot) | 1 dtk |
+| Second Draw 44.3 (keluar lubang) | **0.06 di frame 0 → decay eksponensial** ke 0 | 0,8 dtk |
+| Memory 0.0 | merambat 0.01–0.02 selama 1,5 dtk lalu **mundur −0.02** | 1,6 dtk |
+
+Aturan yang bisa dipakai langsung:
+1. **Zoom = ledakan**, bukan gerak konstan: diam dulu (0 zoom) → burst 0,3–0,8 dtk → decay. Rata-rata 40% shot gak zoom sama sekali.
+2. **Tiga bentuk kurva**: (a) punch: lonjakan di frame 0–6 lalu decay eksponensial (kata kunci), (b) ramp: naik lambat 0,7 dtk lalu rem tiba-tiba (ikut benda), (c) double-burst: dua lonjakan berjarak ±0,4 dtk.
+3. **Overshoot balik**: sehabis push-in, kamera sedikit mundur (−1–2%/frame) beberapa frame = terasa "mendarat" (pegas).
+4. Kecepatan puncak 0.04–0.12/frame → ×3–×8 dalam 0,5 dtk. Jauh lebih agresif dari kamera kita sekarang (×1,25/dtk).
+5. Karena sumber 30 fps, gerak cepat terlihat patah → di video kita **render 60 fps + motion blur** supaya zoom cepat tetap halus.
