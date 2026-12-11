@@ -182,8 +182,8 @@ export function makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }) {
   const headG = G(); headG.position.y = -CY; headS.add(headG);
   const gs = (x, y, x0, y0, sx, sy) => Math.exp(-(((x - x0) / sx) ** 2 + ((y - y0) / sy) ** 2));
   const sculpt = (x, y, z) => { const f = sm(.15, .75, z); let d = 0;
-    d += .085 * gs(x, y, 0, -.08, .08, .2) * f;                        // batang hidung
-    d += .13 * gs(x, y, 0, -.26, .1, .08) * f;                         // ujung hidung
+    d += .045 * gs(x, y, 0, -.08, .08, .2) * f;                        // batang hidung
+    d += .065 * gs(x, y, 0, -.26, .1, .08) * f;                         // ujung hidung
     d += .05 * (gs(x, y, .11, -.29, .065, .05) + gs(x, y, -.11, -.29, .065, .05)) * f;
     for (const s of [-1, 1]) {
       d += .04 * gs(x, y, s * .33, .19, .2, .07) * f;                  // tulang alis
@@ -198,7 +198,6 @@ export function makeChibi({ THREE, RoundedBoxGeometry, mergeVertices }) {
     let X = x, Y = y, Z = z;
     if (y < 0) { const r0 = Math.sqrt(Math.max(0, 1 - y * y)); const rt = r0 + (Math.pow(1 + y, .7) - r0) * .6, k = r0 < 1e-5 ? 0 : rt / r0; X = x * k; Y = y * .98; Z = z * k; }
     const k = 1 + sculpt(x, y, z) + extra; X *= k; Y *= k; Z *= k;
-    if (y > -.1) Z -= .12 * sm(-.1, .8, y) * sm(0, 1, z);           // bagian atas (dahi) mundur
     if (y < 0) Z += .24 * sm(0, 1, -y) * (.6 + .4 * sm(-.2, .6, z)) + .16 * Math.exp(-((x / .3) ** 2 + ((y + .9) / .17) ** 2)) * sm(-.6, .2, z);   // ujung dagu sedikit maju
     return [X * RX, CY + Y * RY, Z * RZ];
   };
