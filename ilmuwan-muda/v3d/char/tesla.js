@@ -47,7 +47,7 @@ export function makeTesla({ THREE, RoundedBoxGeometry, mergeVertices }) {
   });
   const M = {
     skin: mat(0xf1cdb0, { gradientMap: gmS }), skinD: mat(0xd9ae8c, { gradientMap: gmS }),
-    hairT: mat(0xffffff, { map: hairTex }), hair: mat(0x17120f), hairD: mat(0x0d0a09), hairL: mat(0x2a211c),
+    hairT: mat(0xffffff, { map: hairTex }), hair: mat(0x2a201a), hairD: mat(0x171210), hairL: mat(0x4a3a2f),
     parka: mat(0x1b1b22, { side: THREE.DoubleSide }), parkaL: mat(0x2a2a33, { side: THREE.DoubleSide }), parkaD: mat(0x121217), zip: mat(0x23232b, { side: THREE.DoubleSide }), tie: mat(0x2c3142),
     batik: mat(0xf3f1ec, { side: THREE.DoubleSide }), tee: mat(0xf3f1ec), cream: mat(0xe9dfc8), btn: mat(0xcfcac0),
     pants: mat(0x1d1d24), pantsL: mat(0x2a2a33), canvasShoe: mat(0x17171b), toe: mat(0x24242a), gum: mat(0x17171b), soleD: mat(0x0b0b0d), lace: mat(0x17171b),
@@ -209,6 +209,14 @@ export function makeTesla({ THREE, RoundedBoxGeometry, mergeVertices }) {
     const ei = mesh(new THREE.SphereGeometry(.03, 10, 8), M.skinD); ei.position.set(s * (RX + .008), CY - .04, -.003); ei.scale.set(.3, .8, .6); headG.add(ei); }
 
   /* ---------- rambut: hitam, gondrong tanggung, bergelombang, belah samping, satu jumput jatuh ke alis ---------- */
+  const HV = (x, y, z) => { const ph = Math.atan2(x, z), ax = Math.abs(x);
+    return .03 + .003 * Math.sin(ph * 14 + y * 9)
+      + .05 * sm(.45, .95, y) * sm(-.2, .8, z)                                  // volume atas depan
+      + .075 * Math.exp(-(((x + .05) / .5) ** 2 + ((y - .8) / .2) ** 2)) * sm(.1, .6, z)   // jambul depan
+      + .05 * sm(.25, .8, ax) * sm(-.2, .55, y) * (1 - sm(.6, .95, y)) * sm(-.7, .2, z)    // lebar di pelipis
+      + .03 * sm(0, -.8, x) * sm(.3, .9, y)                                    // sisiran jatuh ke kiri
+      + .04 * sm(-.2, -.9, z) * sm(-.4, .5, y)                                 // bulat belakang
+      - .028 * sm(.9, 1, y); };                                                // pucuk kepala agak rata
   const dirv = (th, ph) => V3(Math.sin(th) * Math.sin(ph), Math.cos(th), Math.sin(th) * Math.cos(ph));
   const onHead = (d, off) => shape(d.x, d.y, d.z, off);
   // dasar rambut (cangkang bertekstur) menutup kulit kepala
@@ -216,11 +224,11 @@ export function makeTesla({ THREE, RoundedBoxGeometry, mergeVertices }) {
     for (let i = 0; i < idx.length; i += 3) { let cx = 0, cyy = 0, cz = 0; for (let k = 0; k < 3; k++) { cx += pos.getX(idx[i + k]); cyy += pos.getY(idx[i + k]); cz += pos.getZ(idx[i + k]); } cx /= 3; cyy /= 3; cz /= 3;
       const ok = cz < -.1 ? (cyy > -.02 - .5 * sm(-.15, -.65, cz) + .38 * sm(.3, .9, Math.abs(cx)) * sm(-.3, -.8, cz)) : (cz > -.1 && cyy < -.42 ? false : cyy > .62 - .52 * Math.pow(Math.abs(cx), 1.5) - .13 * Math.exp(-(((cx - .28) / .2) ** 2))); if (ok) keep.push(idx[i], idx[i + 1], idx[i + 2]); }
     g.setIndex(keep);
-    for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), ph = Math.atan2(x, z); pos.setXYZ(i, ...shape(x, y, z, .032 + .004 * Math.sin(ph * 14 + y * 9) + .075 * sm(.45, .95, y) * sm(-.2, .8, z) + .05 * Math.exp(-(((x - .4) / .3) ** 2 + ((z - .25) / .6) ** 2)) * sm(.4, .95, y) + .035 * sm(.3, .85, Math.abs(x)) * sm(-.1, .45, y) * (1 - sm(.5, .9, y)) + .04 * sm(-.2, -.9, z) * sm(-.4, .5, y) - sculpt(x, y, z))); }
+    for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), ph = Math.atan2(x, z); pos.setXYZ(i, ...shape(x, y, z, HV(x, y, z) - sculpt(x, y, z))); }
     g.computeVertexNormals(); headG.add(mesh(g, M.hairT, false)); }
   const hat = G(); headG.add(hat);  // (kosong)   // slot aksesori kepala (dipertahankan buat API lama)
   const hairG = G(); headG.add(hairG);
-  const pick = () => { const r = rnd(); return r < .25 ? M.hairD : r < .4 ? M.hairL : M.hair; };
+  const pick = () => { const r = rnd(); return r < .2 ? M.hairD : r < .5 ? M.hairL : M.hair; };
   // helai dari arah S ke E di permukaan kepala (nlerp), gelombang menyamping, ekor bebas opsional
   const strand = (S, E, { n = 8, o0 = .075, o1 = .055, wave = .05, wf = 2, lift = .03, tail = null, r = .045, flat = .45 } = {}) => {
     const W = V3().crossVectors(S, E).normalize(), pts = [];
@@ -229,11 +237,39 @@ export function makeTesla({ THREE, RoundedBoxGeometry, mergeVertices }) {
     if (tail) for (const [th, ph, off] of tail) pts.push(onHead(dirv(th, ph), off));
     hairG.add(mesh(lockGeo(pts, r, flat), pick(), false));
   };
-  // rambut klimis: cangkang bervolume + helai sisiran tipis
+  // rambut klimis disisir ke belakang dari belahan samping: gumpalan pipih bertumpuk
   const R = (a, b) => a + (b - a) * rnd();
-  for (let k = 0; k < 0; k++) { const f = k / 6, ph0 = (f - .5) * 1.5 + .15, th0 = 1.02 + .3 * Math.pow(2 * Math.abs(f - .5), 2);
-    const S = dirv(th0, ph0), E = dirv(1.2 + R(0, .12), Math.PI + ph0 * .5);
-    strand(S, E, { n: 12, o0: .075, o1: .06, lift: .025, wave: R(.02, .04), wf: 1.4, r: R(.016, .022), flat: .5 }); }
+  const hl = (x) => .62 - .52 * Math.pow(Math.abs(x), 1.5) - .13 * Math.exp(-(((x - .28) / .2) ** 2));
+  const onHair = (d, e) => shape(d.x, d.y, d.z, HV(d.x, d.y, d.z) - sculpt(d.x, d.y, d.z) + e);
+  const startAt = (ph) => { let th = .9; for (let i = 0; i < 6; i++) { const x = Math.sin(th) * Math.sin(ph); th = Math.acos(Math.max(-.99, Math.min(.99, hl(x) - .015))); } return dirv(th, ph); };
+  // pita rambut: lebar mengikuti permukaan kepala, tipis ke arah normal, ujung meruncing
+  const ribbon = (pts, w, h) => {
+    const cv = new THREE.CatmullRomCurve3(pts.map(q => V3(...q))), NS = 20, NR = 6, ctr = V3(0, CY, 0), pos = [], idx = [];
+    for (let i = 0; i <= NS; i++) { const u = i / NS, q = cv.getPointAt(u), T = cv.getTangentAt(u), Nn = q.clone().sub(ctr).normalize(), Sd = T.clone().cross(Nn).normalize(), N2 = Sd.clone().cross(T).normalize();
+      const ww = w * (u < .12 ? .55 + 3.7 * u : 1) * Math.pow(1 - u, .55), hh = h * (1 - .55 * u);
+      for (let k = 0; k < NR; k++) { const an = k / NR * Math.PI * 2; pos.push(q.x + Sd.x * ww * Math.cos(an) + N2.x * hh * Math.sin(an), q.y + Sd.y * ww * Math.cos(an) + N2.y * hh * Math.sin(an), q.z + Sd.z * ww * Math.cos(an) + N2.z * hh * Math.sin(an)); } }
+    for (let i = 0; i < NS; i++) for (let k = 0; k < NR; k++) { const a = i * NR + k, b = i * NR + (k + 1) % NR, c = a + NR, d = b + NR; idx.push(a, c, b, b, c, d); }
+    const q0 = cv.getPointAt(0), ci = pos.length / 3; pos.push(q0.x, q0.y, q0.z); for (let k = 0; k < NR; k++) idx.push(ci, k, (k + 1) % NR);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; };
+  const lock = (S, E, { n = 14, lift = .02, wave = .04, wf = 1.5, w = .03, h = .009, e0 = .03, e1 = .026 } = {}) => {
+    const W = V3().crossVectors(S, E).normalize(), pts = [];
+    for (let i = 0; i <= n; i++) { const t = i / n, d = S.clone().multiplyScalar(1 - t).add(E.clone().multiplyScalar(t)).addScaledVector(W, wave * Math.sin(t * Math.PI * wf)).normalize();
+      pts.push(onHair(d, e0 + (e1 - e0) * t + lift * Math.sin(t * Math.PI))); }
+    hairG.add(mesh(ribbon(pts, w, h), pick(), false)); };
+  // sapuan utama: dari garis rambut ke belakang kepala
+  for (let k = 0; k < 17; k++) { const f = k / 16, ph = (f - .5) * 2.5 + .12, right = ph > .38;
+    const S = startAt(ph), E = dirv(R(1.4, 1.7), (ph >= 0 ? Math.PI : -Math.PI) - .45 * ph + R(-.1, .1));
+    lock(S, E, { wave: R(.015, .04) * (rnd() < .5 ? -1 : 1), wf: R(1.1, 1.9), w: R(.026, .034), lift: R(.008, .02) }); }
+  // lapis kedua: tumpukan lebih tinggi supaya siluet tidak mulus
+  for (let k = 0; k < 9; k++) { const f = k / 8, ph = (f - .5) * 1.5 - .1;
+    const S = startAt(ph); S.y += .08; S.normalize(); const E = dirv(R(1.2, 1.45), (ph >= 0 ? Math.PI : -Math.PI) - .4 * ph + R(-.12, .12));
+    lock(S, E, { wave: R(.02, .05) * (k % 2 ? 1 : -1), wf: R(1.3, 2.1), w: R(.028, .036), lift: R(.02, .035), e0: .05, e1: .035, h: .011 }); }
+  // jambul depan: gulungan terangkat
+  for (let k = 0; k < 5; k++) { const ph = -.42 + k * .15 + R(-.03, .03), S = startAt(ph), E = dirv(R(.3, .55), ph * .4 - .2);
+    lock(S, E, { n: 12, wave: R(.015, .035), wf: 1.2, w: R(.03, .04), h: .012, lift: R(.03, .05), e0: .045, e1: .05 }); }
+  // sisi: dari pelipis ke belakang telinga
+  for (const s of [-1, 1]) for (let k = 0; k < 4; k++) { const th0 = 1.0 + k * .1, ph0 = s * (1.08 + k * .04), S = dirv(th0, ph0), E = dirv(R(1.55, 1.75), s * R(2.25, 2.7));
+    lock(S, E, { n: 10, wave: s * R(.01, .025), wf: 1.2, w: R(.022, .03), lift: .006, e0: .03, e1: .025 }); }
   const pen = G();
   
   /* ---------- wajah dilukis (mata sayu skeptis, alis naik sebelah, senyum miring) ---------- */

@@ -17,7 +17,7 @@ rep('const LEGCUT = .22, BS = .8;', 'const LEGCUT = .22, BS = .8, TX = .93, TY =
 rep('root.scale.set(BS * (1 + (1 - q.squash) * .4), BS * q.squash, BS * (1 + (1 - q.squash) * .4));', 'root.scale.set(BS * TX * (1 + (1 - q.squash) * .4), BS * TY * q.squash, BS * TX * (1 + (1 - q.squash) * .4));')
 # --- bahan ---
 rep('skin: mat(0xb27a52, { gradientMap: gmS }), skinD: mat(0x96603f, { gradientMap: gmS })', 'skin: mat(0xf1cdb0, { gradientMap: gmS }), skinD: mat(0xd9ae8c, { gradientMap: gmS })')
-rep('hair: mat(0x2e2420), hairD: mat(0x211915), hairL: mat(0x3d2f27)', 'hair: mat(0x17120f), hairD: mat(0x0d0a09), hairL: mat(0x2a211c)')
+rep('hair: mat(0x2e2420), hairD: mat(0x211915), hairL: mat(0x3d2f27)', 'hair: mat(0x2a201a), hairD: mat(0x171210), hairL: mat(0x4a3a2f)')
 rep('parka: mat(0xffffff, { map: canvas, side: THREE.DoubleSide }), parkaL: mat(0xe6e3da, { side: THREE.DoubleSide }), parkaD: mat(0xdcd8ce), zip: mat(0xf4f2ed, { side: THREE.DoubleSide })',
     'parka: mat(0x1b1b22, { side: THREE.DoubleSide }), parkaL: mat(0x2a2a33, { side: THREE.DoubleSide }), parkaD: mat(0x121217), zip: mat(0x23232b, { side: THREE.DoubleSide }), tie: mat(0x2c3142)')
 rep('batik: mat(0xffffff, { map: batik, side: THREE.DoubleSide }), tee: mat(0xe7dcc3)', 'batik: mat(0xf3f1ec, { side: THREE.DoubleSide }), tee: mat(0xf3f1ec)')
@@ -52,15 +52,54 @@ rep('new THREE.SphereGeometry(1, 160, 110)', 'new THREE.SphereGeometry(1, 360, 2
 # --- rambut klimis ---
 rep("glow(s * .135, CY - .135, .075, .5, s * -.55, 'rgba(85,42,26,.12)'); glow(s * .12, CY - .085, .045, .6, 0, `rgba(165,68,52,${.4 * E.blush})`);", "glow(s * .135, CY - .135, .075, .5, s * -.55, 'rgba(120,70,50,.05)'); glow(s * .12, CY - .085, .045, .6, 0, `rgba(190,100,85,${.3 * E.blush})`);")
 rep('const ok = cyy < -.42 ? (cz < -.25 && cyy > -.7) : (cz < -.1 ? true : cyy > .42 - .62 * sm(.55, .99, Math.abs(cx)));', 'const ok = cz < -.1 ? (cyy > -.02 - .5 * sm(-.15, -.65, cz) + .38 * sm(.3, .9, Math.abs(cx)) * sm(-.3, -.8, cz)) : (cz > -.1 && cyy < -.42 ? false : cyy > .62 - .52 * Math.pow(Math.abs(cx), 1.5) - .13 * Math.exp(-(((cx - .28) / .2) ** 2)));')
-rep('.05 + .012 * Math.sin(ph * 22 + y * 9) - sculpt(x, y, z)', '.032 + .004 * Math.sin(ph * 14 + y * 9) + .075 * sm(.45, .95, y) * sm(-.2, .8, z) + .05 * Math.exp(-(((x - .4) / .3) ** 2 + ((z - .25) / .6) ** 2)) * sm(.4, .95, y) + .035 * sm(.3, .85, Math.abs(x)) * sm(-.1, .45, y) * (1 - sm(.5, .9, y)) + .04 * sm(-.2, -.9, z) * sm(-.4, .5, y) - sculpt(x, y, z)')
-new_hair = """// rambut klimis: cangkang bervolume + helai sisiran tipis
+rep('.05 + .012 * Math.sin(ph * 22 + y * 9) - sculpt(x, y, z)', 'HV(x, y, z) - sculpt(x, y, z)')
+HV_DEF = """const HV = (x, y, z) => { const ph = Math.atan2(x, z), ax = Math.abs(x);
+    return .03 + .003 * Math.sin(ph * 14 + y * 9)
+      + .05 * sm(.45, .95, y) * sm(-.2, .8, z)                                  // volume atas depan
+      + .075 * Math.exp(-(((x + .05) / .5) ** 2 + ((y - .8) / .2) ** 2)) * sm(.1, .6, z)   // jambul depan
+      + .05 * sm(.25, .8, ax) * sm(-.2, .55, y) * (1 - sm(.6, .95, y)) * sm(-.7, .2, z)    // lebar di pelipis
+      + .03 * sm(0, -.8, x) * sm(.3, .9, y)                                    // sisiran jatuh ke kiri
+      + .04 * sm(-.2, -.9, z) * sm(-.4, .5, y)                                 // bulat belakang
+      - .028 * sm(.9, 1, y); };                                                // pucuk kepala agak rata
+  """
+rep("const dirv = (th, ph) =>", HV_DEF + "const dirv = (th, ph) =>")
+new_hair = """// rambut klimis disisir ke belakang dari belahan samping: gumpalan pipih bertumpuk
   const R = (a, b) => a + (b - a) * rnd();
-  for (let k = 0; k < 0; k++) { const f = k / 6, ph0 = (f - .5) * 1.5 + .15, th0 = 1.02 + .3 * Math.pow(2 * Math.abs(f - .5), 2);
-    const S = dirv(th0, ph0), E = dirv(1.2 + R(0, .12), Math.PI + ph0 * .5);
-    strand(S, E, { n: 12, o0: .075, o1: .06, lift: .025, wave: R(.02, .04), wf: 1.4, r: R(.016, .022), flat: .5 }); }
+  const hl = (x) => .62 - .52 * Math.pow(Math.abs(x), 1.5) - .13 * Math.exp(-(((x - .28) / .2) ** 2));
+  const onHair = (d, e) => shape(d.x, d.y, d.z, HV(d.x, d.y, d.z) - sculpt(d.x, d.y, d.z) + e);
+  const startAt = (ph) => { let th = .9; for (let i = 0; i < 6; i++) { const x = Math.sin(th) * Math.sin(ph); th = Math.acos(Math.max(-.99, Math.min(.99, hl(x) - .015))); } return dirv(th, ph); };
+  // pita rambut: lebar mengikuti permukaan kepala, tipis ke arah normal, ujung meruncing
+  const ribbon = (pts, w, h) => {
+    const cv = new THREE.CatmullRomCurve3(pts.map(q => V3(...q))), NS = 20, NR = 6, ctr = V3(0, CY, 0), pos = [], idx = [];
+    for (let i = 0; i <= NS; i++) { const u = i / NS, q = cv.getPointAt(u), T = cv.getTangentAt(u), Nn = q.clone().sub(ctr).normalize(), Sd = T.clone().cross(Nn).normalize(), N2 = Sd.clone().cross(T).normalize();
+      const ww = w * (u < .12 ? .55 + 3.7 * u : 1) * Math.pow(1 - u, .55), hh = h * (1 - .55 * u);
+      for (let k = 0; k < NR; k++) { const an = k / NR * Math.PI * 2; pos.push(q.x + Sd.x * ww * Math.cos(an) + N2.x * hh * Math.sin(an), q.y + Sd.y * ww * Math.cos(an) + N2.y * hh * Math.sin(an), q.z + Sd.z * ww * Math.cos(an) + N2.z * hh * Math.sin(an)); } }
+    for (let i = 0; i < NS; i++) for (let k = 0; k < NR; k++) { const a = i * NR + k, b = i * NR + (k + 1) % NR, c = a + NR, d = b + NR; idx.push(a, c, b, b, c, d); }
+    const q0 = cv.getPointAt(0), ci = pos.length / 3; pos.push(q0.x, q0.y, q0.z); for (let k = 0; k < NR; k++) idx.push(ci, k, (k + 1) % NR);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; };
+  const lock = (S, E, { n = 14, lift = .02, wave = .04, wf = 1.5, w = .03, h = .009, e0 = .03, e1 = .026 } = {}) => {
+    const W = V3().crossVectors(S, E).normalize(), pts = [];
+    for (let i = 0; i <= n; i++) { const t = i / n, d = S.clone().multiplyScalar(1 - t).add(E.clone().multiplyScalar(t)).addScaledVector(W, wave * Math.sin(t * Math.PI * wf)).normalize();
+      pts.push(onHair(d, e0 + (e1 - e0) * t + lift * Math.sin(t * Math.PI))); }
+    hairG.add(mesh(ribbon(pts, w, h), pick(), false)); };
+  // sapuan utama: dari garis rambut ke belakang kepala
+  for (let k = 0; k < 17; k++) { const f = k / 16, ph = (f - .5) * 2.5 + .12, right = ph > .38;
+    const S = startAt(ph), E = dirv(R(1.4, 1.7), (ph >= 0 ? Math.PI : -Math.PI) - .45 * ph + R(-.1, .1));
+    lock(S, E, { wave: R(.015, .04) * (rnd() < .5 ? -1 : 1), wf: R(1.1, 1.9), w: R(.026, .034), lift: R(.008, .02) }); }
+  // lapis kedua: tumpukan lebih tinggi supaya siluet tidak mulus
+  for (let k = 0; k < 9; k++) { const f = k / 8, ph = (f - .5) * 1.5 - .1;
+    const S = startAt(ph); S.y += .08; S.normalize(); const E = dirv(R(1.2, 1.45), (ph >= 0 ? Math.PI : -Math.PI) - .4 * ph + R(-.12, .12));
+    lock(S, E, { wave: R(.02, .05) * (k % 2 ? 1 : -1), wf: R(1.3, 2.1), w: R(.028, .036), lift: R(.02, .035), e0: .05, e1: .035, h: .011 }); }
+  // jambul depan: gulungan terangkat
+  for (let k = 0; k < 5; k++) { const ph = -.42 + k * .15 + R(-.03, .03), S = startAt(ph), E = dirv(R(.3, .55), ph * .4 - .2);
+    lock(S, E, { n: 12, wave: R(.015, .035), wf: 1.2, w: R(.03, .04), h: .012, lift: R(.03, .05), e0: .045, e1: .05 }); }
+  // sisi: dari pelipis ke belakang telinga
+  for (const s of [-1, 1]) for (let k = 0; k < 4; k++) { const th0 = 1.0 + k * .1, ph0 = s * (1.08 + k * .04), S = dirv(th0, ph0), E = dirv(R(1.55, 1.75), s * R(2.25, 2.7));
+    lock(S, E, { n: 10, wave: s * R(.01, .025), wf: 1.2, w: R(.022, .03), lift: .006, e0: .03, e1: .025 }); }
   const pen = G();
   """
 between('// rambut berantakan:', '/* ---------- wajah dilukis', new_hair + "\n  ")
+rep('return r < .25 ? M.hairD : r < .4 ? M.hairL : M.hair;', 'return r < .2 ? M.hairD : r < .5 ? M.hairL : M.hair;')
 rep("const hat = G(); headG.add(hat);", "const hat = G(); headG.add(hat);  // (kosong)")
 # --- wajah ---
 rep("const EXP = { mouth: 0, shape: 'flat', smirk: .8, blink: 0, lid: .3, brow: 0, browL: .55, browR: -.15, browTilt: .1, gx: .12, gy: -.05, blush: .25, soot: 0 };",
