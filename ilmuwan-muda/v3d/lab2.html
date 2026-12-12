@@ -1,0 +1,387 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}#wrap{position:relative;width:1080px;height:1920px}canvas{position:absolute;inset:0;display:block}#stick{z-index:5}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<div id="wrap">
+<canvas id="lab" width="1080" height="1920"></canvas>
+<canvas id="stick" width="1080" height="1920"></canvas>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+const W = 1080, H = 1920;
+const labCanvas = document.getElementById('lab');
+const renderer = new THREE.WebGLRenderer({ canvas: labCanvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.78;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x2a1f2a, 0.025);
+scene.background = new THREE.Color(0x1a1420);
+
+const camera = new THREE.PerspectiveCamera(30, W / H, 0.1, 100);
+camera.position.set(1.4, 1.45, 5.3); camera.lookAt(0.2, 1.1, 0);
+
+/* ------- lights ------- */
+scene.add(new THREE.HemisphereLight(0x6a5a8a, 0x30202a, 0.35));
+// warm window key
+const sun = new THREE.DirectionalLight(0xffb87a, 2.6);
+sun.position.set(-5, 6, 3); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0005; sun.shadow.radius = 4;
+Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -2, near: 1, far: 20 });
+scene.add(sun);
+// cool rim
+const rim = new THREE.DirectionalLight(0x6a8aff, 1.4); rim.position.set(4, 3, -3); scene.add(rim);
+// bounce
+const bnc = new THREE.DirectionalLight(0xffd0a0, 0.6); bnc.position.set(0, -2, 4); scene.add(bnc);
+
+/* ------- materials ------- */
+const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .8, metalness: 0, ...o });
+
+/* ------- room ------- */
+// wood floor
+{
+  const c = document.createElement('canvas'); c.width = c.height = 1024;
+  const g = c.getContext('2d');
+  g.fillStyle = '#4a2f22'; g.fillRect(0, 0, 1024, 1024);
+  for (let i = 0; i < 20; i++) {
+    const y = i * 52, w = 180 + Math.random() * 300;
+    for (let x = ((i * 90) % 400) - 400; x < 1024; x += w) {
+      g.fillStyle = `hsl(${18 + Math.random() * 8}, ${35 + Math.random() * 15}%, ${16 + Math.random() * 10}%)`;
+      g.fillRect(x, y, w - 4, 48);
+      g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = 2;
+      for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(x + Math.random() * w, y); g.lineTo(x + Math.random() * w, y + 48); g.stroke(); }
+    }
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3); t.colorSpace = THREE.SRGBColorSpace;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(22, 18), std(0xffffff, { map: t, roughness: .9 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+}
+// back wall
+{
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const g = c.getContext('2d');
+  const grd = g.createLinearGradient(0, 0, 0, 512); grd.addColorStop(0, '#3b2a40'); grd.addColorStop(1, '#2a1c2e');
+  g.fillStyle = grd; g.fillRect(0, 0, 512, 512);
+  g.globalAlpha = .18;
+  for (let i = 0; i < 300; i++) { g.fillStyle = Math.random() > .5 ? '#000' : '#fff'; g.fillRect(Math.random() * 512, Math.random() * 512, 1, 1); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(22, 12), std(0xffffff, { map: t, roughness: 1 }));
+  wall.position.set(0, 4, -6); wall.receiveShadow = true; scene.add(wall);
+}
+// window with warm light
+{
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(2.4, 3.2, .18), std(0x1a1014, { roughness: .6 }));
+  frame.position.set(-3.8, 2.6, -5.9); frame.castShadow = true; scene.add(frame);
+  const pane = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 2.9), new THREE.MeshBasicMaterial({ color: 0xfbb878 }));
+  pane.position.set(-3.8, 2.6, -5.8); scene.add(pane);
+  // mullion
+  const mullH = new THREE.Mesh(new THREE.BoxGeometry(2.1, .06, .22), std(0x1a1014)); mullH.position.set(-3.8, 2.6, -5.78); scene.add(mullH);
+  const mullV = new THREE.Mesh(new THREE.BoxGeometry(.06, 2.9, .22), std(0x1a1014)); mullV.position.set(-3.8, 2.6, -5.78); scene.add(mullV);
+  // volumetric light beam (several soft slabs)
+  for (let i = 0; i < 6; i++) {
+    const beam = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 7), new THREE.MeshBasicMaterial({ color: 0xffb060, transparent: true, opacity: .022, depthWrite: false, blending: THREE.AdditiveBlending }));
+    beam.position.set(-2.6 + i * 0.3, 2.0 - i * 0.2, -3.5 + i * 0.4);
+    beam.rotation.set(-.25, -.6 + i * 0.03, -.45); scene.add(beam);
+  }
+  // window glow point lights for bounce
+  const wl = new THREE.PointLight(0xffb060, 8, 10, 2); wl.position.set(-3.5, 2.6, -5); scene.add(wl);
+}
+
+/* ------- shelves + bottles (background depth) ------- */
+function bottle(x, y, z, kind = 0) {
+  const g = new THREE.Group(); g.position.set(x, y, z);
+  const liq = ['#8be1d0', '#c48bff', '#ffb45c', '#8bc8ff', '#f28bb8', '#c9f08b'][Math.floor(Math.random() * 6)];
+  if (kind === 0) {
+    const p = [[0, 0], [.14, 0], [.16, .04], [.15, .35], [.06, .4], [.06, .52], [.075, .55], [.075, .58], [0, .58]].map(([r, y]) => new THREE.Vector2(r, y));
+    const b = new THREE.Mesh(new THREE.LatheGeometry(p, 32), new THREE.MeshPhysicalMaterial({ color: 0xe8f0f6, roughness: .1, metalness: 0, transmission: .7, thickness: .2, ior: 1.45 })); b.castShadow = true; g.add(b);
+    const lp = [[0, .02], [.12, .02], [.14, .04], [.125, .32], [0, .32]].map(([r, y]) => new THREE.Vector2(r, y));
+    g.add(new THREE.Mesh(new THREE.LatheGeometry(lp, 24), std(liq, { roughness: .3, emissive: liq, emissiveIntensity: .1 })));
+  } else if (kind === 1) {
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(.14, .14, .5, 24), new THREE.MeshPhysicalMaterial({ color: 0xe8f0f6, roughness: .15, transmission: .7, thickness: .2, ior: 1.45 }));
+    b.position.y = .25; b.castShadow = true; g.add(b);
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(.125, .125, .32, 24), std(liq)).translateY(.21));
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(.11, .14, .07, 24), std(0x2a1a12)); cap.position.y = .53; g.add(cap);
+  } else {
+    // erlenmeyer
+    const p = [[0, 0], [.2, 0], [.22, .03], [.2, .08], [.08, .4], [.065, .44], [.065, .55], [0, .55]].map(([r, y]) => new THREE.Vector2(r, y));
+    const b = new THREE.Mesh(new THREE.LatheGeometry(p, 32), new THREE.MeshPhysicalMaterial({ color: 0xe8f0f6, roughness: .12, transmission: .7, thickness: .2, ior: 1.45 })); b.castShadow = true; g.add(b);
+    const lp = [[0, .015], [.18, .015], [.2, .035], [.11, .25], [0, .25]].map(([r, y]) => new THREE.Vector2(r, y));
+    g.add(new THREE.Mesh(new THREE.LatheGeometry(lp, 24), std(liq, { emissive: liq, emissiveIntensity: .15 })));
+  }
+  scene.add(g); return g;
+}
+function shelf(x, y, z, w = 3.0) {
+  const s = new THREE.Mesh(new THREE.BoxGeometry(w, .08, .4), std(0x3b2418, { roughness: .9 }));
+  s.position.set(x, y, z); s.castShadow = s.receiveShadow = true; scene.add(s);
+  // brackets
+  for (const sx of [-1, 1]) { const br = new THREE.Mesh(new THREE.BoxGeometry(.06, .3, .32), std(0x1a0f0a)); br.position.set(x + sx * (w / 2 - .15), y - .19, z); scene.add(br); }
+  return s;
+}
+shelf(-2.5, 3.0, -5.3, 2.8);
+shelf(-2.5, 4.1, -5.3, 2.8);
+shelf(2.6, 2.6, -5.3, 3.4);
+shelf(2.6, 3.7, -5.3, 3.4);
+
+for (let i = 0; i < 6; i++) bottle(-3.8 + i * 0.52, 3.04, -5.3, i % 3);
+for (let i = 0; i < 6; i++) bottle(-3.7 + i * 0.5, 4.14, -5.3, (i + 1) % 3);
+for (let i = 0; i < 7; i++) bottle(1.1 + i * 0.5, 2.64, -5.3, i % 3);
+for (let i = 0; i < 6; i++) bottle(1.3 + i * 0.52, 3.74, -5.3, (i + 2) % 3);
+
+/* ------- table + practical lamp + microscope ------- */
+// table
+{
+  const top = new THREE.Mesh(new RoundedBoxGeometry(3.8, .12, 1.6, 4, .03), std(0x5b3a28, { roughness: .6 }));
+  top.position.set(0.3, 1.0, -0.6); top.castShadow = top.receiveShadow = true; scene.add(top);
+  for (const [x, z] of [[-1.5, -1.3], [2.1, -1.3], [-1.5, 0.1], [2.1, 0.1]]) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(.14, 1.0, .14), std(0x3a2418)); leg.position.set(x + 0.3, 0.5, z - 0.6); leg.castShadow = true; scene.add(leg);
+  }
+}
+// microscope silhouette
+{
+  const g = new THREE.Group(); g.position.set(-1.1, 1.06, -0.6);
+  const base = new THREE.Mesh(new RoundedBoxGeometry(.5, .08, .5, 4, .03), std(0x1a1014, { metalness: .3, roughness: .4 })); base.castShadow = true; g.add(base);
+  const arm = new THREE.Mesh(new RoundedBoxGeometry(.12, .9, .25, 4, .03), std(0x1a1014, { metalness: .3, roughness: .4 })); arm.position.set(-.15, .48, 0); arm.castShadow = true; g.add(arm);
+  const tube = new THREE.Mesh(new THREE.CylinderGeometry(.08, .09, .5, 24), std(0x0f0a0e, { metalness: .4, roughness: .3 })); tube.position.set(.02, .78, 0); tube.castShadow = true; g.add(tube);
+  const eye = new THREE.Mesh(new THREE.CylinderGeometry(.07, .08, .14, 24), std(0x0f0a0e, { metalness: .4 })); eye.position.set(.12, 1.05, 0); eye.rotation.z = -.3; eye.castShadow = true; g.add(eye);
+  const stage = new THREE.Mesh(new RoundedBoxGeometry(.3, .04, .3, 4, .02), std(0x2a1c22)); stage.position.set(.02, .35, 0); g.add(stage);
+  scene.add(g);
+}
+// desk lamp (practical)
+{
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(.16, .18, .04, 24), std(0x1a1014)); base.position.set(1.6, 1.08, -0.9); base.castShadow = true; scene.add(base);
+  const a1 = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .8, 12), std(0x1a1014)); a1.position.set(1.6, 1.5, -0.9); a1.rotation.z = -.5; a1.castShadow = true; scene.add(a1);
+  const a2 = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .7, 12), std(0x1a1014)); a2.position.set(2.0, 1.85, -0.9); a2.rotation.z = .9; a2.castShadow = true; scene.add(a2);
+  const shade = new THREE.Mesh(new THREE.ConeGeometry(.22, .3, 24, 1, true), new THREE.MeshStandardMaterial({ color: 0xff9a48, roughness: .5, side: THREE.DoubleSide, emissive: 0xff8030, emissiveIntensity: .8 }));
+  shade.position.set(2.3, 2.0, -0.9); shade.rotation.z = -1.0; shade.castShadow = true; scene.add(shade);
+  const bulb = new THREE.PointLight(0xffb060, 3, 4, 2); bulb.position.set(2.2, 1.85, -0.75); scene.add(bulb);
+  const glow = new THREE.Mesh(new THREE.SphereGeometry(.09, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffd080 })); glow.position.copy(bulb.position); scene.add(glow);
+}
+// flask on table (hero prop, glowing)
+{
+  const g = new THREE.Group(); g.position.set(0.9, 1.06, -0.3);
+  const prof = [[0, 0], [.22, 0], [.24, .03], [.22, .08], [.085, .48], [.07, .52], [.07, .62], [0, .62]].map(([r, y]) => new THREE.Vector2(r, y));
+  const fl = new THREE.Mesh(new THREE.LatheGeometry(prof, 48), new THREE.MeshPhysicalMaterial({ color: 0xe6f6ff, roughness: .02, transmission: .9, thickness: .3, ior: 1.5, clearcoat: 1 })); fl.renderOrder = 2; fl.castShadow = true; g.add(fl);
+  const lp = [[0, .015], [.21, .015], [.23, .035], [.13, .28], [0, .28]].map(([r, y]) => new THREE.Vector2(r, y));
+  const lg = new THREE.LatheGeometry(lp, 36); const cols = []; const c1 = new THREE.Color(0xb87bff), c2 = new THREE.Color(0x7ff3e6);
+  for (let i = 0; i < lg.attributes.position.count; i++) { const t = Math.max(0, Math.min(1, lg.attributes.position.getY(i) / 0.28)); const c = c1.clone().lerp(c2, t); cols.push(c.r, c.g, c.b); }
+  lg.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+  g.add(new THREE.Mesh(lg, new THREE.MeshStandardMaterial({ vertexColors: true, emissive: 0x80e8e0, emissiveIntensity: .55, roughness: .2 })));
+  const pl = new THREE.PointLight(0x8affe8, 1.6, 2, 2); pl.position.set(0, 0.2, 0.0); g.add(pl);
+  scene.add(g);
+}
+// books / papers / pens
+{
+  const papers = new THREE.Mesh(new RoundedBoxGeometry(.6, .03, .4, 3, .01), std(0xf4ead0, { roughness: .9 })); papers.position.set(1.8, 1.08, -0.4); papers.rotation.y = .2; papers.castShadow = true; scene.add(papers);
+  const book = new THREE.Mesh(new RoundedBoxGeometry(.4, .08, .55, 3, .02), std(0x4a1e2c, { roughness: .6 })); book.position.set(-1.9, 1.1, -0.2); book.rotation.y = -.15; book.castShadow = true; scene.add(book);
+  const book2 = new THREE.Mesh(new RoundedBoxGeometry(.38, .07, .52, 3, .02), std(0x2a3b55, { roughness: .6 })); book2.position.set(-1.95, 1.18, -0.22); book2.rotation.y = -.1; book2.castShadow = true; scene.add(book2);
+}
+
+/* ------- dust motes in light ------- */
+{
+  const geo = new THREE.BufferGeometry();
+  const N = 250; const p = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    p[i * 3] = -4 + Math.random() * 5;
+    p[i * 3 + 1] = .5 + Math.random() * 4;
+    p[i * 3 + 2] = -5 + Math.random() * 6;
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  const mat = new THREE.PointsMaterial({ color: 0xffdca0, size: 0.028, transparent: true, opacity: .8, depthWrite: false, blending: THREE.AdditiveBlending });
+  scene.add(new THREE.Points(geo, mat));
+}
+
+/* ------- compose: bloom for glow ------- */
+const composer = new EffectComposer(renderer);
+composer.setSize(W, H);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.22, 0.75, 0.55);
+composer.addPass(bloom);
+
+composer.render();
+
+/* ------- 2D CHARACTER (identitas: peneliti muda) ------- */
+const g = document.getElementById('stick').getContext('2d');
+g.clearRect(0, 0, W, H);
+
+const CX = W * 0.46, GY = H * 0.86;
+const LINE = '#0d0710';
+function stroke(w){g.strokeStyle=LINE;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';}
+function pathFill(d, fill){ const p=new Path2D(d); if(fill){g.fillStyle=fill;g.fill(p);} g.stroke(p); return p; }
+
+// ground shadow
+{ const grd=g.createRadialGradient(CX,GY+6,8,CX,GY+6,230); grd.addColorStop(0,'rgba(0,0,0,.55)'); grd.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=grd; g.beginPath(); g.ellipse(CX,GY+6,230,38,0,0,Math.PI*2); g.fill(); }
+
+// palette
+const SKIN='#c08a62', SKIN2='#9d6a4a', COAT='#f6f2fa', COAT_SHADE='#d8cfe4', SHIRT='#2f78c6', HAIR='#1a0f18', LENS='#e9f3ff';
+
+// LEGS (dark pants) + shoes
+stroke(10);
+pathFill('M'+(CX-70)+' '+(GY-320)+' Q '+(CX-82)+' '+(GY-150)+' '+(CX-78)+' '+(GY-10)+' L '+(CX-28)+' '+(GY-10)+' L '+(CX-20)+' '+(GY-320)+' Z','#2a2230');
+pathFill('M'+(CX+20)+' '+(GY-320)+' L '+(CX+28)+' '+(GY-10)+' L '+(CX+78)+' '+(GY-10)+' Q '+(CX+82)+' '+(GY-150)+' '+(CX+70)+' '+(GY-320)+' Z','#2a2230');
+// shoes
+pathFill('M'+(CX-92)+' '+(GY-8)+' Q '+(CX-110)+' '+(GY+16)+' '+(CX-70)+' '+(GY+22)+' L '+(CX-20)+' '+(GY+22)+' L '+(CX-20)+' '+(GY-10)+' Z','#111016');
+pathFill('M'+(CX+20)+' '+(GY-10)+' L '+(CX+20)+' '+(GY+22)+' L '+(CX+70)+' '+(GY+22)+' Q '+(CX+110)+' '+(GY+16)+' '+(CX+92)+' '+(GY-8)+' Z','#111016');
+
+// TORSO (shirt) under coat
+pathFill('M'+(CX-75)+' '+(GY-520)+' Q '+(CX-95)+' '+(GY-420)+' '+(CX-85)+' '+(GY-320)+' L '+(CX+85)+' '+(GY-320)+' Q '+(CX+95)+' '+(GY-420)+' '+(CX+75)+' '+(GY-520)+' Z', SHIRT);
+
+// LAB COAT — open, flowing, both panels (behind arms)
+const cy0 = GY-520;
+pathFill(
+  'M'+(CX-80)+' '+(cy0)+' '
+ +'C '+(CX-150)+' '+(cy0+90)+' '+(CX-170)+' '+(cy0+230)+' '+(CX-158)+' '+(cy0+420)+' '
+ +'L '+(CX-100)+' '+(cy0+440)+' '
+ +'L '+(CX-40)+' '+(cy0+90)+' Z', COAT);
+pathFill(
+  'M'+(CX+80)+' '+(cy0)+' '
+ +'C '+(CX+150)+' '+(cy0+90)+' '+(CX+170)+' '+(cy0+230)+' '+(CX+158)+' '+(cy0+420)+' '
+ +'L '+(CX+100)+' '+(cy0+440)+' '
+ +'L '+(CX+40)+' '+(cy0+90)+' Z', COAT);
+// coat shadow fold
+g.save(); g.globalAlpha=.55; g.fillStyle=COAT_SHADE;
+g.beginPath(); g.moveTo(CX-130, cy0+180); g.lineTo(CX-110, cy0+430); g.lineTo(CX-85, cy0+430); g.lineTo(CX-100, cy0+180); g.closePath(); g.fill();
+g.beginPath(); g.moveTo(CX+130, cy0+180); g.lineTo(CX+110, cy0+430); g.lineTo(CX+85, cy0+430); g.lineTo(CX+100, cy0+180); g.closePath(); g.fill();
+g.restore();
+// pocket right
+stroke(7);
+g.beginPath(); g.moveTo(CX+90, cy0+260); g.lineTo(CX+155, cy0+270); g.lineTo(CX+152, cy0+345); g.lineTo(CX+88, cy0+335); g.closePath(); g.stroke();
+// pens
+g.strokeStyle='#2a76d6'; g.lineWidth=6; g.beginPath(); g.moveTo(CX+108, cy0+248); g.lineTo(CX+110, cy0+295); g.stroke();
+g.strokeStyle='#d64a68'; g.beginPath(); g.moveTo(CX+124, cy0+244); g.lineTo(CX+126, cy0+292); g.stroke();
+// ID badge left
+stroke(7);
+pathFill('M'+(CX-140)+' '+(cy0+250)+' L '+(CX-78)+' '+(cy0+258)+' L '+(CX-80)+' '+(cy0+320)+' L '+(CX-142)+' '+(cy0+312)+' Z', '#ffffff');
+g.fillStyle='#c48a62'; g.beginPath(); g.arc(CX-120, cy0+280, 10, 0, 7); g.fill();
+g.strokeStyle='#2a76d6'; g.lineWidth=5; g.beginPath(); g.moveTo(CX-105, cy0+292); g.lineTo(CX-82, cy0+294); g.stroke();
+g.beginPath(); g.moveTo(CX-105, cy0+302); g.lineTo(CX-90, cy0+304); g.stroke();
+
+// NECK
+stroke(8);
+pathFill('M'+(CX-28)+' '+(cy0-10)+' L '+(CX-26)+' '+(cy0+32)+' L '+(CX+26)+' '+(cy0+32)+' L '+(CX+28)+' '+(cy0-10)+' Z', SKIN2);
+
+// ARMS
+// left arm — hand on hip
+stroke(10);
+pathFill('M'+(CX-80)+' '+(cy0+2)+' Q '+(CX-150)+' '+(cy0+120)+' '+(CX-128)+' '+(cy0+260)+' L '+(CX-78)+' '+(cy0+260)+' Q '+(CX-95)+' '+(cy0+120)+' '+(CX-50)+' '+(cy0+20)+' Z', COAT);
+// cuff
+pathFill('M'+(CX-135)+' '+(cy0+250)+' L '+(CX-72)+' '+(cy0+250)+' L '+(CX-78)+' '+(cy0+278)+' L '+(CX-134)+' '+(cy0+278)+' Z', SHIRT);
+// hand
+g.fillStyle=SKIN; stroke(8); g.beginPath(); g.ellipse(CX-100, cy0+296, 20, 16, 0, 0, Math.PI*2); g.fill(); g.stroke();
+
+// right arm — holding clipboard
+pathFill('M'+(CX+80)+' '+(cy0+2)+' Q '+(CX+160)+' '+(cy0+80)+' '+(CX+170)+' '+(cy0+180)+' L '+(CX+120)+' '+(cy0+200)+' Q '+(CX+100)+' '+(cy0+110)+' '+(CX+50)+' '+(cy0+20)+' Z', COAT);
+// cuff
+pathFill('M'+(CX+118)+' '+(cy0+188)+' L '+(CX+176)+' '+(cy0+174)+' L '+(CX+182)+' '+(cy0+200)+' L '+(CX+122)+' '+(cy0+214)+' Z', SHIRT);
+// hand grips clipboard
+g.fillStyle=SKIN; stroke(8); g.beginPath(); g.ellipse(CX+156, cy0+218, 22, 18, -0.3, 0, Math.PI*2); g.fill(); g.stroke();
+// clipboard
+stroke(9);
+g.save(); g.translate(CX+205, cy0+260); g.rotate(-0.22);
+pathFill('M -55 -60 L 75 -60 L 80 110 L -50 110 Z','#e8d9a8');
+// clip
+pathFill('M -20 -72 L 42 -72 L 42 -52 L -20 -52 Z','#8a8894');
+// lines
+g.strokeStyle='#5a4a2c'; g.lineWidth=4;
+for (let i=0;i<5;i++){g.beginPath();g.moveTo(-42,-20+i*28);g.lineTo(60,-20+i*28);g.stroke();}
+g.restore();
+
+// HEAD
+const HY = cy0 - 110;
+const headR = 92;
+stroke(10);
+// face shape — slightly oval, chin narrower
+g.beginPath();
+g.moveTo(CX-headR, HY);
+g.bezierCurveTo(CX-headR, HY-headR*0.9, CX+headR, HY-headR*0.9, CX+headR, HY);
+g.bezierCurveTo(CX+headR, HY+headR*0.6, CX+headR*0.55, HY+headR*1.05, CX, HY+headR*1.1);
+g.bezierCurveTo(CX-headR*0.55, HY+headR*1.05, CX-headR, HY+headR*0.6, CX-headR, HY);
+g.closePath();
+g.fillStyle=SKIN; g.fill(); g.stroke();
+
+// ear hints
+g.fillStyle=SKIN2;
+g.beginPath(); g.ellipse(CX-headR+4, HY+14, 10, 20, 0, 0, Math.PI*2); g.fill();
+g.beginPath(); g.ellipse(CX+headR-4, HY+14, 10, 20, 0, 0, Math.PI*2); g.fill();
+
+// HAIR — messy, with signature cowlick (identitas)
+g.fillStyle=HAIR;
+g.beginPath();
+g.moveTo(CX-headR, HY-6);
+g.bezierCurveTo(CX-headR-6, HY-headR*0.7, CX-headR*0.4, HY-headR*1.2, CX-10, HY-headR*0.95);
+// spike
+g.lineTo(CX+2, HY-headR*1.25);
+g.lineTo(CX+20, HY-headR*0.98);
+// right side
+g.bezierCurveTo(CX+headR*0.5, HY-headR*1.1, CX+headR+4, HY-headR*0.6, CX+headR-2, HY+8);
+// back edge of bangs across forehead with zig
+g.lineTo(CX+headR*0.65, HY-14);
+g.lineTo(CX+headR*0.4, HY+6);
+g.lineTo(CX+headR*0.15, HY-18);
+g.lineTo(CX-headR*0.15, HY+4);
+g.lineTo(CX-headR*0.4, HY-16);
+g.lineTo(CX-headR*0.65, HY+2);
+g.closePath(); g.fill();
+g.strokeStyle=LINE; g.lineWidth=7; g.stroke();
+// highlight tuft
+g.strokeStyle='#5a4036'; g.lineWidth=5;
+g.beginPath(); g.moveTo(CX-12, HY-headR*0.9); g.quadraticCurveTo(CX+2, HY-headR*1.05, CX+18, HY-headR*0.82); g.stroke();
+
+// EYEBROWS
+stroke(8);
+g.beginPath(); g.moveTo(CX-54, HY-8); g.quadraticCurveTo(CX-30, HY-16, CX-6, HY-6); g.stroke();
+g.beginPath(); g.moveTo(CX+6, HY-6); g.quadraticCurveTo(CX+30, HY-16, CX+54, HY-8); g.stroke();
+
+// GLASSES (round, researcher signature)
+stroke(6); g.strokeStyle='#3a2418';
+g.beginPath(); g.arc(CX-30, HY+18, 26, 0, Math.PI*2); g.fillStyle=LENS; g.fill(); g.stroke();
+g.beginPath(); g.arc(CX+30, HY+18, 26, 0, Math.PI*2); g.fillStyle=LENS; g.fill(); g.stroke();
+g.beginPath(); g.moveTo(CX-4, HY+18); g.lineTo(CX+4, HY+18); g.stroke();
+// temples
+g.beginPath(); g.moveTo(CX-56, HY+16); g.lineTo(CX-74, HY+12); g.stroke();
+g.beginPath(); g.moveTo(CX+56, HY+16); g.lineTo(CX+74, HY+12); g.stroke();
+// lens shine
+g.strokeStyle='#ffffff'; g.lineWidth=4;
+g.beginPath(); g.arc(CX-38, HY+10, 12, Math.PI*1.1, Math.PI*1.45); g.stroke();
+g.beginPath(); g.arc(CX+22, HY+10, 12, Math.PI*1.1, Math.PI*1.45); g.stroke();
+
+// EYES behind lenses
+g.fillStyle=LINE;
+g.beginPath(); g.arc(CX-28, HY+22, 5, 0, Math.PI*2); g.fill();
+g.beginPath(); g.arc(CX+32, HY+22, 5, 0, Math.PI*2); g.fill();
+g.fillStyle='#fff';
+g.beginPath(); g.arc(CX-30, HY+20, 1.8, 0, Math.PI*2); g.fill();
+g.beginPath(); g.arc(CX+30, HY+20, 1.8, 0, Math.PI*2); g.fill();
+
+// NOSE
+stroke(5); g.strokeStyle=SKIN2;
+g.beginPath(); g.moveTo(CX+2, HY+32); g.quadraticCurveTo(CX+6, HY+54, CX, HY+58); g.stroke();
+
+// MOUTH — slight smile
+g.strokeStyle=LINE; g.lineWidth=6;
+g.beginPath(); g.moveTo(CX-14, HY+78); g.quadraticCurveTo(CX, HY+92, CX+16, HY+78); g.stroke();
+// lower lip hint
+g.strokeStyle='#8a4a44'; g.lineWidth=4;
+g.beginPath(); g.moveTo(CX-10, HY+86); g.quadraticCurveTo(CX, HY+92, CX+10, HY+86); g.stroke();
+
+// blush
+g.save(); g.globalAlpha=.3;
+g.fillStyle='#d66280';
+g.beginPath(); g.ellipse(CX-54, HY+56, 18, 10, 0, 0, Math.PI*2); g.fill();
+g.beginPath(); g.ellipse(CX+54, HY+56, 18, 10, 0, 0, Math.PI*2); g.fill();
+g.restore();
+
+// pen behind right ear (identitas marker)
+stroke(6); g.strokeStyle='#d64a68';
+g.beginPath(); g.moveTo(CX+headR-6, HY+2); g.lineTo(CX+headR+18, HY-30); g.stroke();
+g.strokeStyle=LINE; g.lineWidth=3;
+g.beginPath(); g.moveTo(CX+headR+14, HY-32); g.lineTo(CX+headR+22, HY-34); g.stroke();
+
+window.__ready = true;
+</script></body></html>
