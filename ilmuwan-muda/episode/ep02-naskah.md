@@ -22,3 +22,9 @@ Zaman: akhir Kapur (±66 juta tahun lalu). Struktur: **terdampar → jelajah sam
 ## Arah seri
 - EP2 mengunci aturan: cairan + benda kecil = tiket pergi-pulang. Tiap EP berikutnya = satu zaman (Mesir, Majapahit, 1893 Tesla, Zaman Es, dst.), Rafi selalu pulang di akhir.
 - Aset baru: hutan Kapur, Brachiosaurus (leher + badan), Triceratops dewasa & bayi, Pteranodon, T. rex (siluet/setengah badan), danau, efek tubuh jadi partikel, dial zaman di mesin.
+
+## Aturan dino bicara (hybrid)
+- **Chibi = bisa ngomong** (bayi Triceratops, dkk): komedi, suaranya = Rafi dinaikkan nadanya. Cuma 3 baris di EP2.
+- **Realistis = gak ngomong**: T. rex, Brachiosaurus, Pteranodon cuma suara (aum, napas, langkah). Jadi ancamannya terasa nyata.
+- Naskah suara lengkap (urut rekam): `vo_script_ep02.txt` (±34 baris, ±2 menit).
+- Baris tambahan di adegan 1:05–1:22 & 1:38: **BAYI:** "Gigit apaan? Gw cuma laper. Lo bawa daun gak?" / "Lo bau aneh. Kayak… masa depan." / "Lari. Itu bukan bapak gw."
