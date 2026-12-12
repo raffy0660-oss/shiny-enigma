@@ -21,7 +21,7 @@ function creatureKit(THREE) {
         const d = o.disp ? o.disp(s, a, w, h) : 0, rl = Math.hypot(x, y - dy) || 1, nx = x / rl, ny = (y - dy) / rl;
         const q = P.clone().addScaledVector(B, x + nx * d).addScaledVector(N, y + ny * d); pos.push(q.x, q.y, q.z);
         uv.push(s * (o.uvScale?.[0] ?? 8), j / rad * (o.uvScale?.[1] ?? 4)); const cc = o.col ? o.col(s, a) : [1, 1, 1]; col.push(...cc); } }
-    for (let i = 0; i < segs; i++) for (let j = 0; j < rad; j++) { const A = i * (rad + 1) + j, Bq = A + rad + 1; idx.push(A, Bq, A + 1, Bq, Bq + 1, A + 1); }
+    for (let i = 0; i < segs; i++) for (let j = 0; j < rad; j++) { const A = i * (rad + 1) + j, Bq = A + rad + 1; idx.push(A, A + 1, Bq, Bq, A + 1, Bq + 1); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
     if (closed) { const n = g.attributes.normal; for (let i = 0; i <= segs; i++) { const A = i * (rad + 1), Z = A + rad; const v = new V(n.getX(A) + n.getX(Z), n.getY(A) + n.getY(Z), n.getZ(A) + n.getZ(Z)).normalize(); n.setXYZ(A, v.x, v.y, v.z); n.setXYZ(Z, v.x, v.y, v.z); } }
     g.computeTangents?.();
@@ -203,4 +203,137 @@ function makeRexToon(THREE, o = {}) {
     walk(ph, amp = 1) { legs.forEach((l, i) => { const p = ph + (i ? PI : 0), s = Math.sin(p), lift = Math.max(0, Math.cos(p)); const [hip, knee, ank, ball] = l.bones; hip.rotation.x = -s * .45 * amp; knee.rotation.x = lift * .6 * amp; ank.rotation.x = -lift * .55 * amp + s * .12 * amp; ball.rotation.x = lift * .4 * amp; });
       root.position.y = (Math.abs(Math.sin(ph)) - .5) * .08 * amp * (o.scale ?? 1); bones[4].rotation.z = Math.sin(ph) * .05 * amp; this.tail(Math.sin(ph) * .14 * amp); head.rotation.z = -Math.sin(ph) * .04 * amp; } };
   api.walk(.4, .5); return api;
+}
+
+/* ======== T. REX realistis v2: badan + kepala/rahang terpisah, kulit sisik, AO palsu di warna vertex ======== */
+function makeRex(THREE, o = {}) {
+  const K = creatureKit(THREE), { V, PI, spl, loft, skin, mix3, hex, fbm, sst, clamp } = K, group = new THREE.Group(), root = new THREE.Group(); group.add(root); root.scale.setScalar(o.scale ?? 1);
+  const RAFI = o.style === 'rafi'; const C = o.C ? Object.fromEntries(Object.entries(o.C).map(([k, v]) => [k, hex(v)])) : { back: hex(0x3e2f1b), side: hex(0x7a6038), belly: hex(0xcdb684), stripe: hex(0x1f160c), face: hex(0x6a4c2c), lip: hex(0x3a2616), mouth: hex(0x7c2a2c), gum: hex(0x9a4a46) };
+  const skinM = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .78, metalness: 0, sheen: .25, sheenRoughness: .55, sheenColor: new THREE.Color(0xd8c8a8), envMapIntensity: .7 });
+  { const T = K.scaleTex('rex2', 30, 512, { bump: 3.6, gap: .1, dome: .95 }); Object.assign(skinM, { map: T.map, normalMap: T.nrm, roughnessMap: T.rough }); skinM.normalScale.set(1.25, 1.25); }
+  const AO = (k) => (c) => c.map(x => x * k);
+  /* --- badan: ekor -> leher --- */
+  const J = [[0, 2.55, -5.6], [0, 2.42, -4.2], [0, 2.4, -2.85], [0, 2.48, -1.55], [0, 2.6, -.4], [0, 2.66, .78], [0, 2.95, 1.68], [0, 3.28, 2.12]].map(p => new V(...p));
+  const prof = spl([[0, .02, .02, 0, 2, 1], [.08, .12, .15, 0, 2, 1], [.25, .3, .38, 0, 2, 1], [.42, .48, .6, -.02, 2.1, 1], [.56, .66, .82, -.06, 2.2, 1.05], [.66, .76, .98, -.14, 2.2, 1.12], [.76, .78, 1.04, -.22, 2.2, 1.22], [.84, .62, .84, -.14, 2.1, 1.12], [.91, .44, .56, -.04, 2, 1.02], [.96, .38, .46, 0, 2, 1], [1, .05, .05, 0, 2, 1]]);
+  const disp = (s, a) => { let d = 0; const top = Math.max(0, Math.sin(a));
+    d += .05 * Math.pow(Math.max(0, Math.cos((a - PI / 2) * 5)), 6) * sst(.1, .22, s) * (1 - sst(.84, .9, s)) * (.45 + .55 * Math.pow(Math.abs(Math.sin(s * 120)), .7));   // osteoderm punggung
+    d += .03 * Math.pow(Math.max(0, -Math.sin(a)), 2) * Math.pow(Math.abs(Math.sin(s * 110)), 5) * sst(.86, .9, s);                                                  // lipatan leher
+    d += .022 * Math.pow(Math.abs(Math.sin(s * 60 + a * 2)), 6) * sst(.7, .8, s) * (1 - sst(.84, .88, s)) * Math.max(0, Math.cos(a) ** 2);                          // kerut sisi perut
+    d += .02 * (fbm(s * 50, a * 5) - .5); return d; };
+  const col = (s, a) => { const up = Math.sin(a), n = fbm(s * 28, a * 3), n2 = fbm(s * 90, a * 9); let c = mix3(C.side, C.back, sst(.05, .9, up));
+    c = mix3(c, C.stripe, sst(.25, .8, Math.sin(s * 64 + n * 3.5)) * .78 * sst(.1, .7, up) * sst(.06, .14, s) * (1 - sst(.82, .9, s)));
+    c = mix3(c, C.belly, sst(-.2, -.75, up)); c = c.map(x => x * (.82 + .32 * n) * (.92 + .16 * n2));
+    const ao = 1 - .45 * sst(-.55, -1, up) * sst(.55, .7, s) * (1 - sst(.86, .92, s)) - .25 * sst(-.3, -1, up) * sst(.88, .95, s); return AO(ao)(c); };
+  const body = loft({ pts: J, prof, col, disp, segs: 150, rad: 48, uvScale: [32, 7] }), BS = skin(body, J, 4, skinM); root.add(BS.mesh); const bones = BS.bones;
+  const neck = bones[6], head = new THREE.Group(); head.position.copy(J[7]).sub(J[6]); head.scale.setScalar(o.headScale ?? 1); neck.add(head);
+  /* --- tengkorak: garis mulut di y=ML, moncong ke +z --- */
+  const ML = -.12, Z0 = -.5, Z1 = 1.3;
+  const hprof = spl([[0, .04, .04, 0, 2, 1], [.06, .38, .46, 0, 2.2, .3], [.2, .52, .68, 0, 2.4, .14], [.35, .47, .62, 0, 2.5, .1], [.55, .35, .48, 0, 2.6, .09], [.75, .28, .38, 0, 2.6, .09], [.9, .25, .31, 0, 2.5, .11], [.97, .19, .22, 0, 2.3, .18], [1, .03, .03, 0, 2, 1]]);
+  const hdisp = (s, a) => { let d = 0; for (const sx of [1, -1]) { d += .075 * Math.exp(-((s - .27) ** 2) / .0025 - ((a - (PI / 2 - sx * .62)) ** 2) / .04);       // tonjolan alis/tanduk kecil
+      d += .03 * Math.exp(-((s - .2) ** 2) / .004 - ((a - (PI / 2 - sx * 1.25)) ** 2) / .08); }                                                                    // tulang pipi
+    const top = Math.max(0, Math.sin(a)); d += .008 * top ** 6 * Math.pow(Math.abs(Math.sin(s * 70)), 3) * sst(.45, .55, s) * (1 - sst(.9, .95, s));                 // tonjolan hidung
+    d += .02 * Math.pow(Math.abs(Math.sin(s * 140)), 8) * Math.pow(Math.abs(Math.cos(a)), 2) * sst(.5, .6, s) * sst(-.2, .3, Math.sin(a));                          // kerutan bibir
+    d += .014 * (fbm(s * 45, a * 6) - .5); return d; };
+  const hcol = (s, a) => { const up = Math.sin(a), cx = Math.abs(Math.cos(a)), n = fbm(s * 20, a * 4), n2 = fbm(s * 70, a * 12); let c = mix3(C.face, C.back, sst(.3, .95, up));
+    c = mix3(c, C.stripe, sst(.3, .9, Math.sin(s * 34 + n * 3)) * .55 * sst(.65, .95, up) * (1 - sst(.4, .55, s)));
+    c = mix3(c, C.belly, sst(.1, -.5, up) * .5 * sst(.05, .2, s)); c = mix3(c, C.lip, sst(.02, -.12, up));
+    c = mix3(c, C.mouth, sst(-.1, -.3, up) * (1 - sst(.68, .8, cx))); c = c.map(x => x * (.82 + .3 * n) * (.92 + .16 * n2));
+    const ao = 1 - .35 * Math.exp(-((s - .3) ** 2) / .003) * sst(.0, .5, up) * sst(.4, .9, cx) - .3 * sst(.1, .03, s); return AO(ao)(c); };
+  const hp = [0, .25, .5, .75, 1].map(k => new V(0, ML, Z0 + (Z1 - Z0) * k));
+  const skull = loft({ pts: hp, prof: hprof, col: hcol, disp: hdisp, segs: 90, rad: 48, uvScale: [8, 7] }), skM = new THREE.Mesh(skull.geo, skinM); skM.castShadow = skM.receiveShadow = true; head.add(skM);
+  const zs = z => clamp((z - Z0) / (Z1 - Z0)), under = z => { const [w, h, , , bk] = hprof(zs(z)); return h * bk; };
+  /* --- rahang bawah (engsel di belakang) --- */
+  const HZ = -.28, hinge = new THREE.Group(); hinge.position.set(0, ML - under(HZ) + .02, HZ); head.add(hinge);
+  const jz = [HZ - .04, .15, .55, .95, 1.3], jp = jz.map(z => new V(0, ML - under(z) - .005 - hinge.position.y, z - HZ));
+  const jprof = spl([[0, .06, .02, 0, 2, 1], [.05, .37, .025, 0, 2.6, 16], [.25, .38, .025, 0, 2.6, 14], [.55, .27, .025, 0, 2.6, 10], [.8, .2, .025, 0, 2.5, 7], [.95, .15, .022, 0, 2.3, 5.5], [1, .03, .02, 0, 2, 1]]);
+  const jaw = loft({ pts: jp, prof: jprof, segs: 60, rad: 40, uvScale: [6, 5], disp: (s, a) => .012 * (fbm(s * 40, a * 6) - .5) + .015 * Math.pow(Math.abs(Math.sin(s * 120)), 8) * Math.abs(Math.cos(a)) * sst(.3, .5, s) * sst(-.6, -.1, Math.sin(a)),
+    col: (s, a) => { const up = Math.sin(a), cx = Math.abs(Math.cos(a)), n = fbm(s * 22, a * 4); let c = mix3(C.belly, C.face, sst(-.8, -.1, up) * .8); c = mix3(c, C.lip, sst(-.25, .05, up)); c = mix3(c, C.mouth, sst(.05, .25, up) * (1 - sst(.9, .97, cx))); c = mix3(c, C.gum, sst(.05, .25, up) * sst(.75, .9, cx) * (1 - sst(.9, .97, cx)));
+      return c.map(x => x * (.85 + .28 * n) * (1 - .3 * sst(-.6, -1, up) * sst(.4, .1, s))); } });
+  const jM = new THREE.Mesh(jaw.geo, skinM); jM.castShadow = jM.receiveShadow = true; hinge.add(jM);
+  const tongue = loft({ pts: jp.slice(0, 4).map(q => q.clone().add(new V(0, .03, 0))), prof: spl([[0, .18, .03, 0, 2, 1], [.5, .16, .035, 0, 2, 1], [.9, .1, .03, 0, 2, 1], [1, .02, .02, 0, 2, 1]]), segs: 24, rad: 16 });
+  const tgM = new THREE.MeshPhysicalMaterial({ color: 0x8e3438, roughness: .5, clearcoat: .4, clearcoatRoughness: .4 }); const tng = new THREE.Mesh(tongue.geo, tgM); hinge.add(tng);
+  /* --- gigi: atas di tepi bibir menghadap bawah (melengkung ke belakang), bawah di dalam --- */
+  const toothM = new THREE.MeshPhysicalMaterial({ color: 0xeee0bc, roughness: .42, clearcoat: .35 }), tooth = K.hook(.02, .1, .35);
+  for (let i = 0; i < 9; i++) for (const sx of [-1, 1]) { const s = .42 + i * .06, A = skull.at(s, PI * 1.5 + sx * 1.02, -.012); const t = new THREE.Mesh(tooth, toothM); t.position.copy(A.p); t.rotation.set(0, PI, sx * .06); t.scale.setScalar((.7 + .45 * Math.sin(i * 1.9 + 1) ** 2) * (1 - i * .03)); t.castShadow = true; head.add(t); }
+  for (let i = 0; i < 7; i++) for (const sx of [-1, 1]) { const s = .3 + i * .09, A = jaw.at(s, PI / 2 + sx * 1.22, -.006); const t = new THREE.Mesh(tooth, toothM); t.position.copy(A.p); t.rotation.set(PI, 0, -sx * .05); t.scale.setScalar(.5 + .25 * Math.sin(i * 2.3) ** 2); hinge.add(t); }
+  /* --- mata: kecil, bulat, iris amber, di bawah tonjolan alis --- */
+  const lidMat = new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(...C.face.map(x => x * .8)), roughness: .85 });
+  const eyes = RAFI ? [-1, 1].map(sx => { const A = skull.at(.3, PI / 2 - sx * .78, 0), e = paintedEye(THREE, sx, o.eyeSkin ?? '#8c7448'); e.scale.setScalar(o.eyeSize ?? 2.7); e.position.copy(A.p).addScaledVector(A.n, -.02); e.lookAt(A.p.clone().add(A.n.clone().multiplyScalar(.7)).add(new V(0, .1, .6))); head.add(e); return e; })
+    : [-1, 1].map(sx => { const A = skull.at(.31, PI / 2 - sx * .98, -.045), e = K.eye(.06, '#d99a22', false, lidMat); e.userData.lid.rotation.x = -.6; e.position.copy(A.p); e.lookAt(A.p.clone().add(A.n.clone().multiplyScalar(.55)).add(new V(0, .02, .45))); head.add(e); return e; });
+  for (const sx of [-1, 1]) { const A = skull.at(.94, PI / 2 - sx * .7, -.012), n = new THREE.Mesh(new THREE.SphereGeometry(.03, 12, 8), new THREE.MeshStandardMaterial({ color: 0x120c08, roughness: .95 })); n.position.copy(A.p); n.scale.set(1, .55, 1.6); n.lookAt(A.p.clone().add(A.n)); head.add(n); }
+  /* --- kaki --- */
+  const legs = [-1, 1].map(sx => { const base = new V(sx * .56, 2.5, -.3), LJ = [[0, 0, 0], [0, -1.06, .5], [0, -2.0, -.22], [0, -2.42, .1]].map(p => new V(...p).add(base));
+    const L = loft({ pts: LJ, prof: spl([[0, .04, .05, .05, 2, 1], [.07, .44, .62, .05, 2.1, 1], [.18, .48, .6, 0, 2.2, 1], [.36, .3, .34, 0, 2.1, 1], [.5, .21, .25, 0, 2, 1], [.72, .15, .17, 0, 2, 1], [.88, .15, .14, 0, 2, 1], [.97, .13, .1, 0, 2, 1], [1, .03, .03, 0, 2, 1]]),
+      col: (s, a) => { const out = Math.cos(a) * sx, up = Math.sin(a); let c = mix3(mix3(C.side, C.back, .35 + .35 * out), C.belly, sst(.2, -.9, out) * .3); c = mix3(c, C.stripe, sst(.4, .9, Math.sin(s * 30 + fbm(s * 9, a * 2) * 3)) * .5 * sst(.1, .7, out) * (1 - sst(.3, .4, s)));
+        return c.map(x => x * (.8 + .32 * fbm(s * 22, a * 3)) * (1 - .4 * sst(.08, 0, s) - .3 * sst(.1, -.8, out) * (1 - sst(.3, .5, s)))); },
+      disp: (s, a) => .035 * Math.exp(-((s - .15) ** 2) / .012) * Math.max(0, Math.sin(a + .4)) + .02 * Math.pow(Math.abs(Math.sin(s * 80)), 6) * sst(.6, .7, s) + .015 * (fbm(s * 30, a * 4) - .5), segs: 80, rad: 36, uvScale: [7, 3] });
+    const S = skin(L, LJ, 0, skinM); root.add(S.mesh); const ball = S.bones[3];
+    for (const [dx, len] of [[-.16, .6], [0, .76], [.16, .58]]) { const tp = [new V(0, 0, 0), new V(dx * .7, -.03, len * .5), new V(dx, -.07, len)];
+      const T = loft({ pts: tp, prof: spl([[0, .04, .04, .02, 2, 1], [.12, .11, .09, .02, 2, 1], [.35, .085, .07, 0, 2, 1], [.5, .095, .075, 0, 2, 1], [.65, .075, .06, 0, 2, 1], [.9, .06, .05, 0, 2, 1], [1, .02, .02, 0, 2, 1]]), col: (s, a) => C.side.map(x => x * .78 * (1 - .3 * sst(.2, -.8, Math.sin(a)))), segs: 20, rad: 16, uvScale: [2, 2] });
+      const tm = new THREE.Mesh(T.geo, skinM); tm.castShadow = tm.receiveShadow = true; ball.add(tm);
+      const cl = new THREE.Mesh(K.hook(.05, .19, .55), K.clawM); cl.position.copy(tp[2]).add(new V(0, .01, -.02)); cl.rotation.x = -PI / 2 - .35; cl.castShadow = true; ball.add(cl); }
+    return { bones: S.bones, sx }; });
+  /* --- lengan mungil 2 jari --- */
+  const arms = [-1, 1].map(sx => { const base = new V(sx * .5, 2.5, 1.05), AJ = [[0, 0, 0], [sx * .03, -.3, .15], [sx * .02, -.5, .3]].map(p => new V(...p).add(base));
+    const A = loft({ pts: AJ, prof: spl([[0, .03, .03, 0, 2, 1], [.1, .1, .12, 0, 2, 1], [.5, .07, .08, 0, 2, 1], [.92, .055, .06, 0, 2, 1], [1, .02, .02, 0, 2, 1]]), col: () => C.side.map(x => x * .9), segs: 20, rad: 16, uvScale: [2, 2] }); const S = skin(A, AJ, 0, skinM); root.add(S.mesh);
+    for (const dx of [-.03, .03]) { const c = new THREE.Mesh(K.hook(.02, .11, .7), K.clawM); c.position.set(dx, -.03, .05); c.rotation.x = -PI * .35; S.bones[2].add(c); } return S.bones; });
+  const api = { body: BS.mesh, group, root, head, neck, hinge, bones, legs, arms, eyes,
+    setJaw(k) { hinge.rotation.x = k * .62; tng.position.y = k * .02; },
+    look(yaw = 0, pitch = 0) { head.rotation.y = yaw * PI / 180 * .6; neck.rotation.y = yaw * PI / 180 * .4; head.rotation.x = pitch * PI / 180 * .6; neck.rotation.x = pitch * PI / 180 * .4; },
+    blink(k) { if (RAFI) return this.face({ blink: k }); eyes.forEach(e => e.userData.lid.rotation.x = -.6 + k * 1.3); }, face(e = {}) { if (RAFI) eyes.forEach(x => x.userData.paint(e)); },
+    tail(rad) { for (let i = 3; i >= 0; i--) bones[i].rotation.y = rad * (.6 + (3 - i) * .25); },
+    walk(ph, amp = 1) { legs.forEach((l, i) => { const p = ph + (i ? PI : 0), s = Math.sin(p), lift = Math.max(0, Math.cos(p)); const [hip, knee, ank, ball] = l.bones;
+        hip.rotation.x = -s * .42 * amp; knee.rotation.x = lift * .55 * amp; ank.rotation.x = -lift * .55 * amp + s * .12 * amp; ball.rotation.x = lift * .4 * amp; });
+      root.position.y = (Math.abs(Math.sin(ph)) - .5) * .07 * amp * (o.scale ?? 1); bones[4].rotation.z = Math.sin(ph) * .04 * amp; this.tail(Math.sin(ph) * .12 * amp); head.rotation.z = -Math.sin(ph) * .03 * amp; } };
+  api.walk(.4, .5); if (RAFI) { rafiStyle(THREE, group, o); api.face({}); } else api.blink(0); return api;
+}
+
+/* ===== GAYA RAFI: cel-shade doff (gradien 4 tingkat seperti chibi.js), tekstur kertas tipis, garis tepi gelap (inverted hull, ikut skinning) ===== */
+function rafiStyle(THREE, group, o = {}) {
+  const gm = new THREE.DataTexture(new Uint8Array(o.steps ?? [110, 170, 218, 255]), 4, 1, THREE.RedFormat); gm.minFilter = gm.magFilter = THREE.NearestFilter; gm.needsUpdate = true;
+  const cache = new Map(); let paper = null;
+  const OLv = `#include <common>
+#include <skinning_pars_vertex>
+uniform float thk; void main(){ vec3 objectNormal = vec3(normal);
+#include <skinbase_vertex>
+#include <skinnormal_vertex>
+vec3 transformed = vec3(position);
+#include <skinning_vertex>
+vec4 mv = modelViewMatrix*vec4(transformed,1.); vec3 n = normalize(normalMatrix*objectNormal); mv.xyz += n*thk*SGN*(0.6+0.4*clamp(-mv.z*.2,0.,3.)); gl_Position = projectionMatrix*mv; }`;
+  const inv = o.inverted ?? false; const OL = new THREE.ShaderMaterial({ side: inv ? THREE.FrontSide : THREE.BackSide, uniforms: { thk: { value: o.thk ?? .011 }, col: { value: new THREE.Color(0x1d1218) } }, vertexShader: OLv.replace('SGN', inv ? '(-1.)' : '(1.)'), fragmentShader: 'uniform vec3 col; void main(){ gl_FragColor = vec4(col,1.); }' });
+  const list = []; group.traverse(m => { if (m.isMesh && !m.userData.noToon) list.push(m); });
+  for (const m of list) { const old = m.material; let nm = cache.get(old);
+    if (!nm) { if (old.vertexColors && old.map && !paper) { const c = document.createElement('canvas'); c.width = c.height = old.map.image.width; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.globalAlpha = .22; x.drawImage(old.map.image, 0, 0);
+        paper = new THREE.CanvasTexture(c); paper.wrapS = paper.wrapT = THREE.RepeatWrapping; paper.colorSpace = THREE.SRGBColorSpace; paper.anisotropy = 8; }
+      nm = new THREE.MeshToonMaterial({ gradientMap: gm, vertexColors: !!old.vertexColors, color: old.vertexColors ? 0xffffff : old.color.clone(), map: old.vertexColors ? paper : null, side: old.side }); cache.set(old, nm); }
+    m.material = nm;
+    if (!o.noHull && m.geometry.attributes.position.count > 60) { const h = m.isSkinnedMesh ? new THREE.SkinnedMesh(m.geometry, OL) : new THREE.Mesh(m.geometry, OL); if (m.isSkinnedMesh) { h.bind(m.skeleton, m.bindMatrix); h.frustumCulled = false; }
+      h.castShadow = h.receiveShadow = false; h.renderOrder = -1; h.userData.noToon = true; if (m.isSkinnedMesh) m.parent.add(h); else m.add(h); } }
+}
+/* mata dilukis gaya Rafi: almond putih, iris cokelat, kilau putih, garis kelopak tebal, alis; tutup kelopak & arah lirik bisa diatur */
+function paintedEye(THREE, sx, skinCol) {
+  const R = .2, TH = .42, hw = R * Math.sin(TH), geo = new THREE.SphereGeometry(R, 32, 12, 0, 2 * Math.PI, 0, TH); geo.translate(0, -R * Math.cos(TH), 0); geo.rotateX(Math.PI / 2);
+  const P = geo.attributes.position, U = geo.attributes.uv; for (let i = 0; i < P.count; i++) U.setXY(i, P.getX(i) / (2 * hw) + .5, P.getY(i) / (2 * hw) + .5);
+  const cvs = document.createElement('canvas'); cvs.width = cvs.height = 256; const c = cvs.getContext('2d'); const tex = new THREE.CanvasTexture(cvs); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const gm = new THREE.DataTexture(new Uint8Array([150, 200, 235, 255]), 4, 1, THREE.RedFormat); gm.minFilter = gm.magFilter = THREE.NearestFilter; gm.needsUpdate = true;
+  const mesh = new THREE.Mesh(geo, new THREE.MeshToonMaterial({ map: tex, gradientMap: gm, transparent: true, alphaTest: .3, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); mesh.userData.noToon = true;
+  const G = new THREE.Group(); G.add(mesh);
+  const E0 = { lid: .32, blink: 0, gx: .25, gy: 0, brow: 0, angry: 0, wide: 0 };
+  G.userData.paint = (e = {}) => { const E = Object.assign(G.userData.E || { ...E0 }, e); G.userData.E = E; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 256, 256);
+    c.setTransform(-128 * sx, 0, 0, -128, 128, 128); c.lineCap = c.lineJoin = 'round';   // koordinat -1..1, x ke depan (moncong) untuk kedua sisi
+    const o = 1 - E.blink, w = .62, h = (.42 + E.wide * .12) * o, cy = -.08;
+    const eyePath = () => { c.beginPath(); c.moveTo(-w, cy); c.bezierCurveTo(-w * .5, cy + h * 1.25, w * .45, cy + h * 1.2, w, cy + .03); c.bezierCurveTo(w * .5, cy - h * .8, -w * .5, cy - h * .85, -w, cy); };
+    const lidY = cy + h * (1 - 2 * (E.lid - E.wide * .3)) + .04 - E.angry * .1;
+    if (o > .08) { eyePath(); c.fillStyle = '#efe7d6'; c.fill(); c.save(); eyePath(); c.clip();
+      const ix = E.gx * .2, iy = cy + E.gy * .15 + .02; c.fillStyle = '#6a3f18'; c.beginPath(); c.arc(ix, iy, .3, 0, 7); c.fill(); c.strokeStyle = '#24140a'; c.lineWidth = .05; c.stroke();
+      c.fillStyle = '#9a6a2a'; c.beginPath(); c.arc(ix, iy - .1, .15, 0, 7); c.fill(); c.fillStyle = '#100b09'; c.beginPath(); c.arc(ix, iy, .13, 0, 7); c.fill();
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(ix - .09, iy + .1, .06, 0, 7); c.fill();
+      c.fillStyle = skinCol; c.beginPath(); c.moveTo(-w * 1.3, lidY - .02 + E.angry * .12); c.quadraticCurveTo(0, lidY + .08, w * 1.3, lidY - .06 - E.angry * .1); c.lineTo(w * 1.3, 1); c.lineTo(-w * 1.3, 1); c.fill(); c.restore(); }
+    c.strokeStyle = '#1c100b'; c.lineWidth = .1; c.beginPath();
+    if (o > .08) { c.moveTo(-w * 1.05, lidY - .03 + E.angry * .12); c.quadraticCurveTo(0, lidY + .08, w * 1.15, lidY - .1 - E.angry * .1); } else { c.moveTo(-w, cy); c.quadraticCurveTo(0, cy - .1, w * 1.1, cy - .05); }
+    c.stroke(); if (o > .08) { c.strokeStyle = '#3a2614'; c.lineWidth = .04; c.beginPath(); c.moveTo(-w * .3, cy - h * .8); c.quadraticCurveTo(w * .4, cy - h * .78, w * .95, cy - .02); c.stroke(); }
+    const by = .62 + E.brow * .14, bi = by - E.angry * .3, bo = by + E.angry * .06;    // alis: sisi dalam (depan) turun saat marah
+    c.fillStyle = '#20150e'; c.beginPath(); c.moveTo(-w * 1.1, bo - .02); c.quadraticCurveTo(0, by + .14, w * 1.05, bi + .02); c.quadraticCurveTo(w * .9, bi - .1, w * .2, by - .02); c.quadraticCurveTo(-w * .5, by - .04, -w * 1.1, bo - .02); c.fill();
+    tex.needsUpdate = true; };
+  G.userData.paint(); return G;
 }
