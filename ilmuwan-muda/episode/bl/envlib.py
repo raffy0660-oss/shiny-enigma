@@ -348,6 +348,10 @@ def render_plate(path, depth=True, far=120.0):
     sc = bpy.context.scene
     sc.render.image_settings.file_format = 'HDR'; sc.render.image_settings.color_depth = '32'; sc.render.image_settings.color_mode = 'RGB'
     sc.render.filepath = path + '.hdr'; bpy.ops.render.render(write_still=True)
+    try:
+        rr = bpy.data.images['Render Result']; rs = rr.render_slots.active_index; sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_depth = '8'; sc.render.image_settings.color_mode = 'RGB'; rr.save_render(path + '.prev.png', scene=sc)
+    except Exception as e:
+        print('prev fail', e)
     sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'BW'
     if not depth:
         return
