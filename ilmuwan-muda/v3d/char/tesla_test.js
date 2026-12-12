@@ -8,10 +8,10 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makeTesla } from "http://local.test/tesla.js";
 const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true }); r.setSize(1500, 700, false); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
-const sc = new THREE.Scene(); sc.background = new THREE.Color(0x8c7a99);
+const sc = new THREE.Scene(); sc.background = new THREE.Color(0x30343b);
 sc.add(new THREE.HemisphereLight(0xdfe4ff, 0x8a7480, 0.85)); const sun = new THREE.DirectionalLight(0xfff0d8, 1.1); sun.position.set(-2.5, 4, 3.5); sun.castShadow = true; sun.shadow.bias = -.0004; sun.shadow.normalBias = .006; sun.shadow.mapSize.set(2048, 2048); sun.shadow.camera.left = -1.6; sun.shadow.camera.right = 1.6; sun.shadow.camera.top = 1.6; sun.shadow.camera.bottom = -1.6; sc.add(sun);
 const rim = new THREE.DirectionalLight(0x70ece0, .3); rim.position.set(3, 2, -3); sc.add(rim);
-const fl = new THREE.Mesh(new THREE.CircleGeometry(4, 48), new THREE.MeshToonMaterial({ color: 0x9d8aa8 })); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; sc.add(fl);
+const fl = new THREE.Mesh(new THREE.CircleGeometry(4, 48), new THREE.MeshToonMaterial({ color: 0x3a3f48 })); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; sc.add(fl);
 const ch = makeTesla({ THREE, RoundedBoxGeometry, mergeVertices }); sc.add(ch.group); window.__ch = ch;
 window.shot = (cells, cfg) => { ch.setPose(cfg.pose || {}); if (false) ch.parts.hat.visible = false; ch.paintFace(cfg.face || {}); const oh = cfg.ortho || 0, cam = oh ? new THREE.OrthographicCamera(-oh, oh, oh, -oh, .05, 50) : new THREE.PerspectiveCamera(26, 1, .05, 50), n = cells.length, w = 1500 / n; r.setScissorTest(true);
   cells.forEach(([az, el, d, fy], i) => { const a = az * Math.PI / 180, e = el * Math.PI / 180; cam.position.set(Math.sin(a) * Math.cos(e) * d, fy + Math.sin(e) * d, Math.cos(a) * Math.cos(e) * d); cam.lookAt(0, fy, 0); if (oh) { cam.left = -oh * w / 700; cam.right = oh * w / 700; } else cam.aspect = w / 700; cam.updateProjectionMatrix(); r.setViewport(i * w, 0, w, 700); r.setScissor(i * w, 0, w, 700); r.render(sc, cam); }); };

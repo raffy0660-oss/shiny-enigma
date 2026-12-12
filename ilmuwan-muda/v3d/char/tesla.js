@@ -6,7 +6,7 @@
 export function makeTesla({ THREE, RoundedBoxGeometry, mergeVertices }) {
   const D = Math.PI / 180;
   // kepala dibangun di koordinat "dalam" (CY, RX..), lalu diskalakan HS dan dipasang di leher
-  const CY = .90, RX = .228, RY = .318, RZ = .27, HS = .5;
+  const CY = .90, RX = .238, RY = .312, RZ = .272, HS = .5;
   const HIP = .92, NECKY = 1.47, HEADC = 1.7;
   const TS = .86;               // torso dipendekkan (skala vertikal badan), kepala dikompensasi
   const LEGCUT = .22, BS = .8, TX = .93, TY = 1.1;    // proporsi ±4.5 kepala: kaki dipendekkan, badan diskalakan 80%, kepala besar
@@ -41,7 +41,7 @@ export function makeTesla({ THREE, RoundedBoxGeometry, mergeVertices }) {
   card.wrapS = card.wrapT = THREE.ClampToEdgeWrapping;
   const hairTex = canvasTex(1024, 512, (x, W, H) => {
     x.fillStyle = '#14100d'; x.fillRect(0, 0, W, H);
-    const tones = ['#0b0807', '#251c17', '#120d0b', '#33281f', '#0a0706'];
+    const tones = ['#0b0807', '#2b2019', '#120d0b', '#42332a', '#0a0706'];
     for (let i = 0; i < 1500; i++) { const u = rnd() * W, y0 = rnd() * H * .8, len = 40 + rnd() * 160, bend = (rnd() - .5) * 20; x.strokeStyle = tones[(rnd() * tones.length) | 0]; x.globalAlpha = .45 + rnd() * .3; x.lineWidth = 1 + rnd() * 2.4;
       for (const du of [0, W, -W]) { x.beginPath(); x.moveTo(u + du, y0); x.quadraticCurveTo(u + du + bend, y0 + len * .5, u + du + bend * .4, y0 + len); x.stroke(); } }
   });
@@ -135,7 +135,6 @@ export function makeTesla({ THREE, RoundedBoxGeometry, mergeVertices }) {
   // tepi depan jas (lipatan kain)
   for (const s of [-1, 1]) abs.add(mesh(surfSolid((u, v) => { const y = .805 + v * .64, phi = s * (parkaGap(y) + u * .07); return onCloth(parkaP, phi, y, parkaFold(phi, y) + .003); }, 2, 34, .006), M.zip));
   // kerah jas: rebah melingkar leher + kelepak (lapel) terlipat
-  { const c = mesh(new THREE.TorusGeometry(.09, .016, 10, 36, Math.PI * 1.5), M.parka); c.rotation.set(-Math.PI / 2, 0, -.25 * Math.PI); c.position.y = 1.458; c.scale.set(1.04, ZS * 1.18, 1.2); abs.add(c); }
   for (const s of [-1, 1]) abs.add(mesh(surfSolid((u, v) => { const y = 1.45 - v * .26, phi = s * (parkaGap(y) + u * (.42 - .36 * v)); return onCloth(parkaP, phi, y, .013 + parkaFold(phi, y) + .006 * (1 - u)); }, 8, 12, .007), M.parka));
   // saku: satu di dada kiri (isi pulpen), dua besar di bawah (tempat tangan)
   for (const [phi, y, w, h] of [[.62, 1.2, .075, .08], [.82, .93, .085, .045], [-.82, .93, .085, .045]]) {
@@ -190,14 +189,14 @@ export function makeTesla({ THREE, RoundedBoxGeometry, mergeVertices }) {
       d += .04 * gs(x, y, s * .33, .19, .2, .07) * f;                  // tulang alis
       d -= .05 * gs(x, y, s * .36, -.04, .15, .1) * f;                 // rongga mata
       d += .045 * gs(x, y, s * .6, -.15, .16, .11) * sm(0, .5, z);     // tulang pipi
-      d -= .08 * gs(x, y, s * .55, -.47, .15, .14) * sm(-.1, .5, z);  // pipi agak cekung
+      d -= .05 * gs(x, y, s * .55, -.47, .15, .14) * sm(-.1, .5, z);  // pipi agak cekung
     }
     d += .035 * gs(x, y, 0, -.47, .14, .05) * f;                       // bibir
-    d += .05 * gs(x, y, 0, -.85, .2, .12);                           // dagu
+    d += .045 * gs(x, y, 0, -.88, .26, .12) + .05 * (gs(x, y, .62, -.6, .2, .18) + gs(x, y, -.62, -.6, .2, .18)) * sm(-.1, .4, z);                           // dagu
     return d; };
   const shape = (x, y, z, extra = 0) => {
     let X = x, Y = y, Z = z;
-    if (y < 0) { const r0 = Math.sqrt(Math.max(0, 1 - y * y)); const rt = r0 + (Math.pow(1 + y, .7) - r0) * .26, k = r0 < 1e-5 ? 0 : rt / r0; X = x * k; Y = y * .98; Z = z * k; }
+    if (y < 0) { const r0 = Math.sqrt(Math.max(0, 1 - y * y)); const rt = r0 + (Math.pow(1 + y, .7) - r0) * .12, k = r0 < 1e-5 ? 0 : rt / r0; X = x * k; Y = y * .98; Z = z * k; }
     const k = 1 + sculpt(x, y, z) + extra; X *= k; Y *= k; Z *= k;
     if (y < 0) Z += .24 * sm(0, 1, -y) * (.6 + .4 * sm(-.2, .6, z));
     return [X * RX, CY + Y * RY, Z * RZ];
@@ -213,11 +212,11 @@ export function makeTesla({ THREE, RoundedBoxGeometry, mergeVertices }) {
   const dirv = (th, ph) => V3(Math.sin(th) * Math.sin(ph), Math.cos(th), Math.sin(th) * Math.cos(ph));
   const onHead = (d, off) => shape(d.x, d.y, d.z, off);
   // dasar rambut (cangkang bertekstur) menutup kulit kepala
-  { const g = new THREE.SphereGeometry(1, 160, 110), pos = g.attributes.position, idx = g.index.array, keep = [];
+  { const g = new THREE.SphereGeometry(1, 360, 240), pos = g.attributes.position, idx = g.index.array, keep = [];
     for (let i = 0; i < idx.length; i += 3) { let cx = 0, cyy = 0, cz = 0; for (let k = 0; k < 3; k++) { cx += pos.getX(idx[i + k]); cyy += pos.getY(idx[i + k]); cz += pos.getZ(idx[i + k]); } cx /= 3; cyy /= 3; cz /= 3;
-      const ok = cyy < -.42 ? (cz < -.25 && cyy > -.7) : (cz < -.1 ? true : cyy > .5 - .62 * sm(.5, .99, Math.abs(cx))); if (ok) keep.push(idx[i], idx[i + 1], idx[i + 2]); }
+      const ok = cz < -.1 ? (cyy > -.02 - .5 * sm(-.15, -.65, cz) + .38 * sm(.3, .9, Math.abs(cx)) * sm(-.3, -.8, cz)) : (cz > -.1 && cyy < -.42 ? false : cyy > .62 - .52 * Math.pow(Math.abs(cx), 1.5) - .13 * Math.exp(-(((cx - .28) / .2) ** 2))); if (ok) keep.push(idx[i], idx[i + 1], idx[i + 2]); }
     g.setIndex(keep);
-    for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), ph = Math.atan2(x, z); pos.setXYZ(i, ...shape(x, y, z, .03 + .004 * Math.sin(ph * 14 + y * 9) - sculpt(x, y, z))); }
+    for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), ph = Math.atan2(x, z); pos.setXYZ(i, ...shape(x, y, z, .032 + .004 * Math.sin(ph * 14 + y * 9) + .075 * sm(.45, .95, y) * sm(-.2, .8, z) + .05 * Math.exp(-(((x - .4) / .3) ** 2 + ((z - .25) / .6) ** 2)) * sm(.4, .95, y) + .035 * sm(.3, .85, Math.abs(x)) * sm(-.1, .45, y) * (1 - sm(.5, .9, y)) + .04 * sm(-.2, -.9, z) * sm(-.4, .5, y) - sculpt(x, y, z))); }
     g.computeVertexNormals(); headG.add(mesh(g, M.hairT, false)); }
   const hat = G(); headG.add(hat);  // (kosong)   // slot aksesori kepala (dipertahankan buat API lama)
   const hairG = G(); headG.add(hairG);
@@ -230,12 +229,11 @@ export function makeTesla({ THREE, RoundedBoxGeometry, mergeVertices }) {
     if (tail) for (const [th, ph, off] of tail) pts.push(onHead(dirv(th, ph), off));
     hairG.add(mesh(lockGeo(pts, r, flat), pick(), false));
   };
-  // rambut klimis: disisir ke belakang, belahan samping (x+)
+  // rambut klimis: cangkang bervolume + helai sisiran tipis
   const R = (a, b) => a + (b - a) * rnd();
-  for (let k = 0; k < 26; k++) { const f = k / 25, ph0 = (f - .5) * 2.2 + .1, side = ph0 > .42, th0 = 1.0 + .45 * Math.pow(2 * Math.abs(f - .5), 2) + (side ? .05 : 0);
-    const S = dirv(th0, ph0), E = dirv(1.2 + R(0, .15) + (side ? .1 : 0), Math.PI + ph0 * .55);
-    strand(S, E, { n: 10, o0: side ? .04 : .046, o1: .04, lift: .016, wave: R(.02, .045), wf: 1.5, r: R(.044, .054), flat: .4 }); }
-  strand(dirv(.98, .46), dirv(1.0, 2.9), { n: 12, o0: .066, o1: .06, lift: .03, wave: .05, wf: 1.2, r: .05, flat: .5 });
+  for (let k = 0; k < 0; k++) { const f = k / 6, ph0 = (f - .5) * 1.5 + .15, th0 = 1.02 + .3 * Math.pow(2 * Math.abs(f - .5), 2);
+    const S = dirv(th0, ph0), E = dirv(1.2 + R(0, .12), Math.PI + ph0 * .5);
+    strand(S, E, { n: 12, o0: .075, o1: .06, lift: .025, wave: R(.02, .04), wf: 1.4, r: R(.016, .022), flat: .5 }); }
   const pen = G();
   
   /* ---------- wajah dilukis (mata sayu skeptis, alis naik sebelah, senyum miring) ---------- */
@@ -249,7 +247,7 @@ export function makeTesla({ THREE, RoundedBoxGeometry, mergeVertices }) {
   const faceMat = new THREE.MeshToonMaterial({ map: tex, gradientMap: gmS, transparent: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: false });
   const face = mesh(faceGeo, faceMat, false); face.renderOrder = 2; headG.add(face);
   // browL/browR: angkat alis kiri/kanan (alis kiri = sisi x+). smirk: angkat sudut mulut kiri.
-  const EXP = { mouth: 0, shape: 'flat', smirk: 0, blink: 0, lid: .14, brow: -.2, browL: .1, browR: .1, browTilt: .7, gx: 0, gy: -.02, blush: 0, soot: 0 };
+  const EXP = { mouth: 0, shape: 'flat', smirk: 0, blink: 0, lid: .2, brow: .15, browL: .1, browR: .1, browTilt: .05, gx: 0, gy: -.02, blush: 0, soot: 0 };
   function paintFace(e = {}) {
     const E = { ...EXP, ...e }, c = cx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cvs.width, cvs.height);
     c.setTransform(cvs.width / FW, 0, 0, -cvs.height / FH, cvs.width / 2, cvs.height * (FY1 / FH)); c.lineCap = 'round'; c.lineJoin = 'round';
@@ -294,7 +292,8 @@ export function makeTesla({ THREE, RoundedBoxGeometry, mergeVertices }) {
       c.beginPath(); if (E.shape === 'o') c.ellipse(0, my - hh * .3, w, hh, 0, 0, 7); else { c.moveTo(-w, my); c.quadraticCurveTo(0, my + .004, w, my + sk); c.quadraticCurveTo(w * .7, my - hh, 0, my - hh); c.quadraticCurveTo(-w * .7, my - hh, -w, my); }
       c.fill(); c.stroke(); }
     c.fillStyle = '#120e0c'; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(0, my + .028); c.quadraticCurveTo(s * .03, my + .036, s * .062, my + .012); c.quadraticCurveTo(s * .068, my + .0, s * .062, my - .01); c.quadraticCurveTo(s * .035, my + .021, 0, my + .021); c.closePath(); c.fill(); }
-    c.strokeStyle = '#b07f66'; c.lineWidth = .004; c.beginPath(); c.moveTo(-.013, my - .019); c.quadraticCurveTo(0, my - .023, .013, my - .019); c.stroke();
+    c.strokeStyle = 'rgba(150,95,70,.55)'; c.lineWidth = .0045; c.beginPath(); c.moveTo(-.014, CY - .012); c.quadraticCurveTo(-.02, CY - .07, -.024, CY - .108); c.stroke(); glow(-.02, CY - .06, .03, 1.4, 0, 'rgba(140,85,60,.18)');
+c.strokeStyle = '#b07f66'; c.lineWidth = .004; c.beginPath(); c.moveTo(-.013, my - .019); c.quadraticCurveTo(0, my - .023, .013, my - .019); c.stroke();
     tex.needsUpdate = true;
   }
   paintFace();
