@@ -214,7 +214,7 @@ function makeRex(THREE, o = {}) {
   const AO = (k) => (c) => c.map(x => x * k);
   /* --- badan: ekor -> leher --- */
   const J = [[0, 2.55, -5.6], [0, 2.42, -4.2], [0, 2.4, -2.85], [0, 2.48, -1.55], [0, 2.6, -.4], [0, 2.66, .78], [0, 2.95, 1.68], [0, 3.28, 2.12]].map(p => new V(...p));
-  const prof = spl([[0, .02, .02, 0, 2, 1], [.08, .12, .15, 0, 2, 1], [.25, .3, .38, 0, 2, 1], [.42, .48, .6, -.02, 2.1, 1], [.56, .66, .82, -.06, 2.2, 1.05], [.66, .76, .98, -.14, 2.2, 1.12], [.76, .78, 1.04, -.22, 2.2, 1.22], [.84, .62, .84, -.14, 2.1, 1.12], [.91, .44, .56, -.04, 2, 1.02], [.96, .38, .46, 0, 2, 1], [1, .05, .05, 0, 2, 1]]);
+  const prof = spl([[0, .02, .02, 0, 2, 1], [.08, .12, .15, 0, 2, 1], [.25, .3, .38, 0, 2, 1], [.42, .48, .6, -.02, 2.1, 1], [.56, .66, .82, -.06, 2.2, 1.05], [.66, .76, .98, -.14, 2.2, 1.12], [.76, .78, 1.04, -.22, 2.2, 1.22], [.84, .62, .84, -.14, 2.1, 1.12], [.9, .45, .58, -.04, 2, 1.02], [.96, .42, .52, 0, 2, 1], [.995, .4, .5, 0, 2, 1], [1, .05, .05, 0, 2, 1]]);
   const disp = (s, a) => { let d = 0; const top = Math.max(0, Math.sin(a));
     d += .05 * Math.pow(Math.max(0, Math.cos((a - PI / 2) * 5)), 6) * sst(.1, .22, s) * (1 - sst(.84, .9, s)) * (.45 + .55 * Math.pow(Math.abs(Math.sin(s * 120)), .7));   // osteoderm punggung
     d += .03 * Math.pow(Math.max(0, -Math.sin(a)), 2) * Math.pow(Math.abs(Math.sin(s * 110)), 5) * sst(.86, .9, s);                                                  // lipatan leher
@@ -227,8 +227,8 @@ function makeRex(THREE, o = {}) {
   const body = loft({ pts: J, prof, col, disp, segs: 150, rad: 48, uvScale: [32, 7] }), BS = skin(body, J, 4, skinM); root.add(BS.mesh); const bones = BS.bones;
   const neck = bones[6], head = new THREE.Group(); head.position.copy(J[7]).sub(J[6]); head.scale.setScalar(o.headScale ?? 1); neck.add(head);
   /* --- tengkorak: garis mulut di y=ML, moncong ke +z --- */
-  const ML = -.12, Z0 = -.5, Z1 = 1.3;
-  const hprof = spl([[0, .04, .04, 0, 2, 1], [.06, .38, .46, 0, 2.2, .3], [.2, .52, .68, 0, 2.4, .14], [.35, .47, .62, 0, 2.5, .1], [.55, .35, .48, 0, 2.6, .09], [.75, .28, .38, 0, 2.6, .09], [.9, .25, .31, 0, 2.5, .11], [.97, .19, .22, 0, 2.3, .18], [1, .03, .03, 0, 2, 1]]);
+  const ML = -.12, Z0 = -.78, Z1 = 1.3;
+  const hprof = spl([[0, .34, .42, 0, 2, 1], [.08, .42, .54, 0, 2.2, .75], [.2, .53, .68, 0, 2.4, .2], [.35, .47, .62, 0, 2.5, .1], [.55, .35, .48, 0, 2.6, .09], [.75, .28, .38, 0, 2.6, .09], [.9, .25, .31, 0, 2.5, .11], [.97, .19, .22, 0, 2.3, .18], [1, .03, .03, 0, 2, 1]]);
   const hdisp = (s, a) => { let d = 0; for (const sx of [1, -1]) { d += .075 * Math.exp(-((s - .27) ** 2) / .0025 - ((a - (PI / 2 - sx * .62)) ** 2) / .04);       // tonjolan alis/tanduk kecil
       d += .03 * Math.exp(-((s - .2) ** 2) / .004 - ((a - (PI / 2 - sx * 1.25)) ** 2) / .08); }                                                                    // tulang pipi
     const top = Math.max(0, Math.sin(a)); d += .008 * top ** 6 * Math.pow(Math.abs(Math.sin(s * 70)), 3) * sst(.45, .55, s) * (1 - sst(.9, .95, s));                 // tonjolan hidung
@@ -243,15 +243,15 @@ function makeRex(THREE, o = {}) {
   const skull = loft({ pts: hp, prof: hprof, col: hcol, disp: hdisp, segs: 90, rad: 48, uvScale: [8, 7] }), skM = new THREE.Mesh(skull.geo, skinM); skM.castShadow = skM.receiveShadow = true; head.add(skM);
   const zs = z => clamp((z - Z0) / (Z1 - Z0)), under = z => { const [w, h, , , bk] = hprof(zs(z)); return h * bk; };
   /* --- rahang bawah (engsel di belakang) --- */
-  const HZ = -.28, hinge = new THREE.Group(); hinge.position.set(0, ML - under(HZ) + .02, HZ); head.add(hinge);
+  const HZ = -.1, hinge = new THREE.Group(); hinge.position.set(0, ML - under(HZ) + .02, HZ); head.add(hinge);
   const jz = [HZ - .04, .15, .55, .95, 1.3], jp = jz.map(z => new V(0, ML - under(z) - .005 - hinge.position.y, z - HZ));
   const jprof = spl([[0, .06, .02, 0, 2, 1], [.05, .37, .025, 0, 2.6, 16], [.25, .38, .025, 0, 2.6, 14], [.55, .27, .025, 0, 2.6, 10], [.8, .2, .025, 0, 2.5, 7], [.95, .15, .022, 0, 2.3, 5.5], [1, .03, .02, 0, 2, 1]]);
   const jaw = loft({ pts: jp, prof: jprof, segs: 60, rad: 40, uvScale: [6, 5], disp: (s, a) => .012 * (fbm(s * 40, a * 6) - .5) + .015 * Math.pow(Math.abs(Math.sin(s * 120)), 8) * Math.abs(Math.cos(a)) * sst(.3, .5, s) * sst(-.6, -.1, Math.sin(a)),
     col: (s, a) => { const up = Math.sin(a), cx = Math.abs(Math.cos(a)), n = fbm(s * 22, a * 4); let c = mix3(C.belly, C.face, sst(-.8, -.1, up) * .8); c = mix3(c, C.lip, sst(-.25, .05, up)); c = mix3(c, C.mouth, sst(.05, .25, up) * (1 - sst(.9, .97, cx))); c = mix3(c, C.gum, sst(.05, .25, up) * sst(.75, .9, cx) * (1 - sst(.9, .97, cx)));
       return c.map(x => x * (.85 + .28 * n) * (1 - .3 * sst(-.6, -1, up) * sst(.4, .1, s))); } });
   const jM = new THREE.Mesh(jaw.geo, skinM); jM.castShadow = jM.receiveShadow = true; hinge.add(jM);
-  const tongue = loft({ pts: jp.slice(0, 4).map(q => q.clone().add(new V(0, .03, 0))), prof: spl([[0, .18, .03, 0, 2, 1], [.5, .16, .035, 0, 2, 1], [.9, .1, .03, 0, 2, 1], [1, .02, .02, 0, 2, 1]]), segs: 24, rad: 16 });
-  const tgM = new THREE.MeshPhysicalMaterial({ color: 0x8e3438, roughness: .5, clearcoat: .4, clearcoatRoughness: .4 }); const tng = new THREE.Mesh(tongue.geo, tgM); hinge.add(tng);
+  const tongue = loft({ pts: jp.slice(0, 4).map(q => q.clone().add(new V(0, .03, 0))), prof: spl([[0, .12, .03, 0, 2, 1], [.5, .1, .03, 0, 2, 1], [.9, .06, .03, 0, 2, 1], [1, .02, .02, 0, 2, 1]]), segs: 24, rad: 16 });
+  const tgM = new THREE.MeshPhysicalMaterial({ color: 0xb0545a, roughness: .5, clearcoat: .4, clearcoatRoughness: .4 }); const tng = new THREE.Mesh(tongue.geo, tgM); hinge.add(tng);
   /* --- gigi: atas di tepi bibir menghadap bawah (melengkung ke belakang), bawah di dalam --- */
   const toothM = new THREE.MeshPhysicalMaterial({ color: 0xeee0bc, roughness: .42, clearcoat: .35 }), tooth = K.hook(.02, .1, .35);
   for (let i = 0; i < 9; i++) for (const sx of [-1, 1]) { const s = .42 + i * .06, A = skull.at(s, PI * 1.5 + sx * 1.02, -.012); const t = new THREE.Mesh(tooth, toothM); t.position.copy(A.p); t.rotation.set(0, PI, sx * .06); t.scale.setScalar((.7 + .45 * Math.sin(i * 1.9 + 1) ** 2) * (1 - i * .03)); t.castShadow = true; head.add(t); }
