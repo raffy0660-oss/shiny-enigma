@@ -10,8 +10,8 @@ import json, os, shutil, subprocess, sys, re
 HERE=os.path.dirname(os.path.abspath(__file__)); REPO=os.path.dirname(HERE)
 brief_path=os.path.abspath(sys.argv[1]); brief=json.load(open(brief_path))
 rest=sys.argv[2:]
-STEPS=["init","vo","sfx","gen","cut","render","qa"]
-steps=[s for s in rest if s in STEPS] or STEPS
+STEPS=["init","vo","sfx","gen","cut","render","qa","plate"]
+steps=[s for s in rest if s in STEPS] or [s for s in STEPS if s!="plate"]
 extra=[s for s in rest if s not in STEPS]
 PD=os.environ.get("PROJECT_DIR") or os.path.join(REPO,"herk-edit-kit","video-projects",brief["name"])
 os.environ["PROJECT_DIR"]=PD
@@ -56,4 +56,12 @@ if "render" in steps:
     r=subprocess.run(["npx","hyperframes","render","--quality","high","--output",out],capture_output=True,text=True)
     if r.returncode: sys.exit((r.stdout+r.stderr)[-1500:])
     print("rendered:",PD+"/"+out)
+if "plate" in steps:
+    # picture-only render (no captions/overlays) for VMake text removal; then restore the normal composition
+    os.chdir(PD); out=f"renders/{brief['name']}_plate.mp4"
+    subprocess.run(["node",HERE+"/gen.mjs",brief_path],env={**os.environ,"PLATE":"1"},check=True,capture_output=True)
+    r=subprocess.run(["npx","hyperframes","render","--quality","high","--output",out],capture_output=True,text=True)
+    subprocess.run(["node",HERE+"/gen.mjs",brief_path],check=True,capture_output=True)
+    if r.returncode: sys.exit((r.stdout+r.stderr)[-1500:])
+    print("plate:",PD+"/"+out)
 if "qa" in steps: sh("python3","-I",HERE+"/qa.py",brief_path)

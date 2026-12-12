@@ -38,3 +38,9 @@ Output: `herk-edit-kit/video-projects/<name>/renders/<name>_vN.mp4` (+ `contact_
 ## Needs
 Node + `npm ci` in `herk-edit-kit`, ffmpeg, python3 with numpy. ElevenLabs key is a network secret on the environment
 (host `api.elevenlabs.io`); never put keys in files or chat.
+
+## Removing creator text with VMake (optional)
+1. `python3 pipeline/run.py <brief> plate` renders `renders/<name>_plate.mp4`: picture and audio only, no captions or overlays.
+2. Remove text from that plate in VMake (connector `remove_elements`, or the VMake app). Via the connector it is about 50 credits per video file, billed per file, not per second.
+3. Put the cleaned file in the project's `assets/` and set `"base_video": "<file>.mp4"` in the brief. Then `gen render qa` lays captions, overlays and SFX over the clean plate.
+The connector needs hosts `kapkap-common.upload.vmake.ai` (upload) and `kapkap-common.stariidata.com` (media) allowed on the environment.

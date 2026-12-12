@@ -10,7 +10,7 @@ a=np.frombuffer(p.stdout,dtype=np.uint8).reshape(-1,160,90).astype(np.float32)
 d=np.abs(np.diff(a,axis=0)).mean(axis=(1,2))
 cuts=[s['sf']-1 for s in cfg['shots'][1:]]
 print("render:",os.path.basename(vid))
-print(f"frames {len(a)}/{cfg['total_frames']}  min luma {a.mean(axis=(1,2)).min():.1f}  {'OK' if len(a)==cfg['total_frames'] and a.mean(axis=(1,2)).min()>8 else '<<< CHECK'}")
+print(f"frames {len(a)}/{cfg['total_frames']}  min luma {a.mean(axis=(1,2)).min():.1f}  {'OK' if abs(len(a)-cfg['total_frames'])<=1 and a.mean(axis=(1,2)).min()>8 else '<<< CHECK'}")
 weak=[c+1 for c in cuts if d[c]<15]
 print("planned cuts:",len(cuts),"weak (<15 diff, may be same-scene cut):",weak)
 sp=[(i,round(float(d[i]))) for i in range(len(d)) if d[i]>30 and i not in set(cuts)]

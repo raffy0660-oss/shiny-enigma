@@ -28,7 +28,10 @@ function cam(s,cx,cy,mirror,hideT,hideB,id){
 }
 const COL=brief.colors||{};
 let vids='',tl='',caps='',ovs='',aud='';
-shots.forEach((sh,i)=>{
+const PLATE=process.env.PLATE==='1';           // plate = picture only (no captions/overlays), sent to VMake for text removal
+const BASE=!PLATE && brief.base_video;          // cleaned plate (file in assets/) replaces the shots
+if(BASE){ vids=`<video id="v-base" class="clip" data-start="0" data-duration="${f(TOTAL)}" data-track-index="1" src="assets/${brief.base_video}" muted playsinline></video>\n`; console.log('using cleaned base video',brief.base_video); }
+if(!BASE) shots.forEach((sh,i)=>{
   const tr=1+(i%2);
   const k=sh.kfs.map(([u,s,cx,cy])=>({u,...cam(s,cx,cy,sh.mirror,sh.hideT,sh.hideB,sh.id)}));
   vids+=`<div id="c-${sh.id}" class="cam"><video id="v-${sh.id}" class="clip" data-start="${f(sh.start-EPS<0?0:sh.start-EPS)}" data-duration="${f(sh.vdf/FPS+EPS)}" data-track-index="${tr}" src="assets/shots/${sh.id}.mp4" muted playsinline></video></div>\n`;
@@ -39,7 +42,7 @@ shots.forEach((sh,i)=>{
     tl+=(j===0?`tl.fromTo('#c-${sh.id}',${from},${to},${f(t0)});\n`:`tl.to('#c-${sh.id}',${to},${f(t0)});\n`);
   }
 });
-words.forEach((w,i)=>{
+if(!PLATE) words.forEach((w,i)=>{
   const clean=w.text.replace(/[.,!?]/g,'').toUpperCase();
   const s0=T(w.start), nxt=words[i+1]?T(words[i+1].start):TOTAL;
   let du=Math.min(nxt-s0-0.01,(T(w.end)-s0)+0.30);
@@ -57,7 +60,7 @@ function screenAt(shot,u,cx,cy){
   const s=k[j].s+(k[j+1].s-k[j].s)*p, x=k[j].x+(k[j+1].x-k[j].x)*p, y=k[j].y+(k[j+1].y-k[j].y)*p;
   return {X:(shot.mirror?1-cx:cx)*W*s+x, Y:cy*H*s+y};
 }
-shots.forEach(shot=>shot.ov.forEach((o,i)=>{
+if(!PLATE) shots.forEach(shot=>shot.ov.forEach((o,i)=>{
   const {X,Y}=screenAt(shot,o.u,o.cx,o.cy);
   const t0=shot.start+o.u*shot.dur, du=Math.min(0.85,shot.start+shot.dur-t0), id=`ov-${shot.id}-${i}`;
   console.log(`overlay ${id} ${o.t} at screen ${X.toFixed(0)},${Y.toFixed(0)}${(Y>1000&&Y<1300)?'  (overlaps caption band!)':''}`);
