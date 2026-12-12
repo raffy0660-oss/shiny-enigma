@@ -135,6 +135,7 @@ Pola: hard cut dipakai bila objek/warna/arah sama (match: mobil merah, langit bi
 | 20 | 1833-1866 | 61.10-62.23 | diam | 1.13 | - | - | - | - | - | - |
 
 ### B2. Statistik
+- Jumlah segmen gerak non-diam (>= 6 f): 36 dalam 62,2 dtk = 0,58/dtk (gerak baru tiap 1,7 dtk); per shot 0-5.
 - Waktu per gerak (di luar frame transisi): diam 37.2%, pan 32.1%, roll/orbit 14.2%, tilt 7.6%, push-in 4.9%, pull-out 3.9%.
 - Push-in andal (inlier >= 0,6): n=4, median durasi 0,73 dtk, zoom total median x1,15 (p90 x1,25), puncak 0,23-0,33 ln/dtk. Pull-out: n=3, durasi 0,77 dtk, zoom x0,78 (= pull x1,28), puncak 0,43-0,71 ln/dtk. Pan: n=12, median 0,8 dtk, pan 13% lebar, puncak median 27 %/dtk (maks 49). Roll/orbit: n=4, median 1,5 dtk, 23 deg, puncak 27 deg/dtk.
 - Kecepatan puncak ekstrem (swoop): f38-52 pan 213 %/dtk + zoom 1,57 ln/dtk (kamera meluncur dari kaca ke tracking belakang); tilt f117-135 zoom x1,36 dengan pan-y 19%; orbit f634-748 (3,8 dtk) pan 145% lebar, roll 20 deg, zoom x0,31.

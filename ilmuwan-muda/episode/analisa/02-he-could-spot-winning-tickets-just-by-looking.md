@@ -5,7 +5,7 @@ Gaya: sama dengan video 01 - karakter stick-figure berkepala bulat dalam dunia 3
 
 ## A. SHOT & TRANSISI
 
-**Temuan kunci**: dari 17 perpindahan hanya 1 hard cut (f1588, 1 frame); 10 dissolve polos 8-15 f; 6 komposit (flip-cut objek f156, foreground-wipe lencana/kepala, ledakan kartu, whip-tilt sepanjang tiket, match-cut telepon -> headset). 196 frame (10.3%) berada dalam transisi.
+**Temuan kunci**: dari 17 perpindahan hanya 1 hard cut (f1588, 1 frame); 10 dissolve polos 8-12 f (median 10 f); 6 komposit (14-25 f) (flip-cut objek f156, foreground-wipe lencana/kepala, ledakan kartu, whip-tilt sepanjang tiket, match-cut telepon -> headset). 196 frame (10.3%) berada dalam transisi.
 
 ### A1. Tabel transisi
 | # | frame | detik | n frame | jenis | apa yang membuatnya mulus |
@@ -20,7 +20,7 @@ Gaya: sama dengan video 01 - karakter stick-figure berkepala bulat dalam dunia 3
 | T8 | 835-846 | 27.83-28.23 | 12 | dissolve (card burst) | ledakan kartu beterbangan (puluhan partikel) menutup layar f835-846 + dissolve 12 f ke aula biru |
 | T9 | 891-898 | 29.70-29.97 | 8 | dissolve | dissolve 8 f; pria kecil di tengah aula -> wajah pria besar di tengah (scale-match, titik pusat sama) |
 | T10 | 950-959 | 31.67-32.00 | 10 | dissolve | dissolve 10 f dari wajah ke tiket makro; push-in/tilt-down +29 %W/dtk berlanjut |
-| T11 | 1238-1252 | 41.27-41.77 | 15 | whip-tilt-up along ticket (match-cut) | BUKAN potongan: whip-tilt-up 1186-1220 (-126 %W/dtk) sepanjang tiket yang sama dengan ghosting 2 lapis; kamera bergerak, objek tetap |
+| T11 | 1238-1252 | 41.27-41.77 | 15 | whip-tilt-up along ticket (match-cut) | BUKAN potongan: tilt-up cepat f1238-1252 dari grid angka ke wajah tiket (pix 15-19%/f, hdiff 10-14%/f; kecepatan tidak terlacak), objek (tiket) sama; sebelumnya ada scroll/whip serupa antar-baris angka f1184-1220 (-94 %W, ghosting 2 lapis) |
 | T12 | 1277-1284 | 42.57-42.83 | 8 | dissolve | dissolve 8 f dari tiket terang ke aula gelap; kamera diam |
 | T13 | 1347-1356 | 44.90-45.23 | 10 | dissolve | dissolve 10 f ke peta krem (luminans 0,30 -> 0,74); fokus tengah tetap |
 | T14 | 1449-1458 | 48.30-48.63 | 10 | dissolve | dissolve 10 f; lingkaran merah peta mengembang lalu wajah pria |
@@ -28,7 +28,7 @@ Gaya: sama dengan video 01 - karakter stick-figure berkepala bulat dalam dunia 3
 | T16 | 1588-1588 | 52.93-52.97 | 1 | hard cut (reframe MS->WS) | HARD CUT 1 f (hdiff 15%): reframe MS agen -> WS ruangan yang sama (pria masuk dari kanan); gerak kamera sebelum/sesudah searah (pan kanan 51 -> 41 %W/dtk); terjadi 3 f sebelum kata "walks" |
 | T17 | 1799-1810 | 59.97-60.37 | 12 | dissolve | dissolve 12 f ke minimarket (high key -> high key); kamera diam |
 
-Statistik transisi: n=17; panjang median 11 f, rata-rata 11,5 f, min 1 f (hard cut), maks 25 f (foreground-wipe kepala + tiket). Dissolve polos median 10,5 f (8-14 f); lebih cepat dari video 01 (12 f). Match-cut berbasis BENTUK/BENDA (tiket depan-belakang, grid telepon -> earpiece, grid angka -> tiket) 3 dari 17.
+Statistik transisi: n=17; panjang median 11 f, rata-rata 11,5 f, min 1 f (hard cut), maks 25 f (foreground-wipe kepala + tiket). Dissolve polos median 10 f (8-12 f); lebih cepat dari video 01 (12 f). Match-cut berbasis BENTUK/BENDA: 2 dari 17 (tiket depan -> belakang T1, grid telepon -> earpiece T15) + 1 whip sepanjang tiket (T11).
 
 ### A2. Tabel semua shot (18 shot)
 Durasi = titik-tengah transisi ke titik-tengah berikutnya (jumlah 63,27 dtk).
@@ -84,7 +84,7 @@ Pelacakan sama (LK 400 fitur @270x480 + RANSAC similarity); inlier 300-400 pada 
 | 898-946 | 1.63 | zoom | x1.26 | -2.2 | +1.8 | +0.7 | 0.17 | 2 | linear (0.40; 0.91/0.55) | ok | push-in lambat ke wajah |
 | 960-1000 | 1.37 | pany | x1.84 | -4.0 | +51.3 | +0.1 | 0.55 | 54 | ease-in-out (0.70; 0.48/0.42) | ok | tilt-down tiket makro (bell) |
 | 1000-1182 | 6.10 | zoom | x1.09 | +2.5 | -4.5 | +0.0 | 0.07 | 5 | ease-in (cubic) (0.99; 0.11/0.13) | ok | drift sangat lambat (makro angka) |
-| 1184-1220 | 1.23 | pany | x2.71 | +41.1 | -94.1 | -0.7 | 1.16 | 135 | ease-in-out (0.64; 0.37/0.07) | ok | whip tilt-up sepanjang tiket |
+| 1184-1220 | 1.23 | pany | x2.71 | +41.1 | -94.1 | -0.7 | 1.16 | 135 | ease-in-out (0.64; 0.37/0.07) | ok | whip/scroll tilt-up antar-baris angka (ghosting) |
 | 1286-1344 | 1.97 | zoom | x1.33 | +3.5 | -3.5 | -1.4 | 0.18 | 3 | ease-in-out (0.69; 0.76/0.52) | ok | push-in lambat + drift |
 | 1358-1448 | 3.03 | zoom | x1.15 | -3.1 | +4.4 | +0.4 | 0.06 | 2 | ease-in-out (0.42; 0.74/0.46) | ok | drift peta |
 | 1514-1548 | 1.17 | zoom | x0.32 | -19.5 | +24.7 | +0.0 | 1.56 | 38 | ease-out (0.04; 0.77/0.20) | ok | pull-back dari agen (ease-out) |
@@ -97,22 +97,22 @@ Pelacakan sama (LK 400 fitur @270x480 + RANSAC similarity); inlier 300-400 pada 
 ### B2. Statistik kamera (frame di luar transisi; ambang |zoom|>0,06 ln/dtk, |pan|>3 %W/dtk, |roll|>3 deg/dtk)
 - Diam 45.0% | push-in 34.4% | pull-out 16.6% | pan/tilt murni 4.0% | roll murni 0%.
 - Satu run diam panjang: S11 f1001-1181 (6,0 dtk) berisi drift sangat lambat 0,5-1,1 %W/dtk (frekuensi ~0,2 Hz, rms 0,007 %W) - kamera "hidup" di bawah ambang.
-- Gerakan terbesar: push ke tiket x1,61 dalam 32 f (ease-in, puncak 1,62 ln/dtk di akhir, f122-153), settle x1,65 (f172-192, punch), push kepala x4,1 dalam 21 f (f500-520, foreground-wipe), whip-tilt-up tiket -94 %W dalam 37 f dengan zoom x2,7 (f1184-1220, puncak 135 %W/dtk), tilt-up tiket -> pabrik -115 %W (f538-612, 2,5 dtk, puncak 70 %W/dtk), pull-back agen x0,32 (f1514-1548, ease-out dengan puncak di 4% durasi, 1,56 ln/dtk).
+- Gerakan terbesar: push ke tiket x1,61 dalam 32 f (ease-in, puncak 1,62 ln/dtk di akhir, f122-153), push lanjutan x1,65 (f172-192, punch), push kepala ~x4,1 dalam 21 f (f500-520, foreground-wipe, estimasi kasar), whip/scroll tilt-up pada grid angka -94 %W dalam 37 f dengan zoom x2,7 (f1184-1220, puncak 135 %W/dtk), tilt-up tiket -> pabrik -115 %W (f538-612, 2,5 dtk, puncak 70 %W/dtk), pull-back agen x0,32 (f1514-1548, ease-out dengan puncak di 4% durasi, 1,56 ln/dtk).
 - Kecepatan puncak (persentil 95): zoom 1,25 ln/dtk (maks 3,12), pan 58 %W/dtk (maks 183), roll 2,4 deg/dtk (maks 11,7). Push-in tipikal pada orang/benda: x1,1-1,35 dalam 1,0-2,6 dtk (drift lambat); pada kejadian: x1,6-2,3 dalam 0,7-1,5 dtk.
 - Easing (26 segmen terlacak baik): 13 ease-in-out, 8 ease-out, 3 ease-in, 1 punch, 1 linear. Pola khas: segmen lambat (>=2 dtk) = linear/ease-out sangat landai (drift); segmen kejadian = ease-in-out (puncak 35-70% durasi) atau ease-out (puncak <20%).
 - Shake/handheld: TIDAK ADA. Jitter pada frame diam rms 0,06 %W (x), 0,04 %W (y) per frame (~0,4 px @720) dan roll 0,012 deg - noise ukur; tidak ada getar disengaja. Roll hampir 0 (p95 2,4 deg/dtk; hanya puncak 10-11 deg/dtk pada tilt-up f575-585).
-- Parallax: S7 (pabrik 3D berlapis), S17 (kantor) menunjukkan parallax; adegan tiket/peta datar 2D (zoom murni).
+- Adegan tiket/peta/telepon berupa grafis datar (zoom/pan murni, pelacakan sangat andal); S4, S7, S17 berperspektif 3D (parallax tidak dipisahkan secara numerik).
 
 ### B3. Fungsi easing yang bisa ditiru
 - Push-in ke benda (f122-153): z(t)=exp(0.47*t^3), t=0..1 selama 32 f (ease-in kubik; kecepatan akhir 1,6 ln/dtk, awal 0) -> berhenti mendadak pada flip-cut f156.
-- Settle setelah potongan (f172-192): z(t)=exp(0.5*(1-t)^2) turun dari 1,65 ke 1,0 selama 21 f (v awal 1,7 ln/dtk, 0 di akhir).
-- Tilt kejadian (f38-50): bell p(t)=10 %W*sin(pi*t)/2... gunakan smoothstep 12 f, puncak 51 %W/dtk di f45; tilt-down tiket makro (f960-1000): total 51 %W, puncak 54 %W/dtk di 70% durasi (ease-in-out miring), zoom x1,84.
-- Whip-tilt-up (f1184-1220): p(t)=94 %W*smoothstep(t) selama 37 f (puncak 135 %W/dtk di 64% durasi), zoom x2,7 bersamaan.
+- Push-in lanjutan setelah flip-cut (f172-192): z(t)=exp(0.5*(1-(1-t)^2)) selama 21 f, total x1,65, v awal ~1,7 ln/dtk menurun ke 0 (ease-out/punch).
+- Tilt-down ke dua kartu (f38-50, 13 f): total +9,7 %W, bell dengan puncak 51 %W/dtk di f45 (~58% durasi); tilt-down tiket makro (f960-1000): total 51 %W, puncak 54 %W/dtk di 70% durasi (ease-in-out miring), zoom x1,84.
+- Whip/scroll tilt-up (f1184-1220): p(t)=94 %W*smoothstep(t) selama 37 f (puncak 135 %W/dtk di 64% durasi), zoom x2,7 bersamaan.
 - Drift ECU: 0,5-1,1 %W/dtk konstan (arah +x,-y) selama 6 dtk.
 
 ## C. AKSI / ANIMASI KARAKTER
 
-Animasi di setiap frame (30 fps penuh; frame duplikat 1,9% di jendela aktif), tidak ada lip-sync (mulut = pose diskrit: seringai, senyum lebar, gigi menggertak, O kaget, gelembung permen karet). Ekspresi berganti 2-4 f dari pose ke pose; karakter kaku-kepala; secondary motion: lencana ID berayun (osilasi teredam ~12 f), kertas beterbangan (arc 25-30 f), gelembung permen karet mengembang 7 f. Overshoot: ayunan lencana; anticipation jarang (ledakan kartu didahului tahan 1-2 f).
+Animasi di setiap frame (30 fps penuh; frame duplikat 1,9% di jendela aktif), tidak ada lip-sync (mulut = pose diskrit: seringai, senyum lebar, gigi menggertak, O kaget, gelembung permen karet). Ekspresi berganti 2-4 f dari pose ke pose; karakter kaku-kepala; secondary motion: lencana ID berayun (osilasi teredam ~12-15 f), kertas beterbangan (arc 25-30 f), gelembung permen karet mengembang 7 f. Overshoot: ayunan lencana; anticipation jarang (ledakan kartu didahului tahan 1-2 f).
 Karakter diam: area bergerak (setelah kompensasi kamera) <1% pada 17,5% frame (<0,5%: 10,5%; <2%: 27,3%) -> gerak/pergantian terus pada ~82% frame (batas atas, termasuk pulsa cahaya & grafis). Shot paling diam: S6 (52% frame; kantor, pria ekspresi saja), S11 (51%; macro angka dengan drift 0,5-1 %W/dtk). Paling aktif: S7 (pabrik, 19% area), S16 (agen), S4, S8, S15.
 
 ### C1. Aksi per shot (frame; ketepatan +-3 f)
@@ -183,7 +183,7 @@ Catatan: definisi sama dengan video 01 (rasio = rata-rata luminans 10% piksel te
 
 ### D3. Bandingkan dengan ideal "satu sumber fokus + sisa redup"
 Target yang sama dengan 01 (rasio >=6; luar/dalam <=0,3; vinyet >=2,5; p5 <=0,05; area >0,8 2-10%; lum rata 0,12-0,3).
-Video ini lebih menyebar daripada 01: hanya 9.5% frame mencapai rasio >=6 (01: 20,7%), vinyet rata-rata 1.53x (01: 2,08x). Shot yang benar-benar fokus: S6 (rasio 10,2; lum 0,19; p5 0,02; vinyet 4,4x - lampu meja kantor gelap), S5 (8,0; vinyet 1,5x; tiket di tengah), S12 (5,5), S10/S11/S13/S15/S16 (4,0-4,5; macro/gelap). Shot high-key (S3, S4, S7, S8, S14, S17, S18: rasio 1,5-3,6, lum 0,5-0,74) sengaja merata (minimarket, pabrik, peta).
+Video ini lebih menyebar daripada 01: hanya 9.5% frame mencapai rasio >=6 (01: 20,7%), vinyet rata-rata 1.53x (01: 2,08x). Shot yang benar-benar fokus: S6 (rasio 10,2; lum 0,19; p5 0,02; vinyet 4,4x - lampu meja kantor gelap), S5 (8,0; vinyet 1,5x; tiket di tengah), S12 (5,5), S10, S11, S13, S15, S16 (4,0-4,5). Shot high-key (S3, S4, S7, S8, S14, S17, S18: rasio 1,5-3,6, lum 0,5-0,74) sengaja merata (minimarket, pabrik, peta).
 Yang membuat shot gelap fokus (S6, S5, S1-S2, S9-S13): blob/benda terang kecil di sepertiga tengah, p5 0,02-0,07, vinyet 2-4x, luminans luar-sorot 0,12-0,23; sorot berwarna (emas pada kartu, kuning-oranye pada baris angka) di atas latar biru-ungu/hijau-hitam (kontras hue).
 Fitur khas video ini - sorot "terkodekan warna": kartu pemenang = glow emas (area >0,8 7-11% pada f70-150) yang ikut mewarnai wajah karakter; kartu kalah = tint hijau-kuning (f96-122); baris angka pemenang = neon kuning di antara angka putih-biru dingin (f1090-1240). Tint ini bertindak sebagai "key light" sekaligus informasi cerita.
 Arah cahaya: S1 kunci dari bawah/depan (kartu bersinar menerangi wajah dari bawah; lampu hijau-teal rim di kiri), S6 atas-samping (lampu meja hijau), S9/S13 jendela oranye belakang (kontra-jour kecil), S3 gradasi senja dari atas. Bayangan: lembut; tanpa bayangan jatuh panjang (render datar). Bloom: glow kartu r50 ~18-24% lebar; koin emas S11 (r50 12%). Volumetrik: kerucut cahaya pada kartu f62-90 (sparkle) dan sorot jendela di aula; tanpa kabut. Grading: hijau-kayu hangat (S1, S6), biru senja (S9, S10, S13), neon biru-ungu (S11), krem terang (S14), putih-biru (S4, S16-S18); saturasi HSV 0,19-0,64 (rata-rata ~0,46; minimarket sengaja pucat 0,19-0,23); tanpa grain.
@@ -210,24 +210,24 @@ Catatan per shot:
 
 ## E. EFEK & GRAFIS
 - Subtitle: identik dengan 01 - putih, sans-serif tebal bulat (Montserrat/Poppins ExtraBold-like), outline hitam 4-5 px + bayangan lembut, tengah, y ~70% layar, tinggi huruf besar ~3,1% tinggi layar (~40 px @1280), 1-3 kata, 223 kemunculan (median 8-10 f), selalu ada, muncul langsung (pop), tanpa warna/ukuran penekanan (kata kunci "a winner", "garbage", "lottery" tetap putih biasa).
-- Teks/kartu: tidak ada kartu judul/end-card. Teks hanya di dunia: "Vault Buster" (logo tiket), "DESK STUFF" pada kotak, papan "WINNERS 400,000" (angka hitung naik 588-612), "STATE ROAD MAP", angka-angka lotere.
+- Teks/kartu: tidak ada kartu judul/end-card. Teks hanya di dunia: "Vault Buster" (logo tiket), "DESK STUFF" pada kotak, papan "WINNERS 400,000" (angka berputar f588-596), "STATE ROAD MAP", angka-angka lotere.
 - Partikel & grafis dinamis: kilau bintang pada kartu pemenang (f62-90), koin emas, kertas/kartu beterbangan (f800-834), garis pensil kuning menandai baris (f1200-1240), lingkaran merah mengembang pada peta (f1425-1445), grid angka menyala berurutan warna neon (f1080-1110), tint warna seluruh karakter (emas/hijau).
 - Flash putih: tidak ada; transisi cahaya hanya lewat dissolve. Retak: tidak ada. Getar layar: tidak ada.
 - DOF/blur: latar blur pada S10 (pria memegang tiket, meja/aula kabur) dan S6 (kantor, ke belakang); S1-S5, S7-S9 tajam. Motion blur: ghosting 2 lapis pada whip-tilt-up tiket f1186-1220 (offset antar-lapisan ~35-40% tinggi layar, bukan blur kontinu); gerak kamera sedang (<30 %W/dtk) tajam tanpa blur.
 
 ## F. RESEP (angka siap pakai)
-1. Transisi standar = dissolve 10-12 f (8 f minimum, 14-15 f maksimum) pada batas klausa; sisipkan 1 hard cut 1 f hanya untuk reframe ruangan sama (MS -> WS, pria masuk) 3 f sebelum kata baru.
-2. Match-cut objek: tiket depan -> belakang pada posisi/skala sama, potong keras 1 f lalu settle 15 f dengan zoom ease-out (x1,65 ke x1,0 dalam 21 f) dan tint gelap.
+1. Transisi standar = dissolve 8-12 f (median 10 f) pada batas klausa; komposit (wipe/match) 14-25 f; sisipkan 1 hard cut 1 f hanya untuk reframe ruangan sama (MS -> WS, pria masuk) 3 f sebelum kata baru.
+2. Match-cut objek: tiket depan -> belakang pada posisi/skala sama, potong keras 1 f pada kata kunci, lalu push-in lanjutan ease-out x1,65 dalam 21 f (v awal 1,7 ln/dtk -> 0) sambil dissolve 15 f ke gelap.
 3. Match-cut bentuk: grid lubang telepon memenuhi layar (push-in 15 f, 0,41 ln/dtk) -> dissolve 10 f -> grid earpiece; pakai pola (grid/lingkaran) yang sama di tengah layar.
-4. Foreground-wipe: benda/kepala menyapu layar selama 10-12 f (lencana ayun masuk dari atas 5 f; kepala push-in x4 dalam 21 f) lalu benda baru naik dari bawah 10 f - total 14-25 f.
+4. Foreground-wipe: benda/kepala menyapu layar selama 10-12 f (lencana ayun masuk dari atas 5 f; kepala push-in ~x4 dalam 21 f, estimasi kasar) lalu benda baru naik dari bawah 10 f - total 14-25 f.
 5. Ritme: rata-rata shot 3,5 dtk (median 2,7); ECU benda 1,2-2,4 dtk; shot "penjelasan makro" panjang 5-10 dtk dengan drift sangat lambat 0,5-1,1 %W/dtk + elemen berubah warna/menyala berurutan (tiap 0,3-0,5 dtk) agar tidak terasa statis.
-6. Whip-tilt-up sepanjang benda: 34-37 f, total -94 %W, puncak 135 %W/dtk pada 64% durasi, zoom x2,7, dengan ghosting 2 lapis; digunakan sebagai pengganti potongan.
+6. Whip/scroll tilt-up pada benda makro: 37 f, total -94 %W, puncak 135 %W/dtk pada 64% durasi, zoom x2,7, ghosting 2 lapis (pergantian baris angka); disusul tilt-up 15 f (f1238-1252) dari angka ke wajah tiket tanpa potongan.
 7. Push-in ke benda 32 f x1,6 ease-in kubik berhenti pada kata kunci/potongan; push-in ke wajah lambat x1,2-1,26 dalam 1,6-2,6 dtk (0,1-0,2 ln/dtk) pada momen mimik berubah (senyum -> curiga).
 8. Pull-back reveal: x0,32 dalam 35 f, ease-out puncak 1,56 ln/dtk pada awal, untuk membuka ruang (agen -> kantor) - disertai ekspresi/gelembung yang berhenti.
 9. Kamera diam <=6 dtk dan hanya jika ada drift mikro; tanpa shake (jitter < 0,06 %W); roll 0 deg kecuali tilt-up besar (+-10 deg/dtk puncak, 1 dtk).
-10. Aksi karakter: pose-ke-pose 2-4 f, tahan 0,5-1,5 dtk; secondary: ayunan lencana teredam 12 f; partikel kertas arc 25-30 f; tidak ada lip-sync.
+10. Aksi karakter: pose-ke-pose 2-4 f, tahan 0,5-1,5 dtk; secondary: ayunan lencana teredam 12-15 f; partikel kertas arc 25-30 f; tidak ada lip-sync.
 11. Penilaian visual berkode warna: benda "menang" = glow emas (area >0,8 8-11%) + sparkle 28 f; "kalah" = tint hijau-kuning pada benda dan karakter selama 26 f, mulai 2-14 f sesudah kata kunci.
-12. Cahaya fokus gelap: satu sumber kecil (lampu meja/ benda) di tengah, lum rata 0,19, p5 0,02, vinyet 4,4x, rasio top10:bawah50 = 10; luar-sorot 0,12; sorot hangat vs latar hijau-teal/biru (R/B sorot 1,5-2,0 pada kantor hangat).
+12. Cahaya fokus gelap: satu sumber kecil (lampu meja/ benda) di tengah, lum rata 0,19, p5 0,02, vinyet 4,4x, rasio top10:bawah50 = 10; luar-sorot 0,12; sorot hangat vs latar hijau-teal/biru (R/B 1,5 pada sorot vs 0,9 pada bayangan di S6).
 13. Variasi terang-gelap: gelap bersorot untuk "insight/deduksi" (S1, S5, S6, S11-S13) lalu high-key putih untuk "dampak sosial" (S17-S18, lum 0,57); lum rata naik 0,26 -> 0,57 menuju akhir.
 14. Subtitle: 1-3 kata, median 8-10 f/kemunculan, 3,0-3,5 kemunculan/dtk, tanpa celah, pop langsung, y=70%, putih + outline hitam 4-5 px, ~40 px tinggi huruf.
 15. Akhiri dengan pull-out + tilt-up 23 f (x0,67) lalu tahan 0,8 dtk tanpa gerak pada barisan karakter.
