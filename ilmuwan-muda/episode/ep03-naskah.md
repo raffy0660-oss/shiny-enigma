@@ -1,28 +1,37 @@
-# EP 3 — "Mesin yang Ngerti Irama" (±1:15, 9:16, 30 fps) — DRAFT v2
+# EP 3 — "Mesin yang Ngerti Irama" (±1:15, 9:16, 30 fps) — DRAFT v3 (fiksi murni, tanpa fakta)
 
-Lanjutan EP2. Rafi narasi pakai "gw". Alur (sesuai permintaan):
+Lanjutan EP2. Rafi narasi pakai "gw". **Ini perjalanan Rafi, bukan pelajaran sejarah/sains: tidak ada klaim fakta, tidak perlu dicek.** Tesla di sini cuma tokoh cerita (mentor pendiam yang ngerti "irama"). Alur (sesuai permintaan):
 **Rafi lompat ke zaman Tesla → jelasin apa yang terjadi → Tesla ikut ke zaman Rafi → Tesla ngajak bikin mesin waktu yang konsepnya lebih bagus.**
 Bayi Triceratops tetap muncul (komedi + interaksi tiga karakter). Format ikut `kamus-aksi-cahaya.md`: shot ±4 dtk, dissolve/zoom-through tiap pindah adegan, kamera dan karakter selalu bergerak, subtitle 1-3 kata y=70%, cahaya fokus (luminans rata-rata 0,2-0,3, sorot:latar ≥4).
 
-## Konsep mesin v2 — "Mesin Resonansi" (inti episode)
+## Busur perjalanan Rafi (inti emosi)
+- **Mau:** Rafi pengin bisa pulang-pergi dengan aman, bukan nekat tiap kali (luka dari EP2: hampir nyasar).
+- **Salah:** dia selama ini maksa, dobrak, habisin tetes. Tinggal satu = mentok.
+- **Ketemu mentor:** Tesla, orang yang tidak maksa, tapi *mendengarkan*. Pertemuan pertama kaku, lalu Rafi cerita semuanya (momen Rafi terbuka).
+- **Belajar:** bukan dorong lebih keras, tapi cari irama. Rafi gagal dulu (shot ayunan), baru bisa.
+- **Bawa pulang:** Tesla ikut ke zaman Rafi, dunia Rafi jadi ajaib di mata orang lain (HP, lampu), Rafi lihat rumahnya dengan mata baru.
+- **Bangun bareng:** pertama kali Rafi bukan sendirian bikin mesin. Hasilnya lebih bagus.
+- **Kait:** ada yang menjawab dari tempat yang belum ada di peta. Perjalanan makin besar.
+
+## Konsep mesin v2 — "Mesin Resonansi" (aturan dunia cerita)
 
 Masalah mesin lama (dari EP1-EP2):
 1. **Boros**: satu lompatan = tiga tetes, tetes tinggal satu.
 2. **Buta arah pulang**: EP2 pulang cuma modal nekat.
 3. **Dobrak pintu**: tiap lompatan memaksa menjebol waktu.
 
-Tiga perbaikan, satu ide: **waktu itu seperti ayunan — jangan didorong terus, ketuk di ritme yang tepat.**
+Tiga perbaikan, satu ide (hukum dunia seri, bukan sains): **waktu itu seperti ayunan — jangan didorong terus, ketuk di ritme yang tepat.**
 
 | | Mesin lama | Mesin Resonansi |
 |---|---|---|
 | **Energi: Ayunan** | tetes cair habis tiap lompat | satu dorongan kecil di ritme yang pas, sisanya resonansi yang menumpuk. Tetes cuma jadi "pemicu", bukan bahan bakar |
-| **Pulang: Jangkar** | tebak-tebak | kumparan ke-2 ditinggal di zaman Rafi, terus berdengung di nada yang sama. Mesin "mendengar"-nya dari zaman mana pun (dua kumparan satu nada saling bergetar, ini sains nyata: resonansi sepihak/sympathetic) |
+| **Pulang: Jangkar** | tebak-tebak | kumparan ke-2 ditinggal di zaman Rafi, terus berdengung di nada yang sama. Mesin "mendengar"-nya dari zaman mana pun, seperti mercusuar yang bunyi |
 | **Tujuan: Nada** | dial angka | tiap zaman punya nada. Dial diganti garpu tala + kumparan: putar sampai nadanya cocok, pintu membuka pelan tanpa ledakan |
 
 Kenapa konsepnya kuat buat Shorts:
 - Satu analogi yang bisa dilihat (ayunan) menjelaskan semuanya.
 - Tiap perbaikan punya gambar sendiri: ayunan melonjak, dua kumparan berdengung, garpu tala bersinar.
-- Cocok dengan fakta Tesla (resonansi, kumparan, listrik tanpa kabel) jadi bukan ngarang.
+- Tesla dipakai buat rasa (kumparan, petir, hening), bukan buat akurasi.
 - Menutup masalah EP2 ("cara pulang") dan membuka pertanyaan baru (kait EP4).
 
 **Kait akhir:** saat menyetel nada, terdengar **nada kedua** yang menjawab dari tahun yang tidak ada di dial. Ada orang lain yang juga punya jangkar. → BERSAMBUNG.
@@ -36,7 +45,7 @@ Kenapa konsepnya kuat buat Shorts:
 2. Jadi gw butuh orang yang ngerti listrik, lebih dari gw. Tahun 1899.
 3. Gw buka mata. Gelap. Dan ada petir… di dalam ruangan.
 4. Di tengah kilat, ada pria berjas. *"Jangan sentuh itu."* Nikola Tesla.
-5. Gw jelasin semuanya. Mesin waktu. Tetes. Dinosaurus. Cara pulang yang cuma modal nekat.
+5. Gw cerita semuanya. Mesin waktu. Tetes. Dinosaurus. Cara pulang yang cuma modal nekat. Baru kali ini gw ngomong ke orang.
 6. Dia diem lama. Lalu: *"Mesinmu mendobrak pintu. Tiap lompatan. Itu boros."*
 7. *"Waktu itu seperti ayunan. Jangan didorong terus. Dorong sekali, tepat di iramanya."*
 8. *"Aku mau lihat mesinmu."* Dan dia ikut gw ke tahun gw.
@@ -69,13 +78,11 @@ Kenapa konsepnya kuat buat Shorts:
 
 (15 shot; di v1 ada 15 juga, jadi beban render sama. Shot 5 dan 11 yang paling padat, dibangun dari klip kecil.)
 
-## Fakta yang dipakai (WAJIB dicek sebelum rekam)
-- Tesla 1856-1943; motor induksi AC (paten 1888); kumparan Tesla (1891); Colorado Springs 1899-1900 (busur besar dari "magnifying transmitter").
-- Resonansi = dorongan kecil tepat ritme menumpuk energi (analogi ayunan). Dua kumparan yang disetel ke frekuensi sama saling bergetar (resonansi sepihak). Ini sains nyata dan jadi dasar "jangkar".
-- Tesla membayangkan penemuannya utuh di kepala sebelum membangun (dari otobiografi). Kalimat pakai "konon".
-- Listrik tanpa kabel = cita-cita Tesla. Aman: "lampu menyala tanpa kabel" (didemonstrasikan dengan kumparan). Jangan klaim jarak/daya pasti.
-- Petir buatan: "belasan meter, katanya".
-- "Nada tiap zaman" dan "jangkar" = konsep fiksi seri, bukan klaim sains; ayunan/resonansi/dua kumparan adalah bagian yang nyata.
+## Aturan dunia cerita (fiksi, bebas, tidak dicek ke sumber)
+- Tesla = tokoh cerita pendiam dan tenang. Boleh bilang hal yang tidak pernah dia bilang di dunia nyata.
+- "Ayunan", "jangkar", "nada tiap zaman" = hukum seri ini. Konsisten di EP4+ saja.
+- Tahun 1899 = hanya latar. Tidak ada klaim sejarah/angka di naskah.
+- Kalau mau aman dari "ini salah fakta" di komentar: tulis di deskripsi "cerita fiksi, terinspirasi tokoh sejarah".
 
 ## Aset
 1. **Tesla** — model v3 ada. Tinggal: tabel ekspresi Tesla di `acting2.js`, pose khas, uji bayangan/cahaya di adegan.
@@ -92,4 +99,4 @@ Kenapa konsepnya kuat buat Shorts:
 - Shot 5 (kilas balik) dan 11 (rakit) padat; mitigasi: bingkai kecil dari klip EP1/EP2 yang sudah ada, bukan render baru.
 - Busur listrik harus terbaca di 9:16: glow tebal + 2-3 cabang.
 - Komedi bayi + petir lucu, bukan menakutkan: petir kecil, rambut berdiri.
-- Penjelasan sains jangan kepanjangan: satu analogi (ayunan), satu demonstrasi, selesai.
+- Penjelasan jangan kepanjangan: satu analogi (ayunan), satu demonstrasi, selesai; emosi Rafi lebih penting dari penjelasan.
