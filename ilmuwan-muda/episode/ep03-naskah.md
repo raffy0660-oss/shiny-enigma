@@ -1,68 +1,95 @@
-# EP 3 — "Orang yang Ngerti Listrik" (±1:10, 9:16, 30 fps) — DRAFT v1
+# EP 3 — "Mesin yang Ngerti Irama" (±1:15, 9:16, 30 fps) — DRAFT v2
 
-Lanjutan EP2. Rafi narasi pakai "gw". Premis: tetes cairan tinggal **satu** dan mesinnya boros (satu lompatan = tiga tetes). Rafi lompat ke **1899, Colorado Springs**, nemu **Nikola Tesla** di laboratorium petirnya. Tesla ngajarin satu trik (resonansi), lalu **ikut ke lab Rafi dan ngebantu ngebagusin mesinnya** supaya gak butuh tetes lagi.
-Bayi Triceratops (karakter tetap seri) muncul di lab: komedi + interaksi tiga karakter.
-Format sesuai analisis 14 referensi (`kamus-aksi-cahaya.md`): pendek, 14-16 shot rata-rata ±4 dtk, dissolve/zoom-through di tiap pindah adegan, kamera selalu bergerak, karakter selalu bergerak, subtitle 1-3 kata y=70%, **cahaya fokus** (luminans rata-rata 0,2-0,3, sorot:latar ≥4).
+Lanjutan EP2. Rafi narasi pakai "gw". Alur (sesuai permintaan):
+**Rafi lompat ke zaman Tesla → jelasin apa yang terjadi → Tesla ikut ke zaman Rafi → Tesla ngajak bikin mesin waktu yang konsepnya lebih bagus.**
+Bayi Triceratops tetap muncul (komedi + interaksi tiga karakter). Format ikut `kamus-aksi-cahaya.md`: shot ±4 dtk, dissolve/zoom-through tiap pindah adegan, kamera dan karakter selalu bergerak, subtitle 1-3 kata y=70%, cahaya fokus (luminans rata-rata 0,2-0,3, sorot:latar ≥4).
+
+## Konsep mesin v2 — "Mesin Resonansi" (inti episode)
+
+Masalah mesin lama (dari EP1-EP2):
+1. **Boros**: satu lompatan = tiga tetes, tetes tinggal satu.
+2. **Buta arah pulang**: EP2 pulang cuma modal nekat.
+3. **Dobrak pintu**: tiap lompatan memaksa menjebol waktu.
+
+Tiga perbaikan, satu ide: **waktu itu seperti ayunan — jangan didorong terus, ketuk di ritme yang tepat.**
+
+| | Mesin lama | Mesin Resonansi |
+|---|---|---|
+| **Energi: Ayunan** | tetes cair habis tiap lompat | satu dorongan kecil di ritme yang pas, sisanya resonansi yang menumpuk. Tetes cuma jadi "pemicu", bukan bahan bakar |
+| **Pulang: Jangkar** | tebak-tebak | kumparan ke-2 ditinggal di zaman Rafi, terus berdengung di nada yang sama. Mesin "mendengar"-nya dari zaman mana pun (dua kumparan satu nada saling bergetar, ini sains nyata: resonansi sepihak/sympathetic) |
+| **Tujuan: Nada** | dial angka | tiap zaman punya nada. Dial diganti garpu tala + kumparan: putar sampai nadanya cocok, pintu membuka pelan tanpa ledakan |
+
+Kenapa konsepnya kuat buat Shorts:
+- Satu analogi yang bisa dilihat (ayunan) menjelaskan semuanya.
+- Tiap perbaikan punya gambar sendiri: ayunan melonjak, dua kumparan berdengung, garpu tala bersinar.
+- Cocok dengan fakta Tesla (resonansi, kumparan, listrik tanpa kabel) jadi bukan ngarang.
+- Menutup masalah EP2 ("cara pulang") dan membuka pertanyaan baru (kait EP4).
+
+**Kait akhir:** saat menyetel nada, terdengar **nada kedua** yang menjawab dari tahun yang tidak ada di dial. Ada orang lain yang juga punya jangkar. → BERSAMBUNG.
 
 ## Karakter
-- **Rafi** (sudah ada), **bayi Triceratops** (sudah ada, suara = Rafi dinaikkan nadanya).
-- **Nikola Tesla** (BARU, gaya chibi Rafi): kurus tinggi, kumis tipis, rambut disisir ke belakang, jas hitam + dasi kupu-kupu. Pendiam, tenang, formal. Suara = Rafi diturunkan nadanya (±0,85) + bicara pelan. Pose khas: berdiri tegak, tangan di belakang; tatapan fokus ke benda.
+- **Rafi**, **bayi Triceratops** (suara = Rafi dinaikkan ±1,55).
+- **Nikola Tesla** (model v3 sudah ada, `v3d/char/tesla.js`): kurus tinggi, kumis tipis, rambut klimis disisir ke belakang, jas hitam + dasi sempit + sapu tangan putih. Tenang, formal, bicara pelan. Suara = Rafi diturunkan (±0,85). Pose khas: tegak, tangan di belakang, tatapan fokus ke benda.
 
-## Naskah suara (± 160 kata, 68 dtk)
-1. Tetesnya tinggal satu. Dan mesin gw boros. Tiga tetes sekali lompat.
-2. Gw butuh orang yang ngerti listrik… lebih dari gw. Tahun 1899.
-3. Gw buka mata. Gelap. Dan ada petir. Di dalam ruangan!
-4. Di tengah kilat, ada pria kurus berjas. *"Jangan sentuh itu."* (Tesla)
-5. Nikola Tesla.
-6. Gw tunjukin tabung. *"Mesinmu didorong terus-menerus. Seperti ayunan yang kamu dorong tiap detik."* (Tesla)
-7. *"Dorong sekali. Tepat di ritmenya. Sisanya ayunan yang kerja."* (Tesla)
-8. Resonansi. Dia nyalain kumparan, dan semuanya ikut bergetar.
-9. Ikut gw. Gw punya yang lebih gila.
-10. Lab gw. Tesla diem. Bayi Triceratops ngeliatin dia. *"Anak siapa ini?"* (Tesla)
-11. Dia sambungin kumparannya ke mesin. Dial nyala. Gak ada tetes. Gak ada kedip.
-12. *"Sudah kulihat ini di kepalaku. Sejak lama."* (Tesla)
-13. Bayi nyundul kumparan. Petir kecil. Semua teriak.
-14. Mesin gw sekarang bisa ke mana aja. Tapi satu pertanyaan: ke mana?
+## Naskah suara (± 185 kata, ±75 dtk)
+1. Tetesnya tinggal satu. Satu lompatan lagi, lalu habis.
+2. Jadi gw butuh orang yang ngerti listrik, lebih dari gw. Tahun 1899.
+3. Gw buka mata. Gelap. Dan ada petir… di dalam ruangan.
+4. Di tengah kilat, ada pria berjas. *"Jangan sentuh itu."* Nikola Tesla.
+5. Gw jelasin semuanya. Mesin waktu. Tetes. Dinosaurus. Cara pulang yang cuma modal nekat.
+6. Dia diem lama. Lalu: *"Mesinmu mendobrak pintu. Tiap lompatan. Itu boros."*
+7. *"Waktu itu seperti ayunan. Jangan didorong terus. Dorong sekali, tepat di iramanya."*
+8. *"Aku mau lihat mesinmu."* Dan dia ikut gw ke tahun gw.
+9. Lab gw. Dia ngeliat lampu. HP gw ngecas tanpa kabel. *"Itu… mimpiku."*
+10. Gw: catatan gw dimakan dia. *"Aku tak butuh catatan. Kubangun dulu di kepala."*
+11. Kumparan pertama di mesin. Kumparan kedua jadi jangkar, berdengung di nada yang sama. Jadi gw gak bakal nyasar lagi.
+12. Satu dorongan. Gak ada tetes. Pintunya kebuka pelan… kayak nada.
+13. Ini jauh lebih baik dari mesin gw.
+14. Tapi ada nada kedua. Dari tahun yang gak ada di dial. Seseorang… menjawab.
 15. BERSAMBUNG.
 
-## Tabel beat (30 fps; f = frame). Aksi dikunci ke kata: aksi di ±0-5 f dari kata, reaksi +5-15 f
+## Tabel beat (30 fps). Aksi dikunci ke kata: aksi di ±0-5 f dari kata, reaksi +5-15 f
 | # | Waktu | Lokasi / plat | Aksi (beat) | Kamera (selalu gerak) | Transisi keluar | Cahaya |
 |---|---|---|---|---|---|---|
-| 1 | 0:00-0:03,5 | Lab, `lb_dial` | Tabung 1 tetes redup di tangan Rafi. Bayi tidur di sudut, ngunyah kertas. Rafi menghela napas (squash kecil 8 f) | push-in x1,3 dalam 54 f, ease-out kuadrat | dissolve 9 f | spot sempit di tabung; sisa ≤0,08 |
-| 2 | 0:03,5-0:07 | Lab, `lb_side` | Rafi putar dial ke 1899: antisipasi 12 f (angkat 4 + tahan 8 + putar 4) tepat di kata "1899". Dial menyala | tilt-up + roll 3° | zoom-through ke cahaya dial (15 f ease-in kubik x9) + kilat putih 4 f | spot dari dial (hangat), dingin di bayangan |
-| 3 | 0:07-0:11 | Colorado, `co_wide` (gudang gelap, menara kumparan besar, petir menjalar) | Muncul dari cahaya (pull-out x8 -> x1,2, 20 f ease-out). Rafi mundur kaget saat petir menyambar (reaksi +8 f setelah "petir") | pull-out lalu drift pan | dissolve 10 f, titik tengah di pergantian kata | gelap total; sumber = petir + satu lampu minyak; luminans 0,12-0,2 |
-| 4 | 0:11-0:15 | Colorado, `co_med` | Siluet Tesla di balik kilat. Bergerak ke kamera pelan, tangan di belakang. Kilat 2-nyala-1-mati. Plat nama "NIKOLA TESLA" masuk dari kiri | dolly lambat (push x1,15 dalam 1,5 dtk) + whip kecil saat kilat | foreground-wipe: Tesla lewat lensa (12 f) | rim biru dari petir, wajah hangat dari lampu |
-| 5 | 0:15-0:19 | Colorado, `co_two` (dua tokoh) | Rafi tunjuk tabung; Tesla miring kepala (reaksi +8 f), menunjuk kumparan | orbit pelan -15° dalam 4 dtk + push | dissolve 10 f | spot di tabung/tangan |
-| 6 | 0:19-0:24 | Colorado, `co_swing` (close-up ayunan/pendulum di dalam gudang) | Tesla dorong ayunan kecil sekali, tepat saat kembali: ayunan melonjak tinggi (visual resonansi) | push-in x1,6 + roll -4° | match-cut bulat: lingkaran ayunan -> kumparan | sorot sempit di ayunan, tepi gelap (vinyet 2x) |
-| 7 | 0:24-0:29 | Colorado, `co_coil` | Tesla menyalakan kumparan. Busur listrik membesar bertahap; botol, logam, lampu menyala sendiri (tanpa kabel) | punch-in x2 dalam 18 f (ease-out) saat petir; lalu pull-out x0,5 reveal | dissolve 12 f | busur = sorot utama; kilat 0,58->0,89 dalam 4 f |
-| 8 | 0:29-0:33 | Colorado, `co_two` | Rafi ngajak ("Ikut gw"), Tesla angguk, ambil kumparan kecil. Rafi putar dial | push-in x1,3 | zoom-through dial (12 f) | spot dari dial |
-| 9 | 0:33-0:37 | Lab, `lb_end` | Mendarat. Tesla berdiri tegak, memandang sekeliling, kacamata Rafi di rak. Bayi bangun, ngendus kaki Tesla | pull-out + roll 2° | dissolve 10 f | spot di Tesla dari lampu lab; lab gelap, sisa ≤0,1 |
-| 10 | 0:37-0:42 | Lab, `lb_face` | Bayi ngomong ("Lo bau besi"), Tesla jongkok, ulurkan tangan; bayi sundul tangan (kontak). Rafi tepuk jidat | push ke wajah Tesla (ease-in kubik x1,8 dalam 40 f) | dissolve 9 f | spot di wajah, rim cyan |
-| 11 | 0:42-0:48 | Lab, `lb_dial` | Tesla pasang kumparan ke mesin, cabut tabung, taruh di meja. Dial menyala tanpa tetes; angka stabil, atom beterbangan | orbit + push x1,5 | dissolve 10 f | dial = sumber tunggal, hangat; latar 0,1 |
-| 12 | 0:48-0:53 | Lab, `lb_side` | Tesla menatap mesin: "Sudah kulihat ini di kepalaku." Rafi terpana; kamera menahan 1,5 dtk (hanya Tesla diam) | drift lambat + roll | dissolve 10 f | rim kontur, vinyet |
-| 13 | 0:53-0:58 | Lab, `lb_end2` | Bayi sundul kumparan -> petir kecil, semua loncat 6 f; kertas beterbangan; bayi kesetrum rambut berdiri (komedi) | getar 2D 6 f saat petir, lalu stabil; punch x1,5 | hard cut 1 f ke kilat (1 kali dalam episode) | kilat putih 4 f, lalu gelap |
-| 14 | 0:58-1:04 | Lab, `lb_eras` | Rafi, Tesla, bayi berdiri di depan dial yang berkedip puluhan zaman; Tesla angkat satu alis | pull-out x0,6 reveal 3 karakter | dissolve 12 f | dial = sorot tunggal |
-| 15 | 1:04-1:08 | Lab | Rafi: "Ke mana?" Tesla menunjuk satu angka; kamera push cepat ke angka -> BERSAMBUNG | punch x2,5 | tahan kartu akhir | gelap, angka menyala |
+| 1 | 0:00-0:04 | Lab `lb_dial` | Tabung 1 tetes redup di tangan Rafi. Bayi tidur ngunyah kertas. Rafi menghela napas (squash 8 f) | push-in x1,3 / 54 f, ease-out kuadrat | dissolve 9 f | spot sempit di tabung, sisa ≤0,08 |
+| 2 | 0:04-0:08 | Lab `lb_side` | Rafi putar dial ke 1899 (antisipasi 12 f tepat di kata "1899"). Dial menyala | tilt-up + roll 3° | zoom-through ke cahaya dial (15 f ease-in kubik x9) + kilat 4 f | spot hangat dari dial, bayangan dingin |
+| 3 | 0:08-0:12 | Colorado `co_wide` | Muncul dari cahaya (pull-out x8→x1,2, 20 f). Petir menyambar, Rafi mundur kaget (+8 f setelah "petir") | pull-out lalu drift pan | dissolve 10 f | sumber = petir + lampu minyak, luminans 0,12-0,2 |
+| 4 | 0:12-0:16 | Colorado `co_med` | Siluet Tesla di balik kilat, jalan pelan ke kamera, tangan di belakang. Plat nama "NIKOLA TESLA" masuk dari kiri | dolly x1,15 / 1,5 dtk + whip kecil saat kilat | foreground-wipe: Tesla lewat lensa (12 f) | rim biru petir, wajah hangat lampu |
+| 5 | 0:16-0:22 | Colorado `co_two` | **Penjelasan.** Rafi cerita sambil gerak tangan; 4 kilas balik 0,5 dtk (EP1 10 detik, tetes, dino, portal EP2) muncul di sebelah kepalanya sebagai bingkai kecil; Tesla miring kepala | orbit pelan -15° / 4 dtk + push | dissolve 10 f | spot di Rafi; bingkai kilas balik lebih terang (jadi fokus) |
+| 6 | 0:22-0:27 | Colorado `co_two` close | Tesla menatap tabung, ambil, putar di cahaya. Tabung bergetar di tangannya (dia mendengar sesuatu). Bicara "mendobrak pintu" | push-in ease-in kubik x1,6 ke wajah/tabung | match-cut bulat: tabung → ayunan | rim, wajah hangat |
+| 7 | 0:27-0:33 | Colorado `co_swing` | **Ayunan.** Tesla dorong ayunan kecil sekali, tepat saat kembali; ayunan melonjak tinggi dengan jejak cahaya. Rafi coba dorong terus-menerus: ayunan kacau (lucu) | push-in x1,6 + roll -4° | iris ke kumparan (12 f) | sorot sempit ayunan, vinyet 2x |
+| 8 | 0:33-0:38 | Colorado `co_coil` | Tesla nyalain kumparan; busur listrik tumbuh, lampu & botol menyala tanpa kabel. Tesla: "Aku mau lihat mesinmu." Ambil kumparan kecil | punch x2 / 18 f saat petir, pull-out x0,5 | zoom-through ke dial (12 f) | busur = sorot utama; kilat 0,58→0,89 / 4 f |
+| 9 | 0:38-0:43 | Lab `lb_end` | Mendarat (Tesla berdiri tegak, tangan di belakang). Lampu LED, HP Rafi ngecas tanpa kabel menyala; Tesla mematung lalu menyentuh HP pelan, "Itu… mimpiku." | pull-out + roll 2°, lalu push ke HP | dissolve 10 f | spot di Tesla & HP; lab ≤0,1 |
+| 10 | 0:43-0:49 | Lab `lb_face` | Bayi ngendus kaki Tesla, Tesla jongkok, ulurkan tangan; bayi sundul tangan. Rafi: "catatan gw dimakan dia." Tesla: "Aku tak butuh catatan." Ketuk pelipis | push ke wajah Tesla x1,8 / 40 f | dissolve 9 f | spot di wajah, rim cyan |
+| 11 | 0:49-0:56 | Lab `lb_dial` | **Rakit.** Montase 4 potong @0,8 dtk, tiap potong 1 aksi: (a) Tesla pasang kumparan ke mesin, (b) Rafi cabut tabung & taruh di meja, (c) kumparan kedua ditaruh di rak sebagai jangkar, berdengung, (d) dua kumparan berpendar sama, getarannya terlihat sebagai cincin | orbit + push x1,5; tiap potong sudut beda | dissolve 10 f | sumber = kumparan; latar 0,1 |
+| 12 | 0:56-1:02 | Lab `lb_side` | Satu dorongan: Tesla ketuk garpu tala, kumparan ikut bergetar, dial berputar sendiri, pintu cahaya terbuka pelan tanpa ledakan; bayi nyundul → petir kecil, semua loncat 6 f, rambut bayi berdiri (komedi) | getar 2D 6 f saat petir, lalu stabil; punch x1,5 | dissolve 10 f | portal = sorot tunggal, hangat |
+| 13 | 1:02-1:07 | Lab `lb_end2` | Rafi terpana, Tesla tersenyum tipis, bayi dengan rambut berdiri. "Ini jauh lebih baik." Tahan 1 dtk (hanya Tesla diam) | drift lambat + roll | dissolve 12 f | rim kontur, vinyet |
+| 14 | 1:07-1:12 | Lab `lb_dial` | **Kait.** Garpu tala berdenging; lalu nada kedua (lebih tinggi) menjawab. Dial menyorot tahun yang tidak ada angkanya, hanya "??". Rafi & Tesla saling pandang | push cepat ke dial x2,5 | tahan | gelap, simbol "??" menyala |
+| 15 | 1:12-1:15 | kartu akhir | "BERSAMBUNG" + nada kedua memudar | statis + sedikit drift | — | gelap |
+
+(15 shot; di v1 ada 15 juga, jadi beban render sama. Shot 5 dan 11 yang paling padat, dibangun dari klip kecil.)
 
 ## Fakta yang dipakai (WAJIB dicek sebelum rekam)
-- Tesla 1856-1943; motor induksi AC (paten 1888); kumparan Tesla (1891); eksperimen Colorado Springs 1899-1900 (busur listrik besar dari "magnifying transmitter").
-- Resonansi = dorongan kecil tepat ritme menumpuk energi (analogi ayunan). Ini penjelasan sains inti episode.
-- Tesla sering dikisahkan membayangkan penemuannya utuh di kepala sebelum dibangun (dari otobiografinya). Kalimat disesuaikan "konon/katanya".
-- Jangan klaim angka pasti panjang petir; pakai "belasan meter, katanya".
-- Kumparan Tesla zaman itu lampu fluoresen/lampu tanpa kabel pernah didemonstrasikan; aman disebut "lampu menyala tanpa kabel".
+- Tesla 1856-1943; motor induksi AC (paten 1888); kumparan Tesla (1891); Colorado Springs 1899-1900 (busur besar dari "magnifying transmitter").
+- Resonansi = dorongan kecil tepat ritme menumpuk energi (analogi ayunan). Dua kumparan yang disetel ke frekuensi sama saling bergetar (resonansi sepihak). Ini sains nyata dan jadi dasar "jangkar".
+- Tesla membayangkan penemuannya utuh di kepala sebelum membangun (dari otobiografi). Kalimat pakai "konon".
+- Listrik tanpa kabel = cita-cita Tesla. Aman: "lampu menyala tanpa kabel" (didemonstrasikan dengan kumparan). Jangan klaim jarak/daya pasti.
+- Petir buatan: "belasan meter, katanya".
+- "Nada tiap zaman" dan "jangkar" = konsep fiksi seri, bukan klaim sains; ayunan/resonansi/dua kumparan adalah bagian yang nyata.
 
-## Aset yang perlu dibuat
-1. **Model Tesla** (gaya chibi Rafi): modifikasi `makeChibi` (rambut, kumis, jas, dasi kupu-kupu, proporsi lebih tinggi).
-2. **Plat Blender Colorado** (`co_wide`, `co_med`, `co_two`, `co_swing`, `co_coil`): gudang kayu gelap, menara kumparan, ayunan, lampu minyak, kabut tipis. Render final ±2,5 mnt/plat.
-3. **Plat lab** sudah ada: `lb_dial`, `lb_side`, `lb_face`, `lb_end`, `lb_end2`, `lb_eras`.
-4. **Efek**: busur listrik (garis bercabang dengan glow), kilat 2-nyala-1-mati, partikel atom (sudah ada), cincin kilatan.
-5. **Audio**: dengung kumparan (sintesis), petir (earshot), bayi pitch +1,55, Tesla pitch 0,85.
-6. **Kode**: timeline baru 30 fps, tabel beat jadi data (kata -> frame), skrip `lightcheck` (ukur luminans/rasio sorot per shot sebelum render penuh).
+## Aset
+1. **Tesla** — model v3 ada. Tinggal: tabel ekspresi Tesla di `acting2.js`, pose khas, uji bayangan/cahaya di adegan.
+2. **Plat Blender Colorado**: `co_wide`, `co_med`, `co_two`, `co_swing`, `co_coil` (gudang kayu gelap, menara kumparan, ayunan, lampu minyak). Draft ±12 dtk, final ±2,5 mnt/plat.
+3. **Plat lab**: ada (`lb_dial`, `lb_side`, `lb_face`, `lb_end`, `lb_end2`, `lb_eras`). Tambahan kecil: rak jangkar, meja HP.
+4. **Efek**: busur listrik, kilat 2-nyala-1-mati, cincin getar resonansi (BARU), garpu tala bersinar (BARU), jejak ayunan (BARU), bingkai kilas balik (BARU), partikel atom (ada).
+5. **Audio**: dengung kumparan, petir, nada garpu tala (dua nada: menjawab lebih tinggi), Tesla pitch 0,85, bayi 1,55.
+6. **Kode**: timeline 30 fps, beat jadi data (kata→frame), skrip `lightcheck`.
 
 ## Rencana kerja
-1. Konfirmasi naskah. 2. Rekam suara Rafi (15 baris) + pitch Tesla/bayi. 3. Model Tesla + uji draft. 4. Plat Colorado (draft 12 dtk/plat dulu). 5. Kode timeline 15 shot + uji per shot 5-6 still. 6. Render 30 fps (±12 mnt). 7. Mix audio.
+1. Konfirmasi naskah v2. 2. Rekam suara Rafi (15 baris), olah pitch Tesla/bayi. 3. Integrasi Tesla ke pipeline + uji draft. 4. Plat Colorado (draft dulu). 5. Timeline 15 shot + 5-6 still per shot. 6. Render 30 fps (±12 mnt). 7. Mix audio.
 
 ## Risiko
-- Tesla = model baru; bisa makan waktu. Mitigasi: pakai chibi Rafi + 3 aksesori (rambut, kumis, jas).
-- Busur listrik harus terbaca di 9:16: pakai glow tebal + 2-3 cabang, bukan simulasi.
-- Komedi bayi + petir harus lucu, bukan menakutkan (anak): petir kecil, bayi rambut berdiri.
+- Shot 5 (kilas balik) dan 11 (rakit) padat; mitigasi: bingkai kecil dari klip EP1/EP2 yang sudah ada, bukan render baru.
+- Busur listrik harus terbaca di 9:16: glow tebal + 2-3 cabang.
+- Komedi bayi + petir lucu, bukan menakutkan: petir kecil, rambut berdiri.
+- Penjelasan sains jangan kepanjangan: satu analogi (ayunan), satu demonstrasi, selesai.
