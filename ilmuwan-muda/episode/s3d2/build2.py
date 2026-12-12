@@ -10,6 +10,7 @@ env = json.load(open(ep / 'ep2/vo_env.json')); env = env['env'] if isinstance(en
 cdn = 'https://cdn.jsdelivr.net/npm/three@0.187.0/'
 imap = json.dumps({"imports": {"three": cdn + "build/three.module.js", "three/addons/": cdn + "examples/jsm/"}})
 js = '\n'.join([part('core2.js'), chibi, (ep / 's3d/creature.js').read_text(), part('plate.js'), part('acting2.js') if (here / 'acting2.js').exists() else '', part(tl)])
+cams = (here / 'cams2.json').read_text() if (here / 'cams2.json').exists() else '{}'; js = js.replace('__CAMS__', cams)
 js = js.replace('__WORDS__', json.dumps(words, ensure_ascii=False)).replace('__VOENV__', json.dumps([round(x) for x in env]))
 shots = here / 'shots2.json'; js = js.replace('__SHOTS__', shots.read_text() if shots.exists() else '[]')
 fontb64 = base64.b64encode((ep / 's3d/fonts/oswald-700.woff2').read_bytes()).decode()

@@ -136,11 +136,11 @@ def volcano(loc, h=48, r=60, glow=True):
     return o
 
 
-def scatter_trees(rnd, n, keepout, far=40, r0=(.9, 1.7), mat=None, zmax=-5):
+def scatter_trees(rnd, n, keepout, far=40, r0=(.9, 1.7), mat=None, zmax=-5, xmin=2.4):
     k = 0
     for i in range(n * 3):
         x = rnd.uniform(-15, 15) * (1 + (i % 3) * .5); z = rnd.uniform(-7, -38) - (i % 4) * 4
-        if keepout(x, z) or abs(x) < 2.4: continue
+        if keepout(x, z) or abs(x) < xmin: continue
         rr = rnd.uniform(*r0); trunk(v3(x, 0, z), 55, rr, rr * .55, 'tree%d' % k, seed=i, mat=mat); k += 1
         if k >= n: break
 
@@ -163,7 +163,7 @@ def build_outdoor(kind, seed=3):
     rnd = random.Random(seed)
     P = dict(clearing=dict(sky=(11, 215, .35), sun=(2.2, (1, .78, .52)), fog=.007, ferns=70, trees=30),
              brachio=dict(sky=(15, 200, .4), sun=(2.6, (1, .82, .56)), fog=.005, ferns=36, trees=26),
-             lake=dict(sky=(26, 190, .55), sun=(3.4, (1, .88, .66)), fog=.004, ferns=40, trees=22),
+             lake=dict(sky=(22, 190, .38), sun=(3.0, (1, .84, .6)), fog=.0022, ferns=40, trees=22),
              raptor=dict(sky=(14, 230, .3), sun=(1.8, (1, .74, .48)), fog=.01, ferns=150, trees=34),
              valley=dict(sky=(7, 205, .35), sun=(2.8, (1, .55, .3)), fog=.009, ferns=8, trees=3),
              pool=dict(sky=(4, 190, .22), sun=(1.2, (1, .42, .22)), fog=.012, ferns=6, trees=2))[kind]
@@ -187,8 +187,8 @@ def build_outdoor(kind, seed=3):
     if kind == 'pool':
         gm = pm('basalt', '#2a2623', .85)
     terrain(size=120, res=320, flat_r=8, height_fn=hf, mat=gm)
-    bark = mat_bark('#3b2e22')
-    scatter_trees(rnd, P['trees'], corridor if kind != 'valley' else (lambda x, z: abs(x) < 12), mat=bark)
+    bark = mat_bark('#2c2218' if kind == 'lake' else '#3b2e22')
+    scatter_trees(rnd, P['trees'], r0=((.45, .85) if kind == 'lake' else (.9, 1.7)), keepout=(lambda x, z: math.hypot(x, z + 16) < 22) if kind == 'lake' else (corridor if kind != 'valley' else (lambda x, z: abs(x) < 12)), mat=bark, xmin=(2.4))
     vars_ = make_ferns(rnd)
     keep = (lambda x, z: abs(x) < 3.2 and -9 < z < 8) if kind not in ('raptor',) else (lambda x, z: abs(x) < 2.0 and -6 < z < 8)
     scatter_ferns(rnd, P['ferns'], lambda x, z: keep(x, z) or (kind == 'lake' and math.hypot(x, z + 16) < 12), vars_)

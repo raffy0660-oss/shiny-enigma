@@ -31,13 +31,14 @@ const noise1 = (x) => { const i = Math.floor(x), f = x - i; return lerp(hash(i),
 const FXS = {
   uniforms: { tDiffuse: { value: null }, tDepth: { value: null }, uInvVP: { value: new THREE.Matrix4() }, uPrevVP: { value: new THREE.Matrix4() },
     uNear: { value: .05 }, uFar: { value: 400 }, uMB: { value: 1 }, uFocus: { value: 3 }, uAper: { value: 0 }, uFlash: { value: 0 }, uVig: { value: .5 }, uGrain: { value: 0 },
-    uAber: { value: 0 }, uOL: { value: 0 }, uOLpx: { value: 2.4 }, uRes: { value: new THREE.Vector2(W, H) }, uIris: { value: new THREE.Vector4(2, .5, .5, 9 / 16) }, uTone: { value: new THREE.Vector3(1, 1, 1) }, uFade: { value: 0 } },
-  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    uAber: { value: 0 }, uOL: { value: 0 }, uOLpx: { value: 2.4 }, uRes: { value: new THREE.Vector2(W, H) }, uIris: { value: new THREE.Vector4(2, .5, .5, 9 / 16) }, uTone: { value: new THREE.Vector3(1, 1, 1) }, uFade: { value: 0 }, uCam: { value: new THREE.Vector4(1, 0, 0, 0) }, uTint: { value: new THREE.Vector3(1, 1, 1) } },
+  vertexShader: 'varying vec2 vUv0; void main(){ vUv0 = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
   fragmentShader: `
-  varying vec2 vUv; uniform sampler2D tDiffuse, tDepth; uniform mat4 uInvVP, uPrevVP; uniform float uOL, uOLpx; uniform vec2 uRes; uniform float uNear, uFar, uMB, uFocus, uAper, uFlash, uVig, uGrain, uAber, uFade; uniform vec4 uIris; uniform vec3 uTone;
+  varying vec2 vUv0; uniform vec4 uCam; uniform vec3 uTint; uniform sampler2D tDiffuse, tDepth; uniform mat4 uInvVP, uPrevVP; uniform float uOL, uOLpx; uniform vec2 uRes; uniform float uNear, uFar, uMB, uFocus, uAper, uFlash, uVig, uGrain, uAber, uFade; uniform vec4 uIris; uniform vec3 uTone;
   float lin(float d){ float z = d*2.-1.; return 2.*uNear*uFar/(uFar+uNear - z*(uFar-uNear)); }
   float h21(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
   void main(){
+    vec2 vUv; { vec2 q = vUv0-.5; q.x *= .5625; float cr = cos(uCam.w), sr = sin(uCam.w); q = vec2(cr*q.x - sr*q.y, sr*q.x + cr*q.y); q /= uCam.x; q += uCam.yz; q.x /= .5625; vUv = q+.5; }
     float d = min(texture2D(tDepth, vUv).x, .99995);
     vec4 wp = uInvVP * vec4(vUv*2.-1., d*2.-1., 1.); wp /= wp.w;
     vec4 pp = uPrevVP * wp; vec2 uvPrev = pp.xy/pp.w*.5+.5;
@@ -56,11 +57,11 @@ const FXS = {
       float lap = max((zl+zr+zu+zd-4.*zc)/zc, 0.); float e = smoothstep(.03, .09, lap) * uOL * (1.-smoothstep(.004,.014,coc)) * (1.-smoothstep(.012,.045,vl)) * (1.-clamp(uFlash*2.,0.,1.));
       c = mix(c, vec3(.012,.008,.012), e); }
     if (uAber > 0.){ vec2 r = (vUv-.5)*uAber; c.r = texture2D(tDiffuse, vUv + r).r*.5 + c.r*.5; c.b = texture2D(tDiffuse, vUv - r).b*.5 + c.b*.5; }
-    c *= uTone;
+    c *= uTone * uTint;
     c += uFlash;
-    vec2 q = vUv-.5; c *= 1. - uVig*smoothstep(.25,.95,length(q*vec2(1.,.8)))*1.15;
-    c += (h21(vUv*vec2(731.,373.)+uGrain*3.)-.5)*.012;
-    vec2 ip = (vUv - uIris.yz)*vec2(1./uIris.w, 1.); float ir = length(ip);
+    vec2 q = vUv0-.5; c *= 1. - uVig*smoothstep(.25,.95,length(q*vec2(1.,.8)))*1.15;
+    c += (h21(vUv0*vec2(731.,373.)+uGrain*3.)-.5)*.012;
+    vec2 ip = (vUv0 - uIris.yz)*vec2(1./uIris.w, 1.); float ir = length(ip);
     if (uIris.x < 1.9){ float e = smoothstep(uIris.x+.004, uIris.x-.004, ir); float ring = smoothstep(uIris.x+.02, uIris.x, ir)*smoothstep(uIris.x-.03, uIris.x, ir); c = mix(vec3(0.), c, e) + ring*vec3(.9,.7,.4)*.25; }
     c *= 1.-uFade;
     gl_FragColor = vec4(c, 1.);
