@@ -130,19 +130,19 @@ def volcano(loc, h=48, r=60, glow=True):
         d = math.hypot(v.co.x, v.co.y); t = max(0, 1 - d / r); hh = h * (t ** 1.35) * (1 + .25 * fbm(Vector((v.co.x * .05, v.co.y * .05, 2)), 5))
         if d < r * .1: hh = max(hh - (r * .1 - d) * 1.1, h * .82)   # kawah
         v.co.z = hh
-    bm.to_mesh(me); bm.free(); smooth(me); o = new_obj('volcano', me, mat_lava() if glow else mat_rock('#4a3f38')); o.location = v3(*loc)
-    # asap: kubus volume bergradasi
-    bpy.ops.mesh.primitive_cube_add(size=1, location=v3(loc[0], loc[1] + h + 25, loc[2])); sm = bpy.context.object; sm.scale = (50, 50, 70); sm.name = 'smoke'
-    m = Mat('smokem'); m.n.remove(m.b); pv = m.node('ShaderNodeVolumePrincipled'); pv.inputs['Color'].default_value = rgb('#3a3230'); pv.inputs['Density'].default_value = .02
-    m.l.new(pv.outputs[0], m.out.inputs['Volume']); sm.data.materials.append(m.m); sm.visible_shadow = False
+    bm.to_mesh(me); bm.free(); smooth(me); o = new_obj('volcano', me, mat_rock('#4a403a')); o.location = v3(*loc)
+    if glow:
+        bpy.ops.mesh.primitive_cylinder_add(radius=r * .1, depth=.4, location=v3(loc[0], loc[1] + h * .8, loc[2])); cr = bpy.context.object; cr.name = 'crater'; cr.data.materials.append(mat_lava())
     return o
 
 
 def scatter_trees(rnd, n, keepout, far=40, r0=(.9, 1.7), mat=None, zmax=-5):
-    for i in range(n):
-        a = rnd.uniform(0, 6.283); d = rnd.uniform(9, far); x, z = math.cos(a) * d, -abs(math.sin(a)) * d + zmax
-        if keepout(x, z): continue
-        rr = rnd.uniform(*r0); trunk(v3(x, 0, z), 55, rr, rr * .55, 'tree%d' % i, seed=i, mat=mat)
+    k = 0
+    for i in range(n * 3):
+        x = rnd.uniform(-15, 15) * (1 + (i % 3) * .5); z = rnd.uniform(-7, -38) - (i % 4) * 4
+        if keepout(x, z) or abs(x) < 2.4: continue
+        rr = rnd.uniform(*r0); trunk(v3(x, 0, z), 55, rr, rr * .55, 'tree%d' % k, seed=i, mat=mat); k += 1
+        if k >= n: break
 
 
 def scatter_ferns(rnd, n, keepout, vars_, area=(2.2, 28), cz=-6, sc=(.55, 1.35)):
@@ -161,15 +161,15 @@ def make_ferns(rnd, kind='fern'):
 
 def build_outdoor(kind, seed=3):
     rnd = random.Random(seed)
-    P = dict(clearing=dict(sky=(11, 215, .35), sun=(2.2, (1, .78, .52)), fog=.007, ferns=70, trees=16),
-             brachio=dict(sky=(15, 200, .4), sun=(2.6, (1, .82, .56)), fog=.005, ferns=36, trees=14),
-             lake=dict(sky=(26, 190, .55), sun=(3.4, (1, .88, .66)), fog=.004, ferns=40, trees=12),
-             raptor=dict(sky=(14, 230, .3), sun=(1.8, (1, .74, .48)), fog=.01, ferns=150, trees=18),
+    P = dict(clearing=dict(sky=(11, 215, .35), sun=(2.2, (1, .78, .52)), fog=.007, ferns=70, trees=30),
+             brachio=dict(sky=(15, 200, .4), sun=(2.6, (1, .82, .56)), fog=.005, ferns=36, trees=26),
+             lake=dict(sky=(26, 190, .55), sun=(3.4, (1, .88, .66)), fog=.004, ferns=40, trees=22),
+             raptor=dict(sky=(14, 230, .3), sun=(1.8, (1, .74, .48)), fog=.01, ferns=150, trees=34),
              valley=dict(sky=(7, 205, .35), sun=(2.8, (1, .55, .3)), fog=.009, ferns=8, trees=3),
              pool=dict(sky=(4, 190, .22), sun=(1.2, (1, .42, .22)), fog=.012, ferns=6, trees=2))[kind]
     sky(sun_el=P['sky'][0], sun_rot=P['sky'][1], strength=P['sky'][2], air=1.3, dust=3.2 if kind in ('valley', 'pool') else 2.2)
     sun(el=P['sky'][0], rot=P['sky'][1], energy=P['sun'][0], color=P['sun'][1], angle=.9)
-    corridor = lambda x, z: abs(x) < 7 and z < -9
+    corridor = lambda x, z: abs(x) < 3.2 and z < -6
     hf = None
     if kind == 'lake':
         def hf(x, z):
@@ -177,7 +177,7 @@ def build_outdoor(kind, seed=3):
             return base - 2.0 * math.exp(-(d / 9.5) ** 2.4) * 1.0 - (0.0 if d > 14 else 0)
     elif kind == 'valley':
         def hf(x, z):
-            k = min(1, max(0, (abs(x) - 9) / 6)); return fbm(Vector((x * .08, z * .08, 5)), 5) * 1.0 * min(1, max(0, (math.hypot(x, z) - 6) / 10)) + k * k * 11 * (1 + fbm(Vector((x * .1, z * .1, 1)), 4) * .6) + noise.noise(Vector((x * 1.6, z * 1.6, 9))) * .02
+            k = min(1, max(0, (abs(x) - 4.5) / 4)); return fbm(Vector((x * .08, z * .08, 5)), 5) * 1.0 * min(1, max(0, (math.hypot(x, z) - 6) / 10)) + k * k * 16 * (1 + fbm(Vector((x * .1, z * .1, 1)), 4) * .6) + noise.noise(Vector((x * 1.6, z * 1.6, 9))) * .02
     elif kind == 'pool':
         def hf(x, z):
             d = math.hypot(x, z + 3); return -.5 * math.exp(-(d / 3.3) ** 2.5) + fbm(Vector((x * .06, z * .06, 8)), 4) * 1.3 * min(1, max(0, (math.hypot(x, z) - 6) / 9))
@@ -187,10 +187,10 @@ def build_outdoor(kind, seed=3):
     if kind == 'pool':
         gm = pm('basalt', '#2a2623', .85)
     terrain(size=120, res=320, flat_r=8, height_fn=hf, mat=gm)
-    bark = mat_bark('#52412f')
+    bark = mat_bark('#3b2e22')
     scatter_trees(rnd, P['trees'], corridor if kind != 'valley' else (lambda x, z: abs(x) < 12), mat=bark)
     vars_ = make_ferns(rnd)
-    keep = (lambda x, z: abs(x) < 2.0 and -3 < z < 3.5) if kind not in ('raptor',) else (lambda x, z: abs(x) < 1.5 and -2 < z < 3.5)
+    keep = (lambda x, z: abs(x) < 3.2 and -9 < z < 8) if kind not in ('raptor',) else (lambda x, z: abs(x) < 2.0 and -6 < z < 8)
     scatter_ferns(rnd, P['ferns'], lambda x, z: keep(x, z) or (kind == 'lake' and math.hypot(x, z + 16) < 12), vars_)
     rm = mat_rock('#7a6a58' if kind in ('valley', 'pool') else '#6f6a60')
     for i in range(30 if kind in ('valley', 'pool') else 14):
@@ -199,10 +199,7 @@ def build_outdoor(kind, seed=3):
         rock(v3(x, 0, z) + Vector((0, 0, .02)), rnd.uniform(.3, 1.6) * (2.2 if kind == 'valley' and abs(x) > 10 else 1), seed=i, mat=rm)
     if kind in ('lake', 'pool'):
         bpy.ops.mesh.primitive_grid_add(x_subdivisions=2, y_subdivisions=2, size=70, location=v3(0, -.06 if kind == 'lake' else -.12, -3 if kind == 'pool' else -16)); w = bpy.context.object; w.name = 'water'; w.data.materials.append(mat_water('#0a3a38' if kind == 'lake' else '#1a2a3a'))
-    volcano((0, 0, -125), h=50, r=70, glow=True)
-    if kind == 'valley':
-        for i in range(5):                                          # tulang besar
-            cyl('bone', .22, rnd.uniform(1.6, 2.4), (rnd.uniform(-3, 3), .3, rnd.uniform(-9, -4)), pm('bone', '#d8ccb0', .7), rot=(rnd.uniform(.2, 1.4), 0, rnd.uniform(0, 3)))
+    volcano((0, 0, -190), h=42, r=95, glow=True)
     ground_fog(density=P['fog'], height=6 if kind != 'valley' else 9, size=130)
 
 
