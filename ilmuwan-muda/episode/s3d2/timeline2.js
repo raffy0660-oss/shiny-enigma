@@ -21,7 +21,7 @@ const shotAt = t => { for (let i = SHOTS.length - 1; i >= 0; i--) if (t >= SHOTS
 const hemi = new THREE.HemisphereLight(0xa9c4d8, 0x4a3a22, .4); scene.add(hemi);
 const key = new THREE.SpotLight(0xffe2b8, 200, 40, 24 * D, .7, 1.4); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0004; key.shadow.radius = 5; key.shadow.camera.near = .5; key.shadow.camera.far = 40; scene.add(key, key.target);
 const rim = new THREE.SpotLight(0x9fd8ff, 60, 30, 30 * D, .8, 1.5); scene.add(rim, rim.target);
-const fillP = new THREE.PointLight(0xffd9a8, 0, 12, 2); scene.add(fillP);
+const fillP = new THREE.PointLight(0xffd9a8, 0, 40, 2); scene.add(fillP);
 const catcher = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: .62, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); catcher.rotation.x = -Math.PI / 2; catcher.position.y = .02; catcher.receiveShadow = true; scene.add(catcher);
 const LP = {
   lab:   { hemi: .5, key: 22, rim: 10, exp: 1.0, bloom: .35, dim: 1, boost: 0, vig: .45, keyR: 3.5 },
@@ -30,6 +30,7 @@ const LP = {
   void:  { hemi: .3, key: 30, rim: 30, exp: 1.0, bloom: .8, dim: 1, boost: 0, vig: .6, keyR: 3 },
 };
 const fill = (x, y, z, i) => { fillP.position.set(x, y, z); fillP.intensity = i; };
+const fillB = new THREE.PointLight(0xffe0c0, 0, 30, 2); scene.add(fillB);
 const KEYP = V3(0, 1, 0); let KEYSTAT = { r: 4 };
 function focus(x, y, z, r) { KEYP.set(x, y, z); if (r) KEYSTAT.r = r; }
 /* ---------- partikel (atom / percikan) ---------- */
@@ -151,7 +152,7 @@ CH.s09 = (t, u) => {
 CH.s10 = (t, u) => {
   brachAt(K(u, [[0, -2.5], [4.2, 1]], EASE.lin), 0, 90, t, { sp: 2.6, amp: .9 });
   const x = K(u, [[0, -6], [2.6, 5.5]], EASE.lin); const done = u > 2.9; rafiAt(done ? 5.5 : x, .05, 90, done ? poseMix('run', 'shrug', K(u, [[2.9, 0], [3.3, 1]])) : 'run', { t, walk: done ? 0 : 1, run: 1 }); setFace(done ? 'deadpan' : 'scared', t, 0);
-  focus(clamp(x, -4, 5), 1.0, 0, 4.2); return 'out';
+  fill(0, 9, 9, 380); focus(clamp(x, -4, 5), 1.0, 0, 4.2); return 'out';
 };
 CH.s11 = (t, u) => {
   const pp = u < 2.3 ? V3(K(u, [[0, -11], [2.3, 0]], EASE.out), K(u, [[0, 15], [1.6, 7], [2.3, 2.5]], EASE.io), K(u, [[0, -22], [2.3, -3.2]], EASE.lin)) : V3(K(u, [[2.3, 0], [3.3, 3.5]], EASE.in), K(u, [[2.3, 2.5], [3.3, 11]], EASE.in), K(u, [[2.3, -3.2], [3.3, -11]], EASE.in));
@@ -213,7 +214,7 @@ CH.s22 = (t, u) => {
   if (u >= 2.55) { const f = u - 2.55; TUBE.visible = true; scene.add(TUBE); TUBE.scale.setScalar(1.6); TUBE.position.set(5.2 + f * 1.6 * (1 - Math.min(1, f)), Math.max(.1, 2.4 * f * (1.2 - f)), -1.3); TUBE.rotation.set(f * 9, 0, f * 6); tubeState(true, 1); }
   const rafx = K(u, [[0, -9.5], [3.1, 2.4]], EASE.lin); rafiAt(rafx, -.6, 90, 'run', { t, walk: u < 3 ? 1 : 0, run: 1 }); setFace('scared', t, spkR(t));
   const trx = K(u, [[0, -12], [2.55, 3.2]], EASE.lin); triAt(u < 2.7 ? trx : 3.3 + (u - 2.7) * .3, -.7, 90, t, { walk: u < 2.7 ? 1 : 0, run: 1, amp: 1.5, lid: -.05, jaw: u > 1.9 ? 0 : 0 });
-  if (u > 2.55) dust(t, t - u + 2.55, 3.4, -1, 100); focus(clamp(trx, -3, 4), .9, -.9, 4.5); return 'out';
+  if (u > 2.55) dust(t, t - u + 2.55, 3.4, -1, 100); fill(0, 6, 7, 140); focus(clamp(trx, -3, 4), .9, -.9, 5.5); return 'out';
 };
 CH.s23 = (t, u) => {
   scene.add(TUBE); toHand(); rafiAt(0, -.4, 8, poseMix('tubeLow', 'tubeUp', K(u, [[.6, 0], [1.4, 1]])), { t }); setFace(u < 1.2 ? 'sheep' : 'proud', t, 0); tubeState(true, .3 + .2 * Math.sin(t * 5)); R.group.updateMatrixWorld(true); dropsAt(2, t, wp(TUBE).add(V3(0, .22, 0)));
@@ -222,7 +223,7 @@ CH.s23 = (t, u) => {
 };
 CH.s24 = (t, u) => {
   rexAt(0, -14, 0, t, { look: 0, yaw: 22 * Math.sin(u * .9), pitch: 4, walk: 0, jaw: .08 + .06 * Math.sin(u * 2) });
-  rafiAt(-.5, 3.4, 180, 'watch', { t }); setFace('uneasy', t, 0); triAt(.6, 3.7, 180, t, { lid: .1 }); fill(2, 7, -7, 220); focus(0, 1.6, -2, 9); return 'out';
+  rafiAt(-.5, 3.4, 180, 'watch', { t }); setFace('uneasy', t, 0); triAt(.6, 3.7, 180, t, { lid: .1 }); fill(2, 7, -7, 220); fillB.intensity = 30; fillB.position.set(0, 3, 9); focus(0, 1.6, -2, 9); return 'out';
 };
 const VP = { rafi: [-.5, 1.5, 25], tri: [.65, 1.9, 340] };
 function valleyPair(t, u, o = {}) {
@@ -355,7 +356,7 @@ async function renderAt(t, noOv) {
   const C = S.plate ? CAMS[S.plate] : { pos: [0, 1.3, 3.2], tgt: [0, 1.15, 0], fov: 38 };
   camera.position.set(...C.pos); camera.up.set(0, 1, 0); camera.lookAt(...C.tgt); camera.fov = C.fov; camera.near = .05; camera.far = 400; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   if (S.plate) { const p = await loadPlate(S.plate); usePlate(p, 1); scene.background = new THREE.Color(0); } else { PLATE.mesh.visible = false; scene.background = new THREE.Color(S.id === 's32' ? 0xffffff : 0x031214); }
-  fillP.intensity = 0; KEYSTAT.r = 4; const lpn = CH[S.id](t, u, S) || 'out'; const L = LP[lpn];
+  fillP.intensity = 0; fillB.intensity = 0; KEYSTAT.r = 4; const lpn = CH[S.id](t, u, S) || 'out'; const L = LP[lpn];
   // cahaya fokus: satu spotlight hangat mengikuti subjek + cahaya pinggir dingin
   camera.getWorldDirection(fw); fw.y = 0; fw.normalize(); rt.set(fw.z, 0, -fw.x);
   const dist = 6.5; key.position.copy(KEYP).addScaledVector(rt, -2.0).addScaledVector(fw, -dist * .55).add(V3(0, dist * .8, 0)); key.target.position.copy(KEYP); key.target.updateMatrixWorld();

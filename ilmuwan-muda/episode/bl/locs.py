@@ -159,7 +159,11 @@ def make_ferns(rnd, kind='fern'):
     return vs
 
 
-def build_outdoor(kind, seed=3):
+def seg_dist(px, pz, a, b):
+    ax, az, bx, bz = a[0], a[2], b[0], b[2]; dx, dz = bx - ax, bz - az; L = dx * dx + dz * dz or 1; k = max(0, min(1, ((px - ax) * dx + (pz - az) * dz) / L)); return math.hypot(px - ax - k * dx, pz - az - k * dz)
+
+
+def build_outdoor(kind, seed=3, cam=None, tgt=None):
     rnd = random.Random(seed)
     P = dict(clearing=dict(sky=(11, 215, .35), sun=(2.2, (1, .78, .52)), fog=.007, ferns=70, trees=30),
              brachio=dict(sky=(15, 200, .4), sun=(2.6, (1, .82, .56)), fog=.005, ferns=36, trees=26),
@@ -191,7 +195,7 @@ def build_outdoor(kind, seed=3):
     scatter_trees(rnd, P['trees'], r0=((.45, .85) if kind == 'lake' else (.9, 1.7)), keepout=(lambda x, z: math.hypot(x, z + 16) < 22) if kind == 'lake' else (corridor if kind != 'valley' else (lambda x, z: abs(x) < 12)), mat=bark, xmin=(2.4))
     vars_ = make_ferns(rnd)
     keep = (lambda x, z: abs(x) < 3.2 and -9 < z < 8) if kind not in ('raptor',) else (lambda x, z: abs(x) < 2.0 and -6 < z < 8)
-    scatter_ferns(rnd, P['ferns'], lambda x, z: keep(x, z) or (kind == 'lake' and math.hypot(x, z + 16) < 12), vars_)
+    scatter_ferns(rnd, P['ferns'], lambda x, z: keep(x, z) or (kind == 'lake' and math.hypot(x, z + 16) < 12) or (cam is not None and math.hypot(x - cam[0], z - cam[2]) < 3.4) or (cam is not None and tgt is not None and seg_dist(x, z, cam, tgt) < 2.6 and not (abs(x - tgt[0]) < 0.1)), vars_)
     rm = mat_rock('#7a6a58' if kind in ('valley', 'pool') else '#6f6a60')
     for i in range(30 if kind in ('valley', 'pool') else 14):
         a = rnd.uniform(0, 6.283); d = rnd.uniform(3, 30); x, z = math.cos(a) * d, math.sin(a) * d - 8

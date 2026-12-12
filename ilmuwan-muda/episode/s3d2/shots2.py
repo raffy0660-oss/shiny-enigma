@@ -25,10 +25,10 @@ CAMS = {
  "lk_tri":   dict(loc="lake", pos=[1.6, .95, -2.7], tgt=[.4, .65, -5.2], fov=30),
  # --- raptor
  "rp_wide":  dict(loc="raptor", pos=[.5, 1.2, 6], tgt=[0, 1.0, -2], fov=40),
- "rp_side":  dict(loc="raptor", pos=[-5.5, 1.0, 2.5], tgt=[0, .9, -1], fov=45),
+ "rp_side":  dict(loc="raptor", pos=[-6.5, 1.5, 4.5], tgt=[1.0, .8, -1], fov=48),
  # --- lembah
  "vl_wide":  dict(loc="valley", pos=[0, 1.6, 8], tgt=[0, 2.5, -14], fov=42),
- "vl_med":   dict(loc="valley", pos=[2.5, 1.3, 6], tgt=[0, 2.2, -2], fov=40),
+ "vl_med":   dict(loc="valley", pos=[3.5, 1.6, 9], tgt=[0, 2.6, -1.5], fov=46),
  "vl_head":  dict(loc="valley", pos=[-2.4, 1.8, 2.5], tgt=[0, 2.6, -1.5], fov=38),
  "vl_back":  dict(loc="valley", pos=[0, 1.4, -9], tgt=[0, 2.4, 6], fov=45),
  # --- kolam
