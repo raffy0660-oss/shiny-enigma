@@ -1,0 +1,48 @@
+{
+ "name": "my-video",
+ "mood": "calm | busy",
+ "raw_dir": "/abs/dir/with/clips/named/short-names.mp4",
+ "vo": "/abs/path/voiceover.mp3",
+ "language": "en",
+ "colors": {
+  "word": "g|b|y|r  (optional caption keyword colors; omit for all white)"
+ },
+ "shots": [
+  {
+   "id": "s01",
+   "clip": "clipname",
+   "in": 0.0,
+   "at": 0.0,
+   "mirror": true,
+   "cam": {
+    "static": [
+     1.0,
+     0.5,
+     0.5
+    ]
+   },
+   "hide": [
+    0,
+    0
+   ],
+   "ov": [],
+   "slow": 1
+  }
+ ],
+ "sfx": [
+  {
+   "id": "x1",
+   "file": "soil.mp3",
+   "shot": "s01",
+   "at": 0.5,
+   "dur": 0.5,
+   "vol": 0.5
+  }
+ ],
+ "sfx_prompts": {
+  "soil": {
+   "text": "pushing a pencil into dry soil, soft earthy crunch",
+   "dur": 0.5
+  }
+ }
+}

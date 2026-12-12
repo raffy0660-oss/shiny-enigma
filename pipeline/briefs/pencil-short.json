@@ -1,0 +1,357 @@
+{
+ "name": "pencil-short",
+ "mood": "calm",
+ "_notes": "EXAMPLE brief (the delivered pencil Short v3). raw_dir must contain the clips under the short names used in 'clip'. 'at' = start of the shot in ORIGINAL VO seconds (a word start time). 'in' = source in-point in the clip, must not cross a scene cut (run scenecuts.py).",
+ "raw_dir": "/tmp/claude-0/s/086745453125/scratchpad/ae3/raw",
+ "vo": "/tmp/claude-0/s/086745453125/scratchpad/ae3/vo/vo.mp3",
+ "language": "en",
+ "colors": {
+  "grow": "g",
+  "living": "g",
+  "plant": "g",
+  "seeds": "g",
+  "real": "g",
+  "transforming": "g",
+  "thriving": "g",
+  "new": "g",
+  "water": "b",
+  "water-soluble": "b",
+  "dissolves": "b",
+  "capsule": "y",
+  "green": "y",
+  "tip": "y",
+  "clever": "y",
+  "stub": "y",
+  "trash": "r"
+ },
+ "shots": [
+  {
+   "id": "t01",
+   "clip": "big",
+   "in": 5.3,
+   "at": 0.0,
+   "mirror": true,
+   "cam": {
+    "static": [
+     1.0,
+     0.5,
+     0.5
+    ]
+   }
+  },
+  {
+   "id": "t02",
+   "clip": "sp6",
+   "in": 9.2,
+   "at": 2.0,
+   "mirror": true,
+   "cam": {
+    "static": [
+     1.04,
+     0.5,
+     0.6
+    ]
+   }
+  },
+  {
+   "id": "t03",
+   "clip": "sp5",
+   "in": 1.4,
+   "at": 3.98,
+   "mirror": false,
+   "cam": {
+    "static": [
+     1.0,
+     0.5,
+     0.5
+    ]
+   }
+  },
+  {
+   "id": "t04",
+   "clip": "sp4",
+   "in": 5.3,
+   "at": 5.62,
+   "mirror": false,
+   "cam": {
+    "static": [
+     1.0,
+     0.5,
+     0.5
+    ]
+   }
+  },
+  {
+   "id": "t05",
+   "clip": "sp7",
+   "in": 5.75,
+   "at": 7.22,
+   "mirror": true,
+   "cam": {
+    "static": [
+     1.32,
+     0.45,
+     0.52
+    ]
+   },
+   "hide": [
+    0.24,
+    0
+   ]
+  },
+  {
+   "id": "t06",
+   "clip": "sp5",
+   "in": 3.4,
+   "at": 8.3,
+   "mirror": true,
+   "cam": {
+    "static": [
+     1.0,
+     0.5,
+     0.5
+    ]
+   }
+  },
+  {
+   "id": "t07",
+   "clip": "big",
+   "in": 8.6,
+   "at": 9.78,
+   "mirror": false,
+   "cam": {
+    "zoom": [
+     [
+      1.1,
+      0.55,
+      0.5
+     ],
+     [
+      1.55,
+      0.62,
+      0.46
+     ]
+    ]
+   },
+   "ov": [
+    {
+     "t": "arrow",
+     "u": 0.45,
+     "cx": 0.56,
+     "cy": 0.45
+    }
+   ]
+  },
+  {
+   "id": "t08",
+   "clip": "big",
+   "in": 17.7,
+   "at": 11.88,
+   "mirror": true,
+   "cam": {
+    "zoom": [
+     [
+      1.15,
+      0.5,
+      0.42
+     ],
+     [
+      1.6,
+      0.52,
+      0.45
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t09",
+   "clip": "big",
+   "in": 14.0,
+   "at": 14.16,
+   "mirror": true,
+   "cam": {
+    "static": [
+     1.0,
+     0.5,
+     0.5
+    ]
+   }
+  },
+  {
+   "id": "t10",
+   "clip": "sp3",
+   "in": 5.45,
+   "at": 16.94,
+   "mirror": true,
+   "cam": {
+    "static": [
+     1.25,
+     0.5,
+     0.5
+    ]
+   },
+   "ov": [
+    {
+     "t": "arrow",
+     "u": 0.3,
+     "cx": 0.55,
+     "cy": 0.42
+    }
+   ]
+  },
+  {
+   "id": "t11",
+   "clip": "sp6",
+   "in": 12.45,
+   "at": 17.98,
+   "mirror": true,
+   "cam": {
+    "zoom": [
+     [
+      1.3,
+      0.5,
+      0.42
+     ],
+     [
+      1.8,
+      0.5,
+      0.22
+     ]
+    ]
+   },
+   "slow": 1.12
+  }
+ ],
+ "sfx": [
+  {
+   "id": "scr1",
+   "file": "scratch.mp3",
+   "shot": "t01",
+   "at": 0.1,
+   "dur": 0.8,
+   "vol": 0.45
+  },
+  {
+   "id": "grow",
+   "file": "grow.mp3",
+   "shot": "t02",
+   "at": 0.05,
+   "dur": 0.9,
+   "vol": 0.35
+  },
+  {
+   "id": "soil1",
+   "file": "soil.mp3",
+   "shot": "t05",
+   "at": 0.75,
+   "dur": 0.5,
+   "vol": 0.55
+  },
+  {
+   "id": "pat",
+   "file": "pat.mp3",
+   "shot": "t06",
+   "at": 0.5,
+   "dur": 0.5,
+   "vol": 0.4
+  },
+  {
+   "id": "crack",
+   "file": "crack.mp3",
+   "shot": "t08",
+   "at": 0.2,
+   "dur": 0.5,
+   "vol": 0.45
+  },
+  {
+   "id": "rat",
+   "file": "rattle.mp3",
+   "shot": "t08",
+   "at": 1.1,
+   "dur": 0.9,
+   "vol": 0.45
+  },
+  {
+   "id": "plink",
+   "file": "plink.mp3",
+   "shot": "t09",
+   "at": 0.75,
+   "dur": 0.5,
+   "vol": 0.55
+  },
+  {
+   "id": "fizz",
+   "file": "fizz.mp3",
+   "shot": "t09",
+   "at": 1.0,
+   "dur": 1.3,
+   "vol": 0.35
+  },
+  {
+   "id": "pop",
+   "file": "pop.mp3",
+   "shot": "t10",
+   "at": 0.1,
+   "dur": 0.5,
+   "vol": 0.45
+  },
+  {
+   "id": "chime",
+   "file": "chime.mp3",
+   "shot": "t11",
+   "at": 0.3,
+   "dur": 1.2,
+   "vol": 0.35
+  }
+ ],
+ "sfx_prompts": {
+  "scratch": {
+   "text": "pencil scribbling quickly on paper, sketching strokes, close microphone",
+   "dur": 0.9
+  },
+  "grow": {
+   "text": "soft magical plant growing, rising bloop with tiny sparkle, gentle",
+   "dur": 1.0
+  },
+  "chime": {
+   "text": "soft sparkle chime ding, magical twinkle, bright and gentle",
+   "dur": 1.2
+  },
+  "sharpener": {
+   "text": "manual pencil sharpener being cranked, wood shavings scraping",
+   "dur": 0.8
+  },
+  "rattle": {
+   "text": "tiny seeds and wood shavings falling and rattling on a table",
+   "dur": 1.0
+  },
+  "soil": {
+   "text": "pushing a pencil into dry soil in a flower pot, soft earthy crunch",
+   "dur": 0.5
+  },
+  "pat": {
+   "text": "patting loose soil with fingers, soft dirt sound",
+   "dur": 0.5
+  },
+  "plink": {
+   "text": "single water drip plink landing in a small puddle",
+   "dur": 0.5
+  },
+  "crack": {
+   "text": "small plastic capsule cracking open, light snap",
+   "dur": 0.5
+  },
+  "fizz": {
+   "text": "water softly bubbling and fizzing, dissolving, tiny bubbles",
+   "dur": 1.4
+  },
+  "pour": {
+   "text": "water pouring from a watering can into soil in a pot",
+   "dur": 1.3
+  },
+  "pop": {
+   "text": "cute soft bubble pop, small plant sprouting",
+   "dur": 0.5
+  }
+ }
+}

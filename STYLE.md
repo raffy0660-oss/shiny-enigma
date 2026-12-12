@@ -8,11 +8,19 @@ Dipakai tiap project baru. Input dari user cukup: `Ai Editor.zip` di Google Driv
 - **Clip maksimal 3 detik.** Aksi yang belum selesai jangan dipotong. Buang bagian tidak berguna supaya 3 detik terisi footage yang relevan.
 - **Dead air dipotong, tapi tidak brutal.** Jeda lebih dari 0,35 detik antar kata dipendekkan ke sekitar 0,20 detik, bukan dihapus.
 - **Caption:** satu kata per layar, Montserrat 900 italic, ukuran kecil (84px di 1080x1920), putih dengan stroke hitam. Kata kunci kuning `#FFE23B`.
-- **Kamera:** tiap clip zoom pelan (keyframe, scale dan posisi) yang **fokus ke hal yang sedang dibahas**. Gerakan antar keyframe pakai `power3.inOut` (ease-in dan ease-out).
+- **Kamera:** zoom pelan (keyframe, scale dan posisi) yang **fokus ke hal yang sedang dibahas**, frekuensinya mengikuti preset mood di bawah (calm: hanya shot kunci; busy: tiap shot). Gerakan antar keyframe pakai `power3.inOut` (ease-in dan ease-out).
 - **Mirror (hflip) semua clip**, kecuali benda yang ditampilkan memuat kata atau kalimat (logo, label, tulisan). Yang bertulisan tidak di-flip.
 - **SFX sedikit dan sesuai kejadian** (suara masang lensa, kunyah tali, remas bola, tekstur). Jangan dipasang di tiap transisi.
 - **Tanpa glitch 1 sampai 5 frame.** Lihat bagian teknis.
 - Teks bawaan kreator di footage: tidak perlu dikejar. User yang menyensor sendiri. Kalau cropping paksa merusak komposisi, biarkan saja dan kasih tahu user.
+
+## Preset mood (pilih di brief: `mood`)
+- **calm** (default sejak project pensil v3): shot rata-rata 1,5 sampai 2 detik, maksimal sekitar 11 shot per 20 detik. Zoom ease hanya di 2 sampai 3 shot kunci, sisanya diam. SFX sekitar 10 cue, overlay panah maksimal 2.
+- **busy**: shot rata-rata 0,9 detik, zoom fokus di tiap shot, 15 sampai 20 SFX, caption berwarna per makna, panah dan cincin. Dipakai hanya kalau user minta rame.
+- User sudah bilang: teks kreator yang masih kelihatan disensor sendiri oleh user, jadi tidak perlu dikejar.
+
+## Pipeline otomatis
+Semua langkah di bawah sudah otomatis di `pipeline/` (lihat `pipeline/README.md`): `python3 pipeline/run.py <brief.json>`.
 
 ## Pipeline teknis (HyperFrames di `herk-edit-kit`)
 - Transkrip: ElevenLabs Scribe (`POST /v1/speech-to-text`, `scribe_v1`, word timestamps). Key hanya lewat network secret `api.elevenlabs.io`, header ditambahkan proxy. Jangan tulis atau minta key di chat.
