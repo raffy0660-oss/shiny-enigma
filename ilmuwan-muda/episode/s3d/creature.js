@@ -228,7 +228,7 @@ function makeRex(THREE, o = {}) {
   const neck = bones[6], head = new THREE.Group(); head.position.copy(J[7]).sub(J[6]); head.scale.setScalar(o.headScale ?? 1); neck.add(head);
   /* --- tengkorak: garis mulut di y=ML, moncong ke +z --- */
   const ML = -.12, Z0 = -.78, Z1 = 1.3;
-  const hprof = spl([[0, .34, .42, 0, 2, 1], [.08, .42, .54, 0, 2.2, .75], [.2, .53, .68, 0, 2.4, .2], [.35, .47, .62, 0, 2.5, .1], [.55, .35, .48, 0, 2.6, .09], [.75, .28, .38, 0, 2.6, .09], [.9, .25, .31, 0, 2.5, .11], [.97, .19, .22, 0, 2.3, .18], [1, .03, .03, 0, 2, 1]]);
+  const hprof = spl([[0, .34, .42, 0, 2, 1], [.08, .42, .54, 0, 2, .75], [.2, .5, .68, 0, 2.1, .2], [.35, .4, .62, 0, 2.1, .1], [.55, .27, .5, 0, 2, .09], [.75, .21, .4, 0, 2, .09], [.9, .19, .32, 0, 2, .11], [.97, .15, .22, 0, 2, .18], [1, .03, .03, 0, 2, 1]]);
   const hdisp = (s, a) => { let d = 0; for (const sx of [1, -1]) { d += .075 * Math.exp(-((s - .27) ** 2) / .0025 - ((a - (PI / 2 - sx * .62)) ** 2) / .04);       // tonjolan alis/tanduk kecil
       d += .03 * Math.exp(-((s - .2) ** 2) / .004 - ((a - (PI / 2 - sx * 1.25)) ** 2) / .08); }                                                                    // tulang pipi
     const top = Math.max(0, Math.sin(a)); d += .008 * top ** 6 * Math.pow(Math.abs(Math.sin(s * 70)), 3) * sst(.45, .55, s) * (1 - sst(.9, .95, s));                 // tonjolan hidung
@@ -237,7 +237,7 @@ function makeRex(THREE, o = {}) {
   const hcol = (s, a) => { const up = Math.sin(a), cx = Math.abs(Math.cos(a)), n = fbm(s * 20, a * 4), n2 = fbm(s * 70, a * 12); let c = mix3(C.face, C.back, sst(.3, .95, up));
     c = mix3(c, C.stripe, sst(.3, .9, Math.sin(s * 34 + n * 3)) * .55 * sst(.65, .95, up) * (1 - sst(.4, .55, s)));
     c = mix3(c, C.belly, sst(.1, -.5, up) * .5 * sst(.05, .2, s)); c = mix3(c, C.lip, sst(.02, -.12, up));
-    c = mix3(c, C.mouth, sst(-.1, -.3, up) * (1 - sst(.68, .8, cx))); c = c.map(x => x * (.82 + .3 * n) * (.92 + .16 * n2));
+    c = mix3(c, C.mouth, sst(-.1, -.3, up) * (1 - sst(.68, .8, cx)) * (1 - sst(.92, .96, s))); c = c.map(x => x * (.82 + .3 * n) * (.92 + .16 * n2));
     const ao = 1 - .35 * Math.exp(-((s - .3) ** 2) / .003) * sst(.0, .5, up) * sst(.4, .9, cx) - .3 * sst(.1, .03, s); return AO(ao)(c); };
   const hp = [0, .25, .5, .75, 1].map(k => new V(0, ML, Z0 + (Z1 - Z0) * k));
   const skull = loft({ pts: hp, prof: hprof, col: hcol, disp: hdisp, segs: 90, rad: 48, uvScale: [8, 7] }), skM = new THREE.Mesh(skull.geo, skinM); skM.castShadow = skM.receiveShadow = true; head.add(skM);
@@ -337,3 +337,93 @@ function paintedEye(THREE, sx, skinCol) {
     tex.needsUpdate = true; };
   G.userData.paint(); return G;
 }
+
+/* ===== kreatur lain gaya Rafi: Triceratops bayi (chibi, bisa bicara), Brachiosaurus, Pteranodon; raptor = varian T. rex ===== */
+function horn(THREE, r, len, bend = 0) { const g = new THREE.ConeGeometry(r, len, 14, 8); g.translate(0, len / 2, 0); g.rotateX(Math.PI / 2); const P = g.attributes.position; for (let i = 0; i < P.count; i++) { const z = P.getZ(i) / len; P.setY(i, P.getY(i) + bend * len * z * z); } g.computeVertexNormals(); return g; }
+function dinoSkin(K, THREE, key, rough = .8) { const M = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: rough, metalness: 0, sheen: .2, sheenRoughness: .6, sheenColor: new THREE.Color(0xd8c8a8), envMapIntensity: .6 }); const T = K.scaleTex(key, 30, 512, { bump: 3.4, gap: .1, dome: .9 }); Object.assign(M, { map: T.map, normalMap: T.nrm, roughnessMap: T.rough }); M.normalScale.set(1.1, 1.1); return M; }
+function legSkin(K, THREE, M, base, joints, prof, col, sx = 1, rad = 24) { const { V, loft, skin } = K; const LJ = joints.map(p => new V(...p).add(base)); const L = loft({ pts: LJ, prof, col, segs: 36, rad, uvScale: [4, 3] }); const S = skin(L, LJ, 0, M); return S; }
+
+function makeTriBaby(THREE, o = {}) {
+  const K = creatureKit(THREE), { V, PI, spl, loft, skin, mix3, hex, fbm, sst } = K, group = new THREE.Group(), root = new THREE.Group(); group.add(root); root.scale.setScalar(o.scale ?? 1);
+  const C = { back: hex(0x5a8a4a), side: hex(0x86b25a), belly: hex(0xe8d49a), frill: hex(0xd8703a), frill2: hex(0xf0b050), horn: hex(0xf3ead2), beak: hex(0xd9a060), mouth: hex(0xb04a4a), stripe: hex(0x3c6a34) };
+  const M = dinoSkin(K, THREE, 'tri', .75);
+  const J = [[0, .52, -1.05], [0, .5, -.6], [0, .56, -.1], [0, .6, .42], [0, .64, .78]].map(p => new V(...p));
+  const prof = spl([[0, .03, .03, 0, 2, 1], [.14, .1, .12, 0, 2, 1], [.34, .27, .31, -.02, 2.2, 1.1], [.58, .36, .4, -.04, 2.2, 1.15], [.8, .3, .34, -.02, 2.1, 1.1], [.95, .22, .24, 0, 2, 1], [1, .04, .04, 0, 2, 1]]);
+  const col = (s, a) => { const up = Math.sin(a), n = fbm(s * 20, a * 3); let c = mix3(C.side, C.back, sst(.1, .9, up)); c = mix3(c, C.stripe, sst(.4, .8, Math.sin(s * 40 + n * 3)) * .6 * sst(.3, .8, up) * sst(.1, .2, s)); c = mix3(c, C.belly, sst(-.15, -.7, up)); return c.map(x => x * (.88 + .24 * n)); };
+  const body = loft({ pts: J, prof, col, segs: 70, rad: 36, uvScale: [14, 6] }), BS = skin(body, J, 2, M); root.add(BS.mesh); const bones = BS.bones;
+  const neck = bones[4], head = new THREE.Group(); head.position.set(0, .04, .14); head.scale.setScalar(o.headScale ?? 1); neck.add(head);
+  /* kepala besar chibi + paruh */
+  const hp = [[0, 0, -.28], [0, -.02, .05], [0, -.07, .4], [0, -.12, .62]].map(p => new V(...p));
+  const hprof = spl([[0, .3, .32, 0, 2, 1], [.15, .34, .36, 0, 2.1, .95], [.5, .27, .29, 0, 2.1, .9], [.82, .15, .17, 0, 2, .8], [.95, .08, .1, 0, 2, .8], [1, .03, .03, 0, 2, 1]]);
+  const hcol = (s, a) => { const up = Math.sin(a); let c = mix3(C.side, C.back, sst(.3, .95, up)); c = mix3(c, C.beak, sst(.72, .86, s) * .9); c = mix3(c, C.belly, sst(-.3, -.85, up) * (1 - sst(.7, .8, s))); return c; };
+  const skull = loft({ pts: hp, prof: hprof, col: hcol, segs: 50, rad: 36, uvScale: [5, 5] }); const skM = new THREE.Mesh(skull.geo, M); skM.castShadow = skM.receiveShadow = true; head.add(skM);
+  const hinge = new THREE.Group(); hinge.position.set(0, -.19, -.02); head.add(hinge);
+  const jaw = loft({ pts: [[0, 0, 0], [0, -.01, .22], [0, -.03, .42]].map(p => new V(...p)), prof: spl([[0, .05, .02, 0, 2, 1], [.1, .2, .05, 0, 2.6, 2.2], [.6, .13, .045, 0, 2.5, 2], [.95, .06, .03, 0, 2, 1.6], [1, .02, .02, 0, 2, 1]]), col: (s, a) => mix3(C.beak, C.mouth, sst(.7, 1, Math.sin(a)) * (1 - sst(.7, .95, s))), segs: 22, rad: 20, uvScale: [3, 3] });
+  hinge.add(new THREE.Mesh(jaw.geo, M));
+  /* kerah (frill) + 3 tanduk */
+  const fr = new THREE.Mesh(new THREE.SphereGeometry(1, 36, 18), new THREE.MeshPhysicalMaterial({ color: 0xffffff, vertexColors: true, roughness: .7, sheen: .2, sheenColor: new THREE.Color(0xffe0b0) })); const FP = fr.geometry.attributes.position, FC = []; for (let i = 0; i < FP.count; i++) { const r = Math.hypot(FP.getX(i), FP.getY(i)); const c = mix3(C.frill2, C.frill, sst(.2, .95, r)); FC.push(...c); } fr.geometry.setAttribute('color', new THREE.Float32BufferAttribute(FC, 3));
+  fr.scale.set(.5, .46, .06); fr.position.set(0, .2, -.22); fr.rotation.x = -.7; fr.castShadow = true; head.add(fr);
+  for (let i = 0; i < 14; i++) { const a = -2.5 + i * (2.5 + 2.5) / 13 * 0 + (i / 13) * 5 - 0; const ang = (i / 13) * PI - PI; const kn = new THREE.Mesh(horn(THREE, .028, .07, 0), new THREE.MeshPhysicalMaterial({ color: 0xf3ead2, roughness: .5 })); const rr = .5; kn.position.set(Math.cos(ang) * rr * .96, Math.sin(ang) * -rr * .0 + (.2 + Math.sin(ang * -1) * .46 * .9 * Math.cos(-.7)), -.22 + Math.sin(-.7) * .46 * Math.sin(ang * -1) * .9); }
+  const hornM = new THREE.MeshPhysicalMaterial({ color: 0xf3ead2, roughness: .45, clearcoat: .3 });
+  for (const sx of [-1, 1]) { const h = new THREE.Mesh(horn(THREE, .05, .38, .2), hornM); h.position.set(sx * .17, .22, .22); h.rotation.set(-.05 - .55, sx * .12, 0); h.castShadow = true; head.add(h); }
+  const nh = new THREE.Mesh(horn(THREE, .05, .12, .3), hornM); nh.position.set(0, .04, .6); nh.rotation.x = -.4; nh.castShadow = true; head.add(nh);
+  /* mata besar lukis */
+  const eyes = [-1, 1].map(sx => { const A = skull.at(.55, PI / 2 - sx * .55, 0), e = paintedEye(THREE, sx, '#86b25a'); e.scale.setScalar(o.eyeSize ?? 2.4); e.position.copy(A.p).addScaledVector(A.n, -.02); e.lookAt(A.p.clone().add(A.n.clone().multiplyScalar(.6)).add(new V(0, .05, .6))); head.add(e); return e; });
+  for (const sx of [-1, 1]) { const A = skull.at(.9, PI / 2 - sx * .6, 0), nn = new THREE.Mesh(new THREE.SphereGeometry(.018, 10, 8), new THREE.MeshStandardMaterial({ color: 0x2a1a10 })); nn.position.copy(A.p); nn.scale.set(1, .7, 1.4); head.add(nn); }
+  /* kaki */
+  const legs = [[-1, .36], [1, .36], [-1, -.82], [1, -.82]].map(([sx, z], i) => { const base = new V(sx * .26, .5, z), S = legSkin(K, THREE, M, base, [[0, 0, 0], [0, -.24, .04], [0, -.5, 0]], spl([[0, .04, .05, 0, 2, 1], [.08, .17, .2, 0, 2, 1], [.4, .12, .14, 0, 2, 1], [.85, .13, .12, 0, 2, 1], [1, .04, .04, 0, 2, 1]]), (s, a) => mix3(C.side, C.back, .4).map(x => x * (.85 + .3 * fbm(s * 9, a * 3))), sx); root.add(S.mesh); const ft = S.bones[2];
+    for (const dx of [-.07, 0, .07]) { const c = new THREE.Mesh(horn(THREE, .028, .1, .1), hornM); c.position.set(dx, -.03, .02); c.rotation.x = .25; c.castShadow = true; ft.add(c); } return { bones: S.bones, sx, ph: i === 0 || i === 3 ? 0 : PI }; });
+  const api = { body: BS.mesh, group, root, head, neck, hinge, bones, legs, eyes, setJaw(k) { hinge.rotation.x = k * .6; },
+    look(yaw = 0, pitch = 0) { head.rotation.y = yaw * PI / 180 * .7; head.rotation.x = pitch * PI / 180 * .6; }, face(e = {}) { eyes.forEach(x => x.userData.paint(e)); },
+    tail(r) { for (let i = 1; i >= 0; i--) bones[i].rotation.y = r * (.6 + (1 - i) * .3); },
+    walk(ph, amp = 1) { legs.forEach(l => { const p = ph + l.ph, s = Math.sin(p), lift = Math.max(0, Math.cos(p)); const [hip, knee, ft] = l.bones; hip.rotation.x = -s * .5 * amp; knee.rotation.x = lift * .6 * amp; ft.rotation.x = lift * .3 * amp; }); root.position.y = Math.abs(Math.sin(ph)) * .025 * amp * (o.scale ?? 1); this.tail(Math.sin(ph) * .2 * amp); head.rotation.z = Math.sin(ph) * .05 * amp; } };
+  api.walk(.4, .4); api.face({ lid: .25, gy: .1 }); rafiStyle(THREE, group, o); return api;
+}
+
+function makeBrachio(THREE, o = {}) {
+  const K = creatureKit(THREE), { V, PI, spl, loft, skin, mix3, hex, fbm, sst } = K, group = new THREE.Group(), root = new THREE.Group(); group.add(root); root.scale.setScalar(o.scale ?? 1);
+  const C = { back: hex(0x6a7a58), side: hex(0x8a9672), belly: hex(0xc2b890), stripe: hex(0x4c5a40), mouth: hex(0x7a3a3a) };
+  const M = dinoSkin(K, THREE, 'brach', .85);
+  const J = [[0, 3.4, -9], [0, 3.4, -5.2], [0, 3.6, -1.4], [0, 4.1, 1.8], [0, 5.4, 3.0], [0, 7.4, 3.8], [0, 9.3, 4.4]].map(p => new V(...p));
+  const prof = spl([[0, .06, .06, 0, 2, 1], [.1, .3, .34, 0, 2, 1], [.24, .8, .95, -.05, 2.1, 1.05], [.38, 1.5, 1.6, -.1, 2.15, 1.15], [.5, 1.3, 1.4, -.05, 2.1, 1.1], [.58, .68, .74, 0, 2, 1], [.7, .46, .5, 0, 2, 1], [.85, .36, .38, 0, 2, 1], [.97, .3, .31, 0, 2, 1], [1, .05, .05, 0, 2, 1]]);
+  const col = (s, a) => { const up = Math.sin(a), n = fbm(s * 20, a * 3); let c = mix3(C.side, C.back, sst(.1, .9, up)); c = mix3(c, C.stripe, sst(.4, .8, Math.sin(s * 60 + n * 3)) * .45 * sst(.2, .8, up) * sst(.05, .12, s)); c = mix3(c, C.belly, sst(-.2, -.75, up)); return c.map(x => x * (.85 + .3 * n)); };
+  const body = loft({ pts: J, prof, col, segs: 160, rad: 40, uvScale: [30, 8] }), BS = skin(body, J, 2, M); root.add(BS.mesh); const bones = BS.bones;
+  const neck = bones[5], head = new THREE.Group(); head.position.copy(J[6]).sub(J[5]); neck.add(head);
+  const hp = [[0, 0, -.3], [0, 0, .2], [0, -.08, .8]].map(p => new V(...p));
+  const skull = loft({ pts: hp, prof: spl([[0, .28, .3, 0, 2, 1], [.3, .3, .32, 0, 2.2, .8], [.7, .24, .24, 0, 2.3, .8], [1, .05, .05, 0, 2, 1]]), col: (s, a) => mix3(C.side, C.belly, sst(-.1, -.8, Math.sin(a))), segs: 24, rad: 28, uvScale: [3, 3] });
+  const sk = new THREE.Mesh(skull.geo, M); sk.castShadow = true; head.add(sk);
+  const hinge = new THREE.Group(); hinge.position.set(0, -.22, 0); head.add(hinge); const jw = loft({ pts: [[0, 0, 0], [0, -.02, .4], [0, -.04, .74]].map(p => new V(...p)), prof: spl([[0, .06, .02, 0, 2, 1], [.15, .24, .05, 0, 2.6, 2.4], [.7, .17, .045, 0, 2.5, 2], [1, .03, .02, 0, 2, 1]]), col: (s, a) => mix3(C.belly, C.mouth, sst(.7, 1, Math.sin(a))), segs: 16, rad: 18, uvScale: [2, 2] }); hinge.add(new THREE.Mesh(jw.geo, M));
+  const eyes = [-1, 1].map(sx => { const A = skull.at(.35, PI / 2 - sx * .7, 0), e = paintedEye(THREE, sx, '#8a9672'); e.scale.setScalar(o.eyeSize ?? 2.4); e.position.copy(A.p).addScaledVector(A.n, -.02); e.lookAt(A.p.clone().add(A.n.clone().multiplyScalar(.6)).add(new V(0, .05, .5))); head.add(e); return e; });
+  const legs = [[-1, 2.4], [1, 2.4], [-1, -2.6], [1, -2.6]].map(([sx, z], i) => { const base = new V(sx * 1.0, 3.5, z), S = legSkin(K, THREE, M, base, [[0, 0, 0], [0, -1.7, .08], [0, -3.4, 0]], spl([[0, .1, .12, 0, 2, 1], [.06, .62, .66, 0, 2.1, 1], [.5, .46, .5, 0, 2.2, 1], [.9, .5, .52, 0, 2.2, 1], [1, .3, .3, 0, 2, 1]]), (s, a) => mix3(C.side, C.back, .5).map(x => x * (.8 + .3 * fbm(s * 8, a * 3))), sx, 28); root.add(S.mesh);
+    const ft = S.bones[2]; const toeM = new THREE.MeshPhysicalMaterial({ color: 0xcfc4a4, roughness: .5 }); for (const dx of [-.3, -.1, .1, .3]) { const c = new THREE.Mesh(horn(THREE, .1, .3, 0), toeM); c.position.set(dx, -.05, .38); c.rotation.x = .1; ft.add(c); }
+    const pad = new THREE.Mesh(new THREE.SphereGeometry(.62, 20, 12), new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(...mix3(C.side, C.back, .6)), roughness: .9 })); pad.scale.set(1, .4, 1.25); pad.position.set(0, -.18, .18); ft.add(pad);
+    return { bones: S.bones, sx, ph: i === 0 || i === 3 ? 0 : PI }; });
+  const api = { body: BS.mesh, group, root, head, neck, hinge, bones, legs, eyes, setJaw(k) { hinge.rotation.x = k * .5; }, look(yaw = 0, pitch = 0) { head.rotation.y = yaw * PI / 180 * .7; head.rotation.x = pitch * PI / 180 * .6; neck.rotation.y = yaw * PI / 180 * .3; }, face(e = {}) { eyes.forEach(x => x.userData.paint(e)); },
+    tail(r) { for (let i = 1; i >= 0; i--) bones[i].rotation.y = r * (.6 + (1 - i) * .3); },
+    walk(ph, amp = 1) { legs.forEach(l => { const p = ph + l.ph, s = Math.sin(p), lift = Math.max(0, Math.cos(p)); const [hip, knee, ft] = l.bones; hip.rotation.x = -s * .32 * amp; knee.rotation.x = lift * .55 * amp; ft.rotation.x = lift * .35 * amp; }); root.position.y = Math.abs(Math.sin(ph)) * .08 * amp; this.tail(Math.sin(ph) * .1 * amp); bones[4].rotation.x = Math.sin(ph * .5) * .02 * amp; bones[5].rotation.x = Math.sin(ph * .5 + 1) * .04 * amp; } };
+  api.walk(.4, .5); api.face({ lid: .25, gy: .1 }); rafiStyle(THREE, group, o); return api;
+}
+
+function makePtera(THREE, o = {}) {
+  const K = creatureKit(THREE), { V, PI, spl, loft, skin, mix3, hex, fbm, sst } = K, group = new THREE.Group(), root = new THREE.Group(); group.add(root); root.scale.setScalar(o.scale ?? 1);
+  const C = { back: hex(0x8a5a3a), belly: hex(0xe0c9a0), crest: hex(0xd8402e), beak: hex(0xe8b860), wing: hex(0xc0764a) };
+  const M = dinoSkin(K, THREE, 'ptera', .75);
+  const body = loft({ pts: [[0, 0, -.9], [0, .02, -.2], [0, .0, .5], [0, .1, 1.0]].map(p => new V(...p)), prof: spl([[0, .03, .03, 0, 2, 1], [.2, .24, .26, 0, 2, 1], [.55, .27, .26, 0, 2, 1.1], [.9, .13, .13, 0, 2, 1], [1, .03, .03, 0, 2, 1]]), col: (s, a) => mix3(C.back, C.belly, sst(-.1, -.7, Math.sin(a))), segs: 36, rad: 24, uvScale: [4, 4] });
+  const bm = new THREE.Mesh(body.geo, M); bm.castShadow = true; root.add(bm);
+  const head = new THREE.Group(); head.position.set(0, .12, .95); root.add(head);
+  const sk = loft({ pts: [[0, 0, -.1], [0, 0, .3], [0, -.04, 1.1]].map(p => new V(...p)), prof: spl([[0, .1, .12, 0, 2, 1], [.2, .15, .17, 0, 2, 1], [.5, .09, .09, 0, 2, 1], [.9, .035, .035, 0, 2, 1], [1, .015, .015, 0, 2, 1]]), col: (s, a) => mix3(C.back, C.beak, sst(.3, .6, s)), segs: 30, rad: 18, uvScale: [3, 3] });
+  const skm = new THREE.Mesh(sk.geo, M); skm.castShadow = true; head.add(skm); const jawG = new THREE.Group(); jawG.position.set(0, -.07, 0); head.add(jawG);
+  const jw = loft({ pts: [[0, 0, 0], [0, -.02, .5], [0, -.04, 1.0]].map(p => new V(...p)), prof: spl([[0, .06, .02, 0, 2, 1], [.3, .06, .02, 0, 2, 1], [1, .015, .01, 0, 2, 1]]), col: () => C.beak, segs: 14, rad: 12, uvScale: [2, 2] }); jawG.add(new THREE.Mesh(jw.geo, M));
+  const crest = new THREE.Mesh(horn(THREE, .06, .75, 0), new THREE.MeshPhysicalMaterial({ color: new THREE.Color().setRGB(...C.crest), roughness: .55 })); crest.position.set(0, .1, -.08); crest.rotation.x = Math.PI + .35; crest.castShadow = true; head.add(crest);
+  const eyes = [-1, 1].map(sx => { const e = paintedEye(THREE, sx, '#8a5a3a'); e.scale.setScalar(o.eyeSize ?? 1.7); e.position.set(sx * .12, .04, .12); e.lookAt(e.position.clone().add(new V(sx * .5, .05, .5))); head.add(e); return e; });
+  /* sayap: dua segmen berengsel (lengan + ujung), membran oranye bergaris */
+  const wmat = new THREE.MeshPhysicalMaterial({ color: new THREE.Color().setRGB(...C.wing), roughness: .7, side: THREE.DoubleSide, sheen: .3, sheenColor: new THREE.Color(0xffd0a0) });
+  const seg = (pts, th = .02) => { const sh = new THREE.Shape(); pts.forEach(([x, y], i) => i ? sh.lineTo(x, y) : sh.moveTo(x, y)); const g = new THREE.ExtrudeGeometry(sh, { depth: th, bevelEnabled: false, curveSegments: 4 }); g.rotateX(-PI / 2); return g; };
+  const wings = [-1, 1].map(sx => { const sh = new THREE.Group(); sh.position.set(sx * .22, .15, .1); root.add(sh); const A = new THREE.Mesh(seg([[0, .5], [sx * 1.9, .85], [sx * 2.2, .25], [sx * 1.9, -.9], [0, -1.15], [0, .5]].map(([x, y]) => [x, -y])), wmat); A.castShadow = true; sh.add(A);
+    const el = new THREE.Group(); el.position.set(sx * 1.9, 0, 0); sh.add(el); const B = new THREE.Mesh(seg([[0, -.15], [sx * 1.4, -.45], [sx * 3.2, -1.05], [sx * 3.4, -.85], [sx * 1.7, .3], [0, .45]].map(([x, y]) => [x, y])), wmat); B.castShadow = true; el.add(B);
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(.03, .045, 2.3, 8), M); arm.rotation.z = PI / 2; arm.position.set(sx * .95, .02, -.4); arm.castShadow = true; sh.add(arm); return { sh, el, sx }; });
+  const api = { group, root, head, jawG, eyes, wings, setJaw(k) { jawG.rotation.x = k * .5; }, face(e = {}) { eyes.forEach(x => x.userData.paint(e)); }, look(y = 0, p = 0) { head.rotation.y = y * PI / 180; head.rotation.x = p * PI / 180; },
+    flap(ph, amp = 1) { wings.forEach(w => { w.sh.rotation.z = -w.sx * Math.sin(ph) * .75 * amp; w.el.rotation.z = -w.sx * Math.sin(ph - .9) * .5 * amp; }); root.position.y = -Math.sin(ph) * .12 * amp; head.rotation.x = Math.sin(ph) * .05; } };
+  api.flap(.3, 1); api.face({ lid: .3 }); rafiStyle(THREE, group, { ...o, noHull: false }); return api;
+}
+function makeRaptor(THREE, o = {}) { const sc = o.scale ?? .42; return makeRex(THREE, { style: 'rafi', headScale: 1.05, eyeSize: o.eyeSize ?? 3.0, scale: sc, C: o.C ?? { back: 0x2f5a5a, side: 0xc4742c, belly: 0xe8d8b0, stripe: 0x1c2a2a, face: 0xc4742c, lip: 0x4a2a14, mouth: 0x8e3a38, gum: 0xa85550 }, thk: o.thk }); }
